@@ -240,13 +240,6 @@ export const projectedPrizeCents = (money, entrants, teamSize) => {
     return afterFee - Math.round(afterFee * (money.hostCutBps ?? 0) / 10000);
 };
 
-// 1 -> '1st', 2 -> '2nd', 11 -> '11th', 23 -> '23rd'.
-export const ordinal = (n) => {
-    const tens = n % 100, ones = n % 10;
-    const suffix = tens >= 11 && tens <= 13 ? 'th' : ones === 1 ? 'st' : ones === 2 ? 'nd' : ones === 3 ? 'rd' : 'th';
-    return `${n}${suffix}`;
-};
-
 // Whether the event's prizes are paid out, or when they will be.
 // { state: 'paid', at } | { state: 'due', at } | null (no money, or not finished yet).
 export const payoutStatus = (event) => {

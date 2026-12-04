@@ -1,6 +1,6 @@
 import apiClient from "./apiClient";
 import { supabase } from "./supabaseClient";
-import { ordinal } from "./brackets";
+import { ordinal } from "utils/placement";
 
 // The navbar bell's notifications. Each is { id, type, data, read, created_at } - see
 // notificationText. A notification stays in the bell until you act on it ("Go to ...") or

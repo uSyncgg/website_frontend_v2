@@ -6,6 +6,7 @@ import { createEvent, useHostEvent, useBracketMeta, projectedPrizeCents, ruleset
 import { useWallet, formatMoney, parseDollars } from "services/wallet";
 import { PROFILE_LABELS, canHostBrackets, profileUrl } from "utils/profiles";
 import { EVENT_TYPES, HOSTING_DASHBOARD_PATH, PLATFORMS, TOURNAMENT_GAME } from "utils/hostEvents";
+import { ordinal } from "utils/placement";
 import { PlayerPicker } from "components/Teams/TeamParts";
 import { BEST_OF, BracketError, TEAM_SIZES } from "./hostShared";
 import { SearchSelect } from "./SearchSelect";
@@ -77,8 +78,6 @@ const moneyProblems = (mode, money) => {
     return out;
 };
 
-const ORDINALS = ['1st', '2nd', '3rd'];
-const placeLabel = (i) => ORDINALS[i] ?? `${i + 1}th`;
 
 // The form's fields filled from an earlier event (Duplicate on the Archived tab). The date moves
 // to next week; the time of day, settings, sign-up form, payments and admins carry over.
@@ -675,9 +674,9 @@ export const CreateEvent = () => {
                                 <div style={{ marginTop: '.6rem' }}>
                                     {money.split.map((share, i) => (
                                         <div key={i} className={styles.payoutRow}>
-                                            <span>{placeLabel(i)}</span>
+                                            <span>{ordinal(i + 1)}</span>
                                             <input className={styles.input} type="number" min={1} max={100} step={1} value={share}
-                                                onChange={e => setShare(i, e.target.value)} aria-label={`${placeLabel(i)} place percent`} />
+                                                onChange={e => setShare(i, e.target.value)} aria-label={`${ordinal(i + 1)} place percent`} />
                                             <span className={styles.muted}>%</span>
                                         </div>
                                     ))}
