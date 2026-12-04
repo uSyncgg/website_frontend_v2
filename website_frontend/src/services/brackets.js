@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import apiClient from "./apiClient";
 import { getApiErrorMessage } from "utils/apiError";
+import { eventPoolBreakdown } from "utils/eventPool";
 
 // Bracket hosting, backed by the backend's /brackets routes. The backend builds every bracket
 // and works out every rule (who can report, when a no-show unlocks, whether a result can still
@@ -224,21 +225,12 @@ export const STAGE_LABELS = {
 
 export const hasEntryFee = (event) => !!event?.money?.entryFeeCents;
 
-// What one entry costs: the fee per player times the team size.
-export const entryCostCents = (event) => (event?.money?.entryFeeCents ?? 0) * teamSizeOf(event);
+// The event's money inputs for utils/eventPool: its money plus the team size as a number.
+export const eventMoneyInputs = (event) => ({ ...event?.money, teamSize: teamSizeOf(event) });
 
-// The prize split as whole percents, e.g. [70, 30].
-export const payoutPercents = (structure) => (structure ?? []).map(bps => bps / 100);
-
-// What the prize pool would be for an event with `entrants` entries (cents), or the guarantee.
-// Entry-funded: the pool minus the platform fee, minus the host's cut of what's left.
-export const projectedPrizeCents = (money, entrants, teamSize) => {
-    if (!money?.prizeFunding) return 0;
-    if (money.prizeFunding === 'guaranteed') return money.guaranteeCents ?? 0;
-    const pool = (money.entryFeeCents ?? 0) * teamSize * entrants;
-    const afterFee = pool - Math.round(pool * (money.platformFeeBps ?? 500) / 10000);
-    return afterFee - Math.round(afterFee * (money.hostCutBps ?? 0) / 10000);
-};
+// The event's Event Pool breakdown (Platform Fee, Host Cut, Prize Pool, placement rows) for the
+// entrants signed up so far; teams that need players don't count.
+export const currentEventPool = (event) => eventPoolBreakdown(eventMoneyInputs(event), signedUpEntrants(event).length);
 
 // Whether the event's prizes are paid out, or when they will be.
 // { state: 'paid', at } | { state: 'due', at } | null (no money, or not finished yet).

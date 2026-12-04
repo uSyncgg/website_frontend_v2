@@ -5,7 +5,7 @@ import { FaBan, FaCalendarAlt, FaCheckCircle, FaClock, FaGamepad, FaMapMarkerAlt
 import { Bracket } from "components/Bracket/Bracket";
 import {
     useHostEvent, isFull, isSolo, register, setPlayers, unregister as leaveEvent, needsPlayers, signedUpEntrants, entrantsNeedingPlayers, teamSizeOf,
-    matchState, viewerMatch, hasEntryFee, entryCostCents, payoutPercents, requestAutoPay, useBracketError, clearBracketError,
+    matchState, viewerMatch, hasEntryFee, eventMoneyInputs, currentEventPool, requestAutoPay, useBracketError, clearBracketError,
     payoutStatus,
 } from "services/brackets";
 import { useWallet, refreshWallet } from "services/wallet";
@@ -16,6 +16,7 @@ import { EVENT_TYPES, matchUrl } from "utils/hostEvents";
 import { ordinal } from "utils/placement";
 import { BracketError, Modal, ShareButton, StageChip, capacityLabel, entrantsById, formatDate, formatLabel, unitLabel, isTeamEvent, EventLoading, formatSummary, locationLabel, gameDisplayName, RestrictionList, RulesetInfo } from "./hostShared";
 import { passPricing } from "utils/platformFee";
+import { entryCostCents } from "utils/eventPool";
 import styles from "./Host.module.css";
 
 
@@ -32,19 +33,19 @@ const teamEntryProblem = (team, event) => {
 };
 
 
-// "1st 70% · 2nd 30%"
-const PayoutSplit = ({ structure }) => (
+// "1st 70% · 2nd 30%", from the event pool breakdown's placement rows.
+const PayoutSplit = ({ placements }) => (
     <ul className={styles.payoutList}>
-        {payoutPercents(structure).map((pct, i) => <li key={i}>{ordinal(i + 1)} <strong>{pct}%</strong></li>)}
+        {placements.map(row => <li key={row.placement}>{row.placement} <strong>{row.sharePercent}%</strong></li>)}
     </ul>
 );
 
-// The prize line for the details card and header: the guarantee, or the pool so far.
+// The prize line for the details card and header: the guarantee, or the prize pool so far.
 const prizeSummary = (event) => {
-    const money = event.money ?? {};
-    if (money.prizeFunding === 'guaranteed') return `${formatMoney(money.guaranteeCents)} guaranteed`;
-    if (money.prizeFunding === 'entry_funded') return `From entry fees (${formatMoney(money.poolCents ?? 0)} paid in so far)`;
-    return event.prize || '';
+    const funding = event.money?.prizeFunding;
+    if (!funding) return event.prize || '';
+    const { prizePool } = currentEventPool(event);
+    return funding === 'guaranteed' ? `${formatMoney(prizePool)} guaranteed` : `From entry fees (${formatMoney(prizePool)} prize pool so far)`;
 };
 
 // Final standings, best first: each entrant's placement (shared placements say so) and, once the
@@ -168,7 +169,7 @@ const RegisterDialog = ({ event, onClose }) => {
     const chosen = myTeams?.find(t => t.public_id === teamId);
     // Wallet entry fee: the captain pays for the team, or each picked player pays their own.
     const fee = hasEntryFee(event) ? event.money.entryFeeCents : 0;
-    const teamCost = entryCostCents(event);
+    const teamCost = entryCostCents(eventMoneyInputs(event));
     const [payMode, setPayMode] = useState('team');
     const { wallet } = useWallet(!!fee);
     const shortForTeam = fee > 0 && payMode === 'team' && !!wallet && (wallet.frozen || wallet.totalCents < teamCost);
@@ -533,7 +534,7 @@ export const PublicBracket = () => {
                                 {event.restrictions?.length > 0 && <><dt>Restrictions</dt><dd><RestrictionList event={event} /></dd></>}
                                 <dt>Entry</dt><dd>{hasEntryFee(event) ? `${formatMoney(event.money.entryFeeCents)} per player, paid from your uSync wallet` : (event.entryFee || 'Free')}</dd>
                                 <dt>Prize</dt><dd>{prize || '-'}</dd>
-                                {event.money?.payoutStructure && <><dt>Payout</dt><dd><PayoutSplit structure={event.money.payoutStructure} /></dd></>}
+                                {event.money?.payoutStructure && <><dt>Payout</dt><dd><PayoutSplit placements={currentEventPool(event).placements} /></dd></>}
                                 {event.money?.prizeFunding === 'entry_funded' &&
                                     <><dt>Fees</dt><dd>uSync takes {event.money.platformFeeBps / 100}% of the entry fees, then the host takes {event.money.hostCutBps / 100}% of the rest. The remainder is the prize pool.</dd></>}
                                 <dt>Spots</dt><dd>{event.maxEntrants == null ? 'No limit' : `${event.maxEntrants} ${unit}`}</dd>
