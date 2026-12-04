@@ -225,7 +225,7 @@ export const STAGE_LABELS = {
 
 export const hasEntryFee = (event) => !!event?.money?.entryFeeCents;
 
-// The event's money inputs for utils/eventPool: its money plus the team size as a number.
+// utils/eventPool stays free of event shapes, so it takes the Team Size as a number, not '4v4'.
 export const eventMoneyInputs = (event) => ({ ...event?.money, teamSize: teamSizeOf(event) });
 
 // The event's Event Pool breakdown (Platform Fee, Host Cut, Prize Pool, placement rows) for the
