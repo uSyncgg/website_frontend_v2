@@ -9,6 +9,7 @@ import { PaymentForm, DynamicFormField, PaymentCart, LoadingWheel, CheckoutSteps
 import { useEventPasses } from "hooks";
 import { submitEventRegistration } from "services/event_registration";
 import { getApiErrorMessage, getLoadErrorMessage } from "utils/apiError";
+import { formatMoney } from "utils/moneyFormat";
 
 const STEPS = ['Registration', 'Payment', 'Confirmation'];
 
@@ -162,7 +163,7 @@ function PassSelection() {
                                                     onChange={() => setSelectedTierId(tier.id)}
                                                 />
                                                 <span className={pageStyles.tierName}>{tier.tier_name}</span>
-                                                <span className={pageStyles.tierPrice}>${(tier.price_cents / 100).toFixed(2)}</span>
+                                                <span className={pageStyles.tierPrice}>{formatMoney(tier.price_cents)}</span>
                                                 {purchasable && remaining !== null && (
                                                     <span className={pageStyles.tierRemaining}>{remaining} passes remaining</span>
                                                 )}

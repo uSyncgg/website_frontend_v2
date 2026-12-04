@@ -9,6 +9,7 @@ import { CheckoutSteps, LoadingWheel } from "components";
 import { getEventReceipt } from "services/event_registration";
 import { getApiErrorMessage } from "utils/apiError";
 import { humanizeKey } from "utils/humanize";
+import { formatMoney } from "utils/moneyFormat";
 
 const STEPS = ['Registration', 'Payment', 'Confirmation'];
 const TERMINAL_STATUSES = ['paid', 'succeeded', 'complete', 'completed'];
@@ -154,18 +155,18 @@ function PassReceipt() {
 
                                 <div className={receiptStyles.cartItem}>
                                     <span>Pass Price</span>
-                                    <span>${(receipt.price_snapshot_cents / 100).toFixed(2)}</span>
+                                    <span>{formatMoney(receipt.price_snapshot_cents)}</span>
                                 </div>
                                 <div className={receiptStyles.cartItem}>
                                     <span>Platform Fee</span>
-                                    <span>${(receipt.fee_snapshot_cents / 100).toFixed(2)}</span>
+                                    <span>{formatMoney(receipt.fee_snapshot_cents)}</span>
                                 </div>
 
                                 <hr className={receiptStyles.cartDivider} />
 
                                 <div className={receiptStyles.cartTotal}>
                                     <span>Price Total</span>
-                                    <span className={receiptStyles.totalValue}>${(receipt.total_snapshot_cents / 100).toFixed(2)}</span>
+                                    <span className={receiptStyles.totalValue}>{formatMoney(receipt.total_snapshot_cents)}</span>
                                 </div>
 
                                 {/* Event branding (logo/header) isn't modeled on the backend yet - add it here once it is. */}

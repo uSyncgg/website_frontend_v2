@@ -3,7 +3,8 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { FaPlus, FaTrash } from "react-icons/fa";
 import { useCurrentUser } from "hooks";
 import { createEvent, useHostEvent, useBracketMeta, projectedPrizeCents, rulesetsFor } from "services/brackets";
-import { useWallet, formatMoney, parseDollars } from "services/wallet";
+import { useWallet } from "services/wallet";
+import { formatMoney, parseMoneyInput, toMoneyInput } from "utils/moneyFormat";
 import { PROFILE_LABELS, canHostBrackets, profileUrl } from "utils/profiles";
 import { EVENT_TYPES, HOSTING_DASHBOARD_PATH, PLATFORMS, TOURNAMENT_GAME } from "utils/hostEvents";
 import { ordinal } from "utils/placement";
@@ -51,9 +52,10 @@ const moneyFromTemplate = (money) => {
     if (!money?.prizeFunding && !money?.entryFeeCents) return blankMoney();
     const split = (money.payoutStructure ?? [10000]).map(bps => String(bps / 100));
     return {
-        fee: money.entryFeeCents ? (money.entryFeeCents / 100).toFixed(2) : '',
+        fee: money.entryFeeCents ? toMoneyInput(money.entryFeeCents) : '',
         prize: money.prizeFunding ?? 'none',
-        guarantee: money.guaranteeCents ? String(money.guaranteeCents / 100) : '',
+        // Whole dollars ("100", not "100.00"): the guarantee field only takes whole dollars.
+        guarantee: money.guaranteeCents ? toMoneyInput(money.guaranteeCents, { wholeDollars: true }) : '',
         hostCut: money.hostCutBps != null ? String(money.hostCutBps / 100) : '10',
         places: split.length,
         split,
@@ -63,7 +65,7 @@ const moneyFromTemplate = (money) => {
 // What's wrong with the money settings, or '' (the server checks all of this again).
 const moneyProblems = (mode, money) => {
     const out = {};
-    const fee = parseDollars(money.fee);
+    const fee = parseMoneyInput(money.fee);
     if (mode === 'wallet' && (fee == null || fee < 100 || fee > 50000)) out.fee = 'Entry fees are $1.00 to $500.00 per player';
     if (mode === 'wallet' && money.prize === 'none') out.prize = 'Choose how the prize is paid: guaranteed by you, or from the entry fees';
     if (money.prize === 'guaranteed' && (!/^\d+$/.test(money.guarantee.trim()) || Number(money.guarantee) < 1)) out.guarantee = 'Enter the guaranteed prize in whole dollars';
@@ -113,6 +115,16 @@ const fromTemplate = (event, base) => {
 
 // Games, titles, modes, rulesets and formats come from the lookup tables (GET /brackets/meta).
 const sameName = (a, b) => (a ?? '').replace(/\s/g, '').toLowerCase() === (b ?? '').replace(/\s/g, '').toLowerCase();
+
+// What a buyer pays for a Pass: the price plus the Platform Fee on top.
+const PassPricePreview = ({ priceCents }) => {
+    const feeCents = Math.round(priceCents * USYNC_FEE_RATE);
+    return (
+        <span className={styles.tierTotal}>
+            Player pays {formatMoney(priceCents + feeCents)} ({formatMoney(priceCents)} + {formatMoney(feeCents)} fee)
+        </span>
+    );
+};
 
 // /host/events/new, or /host/events/new?profile=<public_id> from a host or venue profile's
 // "Add event" button: the event is posted as that profile (or the one you're viewing as) and
@@ -263,7 +275,7 @@ export const CreateEvent = () => {
         const { date, time, uncapped, payMode, noShowOff, differentFinals, useMin, ...rest } = form;
         const usePayments = payMode === 'passes';
         const lowestPrice = Math.min(...payments.tiers.map(t => Number(t.price)));
-        const feeCents = payMode === 'wallet' ? parseDollars(money.fee) : null;
+        const feeCents = payMode === 'wallet' ? parseMoneyInput(money.fee) : null;
         const prizeMoney = payMode !== 'passes' && money.prize !== 'none';
         const id = await createEvent({
             ...rest,
@@ -281,7 +293,7 @@ export const CreateEvent = () => {
             admins: admins.map(a => a.public_id),
             noShowMinutes: noShowOff ? null : Number(form.noShowMinutes),
             startsAt: new Date(`${date}T${time}`).toISOString(),
-            entryFee: usePayments ? `$${lowestPrice.toFixed(2)}` : feeCents ? formatMoney(feeCents) : 'Free',
+            entryFee: usePayments ? formatMoney(Math.round(lowestPrice * 100)) : feeCents ? formatMoney(feeCents) : 'Free',
             prize: prizeMoney ? '' : form.prize,
             payments: usePayments ? { enabled: true, ...payments } : { enabled: false },
             entryFeeCents: feeCents,
@@ -653,7 +665,7 @@ export const CreateEvent = () => {
                                     {(() => {
                                         const entrants = form.uncapped ? 8 : Math.max(2, Number(form.maxEntrants) || 8);
                                         const teamSize = Number(form.teamSize.split('v')[0]) || 1;
-                                        const fee = parseDollars(money.fee) ?? 0;
+                                        const fee = parseMoneyInput(money.fee) ?? 0;
                                         if (!fee) return null;
                                         const pool = fee * teamSize * entrants;
                                         const prizeCents = projectedPrizeCents({ prizeFunding: 'entry_funded', entryFeeCents: fee, platformFeeBps: PLATFORM_FEE_BPS, hostCutBps: Number(money.hostCut) * 100 }, entrants, teamSize);
@@ -717,11 +729,7 @@ export const CreateEvent = () => {
                                                 onChange={e => setTier(i, 'capacity', e.target.value)} placeholder="Limit (optional)" aria-label="How many can be sold" />
                                             <button type="button" className={`${styles.iconBtn} ${styles.removeBtn}`} disabled={payments.tiers.length === 1}
                                                 onClick={() => setPay('tiers', payments.tiers.filter((_, j) => j !== i))} aria-label="Remove pass"><FaTrash /></button>
-                                            {Number(tier.price) > 0 &&
-                                                <span className={styles.tierTotal}>
-                                                    Player pays ${(Number(tier.price) * (1 + USYNC_FEE_RATE)).toFixed(2)} (${Number(tier.price).toFixed(2)} + ${(Number(tier.price) * USYNC_FEE_RATE).toFixed(2)} fee)
-                                                </span>
-                                            }
+                                            {Number(tier.price) > 0 && <PassPricePreview priceCents={Math.round(Number(tier.price) * 100)} />}
                                         </div>
                                     ))}
                                     <button type="button" className={`${styles.ghostBtn} ${styles.smallBtn}`} onClick={() => setPay('tiers', [...payments.tiers, blankTier()])}>
