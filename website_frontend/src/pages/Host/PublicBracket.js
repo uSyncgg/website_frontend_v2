@@ -6,12 +6,13 @@ import { Bracket } from "components/Bracket/Bracket";
 import {
     useHostEvent, isFull, isSolo, register, setPlayers, unregister as leaveEvent, needsPlayers, signedUpEntrants, entrantsNeedingPlayers, teamSizeOf,
     matchState, viewerMatch, hasEntryFee, entryCostCents, payoutPercents, requestAutoPay, useBracketError, clearBracketError,
-    ordinal, payoutStatus,
+    payoutStatus,
 } from "services/brackets";
 import { useWallet, refreshWallet, formatMoney } from "services/wallet";
 import { getMyTeams, getTeam } from "services/teams";
 import { getApiErrorMessage } from "utils/apiError";
 import { EVENT_TYPES, matchUrl } from "utils/hostEvents";
+import { ordinal } from "utils/placement";
 import { BracketError, Modal, ShareButton, StageChip, capacityLabel, entrantsById, formatDate, formatLabel, unitLabel, isTeamEvent, EventLoading, formatSummary, locationLabel, gameDisplayName, RestrictionList, RulesetInfo } from "./hostShared";
 import { USYNC_FEE_RATE } from "utils/fees";
 import styles from "./Host.module.css";
@@ -29,12 +30,11 @@ const teamEntryProblem = (team, event) => {
     return '';
 };
 
-const placeLabel = (i) => ordinal(i + 1);
 
 // "1st 70% · 2nd 30%"
 const PayoutSplit = ({ structure }) => (
     <ul className={styles.payoutList}>
-        {payoutPercents(structure).map((pct, i) => <li key={i}>{placeLabel(i)} <strong>{pct}%</strong></li>)}
+        {payoutPercents(structure).map((pct, i) => <li key={i}>{ordinal(i + 1)} <strong>{pct}%</strong></li>)}
     </ul>
 );
 
