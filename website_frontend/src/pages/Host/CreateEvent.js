@@ -12,7 +12,7 @@ import { PlayerPicker } from "components/Teams/TeamParts";
 import { BEST_OF, BracketError, TEAM_SIZES } from "./hostShared";
 import { SearchSelect } from "./SearchSelect";
 import { DEFAULT_PLATFORM_FEE_BPS, passPricing } from "utils/platformFee";
-import { eventPoolBreakdown } from "utils/eventPool";
+import { MAX_PLACES, eventMoneyProblems, eventPoolBreakdown } from "utils/eventPool";
 import styles from "./Host.module.css";
 
 // Same shape as the existing pass portal (/passes/:slug): pass tiers, per-player
@@ -36,8 +36,7 @@ const pad = (n) => String(n).padStart(2, '0');
 // Payments: 'free', 'wallet' (an entry fee per player, paid from uSync wallets) or 'passes'
 // (the Stripe pass portal). Prize money: 'none', 'guaranteed' (the host pays it up front, when
 // sign-ups open) or 'entry_funded' (what's left of the entry fees after uSync's 5% and the
-// host's cut). The payout structure is whole percents per place, 1 to 16 places.
-const MAX_PLACES = 16;
+// host's cut). The payout structure is whole percents per place, 1 to MAX_PLACES places.
 const SPLIT_PRESETS = { 1: [100], 2: [70, 30], 3: [50, 30, 20], 4: [40, 30, 20, 10] };
 
 const defaultSplit = (places) => {
@@ -62,23 +61,13 @@ const moneyFromTemplate = (money) => {
     };
 };
 
-// What's wrong with the money settings, or '' (the server checks all of this again).
-const moneyProblems = (mode, money) => {
-    const out = {};
-    const fee = parseMoneyInput(money.fee);
-    if (mode === 'wallet' && (fee == null || fee < 100 || fee > 50000)) out.fee = 'Entry fees are $1.00 to $500.00 per player';
-    if (mode === 'wallet' && money.prize === 'none') out.prize = 'Choose how the prize is paid: guaranteed by you, or from the entry fees';
-    if (money.prize === 'guaranteed' && (!/^\d+$/.test(money.guarantee.trim()) || Number(money.guarantee) < 1)) out.guarantee = 'Enter the guaranteed prize in whole dollars';
-    const cut = Number(money.hostCut);
-    if (money.prize === 'entry_funded' && !(Number.isInteger(cut) && cut >= 0 && cut <= 50)) out.hostCut = 'Your cut is a whole percent from 0 to 50';
-    if (money.prize !== 'none') {
-        const shares = money.split.map(Number);
-        if (shares.some(x => !Number.isInteger(x) || x < 1)) out.split = 'Every paid place gets a whole percent, at least 1%';
-        else if (shares.some((x, i) => i > 0 && x > shares[i - 1])) out.split = "A place can't be paid more than the place above it";
-        else if (shares.reduce((a, b) => a + b, 0) !== 100) out.split = `The percentages add up to ${shares.reduce((a, b) => a + b, 0)}%, not 100%`;
-    }
-    return out;
-};
+// The one non-money rule: a wallet Entry Fee needs a prize. The money checks live in eventPool
+// (the server checks all of this again).
+const prizeChoiceProblems = (mode, money) => (
+    mode === 'wallet' && money.prize === 'none'
+        ? { prize: 'Choose how the prize is paid: guaranteed by you, or from the entry fees' }
+        : {}
+);
 
 
 // The form's fields filled from an earlier event (Duplicate on the Archived tab). The date moves
@@ -259,7 +248,10 @@ export const CreateEvent = () => {
         noShowMinutes: !form.noShowOff && !(Number(form.noShowMinutes) >= 0) && 'Enter how many minutes to wait, or turn the timer off',
         notifyEmail: form.payMode === 'passes' && !/^\S+@\S+\.\S+$/.test(payments.notifyEmail) && 'Add the email we should notify about new sign-ups',
         tiers: form.payMode === 'passes' && payments.tiers.some(t => !t.name.trim() || !(Number(t.price) > 0)) && 'Every pass needs a name and a price above $0',
-        ...(form.payMode === 'passes' ? {} : moneyProblems(form.payMode, money)),
+        ...(form.payMode === 'passes' ? {} : {
+            ...eventMoneyProblems(money, { chargesEntryFee: form.payMode === 'wallet' }),
+            ...prizeChoiceProblems(form.payMode, money),
+        }),
     };
     const hasErrors = Object.values(errors).some(Boolean);
     const err = (key) => submitted && errors[key] && <p className={styles.fieldError}>{errors[key]}</p>;
