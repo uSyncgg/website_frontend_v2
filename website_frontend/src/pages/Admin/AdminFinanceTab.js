@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { adminGetWallet, adminAdjustWallet, adminRefundDeposit, formatMoney, parseDollars, newIdempotencyKey } from "services/wallet";
+import { adminGetWallet, adminAdjustWallet, adminRefundDeposit, newIdempotencyKey } from "services/wallet";
+import { formatMoney, parseMoneyInput } from "utils/moneyFormat";
 import { getApiErrorMessage } from "utils/apiError";
 import hostStyles from "pages/Host/Host.module.css";
 import styles from "./AdminAnalytics.module.css";
@@ -70,7 +71,7 @@ export const AdminFinanceTab = () => {
         toolsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
-    const amountCents = parseDollars(move.amount);
+    const amountCents = parseMoneyInput(move.amount);
     const canMove = wallet && amountCents > 0 && move.reason.trim().length >= 3 && move.reference.trim();
 
     const adjust = (e) => {

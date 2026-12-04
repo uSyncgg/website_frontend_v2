@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { LoadingWheel } from "components";
-import { formatMoney } from "services/wallet";
+import { formatMoney } from "utils/moneyFormat";
 import { getLoadErrorMessage } from "utils/apiError";
 import styles from "./AdminAnalytics.module.css";
 

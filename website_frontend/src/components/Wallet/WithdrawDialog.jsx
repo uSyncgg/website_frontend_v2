@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Modal } from "pages/Host/hostShared";
 import { getApiErrorMessage } from "utils/apiError";
-import { WITHDRAWAL_MIN_CENTS, formatMoney, parseDollars, newIdempotencyKey, requestWithdrawal } from "services/wallet";
+import { WITHDRAWAL_MIN_CENTS, newIdempotencyKey, requestWithdrawal } from "services/wallet";
+import { formatMoney, parseMoneyInput } from "utils/moneyFormat";
 import hostStyles from "pages/Host/Host.module.css";
 import styles from "./Wallet.module.css";
 
@@ -21,7 +22,7 @@ export const WithdrawDialog = ({ earningsCents, onClose, onRequested }) => {
     // changing the amount makes a new one.
     const [key, setKey] = useState(newIdempotencyKey);
 
-    const amountCents = all ? earningsCents : parseDollars(amountText);
+    const amountCents = all ? earningsCents : parseMoneyInput(amountText);
     const valid = all ? earningsCents > 0 : amountCents != null && amountCents >= WITHDRAWAL_MIN_CENTS && amountCents <= earningsCents;
 
     const choose = (nextAll) => {

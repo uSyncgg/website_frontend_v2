@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import styles from './PaymentComponent.module.css';
 import { FaLock } from 'react-icons/fa';
+import { formatMoney } from 'utils/moneyFormat';
 
 const DEFAULT_RETURN_URL = "https://www.usync.gg/paymentform/test/receipt";
 
@@ -67,7 +68,7 @@ export const NestedPaymentComponent = ({ price, returnUrl = DEFAULT_RETURN_URL, 
 
                 <button disabled={loading || !stripe || !elements || !agree} id='submit' className={styles.paymentButton}>
                     <span className={styles.paymentButtonContent}>
-                        {loading ? <div className={styles.spinner} /> : <><FaLock /> Pay ${price / 100} now</>}
+                        {loading ? <div className={styles.spinner} /> : <><FaLock /> Pay {formatMoney(price)} now</>}
                     </span>
                 </button>
 

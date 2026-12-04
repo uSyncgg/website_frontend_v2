@@ -5,9 +5,9 @@ import { Modal } from "pages/Host/hostShared";
 import { stripeAppearance, stripeLoader } from "utils/stripeAppearance";
 import { getApiErrorMessage } from "utils/apiError";
 import {
-    DEPOSIT_MIN_CENTS, DEPOSIT_DAILY_LIMIT_CENTS, depositFee, depositFeeLabel, formatMoney, parseDollars, waitForDeposit,
-    newIdempotencyKey,
+    DEPOSIT_MIN_CENTS, DEPOSIT_DAILY_LIMIT_CENTS, depositFee, depositFeeLabel, waitForDeposit, newIdempotencyKey,
 } from "services/wallet";
+import { formatMoney, parseMoneyInput } from "utils/moneyFormat";
 import hostStyles from "pages/Host/Host.module.css";
 import styles from "./Wallet.module.css";
 
@@ -67,7 +67,7 @@ export const DepositDialog = ({ walletTotal, onClose, onDeposited, start }) => {
     // the same deposit; changing the amount starts a new one.
     const [key, setKey] = useState(newIdempotencyKey);
 
-    const amountCents = parseDollars(amountText);
+    const amountCents = parseMoneyInput(amountText);
     const valid = amountCents != null && amountCents >= DEPOSIT_MIN_CENTS && amountCents <= DEPOSIT_DAILY_LIMIT_CENTS;
     const fee = valid ? depositFee(amountCents) : 0;
 

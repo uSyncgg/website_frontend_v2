@@ -4,7 +4,7 @@ import { FaCalendarAlt, FaPlus, FaSitemap } from "react-icons/fa";
 import { useCurrentUser } from "hooks";
 import { useHostEvents, useEnteredEvents, isArchived } from "services/brackets";
 import { ordinal } from "utils/placement";
-import { formatMoney } from "services/wallet";
+import { formatMoney } from "utils/moneyFormat";
 import { EVENT_TYPES, gameDisplayName, matchUrl } from "utils/hostEvents";
 import { PROFILE_LABELS, addProfileUrl, canHostBrackets } from "utils/profiles";
 import { getApiErrorMessage } from "utils/apiError";

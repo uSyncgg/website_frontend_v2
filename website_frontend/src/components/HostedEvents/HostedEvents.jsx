@@ -4,10 +4,12 @@ import { useCurrentUser } from "hooks";
 import { useDiscoverEvents, STAGE_LABELS } from "services/brackets";
 import { eventContextFromPath, gameDisplayName, EVENT_TYPES, GAME_KEYS, PLATFORMS } from "utils/hostEvents";
 import { canHostBrackets, createEventUrl } from "utils/profiles";
+import { formatMoney } from "utils/moneyFormat";
 import card from "components/TournamentCard/TournamentCard.module.css";
 import styles from "./HostedEvents.module.css";
 
-const dollars = (cents) => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0 })}`;
+// Event cards show whole dollars compactly: "$5 / player", "$500 guaranteed".
+const WHOLE = { wholeDollars: true };
 
 // "Sat, Nov 28 · 8:00 PM EST", in the viewer's own time zone.
 const startText = (iso) => {
@@ -18,8 +20,8 @@ const startText = (iso) => {
 };
 
 const prizeText = (event) => {
-    if (event.prizeFunding === 'guaranteed') return `${dollars(event.guaranteeCents)} guaranteed`;
-    if (event.prizeFunding === 'entry_funded') return event.poolCents > 0 ? `${dollars(event.poolCents)} pool` : 'Entry-funded prize';
+    if (event.prizeFunding === 'guaranteed') return `${formatMoney(event.guaranteeCents, WHOLE)} guaranteed`;
+    if (event.prizeFunding === 'entry_funded') return event.poolCents > 0 ? `${formatMoney(event.poolCents, WHOLE)} pool` : 'Entry-funded prize';
     return null;
 };
 
@@ -60,7 +62,7 @@ const HostedEventCard = ({ event }) => {
 
             <div className={card.cardActions}>
                 <span className={`${card.entry} ${event.entryFeeCents ? '' : card.entryFree}`}>
-                    {event.entryFeeCents ? `${dollars(event.entryFeeCents)} / player` : 'Free'}
+                    {event.entryFeeCents ? `${formatMoney(event.entryFeeCents, WHOLE)} / player` : 'Free'}
                 </span>
                 <span className={card.tournamentButton} aria-hidden="true">View event</span>
             </div>
