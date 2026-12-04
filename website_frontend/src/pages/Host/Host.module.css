@@ -1510,7 +1510,7 @@
 
 .payoutRow {
     display: grid;
-    grid-template-columns: 4rem minmax(0, 8rem) auto;
+    grid-template-columns: 4rem minmax(0, 8rem) auto auto;
     gap: .6rem;
     align-items: center;
     margin-bottom: .4rem;
