@@ -15,7 +15,7 @@ import { getApiErrorMessage } from "utils/apiError";
 import { EVENT_TYPES, matchUrl } from "utils/hostEvents";
 import { ordinal } from "utils/placement";
 import { BracketError, Modal, ShareButton, StageChip, capacityLabel, entrantsById, formatDate, formatLabel, unitLabel, isTeamEvent, EventLoading, formatSummary, locationLabel, gameDisplayName, RestrictionList, RulesetInfo } from "./hostShared";
-import { passPricing } from "utils/platformFee";
+import { lowestPassPriceCents, passPricing } from "utils/platformFee";
 import { entryCostCents } from "utils/eventPool";
 import styles from "./Host.module.css";
 
@@ -163,8 +163,10 @@ const RegisterDialog = ({ event, onClose }) => {
     const [saving, setSaving] = useState(false);
     const [tierIndex, setTierIndex] = useState(0);
     const tier = pay?.tiers[tierIndex];
-    // Pass prices are saved as dollar text; the Platform Fee comes on top of the price.
-    const pricing = passPricing(tier ? parseMoneyInput(tier.price) ?? 0 : 0);
+    // Pass prices are saved as dollar text; one that doesn't parse has no pricing (shown as
+    // unavailable, never as $0.00). The Platform Fee comes on top of the price.
+    const tierPriceCents = tier ? parseMoneyInput(tier.price) : null;
+    const pricing = tierPriceCents == null ? null : passPricing(tierPriceCents);
     const answer = (key) => (e) => setAnswers(a => ({ ...a, [key]: e.target.value }));
     const chosen = myTeams?.find(t => t.public_id === teamId);
     // Wallet entry fee: the captain pays for the team, or each picked player pays their own.
@@ -196,6 +198,7 @@ const RegisterDialog = ({ event, onClose }) => {
         (!chosen || teamEntryProblem(chosen, event)) && 'a team you can enter',
         chosen && picked.length !== need && (need === 1 ? 'who competes' : `${need} players`),
         !/^\S+@\S+\.\S+$/.test(email) && 'email',
+        pay && !pricing && 'a pass with a price',
         ...form.questions.filter(q => q.required && !answers[q.label]?.trim()).map(q => q.label),
     ].filter(Boolean);
 
@@ -337,16 +340,20 @@ const RegisterDialog = ({ event, onClose }) => {
                                     <label key={i} className={`${styles.passOption} ${i === tierIndex ? styles.passOptionOn : ''}`}>
                                         <input type="radio" name="pass" checked={i === tierIndex} onChange={() => setTierIndex(i)} />
                                         <span>{t.name}</span>
-                                        <strong>{formatMoney(parseMoneyInput(t.price) ?? 0)}</strong>
+                                        {parseMoneyInput(t.price) == null
+                                            ? <span className={styles.muted}>Price unavailable</span>
+                                            : <strong>{formatMoney(parseMoneyInput(t.price))}</strong>}
                                     </label>
                                 ))}
                             </div>
                         </div>
-                        <dl className={styles.detailList}>
-                            <dt>Pass</dt><dd>{formatMoney(pricing.price)}</dd>
-                            <dt>Platform Fee</dt><dd>{formatMoney(pricing.fee)}</dd>
-                            <dt><strong>Total</strong></dt><dd><strong>{formatMoney(pricing.total)}</strong></dd>
-                        </dl>
+                        {pricing
+                            ? <dl className={styles.detailList}>
+                                <dt>Pass</dt><dd>{formatMoney(pricing.price)}</dd>
+                                <dt>Platform Fee</dt><dd>{formatMoney(pricing.fee)}</dd>
+                                <dt><strong>Total</strong></dt><dd><strong>{formatMoney(pricing.total)}</strong></dd>
+                            </dl>
+                            : <p className={styles.fieldError}>This pass's price is unavailable. Pick another pass or ask the host.</p>}
                         <p className={styles.fieldHint}>Mockup: in the live version this continues to secure Stripe checkout, the same as our event pass pages.</p>
                     </>
                 }
@@ -394,6 +401,7 @@ export const PublicBracket = () => {
     const stateOf = (m) => matchState(event, m);
     const unit = unitLabel(event);
     const pay = event.payments?.enabled ? event.payments : null;
+    const lowestPassPrice = lowestPassPriceCents(pay?.tiers);
     const lastDelay = event.delays?.[event.delays.length - 1];
 
     const myMatch = viewerMatch(event, built);
@@ -556,7 +564,7 @@ export const PublicBracket = () => {
                             <h2 className={styles.sectionTitle}>Registration</h2>
                             <p className={styles.blurb}>
                                 {capacityLabel(event)} {unit} signed up
-                                {pay && <> · <FaTicketAlt /> from {formatMoney(Math.min(...pay.tiers.map(t => parseMoneyInput(t.price) ?? 0)))}</>}
+                                {lowestPassPrice != null && <> · <FaTicketAlt /> from {formatMoney(lowestPassPrice)}</>}
                                 {hasEntryFee(event) && <> · <FaTicketAlt /> {formatMoney(event.money.entryFeeCents)} per player</>}
                             </p>
 
