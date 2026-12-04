@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import apiClient from "./apiClient";
+import { formatMoney } from "utils/moneyFormat";
 
 // The signed in account's wallet, backed by the backend's /wallet routes. Money is always integer
 // cents. A wallet has two balances: Deposited Funds (spendable on entry fees, never withdrawable)
@@ -29,20 +30,6 @@ export const depositFee = (amountCents) => (amountCents <= DEPOSIT_FEE_SMALL_MAX
 export const depositFeeLabel = (amountCents) => (amountCents <= DEPOSIT_FEE_SMALL_MAX_CENTS
     ? `${DEPOSIT_FEE_SMALL_PERCENT}% + ${formatMoney(DEPOSIT_FEE_SMALL_FLAT_CENTS)}`
     : `${DEPOSIT_FEE_PERCENT}%`);
-
-export const formatMoney = (cents) => {
-    const value = Math.abs(cents ?? 0) / 100;
-    const text = value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-    return cents < 0 ? `-${text}` : text;
-};
-
-// "$12.34" / "12.3" / "12" -> 1234 / 1230 / 1200 cents, or null if it isn't a money amount.
-export const parseDollars = (text) => {
-    const clean = String(text ?? '').replace(/[$,\s]/g, '');
-    if (!/^\d+(\.\d{0,2})?$/.test(clean)) return null;
-    const [whole, frac = ''] = clean.split('.');
-    return Number(whole) * 100 + Number(frac.padEnd(2, '0'));
-};
 
 // ---- shared copy ------------------------------------------------------------------
 

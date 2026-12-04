@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { useCurrentUser } from "hooks";
-import { useWallet, formatMoney } from "services/wallet";
+import { useWallet } from "services/wallet";
+import { formatMoney } from "utils/moneyFormat";
 import { profileUrl } from "utils/profiles";
 import styles from "./Wallet.module.css";
 
