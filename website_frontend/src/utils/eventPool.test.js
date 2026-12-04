@@ -1,4 +1,4 @@
-import { entryCostCents, eventPoolBreakdown } from './eventPool';
+import { entryCostCents, eventMoneyProblems, eventPoolBreakdown } from './eventPool';
 
 // Expected values come from the backend's payout formula (app/services/payouts.py):
 // fee = _bps(pool, platform_fee_bps); host = _bps(pool - fee, host_cut_bps); prize = pool - fee - host,
@@ -105,5 +105,98 @@ describe('entryCostCents', () => {
         [null, 4, 0],
     ])('entry fee %p x team size %i -> %i', (entryFeeCents, teamSize, cost) => {
         expect(entryCostCents({ entryFeeCents, teamSize })).toBe(cost);
+    });
+});
+
+// Money form values as CreateEvent holds them: strings, whole percents, whole dollars.
+const moneyForm = (overrides) => ({
+    fee: '5', prize: 'entry_funded', guarantee: '', hostCut: '10', split: ['70', '30'], ...overrides,
+});
+
+describe('eventMoneyProblems: Entry Fee', () => {
+    const FEE_MESSAGE = 'Entry fees are $1.00 to $500.00 per player';
+    test.each([
+        ['0.99', FEE_MESSAGE],
+        ['1', undefined],
+        ['500', undefined],
+        ['500.01', FEE_MESSAGE],
+        ['', FEE_MESSAGE],
+        ['abc', FEE_MESSAGE],
+    ])('Entry Fee %p -> %p', (fee, message) => {
+        expect(eventMoneyProblems(moneyForm({ fee }), { chargesEntryFee: true }).fee).toBe(message);
+    });
+
+    test('not checked when the event charges no Entry Fee', () => {
+        expect(eventMoneyProblems(moneyForm({ fee: '' }), { chargesEntryFee: false }).fee).toBeUndefined();
+    });
+});
+
+describe('eventMoneyProblems: guarantee on a Guaranteed Event', () => {
+    const GUARANTEE_MESSAGE = 'Enter the guaranteed prize in whole dollars';
+    test.each([
+        ['100', undefined],
+        ['1', undefined],
+        [' 100 ', undefined],
+        ['100.5', GUARANTEE_MESSAGE],
+        ['100.00', GUARANTEE_MESSAGE],
+        ['0', GUARANTEE_MESSAGE],
+        ['', GUARANTEE_MESSAGE],
+        ['-5', GUARANTEE_MESSAGE],
+    ])('guarantee %p -> %p', (guarantee, message) => {
+        expect(eventMoneyProblems(moneyForm({ prize: 'guaranteed', guarantee }), { chargesEntryFee: true }).guarantee).toBe(message);
+    });
+
+    test('not checked on an Entry-Funded Event', () => {
+        expect(eventMoneyProblems(moneyForm({ guarantee: '' }), { chargesEntryFee: true }).guarantee).toBeUndefined();
+    });
+});
+
+describe('eventMoneyProblems: Host Cut on an Entry-Funded Event', () => {
+    const HOST_CUT_MESSAGE = 'Your cut is a whole percent from 0 to 50';
+    test.each([
+        ['-1', HOST_CUT_MESSAGE],
+        ['0', undefined],
+        ['50', undefined],
+        ['51', HOST_CUT_MESSAGE],
+        ['10.5', HOST_CUT_MESSAGE],
+        ['abc', HOST_CUT_MESSAGE],
+    ])('Host Cut %p -> %p', (hostCut, message) => {
+        expect(eventMoneyProblems(moneyForm({ hostCut }), { chargesEntryFee: true }).hostCut).toBe(message);
+    });
+
+    test('not checked on a Guaranteed Event', () => {
+        expect(eventMoneyProblems(moneyForm({ prize: 'guaranteed', guarantee: '100', hostCut: '99' }), { chargesEntryFee: true }).hostCut).toBeUndefined();
+    });
+});
+
+describe('eventMoneyProblems: Payout Structure', () => {
+    test.each([
+        [['100'], undefined],
+        [['50', '30', '20'], undefined],
+        [['34', '33', '33'], undefined],
+        [Array(16).fill('').map((_, i) => (i < 4 ? '7' : '6')), undefined], // 16 places summing to 100
+        [['99', '1'], undefined],
+        [['100', '0'], 'Every paid place gets a whole percent, at least 1%'],
+        [['60.5', '39.5'], 'Every paid place gets a whole percent, at least 1%'],
+        [['', '100'], 'Every paid place gets a whole percent, at least 1%'],
+        [['30', '40', '30'], "A place can't be paid more than the place above it"],
+        [['50', '30', '10'], 'The percentages add up to 90%, not 100%'],
+        [['60', '50'], 'The percentages add up to 110%, not 100%'],
+    ])('shares %p -> %p', (split, message) => {
+        expect(eventMoneyProblems(moneyForm({ split }), { chargesEntryFee: true }).split).toBe(message);
+    });
+
+    test('a share below 1% wins over an increase and a wrong sum', () => {
+        expect(eventMoneyProblems(moneyForm({ split: ['0', '40'] }), { chargesEntryFee: true }).split)
+            .toBe('Every paid place gets a whole percent, at least 1%');
+    });
+
+    test('an increase wins over a wrong sum', () => {
+        expect(eventMoneyProblems(moneyForm({ split: ['10', '20'] }), { chargesEntryFee: true }).split)
+            .toBe("A place can't be paid more than the place above it");
+    });
+
+    test('not checked when the event has no prize', () => {
+        expect(eventMoneyProblems(moneyForm({ prize: 'none', split: ['1'] }), { chargesEntryFee: true })).toEqual({});
     });
 });
