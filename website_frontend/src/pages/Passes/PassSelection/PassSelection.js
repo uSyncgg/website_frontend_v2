@@ -10,6 +10,7 @@ import { useEventPasses } from "hooks";
 import { submitEventRegistration } from "services/event_registration";
 import { getApiErrorMessage, getLoadErrorMessage } from "utils/apiError";
 import { formatMoney } from "utils/moneyFormat";
+import { passPricing } from "utils/platformFee";
 
 const STEPS = ['Registration', 'Payment', 'Confirmation'];
 
@@ -69,11 +70,11 @@ function PassSelection() {
         [tiers, selectedTierId]
     );
 
-    // Work in whole cents so the fee shown is rounded to the cent, like the amount actually charged.
-    const passCents = selectedTier ? selectedTier.price_cents : 0;
-    const feeCents = Math.round(passCents * 0.05);
-    const pass = passCents / 100;
-    const fee = feeCents / 100;
+    // Pass price and Platform Fee in cents, rounded like the amount actually charged. PaymentCart
+    // still takes dollars (until #38).
+    const pricing = passPricing(selectedTier ? selectedTier.price_cents : 0);
+    const pass = pricing.price / 100;
+    const fee = pricing.fee / 100;
 
     const onSubmit = async (values) => {
         if (!selectedTier) return;

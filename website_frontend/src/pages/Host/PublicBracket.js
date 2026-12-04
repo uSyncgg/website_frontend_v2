@@ -9,13 +9,13 @@ import {
     payoutStatus,
 } from "services/brackets";
 import { useWallet, refreshWallet } from "services/wallet";
-import { formatMoney } from "utils/moneyFormat";
+import { formatMoney, parseMoneyInput } from "utils/moneyFormat";
 import { getMyTeams, getTeam } from "services/teams";
 import { getApiErrorMessage } from "utils/apiError";
 import { EVENT_TYPES, matchUrl } from "utils/hostEvents";
 import { ordinal } from "utils/placement";
 import { BracketError, Modal, ShareButton, StageChip, capacityLabel, entrantsById, formatDate, formatLabel, unitLabel, isTeamEvent, EventLoading, formatSummary, locationLabel, gameDisplayName, RestrictionList, RulesetInfo } from "./hostShared";
-import { USYNC_FEE_RATE } from "utils/fees";
+import { passPricing } from "utils/platformFee";
 import styles from "./Host.module.css";
 
 
@@ -163,8 +163,7 @@ const RegisterDialog = ({ event, onClose }) => {
     const [tierIndex, setTierIndex] = useState(0);
     const tier = pay?.tiers[tierIndex];
     // Pass prices are saved as dollar text; the Platform Fee comes on top of the price.
-    const priceCents = tier ? Math.round(Number(tier.price) * 100) : 0;
-    const feeCents = Math.round(priceCents * USYNC_FEE_RATE);
+    const pricing = passPricing(tier ? parseMoneyInput(tier.price) ?? 0 : 0);
     const answer = (key) => (e) => setAnswers(a => ({ ...a, [key]: e.target.value }));
     const chosen = myTeams?.find(t => t.public_id === teamId);
     // Wallet entry fee: the captain pays for the team, or each picked player pays their own.
@@ -337,15 +336,15 @@ const RegisterDialog = ({ event, onClose }) => {
                                     <label key={i} className={`${styles.passOption} ${i === tierIndex ? styles.passOptionOn : ''}`}>
                                         <input type="radio" name="pass" checked={i === tierIndex} onChange={() => setTierIndex(i)} />
                                         <span>{t.name}</span>
-                                        <strong>{formatMoney(Math.round(Number(t.price) * 100))}</strong>
+                                        <strong>{formatMoney(parseMoneyInput(t.price) ?? 0)}</strong>
                                     </label>
                                 ))}
                             </div>
                         </div>
                         <dl className={styles.detailList}>
-                            <dt>Pass</dt><dd>{formatMoney(priceCents)}</dd>
-                            <dt>uSync fee (5%)</dt><dd>{formatMoney(feeCents)}</dd>
-                            <dt><strong>Total</strong></dt><dd><strong>{formatMoney(priceCents + feeCents)}</strong></dd>
+                            <dt>Pass</dt><dd>{formatMoney(pricing.price)}</dd>
+                            <dt>Platform Fee</dt><dd>{formatMoney(pricing.fee)}</dd>
+                            <dt><strong>Total</strong></dt><dd><strong>{formatMoney(pricing.total)}</strong></dd>
                         </dl>
                         <p className={styles.fieldHint}>Mockup: in the live version this continues to secure Stripe checkout, the same as our event pass pages.</p>
                     </>
@@ -556,7 +555,7 @@ export const PublicBracket = () => {
                             <h2 className={styles.sectionTitle}>Registration</h2>
                             <p className={styles.blurb}>
                                 {capacityLabel(event)} {unit} signed up
-                                {pay && <> · <FaTicketAlt /> from {formatMoney(Math.min(...pay.tiers.map(t => Math.round(Number(t.price) * 100))))}</>}
+                                {pay && <> · <FaTicketAlt /> from {formatMoney(Math.min(...pay.tiers.map(t => parseMoneyInput(t.price) ?? 0)))}</>}
                                 {hasEntryFee(event) && <> · <FaTicketAlt /> {formatMoney(event.money.entryFeeCents)} per player</>}
                             </p>
 
