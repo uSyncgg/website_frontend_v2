@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate, useOutletContext, useParams } from "react-router";
 import { FaCalendarAlt, FaClock, FaGamepad, FaMapMarkerAlt, FaSitemap } from "react-icons/fa";
-import { useHostEvent, useBracketMeta, rulesetsFor, updateEvent, deleteEvent, cancelEvent, delayStart, entrantsNeedingPlayers, inviteAdmin, removeAdmin, hasEntryFee, currentEventPool, payoutStatus } from "services/brackets";
+import { useHostEvent, useBracketMeta, rulesetsFor, updateEvent, deleteEvent, cancelEvent, delayStart, entrantsNeedingPlayers, inviteAdmin, removeAdmin, hasEntryFee, payoutStatus } from "services/brackets";
 import { refreshWallet } from "services/wallet";
 import { formatMoney } from "utils/moneyFormat";
 import { Avatar, PlayerPicker } from "components/Teams/TeamParts";
@@ -85,14 +85,12 @@ const NEXT_STEPS = {
 // Whether money was ever paid into the event: then it can only be cancelled, never deleted.
 const heldMoney = (event) => !!(event.money?.poolCents || event.money?.guaranteeFunded || event.entrants.some(e => e.payMode));
 
-// The prize line, from the event pool breakdown at the entrants signed up so far.
 const prizeText = (event) => {
     const money = event.money ?? {};
-    if (!money.prizeFunding) return event.prize || '-';
-    const { prizePool, placements } = currentEventPool(event);
-    const split = placements.length ? ` · ${placements.map(row => `${row.sharePercent}%`).join(' / ')}` : '';
-    if (money.prizeFunding === 'guaranteed') return `${formatMoney(prizePool)} guaranteed by you${money.guaranteeFunded ? ' (held)' : ''}${split}`;
-    return `${formatMoney(prizePool)} prize pool so far, from entry fees after uSync's ${money.platformFeeBps / 100}% and your ${money.hostCutBps / 100}% cut${split}`;
+    const split = money.payoutStructure ? ` · ${money.payoutStructure.map(shareBps => `${shareBps / 100}%`).join(' / ')}` : '';
+    if (money.prizeFunding === 'guaranteed') return `${formatMoney(money.guaranteeCents)} guaranteed by you${money.guaranteeFunded ? ' (held)' : ''}${split}`;
+    if (money.prizeFunding === 'entry_funded') return `From entry fees, after uSync's ${money.platformFeeBps / 100}% and your ${money.hostCutBps / 100}% cut${split}`;
+    return event.prize || '-';
 };
 
 const DELAY_OPTIONS = [15, 30, 60];

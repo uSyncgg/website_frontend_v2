@@ -49,21 +49,33 @@ describe('eventPoolBreakdown: guaranteed event', () => {
         expect(eventPoolBreakdown(guaranteed(500), 8)).toMatchObject({ eventPool: 16000, platformFee: 800, hostCut: 15200, prizePool: 10000 });
     });
 
+    // Backend (payouts.py): host = pool - fee, prize = guarantee.
+    test.each([
+        // team size, platform fee bps -> event pool, Platform Fee, host cut
+        [1, 500, 4000, 200, 3800],
+        [2, 500, 8000, 400, 7600],
+        [4, 1000, 16000, 1600, 14400], // the event's own Platform Fee rate
+        [2, 0, 8000, 0, 8000],
+    ])('team size %i at %i bps Platform Fee, 8 entrants', (teamSize, platformFeeBps, eventPool, platformFee, hostCut) => {
+        const money = { ...guaranteed(500), teamSize, platformFeeBps };
+        expect(eventPoolBreakdown(money, 8)).toMatchObject({ eventPool, platformFee, hostCut, prizePool: 10000 });
+    });
+
     test('with no entry fee the host cut is 0 and the prize pool is still the guarantee', () => {
         expect(eventPoolBreakdown(guaranteed(null), 8)).toMatchObject({ eventPool: 0, platformFee: 0, hostCut: 0, prizePool: 10000 });
     });
 });
 
 // Placement rows are a preview: each share of the prize pool rounded half up (Matt's decision for
-// spec #19), not the backend's tie, unreached-place or leftover-cent rules, so rows need not sum.
+// spec #19), not the backend's tie, unreached-placement or leftover-cent rules, so rows need not sum.
 describe('eventPoolBreakdown: placements', () => {
-    test('1 place: the winner takes the whole prize pool', () => {
+    test('1 placement: the winner takes the whole prize pool', () => {
         expect(eventPoolBreakdown(entryFunded(500, 1, 1000, 500), 8).placements).toEqual([
             { placement: '1st', sharePercent: 100, cents: 3420 },
         ]);
     });
 
-    test('16 places: each share of the prize pool, rounded half up', () => {
+    test('16 placements: each share of the prize pool, rounded half up', () => {
         const payoutStructure = [2500, 1500, 1000, 800, 700, 600, 500, 400, 400, 300, 300, 300, 200, 200, 200, 100];
         const { prizePool, placements } = eventPoolBreakdown({ ...entryFunded(333, 3, 2500, 500), payoutStructure }, 7);
         expect(prizePool).toBe(4982);
@@ -174,12 +186,12 @@ describe('eventMoneyProblems: Payout Structure', () => {
         [['100'], undefined],
         [['50', '30', '20'], undefined],
         [['34', '33', '33'], undefined],
-        [Array(16).fill('').map((_, i) => (i < 4 ? '7' : '6')), undefined], // 16 places summing to 100
+        [Array(16).fill('').map((_, i) => (i < 4 ? '7' : '6')), undefined], // 16 placements summing to 100
         [['99', '1'], undefined],
-        [['100', '0'], 'Every paid place gets a whole percent, at least 1%'],
-        [['60.5', '39.5'], 'Every paid place gets a whole percent, at least 1%'],
-        [['', '100'], 'Every paid place gets a whole percent, at least 1%'],
-        [['30', '40', '30'], "A place can't be paid more than the place above it"],
+        [['100', '0'], 'Every paid placement gets a whole percent, at least 1%'],
+        [['60.5', '39.5'], 'Every paid placement gets a whole percent, at least 1%'],
+        [['', '100'], 'Every paid placement gets a whole percent, at least 1%'],
+        [['30', '40', '30'], "A placement can't be paid more than the placement above it"],
         [['50', '30', '10'], 'The percentages add up to 90%, not 100%'],
         [['60', '50'], 'The percentages add up to 110%, not 100%'],
     ])('shares %p -> %p', (split, message) => {
@@ -188,12 +200,12 @@ describe('eventMoneyProblems: Payout Structure', () => {
 
     test('a share below 1% wins over an increase and a wrong sum', () => {
         expect(eventMoneyProblems(moneyForm({ split: ['0', '40'] }), { chargesEntryFee: true }).split)
-            .toBe('Every paid place gets a whole percent, at least 1%');
+            .toBe('Every paid placement gets a whole percent, at least 1%');
     });
 
     test('an increase wins over a wrong sum', () => {
         expect(eventMoneyProblems(moneyForm({ split: ['10', '20'] }), { chargesEntryFee: true }).split)
-            .toBe("A place can't be paid more than the place above it");
+            .toBe("A placement can't be paid more than the placement above it");
     });
 
     test('not checked when the event has no prize', () => {

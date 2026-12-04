@@ -1,14 +1,13 @@
 // The Event Pool money breakdown (see GLOSSARY.md): how one prize event's Event Pool splits into
 // the Platform Fee, the Host Cut and the Prize Pool, rounded exactly as the backend rounds at
 // payout (app/services/payouts.py). All amounts are integer cents; rates are basis points.
+import { basisPointsOf } from './basisPoints';
 import { DEFAULT_PLATFORM_FEE_BPS, platformFeeCents } from './platformFee';
 import { ordinal } from './placement';
 import { parseMoneyInput } from './moneyFormat';
 
-// bps of cents, rounded half up like the backend's payouts._bps: (cents * bps + 5000) // 10000.
-const bpsOf = (cents, bps) => Math.floor((cents * bps + 5000) / 10000);
-
-// What one entry costs: the Entry Fee per player times the Team Size.
+// Pay for Team charges the Entry Fee once per player (backend event_money.plan_charges), so one
+// entry puts fee x Team Size into the Event Pool.
 export const entryCostCents = ({ entryFeeCents, teamSize }) => (entryFeeCents ?? 0) * (teamSize || 1);
 
 // Preview only: each Payout Structure share of the Prize Pool, rounded half up. Real per-placement
@@ -16,20 +15,36 @@ export const entryCostCents = ({ entryFeeCents, teamSize }) => (entryFeeCents ??
 const placementRows = (payoutStructure, prizePool) => (payoutStructure ?? []).map((shareBps, i) => ({
     placement: ordinal(i + 1),
     sharePercent: shareBps / 100,
-    cents: bpsOf(prizePool, shareBps),
+    cents: basisPointsOf(prizePool, shareBps),
 }));
 
-// An event's money inputs { entryFeeCents, teamSize, prizeFunding, guaranteeCents, hostCutBps,
-// platformFeeBps, payoutStructure: [bps] } and an entrant count ->
-// { eventPool, platformFee, hostCut, prizePool, placements: [{ placement, sharePercent, cents }] }.
-// Pass the max entrant count for the max prize pool, or the current one for the prize pool so far.
+/**
+ * An event's money settings, as the backend's event money JSON has them plus the Team Size as a
+ * number. Amounts are integer cents; rates are basis points.
+ * @typedef {object} EventMoneyInputs
+ * @property {?number} entryFeeCents Entry Fee per player; null or 0 when the event charges none.
+ * @property {number} teamSize Players per entry, e.g. 4 for a 4v4.
+ * @property {?('entry_funded'|'guaranteed')} prizeFunding Where the Prize Pool comes from.
+ * @property {?number} guaranteeCents The host's guaranteed Prize Pool (guaranteed events).
+ * @property {?number} hostCutBps The Host Cut rate (entry-funded events).
+ * @property {?number} platformFeeBps The event's Platform Fee rate; the default when unset.
+ * @property {?number[]} payoutStructure Each placement's share of the Prize Pool, best first.
+ */
+
+/**
+ * The max entrant count gives the max prize pool; the current count gives the prize pool so far.
+ * @param {EventMoneyInputs} money
+ * @param {number} entrants
+ * @returns {{ eventPool: number, platformFee: number, hostCut: number, prizePool: number,
+ *   placements: { placement: string, sharePercent: number, cents: number }[] }}
+ */
 export const eventPoolBreakdown = (money, entrants) => {
     const eventPool = entryCostCents(money) * entrants;
     const platformFee = platformFeeCents(eventPool, money.platformFeeBps ?? DEFAULT_PLATFORM_FEE_BPS);
     // Guaranteed: the host pays the Prize Pool up front and keeps the Event Pool after the
     // Platform Fee (payouts.py; the fee never comes out of the guarantee).
     const guaranteed = money.prizeFunding === 'guaranteed';
-    const hostCut = guaranteed ? eventPool - platformFee : bpsOf(eventPool - platformFee, money.hostCutBps ?? 0);
+    const hostCut = guaranteed ? eventPool - platformFee : basisPointsOf(eventPool - platformFee, money.hostCutBps ?? 0);
     const prizePool = guaranteed ? money.guaranteeCents ?? 0 : eventPool - platformFee - hostCut;
     return { eventPool, platformFee, hostCut, prizePool, placements: placementRows(money.payoutStructure, prizePool) };
 };
@@ -43,28 +58,28 @@ const ENTRY_FEE_MIN_CENTS = 100;
 const ENTRY_FEE_MAX_CENTS = 50000;
 // Mirrors backend HOST_CUT_MAX_BPS (5_000 bps), as the form's whole percent.
 const HOST_CUT_MAX_PERCENT = 50;
-// Mirrors backend MAX_PAID_PLACES: a Payout Structure pays 1 to 16 placements. The "Places paid"
-// select offers exactly these, so there's no separate places check.
-export const MAX_PLACES = 16;
+// Mirrors backend MAX_PAID_PLACES: a Payout Structure pays 1 to 16 placements. The "Placements
+// paid" select offers exactly these, so there's no separate placements check.
+export const MAX_PLACEMENTS = 16;
 
 // Money form values { fee, prize, guarantee, hostCut, split } (strings as typed: dollars, whole
 // percents) -> { fee?, guarantee?, hostCut?, split? } messages. The Entry Fee is only checked
 // when the event charges one.
 export const eventMoneyProblems = (money, { chargesEntryFee }) => {
-    const out = {};
+    const problems = {};
     const fee = parseMoneyInput(money.fee);
-    if (chargesEntryFee && (fee == null || fee < ENTRY_FEE_MIN_CENTS || fee > ENTRY_FEE_MAX_CENTS)) out.fee = 'Entry fees are $1.00 to $500.00 per player';
+    if (chargesEntryFee && (fee == null || fee < ENTRY_FEE_MIN_CENTS || fee > ENTRY_FEE_MAX_CENTS)) problems.fee = 'Entry fees are $1.00 to $500.00 per player';
     // Whole dollars, at least $1 (backend event_money.py: a guarantee is a whole number of dollars).
-    if (money.prize === 'guaranteed' && (!/^\d+$/.test(money.guarantee.trim()) || Number(money.guarantee) < 1)) out.guarantee = 'Enter the guaranteed prize in whole dollars';
-    const cut = Number(money.hostCut);
-    if (money.prize === 'entry_funded' && !(Number.isInteger(cut) && cut >= 0 && cut <= HOST_CUT_MAX_PERCENT)) out.hostCut = 'Your cut is a whole percent from 0 to 50';
+    if (money.prize === 'guaranteed' && (!/^\d+$/.test(money.guarantee.trim()) || Number(money.guarantee) < 1)) problems.guarantee = 'Enter the guaranteed prize in whole dollars';
+    const hostCutPercent = Number(money.hostCut);
+    if (money.prize === 'entry_funded' && !(Number.isInteger(hostCutPercent) && hostCutPercent >= 0 && hostCutPercent <= HOST_CUT_MAX_PERCENT)) problems.hostCut = 'Your cut is a whole percent from 0 to 50';
     if (money.prize !== 'none') {
         // Payout Structure: whole percents of at least 1%, never increasing, summing to 100.
         const shares = money.split.map(Number);
-        const total = shares.reduce((a, b) => a + b, 0);
-        if (shares.some(x => !Number.isInteger(x) || x < 1)) out.split = 'Every paid place gets a whole percent, at least 1%';
-        else if (shares.some((x, i) => i > 0 && x > shares[i - 1])) out.split = "A place can't be paid more than the place above it";
-        else if (total !== 100) out.split = `The percentages add up to ${total}%, not 100%`;
+        const total = shares.reduce((sum, share) => sum + share, 0);
+        if (shares.some(share => !Number.isInteger(share) || share < 1)) problems.split = 'Every paid placement gets a whole percent, at least 1%';
+        else if (shares.some((share, i) => i > 0 && share > shares[i - 1])) problems.split = "A placement can't be paid more than the placement above it";
+        else if (total !== 100) problems.split = `The percentages add up to ${total}%, not 100%`;
     }
-    return out;
+    return problems;
 };

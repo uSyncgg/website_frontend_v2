@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { FaPlus, FaTrash } from "react-icons/fa";
 import { useCurrentUser } from "hooks";
-import { createEvent, useHostEvent, useBracketMeta, rulesetsFor } from "services/brackets";
+import { createEvent, useHostEvent, useBracketMeta, rulesetsFor, teamSizeOf } from "services/brackets";
 import { useWallet } from "services/wallet";
 import { formatMoney, parseMoneyInput, toMoneyInput } from "utils/moneyFormat";
 import { PROFILE_LABELS, canHostBrackets, profileUrl } from "utils/profiles";
@@ -11,8 +11,8 @@ import { ordinal } from "utils/placement";
 import { PlayerPicker } from "components/Teams/TeamParts";
 import { BEST_OF, BracketError, TEAM_SIZES } from "./hostShared";
 import { SearchSelect } from "./SearchSelect";
-import { DEFAULT_PLATFORM_FEE_BPS, passPricing } from "utils/platformFee";
-import { MAX_PLACES, eventMoneyProblems, eventPoolBreakdown } from "utils/eventPool";
+import { DEFAULT_PLATFORM_FEE_BPS, lowestPassPriceCents, passPricing } from "utils/platformFee";
+import { MAX_PLACEMENTS, eventMoneyProblems, eventPoolBreakdown } from "utils/eventPool";
 import styles from "./Host.module.css";
 
 // Same shape as the existing pass portal (/passes/:slug): pass tiers, per-player
@@ -36,16 +36,19 @@ const pad = (n) => String(n).padStart(2, '0');
 // Payments: 'free', 'wallet' (an entry fee per player, paid from uSync wallets) or 'passes'
 // (the Stripe pass portal). Prize money: 'none', 'guaranteed' (the host pays it up front, when
 // sign-ups open) or 'entry_funded' (what's left of the entry fees after uSync's 5% and the
-// host's cut). The payout structure is whole percents per place, 1 to MAX_PLACES places.
+// host's cut). The payout structure is whole percents per placement, 1 to MAX_PLACEMENTS placements.
 const SPLIT_PRESETS = { 1: [100], 2: [70, 30], 3: [50, 30, 20], 4: [40, 30, 20, 10] };
 
-const defaultSplit = (places) => {
-    if (SPLIT_PRESETS[places]) return SPLIT_PRESETS[places].map(String);
-    const each = Math.floor(100 / places);
-    return Array.from({ length: places }, (_, i) => String(i === 0 ? each + (100 - each * places) : each));
+const defaultSplit = (placements) => {
+    if (SPLIT_PRESETS[placements]) return SPLIT_PRESETS[placements].map(String);
+    const each = Math.floor(100 / placements);
+    return Array.from({ length: placements }, (_, i) => String(i === 0 ? each + (100 - each * placements) : each));
 };
 
-const blankMoney = () => ({ fee: '', prize: 'none', guarantee: '', hostCut: '10', places: 3, split: defaultSplit(3) });
+const blankMoney = () => ({ fee: '', prize: 'none', guarantee: '', hostCut: '10', placements: 3, split: defaultSplit(3) });
+
+// An uncapped event has no max to preview, so the money preview assumes this many entrants.
+const DEFAULT_PREVIEW_ENTRANTS = 8;
 
 const moneyFromTemplate = (money) => {
     if (!money?.prizeFunding && !money?.entryFeeCents) return blankMoney();
@@ -56,7 +59,7 @@ const moneyFromTemplate = (money) => {
         // Whole dollars ("100", not "100.00"): the guarantee field only takes whole dollars.
         guarantee: money.guaranteeCents ? toMoneyInput(money.guaranteeCents, { wholeDollars: true }) : '',
         hostCut: money.hostCutBps != null ? String(money.hostCutBps / 100) : '10',
-        places: split.length,
+        placements: split.length,
         split,
     };
 };
@@ -105,7 +108,7 @@ const fromTemplate = (event, base) => {
 // Games, titles, modes, rulesets and formats come from the lookup tables (GET /brackets/meta).
 const sameName = (a, b) => (a ?? '').replace(/\s/g, '').toLowerCase() === (b ?? '').replace(/\s/g, '').toLowerCase();
 
-// What a buyer pays for a Pass: the price plus the Platform Fee on top.
+// Shows the buyer's total so the host sees the Platform Fee is added on top, not taken out of their price.
 const PassPricePreview = ({ priceCents }) => {
     const { price, fee, total } = passPricing(priceCents);
     return (
@@ -148,7 +151,7 @@ export const CreateEvent = () => {
     });
     const [money, setMoney] = useState(blankMoney());
     const setMoneyField = (field, value) => setMoney(m => ({ ...m, [field]: value }));
-    const setPlaces = (places) => setMoney(m => ({ ...m, places, split: defaultSplit(places) }));
+    const setPlacements = (placements) => setMoney(m => ({ ...m, placements, split: defaultSplit(placements) }));
     const setShare = (i, value) => setMoney(m => ({ ...m, split: m.split.map((x, j) => (j === i ? value : x)) }));
     const { wallet } = useWallet(true);
     // Custom restrictions the host types in (e.g. "No snipers", "Controller only").
@@ -247,7 +250,7 @@ export const CreateEvent = () => {
         restrictions: restrictions.some(r => !r.trim()) && 'Fill in or remove the empty restriction',
         noShowMinutes: !form.noShowOff && !(Number(form.noShowMinutes) >= 0) && 'Enter how many minutes to wait, or turn the timer off',
         notifyEmail: form.payMode === 'passes' && !/^\S+@\S+\.\S+$/.test(payments.notifyEmail) && 'Add the email we should notify about new sign-ups',
-        tiers: form.payMode === 'passes' && payments.tiers.some(t => !t.name.trim() || !(Number(t.price) > 0)) && 'Every pass needs a name and a price above $0',
+        tiers: form.payMode === 'passes' && payments.tiers.some(t => !t.name.trim() || !(parseMoneyInput(t.price) > 0)) && 'Every pass needs a name and a price above $0',
         ...(form.payMode === 'passes' ? {} : {
             ...eventMoneyProblems(money, { chargesEntryFee: form.payMode === 'wallet' }),
             ...prizeChoiceProblems(form.payMode, money),
@@ -256,18 +259,18 @@ export const CreateEvent = () => {
     const hasErrors = Object.values(errors).some(Boolean);
     const err = (key) => submitted && errors[key] && <p className={styles.fieldError}>{errors[key]}</p>;
 
-    // The max prize pool preview: the event pool breakdown if the event fills to its max entrants
-    // (8 when uncapped). Only shown for money settings that pass their checks.
-    const previewEntrants = form.uncapped ? 8 : Math.max(2, Number(form.maxEntrants) || 8);
-    const previewFeeCents = form.payMode === 'wallet' ? parseMoneyInput(money.fee) ?? 0 : 0;
-    const maxPrize = eventPoolBreakdown({
+    // The max prize pool preview: the event pool breakdown if the event fills to its max entrants.
+    // Null while any money setting it depends on fails its checks, so no made-up amount shows.
+    const previewEntrants = form.uncapped ? DEFAULT_PREVIEW_ENTRANTS : Math.max(2, Number(form.maxEntrants) || DEFAULT_PREVIEW_ENTRANTS);
+    const previewFeeCents = form.payMode === 'wallet' ? parseMoneyInput(money.fee) : 0;
+    const maxEventPool = errors.fee || errors.guarantee || errors.hostCut ? null : eventPoolBreakdown({
         entryFeeCents: previewFeeCents,
-        teamSize: Number(form.teamSize.split('v')[0]) || 1,
+        teamSize: teamSizeOf(form),
         prizeFunding: money.prize,
-        guaranteeCents: errors.guarantee ? 0 : parseMoneyInput(money.guarantee) ?? 0,
-        hostCutBps: errors.hostCut ? 0 : Number(money.hostCut) * 100,
+        guaranteeCents: parseMoneyInput(money.guarantee),
+        hostCutBps: Number(money.hostCut) * 100,
         platformFeeBps: DEFAULT_PLATFORM_FEE_BPS,
-        payoutStructure: errors.split ? [] : money.split.map(x => Number(x) * 100),
+        payoutStructure: errors.split ? [] : money.split.map(share => Number(share) * 100),
     }, previewEntrants);
 
     const [saving, setSaving] = useState(false);
@@ -280,7 +283,6 @@ export const CreateEvent = () => {
         setSaving(true);
         const { date, time, uncapped, payMode, noShowOff, differentFinals, useMin, ...rest } = form;
         const usePayments = payMode === 'passes';
-        const lowestPrice = Math.min(...payments.tiers.map(t => Number(t.price)));
         const feeCents = payMode === 'wallet' ? parseMoneyInput(money.fee) : null;
         const prizeMoney = payMode !== 'passes' && money.prize !== 'none';
         const id = await createEvent({
@@ -299,14 +301,14 @@ export const CreateEvent = () => {
             admins: admins.map(a => a.public_id),
             noShowMinutes: noShowOff ? null : Number(form.noShowMinutes),
             startsAt: new Date(`${date}T${time}`).toISOString(),
-            entryFee: usePayments ? formatMoney(Math.round(lowestPrice * 100)) : feeCents ? formatMoney(feeCents) : 'Free',
+            entryFee: usePayments ? formatMoney(lowestPassPriceCents(payments.tiers)) : feeCents ? formatMoney(feeCents) : 'Free',
             prize: prizeMoney ? '' : form.prize,
             payments: usePayments ? { enabled: true, ...payments } : { enabled: false },
             entryFeeCents: feeCents,
             prizeFunding: prizeMoney ? money.prize : null,
-            guaranteeCents: prizeMoney && money.prize === 'guaranteed' ? Number(money.guarantee) * 100 : null,
+            guaranteeCents: prizeMoney && money.prize === 'guaranteed' ? parseMoneyInput(money.guarantee) : null,
             hostCutBps: prizeMoney && money.prize === 'entry_funded' ? Number(money.hostCut) * 100 : null,
-            payoutStructure: prizeMoney ? money.split.map(x => Number(x) * 100) : null,
+            payoutStructure: prizeMoney ? money.split.map(share => Number(share) * 100) : null,
             signupForm: {
                 ...signupForm,
                 questions: signupForm.questions.filter(q => q.label.trim()),
@@ -655,12 +657,12 @@ export const CreateEvent = () => {
                                     Taken from your uSync wallet when sign-ups open (as soon as you create this event) and held for the event; it comes back if
                                     you cancel. {form.payMode === 'wallet' ? `You keep the entry fees after uSync's ${DEFAULT_PLATFORM_FEE_BPS / 100}%.` : ''}
                                     {wallet && <> Your wallet: {formatMoney(wallet.totalCents)}.</>}
-                                    {wallet && Number(money.guarantee) * 100 > wallet.totalCents && <> <Link to="/profile#wallet">Add funds</Link> first.</>}
+                                    {wallet && parseMoneyInput(money.guarantee) > wallet.totalCents && <> <Link to="/profile#wallet">Add funds</Link> first.</>}
                                 </p>
-                                {maxPrize.prizePool > 0 &&
+                                {maxEventPool?.prizePool > 0 &&
                                     <p className={styles.fieldHint}>
-                                        Prize pool {formatMoney(maxPrize.prizePool)}, fixed however many {unit} enter.
-                                        {previewFeeCents > 0 && <> With {previewEntrants} {unit} entered: {formatMoney(maxPrize.eventPool)} paid in, uSync {formatMoney(maxPrize.platformFee)}, you {formatMoney(maxPrize.hostCut)}.</>}
+                                        Prize pool {formatMoney(maxEventPool.prizePool)}, fixed however many {unit} enter.
+                                        {previewFeeCents > 0 && <> With {previewEntrants} {unit} entered: {formatMoney(maxEventPool.eventPool)} paid in, Platform Fee {formatMoney(maxEventPool.platformFee)}, you {formatMoney(maxEventPool.hostCut)}.</>}
                                     </p>}
                                 {err('guarantee')}
                             </div>
@@ -673,8 +675,8 @@ export const CreateEvent = () => {
                                     value={money.hostCut} onChange={e => setMoneyField('hostCut', e.target.value)} />
                                 <p className={styles.fieldHint}>
                                     uSync takes {DEFAULT_PLATFORM_FEE_BPS / 100}% of the entry fees, then you take this much of what's left (0-50%). The rest is the prize pool.
-                                    {previewFeeCents > 0 && !errors.hostCut &&
-                                        <> With {previewEntrants} {unit} entered: {formatMoney(maxPrize.eventPool)} paid in, uSync {formatMoney(maxPrize.platformFee)}, you {formatMoney(maxPrize.hostCut)}, prize pool {formatMoney(maxPrize.prizePool)}.</>}
+                                    {maxEventPool && previewFeeCents > 0 &&
+                                        <> With {previewEntrants} {unit} entered: {formatMoney(maxEventPool.eventPool)} paid in, Platform Fee {formatMoney(maxEventPool.platformFee)}, you {formatMoney(maxEventPool.hostCut)}, prize pool {formatMoney(maxEventPool.prizePool)}.</>}
                                 </p>
                                 {err('hostCut')}
                             </div>
@@ -682,25 +684,25 @@ export const CreateEvent = () => {
 
                         {form.payMode !== 'passes' && money.prize !== 'none' &&
                             <div className={styles.field}>
-                                <label htmlFor="places">Places paid</label>
-                                <select id="places" className={styles.select} style={{ maxWidth: '10rem' }} value={money.places} onChange={e => setPlaces(Number(e.target.value))}>
-                                    {Array.from({ length: MAX_PLACES }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n === 1 ? 'Winner takes all' : `Top ${n}`}</option>)}
+                                <label htmlFor="placements">Placements paid</label>
+                                <select id="placements" className={styles.select} style={{ maxWidth: '10rem' }} value={money.placements} onChange={e => setPlacements(Number(e.target.value))}>
+                                    {Array.from({ length: MAX_PLACEMENTS }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n === 1 ? 'Winner takes all' : `Top ${n}`}</option>)}
                                 </select>
                                 <div style={{ marginTop: '.6rem' }}>
                                     {money.split.map((share, i) => (
                                         <div key={i} className={styles.payoutRow}>
                                             <span>{ordinal(i + 1)}</span>
                                             <input className={styles.input} type="number" min={1} max={100} step={1} value={share}
-                                                onChange={e => setShare(i, e.target.value)} aria-label={`${ordinal(i + 1)} place percent`} />
+                                                onChange={e => setShare(i, e.target.value)} aria-label={`${ordinal(i + 1)} placement percent`} />
                                             <span className={styles.muted}>%</span>
-                                            {maxPrize.prizePool > 0 && maxPrize.placements[i] &&
-                                                <span className={styles.muted}>{formatMoney(maxPrize.placements[i].cents)}</span>}
+                                            {maxEventPool?.prizePool > 0 && maxEventPool.placements[i] &&
+                                                <span className={styles.muted}>{formatMoney(maxEventPool.placements[i].cents)}</span>}
                                         </div>
                                     ))}
                                 </div>
                                 <p className={styles.fieldHint}>
-                                    Each place's share of the prize pool. A team's share is split equally between the players who played for it.
-                                    {money.prize === 'entry_funded' && maxPrize.prizePool > 0 && ` Amounts are for the max prize pool, with ${previewEntrants} ${unit} entered.`}
+                                    Each placement's share of the prize pool. A team's share is split equally between the players who played for it.
+                                    {money.prize === 'entry_funded' && maxEventPool?.prizePool > 0 && ` Amounts are for the max prize pool, with ${previewEntrants} ${unit} entered.`}
                                 </p>
                                 {err('split')}
                             </div>
