@@ -11,11 +11,11 @@ import { ordinal } from "utils/placement";
 import { PlayerPicker } from "components/Teams/TeamParts";
 import { BEST_OF, BracketError, TEAM_SIZES } from "./hostShared";
 import { SearchSelect } from "./SearchSelect";
-import { USYNC_FEE_RATE } from "utils/fees";
+import { DEFAULT_PLATFORM_FEE_BPS, passPricing } from "utils/platformFee";
 import styles from "./Host.module.css";
 
 // Same shape as the existing pass portal (/passes/:slug): pass tiers, per-player
-// fields, extra questions, and a 5% uSync fee on top of the pass price.
+// fields, extra questions, and the Platform Fee on top of the Pass price.
 // Gamertag is always asked for; Discord and Twitter / X are the only other IDs.
 const PLAYER_FIELD_OPTIONS = ["Discord", "Twitter / X"];
 const MAX_RESTRICTIONS = 10;
@@ -38,7 +38,7 @@ const pad = (n) => String(n).padStart(2, '0');
 // host's cut). The payout structure is whole percents per place, 1 to 16 places.
 const MAX_PLACES = 16;
 const SPLIT_PRESETS = { 1: [100], 2: [70, 30], 3: [50, 30, 20], 4: [40, 30, 20, 10] };
-const PLATFORM_FEE_BPS = 500;
+const PLATFORM_FEE_BPS = DEFAULT_PLATFORM_FEE_BPS;
 
 const defaultSplit = (places) => {
     if (SPLIT_PRESETS[places]) return SPLIT_PRESETS[places].map(String);
@@ -118,10 +118,10 @@ const sameName = (a, b) => (a ?? '').replace(/\s/g, '').toLowerCase() === (b ?? 
 
 // What a buyer pays for a Pass: the price plus the Platform Fee on top.
 const PassPricePreview = ({ priceCents }) => {
-    const feeCents = Math.round(priceCents * USYNC_FEE_RATE);
+    const { price, fee, total } = passPricing(priceCents);
     return (
         <span className={styles.tierTotal}>
-            Player pays {formatMoney(priceCents + feeCents)} ({formatMoney(priceCents)} + {formatMoney(feeCents)} fee)
+            Player pays {formatMoney(total)} ({formatMoney(price)} + {formatMoney(fee)} Platform Fee)
         </span>
     );
 };
@@ -702,7 +702,7 @@ export const CreateEvent = () => {
                             <div className={styles.paymentPortal}>
                                 <p className={styles.blurb}>
                                     We'll create a payment portal for this event, like our existing event pass pages. Players pay with Stripe when they
-                                    sign up, and uSync adds a 5% service fee on top of your price.
+                                    sign up, and uSync adds a {DEFAULT_PLATFORM_FEE_BPS / 100}% Platform Fee on top of your price, so you keep the full price.
                                 </p>
 
                                 <div className={styles.field}>
@@ -729,7 +729,7 @@ export const CreateEvent = () => {
                                                 onChange={e => setTier(i, 'capacity', e.target.value)} placeholder="Limit (optional)" aria-label="How many can be sold" />
                                             <button type="button" className={`${styles.iconBtn} ${styles.removeBtn}`} disabled={payments.tiers.length === 1}
                                                 onClick={() => setPay('tiers', payments.tiers.filter((_, j) => j !== i))} aria-label="Remove pass"><FaTrash /></button>
-                                            {Number(tier.price) > 0 && <PassPricePreview priceCents={Math.round(Number(tier.price) * 100)} />}
+                                            {parseMoneyInput(tier.price) > 0 && <PassPricePreview priceCents={parseMoneyInput(tier.price)} />}
                                         </div>
                                     ))}
                                     <button type="button" className={`${styles.ghostBtn} ${styles.smallBtn}`} onClick={() => setPay('tiers', [...payments.tiers, blankTier()])}>
