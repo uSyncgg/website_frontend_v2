@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { ProfileCard } from "components/ProfileCard/ProfileCard";
 import {
-    useWallet, refreshWallet, getWalletHistory, startDeposit, waitForDeposit, formatMoney, KIND_LABELS, BUCKET_LABELS, AUTO_PAY_DAYS, setAutoPay,
+    useWallet, refreshWallet, getWalletHistory, startDeposit, waitForDeposit, KIND_LABELS, BUCKET_LABELS, AUTO_PAY_DAYS, setAutoPay,
 } from "services/wallet";
+import { formatMoney } from "utils/moneyFormat";
 import { Link } from "react-router";
 import { getApiErrorMessage } from "utils/apiError";
 import { DepositDialog } from "./DepositDialog";

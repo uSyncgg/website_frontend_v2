@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import apiClient from "./apiClient";
 import { getApiErrorMessage } from "utils/apiError";
+import { eventPoolBreakdown } from "utils/eventPool";
 
 // Bracket hosting, backed by the backend's /brackets routes. The backend builds every bracket
 // and works out every rule (who can report, when a no-show unlocks, whether a result can still
@@ -224,28 +225,12 @@ export const STAGE_LABELS = {
 
 export const hasEntryFee = (event) => !!event?.money?.entryFeeCents;
 
-// What one entry costs: the fee per player times the team size.
-export const entryCostCents = (event) => (event?.money?.entryFeeCents ?? 0) * teamSizeOf(event);
+// utils/eventPool stays free of event shapes, so it takes the Team Size as a number, not '4v4'.
+export const eventMoneyInputs = (event) => ({ ...event?.money, teamSize: teamSizeOf(event) });
 
-// The prize split as whole percents, e.g. [70, 30].
-export const payoutPercents = (structure) => (structure ?? []).map(bps => bps / 100);
-
-// What the prize pool would be for an event with `entrants` entries (cents), or the guarantee.
-// Entry-funded: the pool minus the platform fee, minus the host's cut of what's left.
-export const projectedPrizeCents = (money, entrants, teamSize) => {
-    if (!money?.prizeFunding) return 0;
-    if (money.prizeFunding === 'guaranteed') return money.guaranteeCents ?? 0;
-    const pool = (money.entryFeeCents ?? 0) * teamSize * entrants;
-    const afterFee = pool - Math.round(pool * (money.platformFeeBps ?? 500) / 10000);
-    return afterFee - Math.round(afterFee * (money.hostCutBps ?? 0) / 10000);
-};
-
-// 1 -> '1st', 2 -> '2nd', 11 -> '11th', 23 -> '23rd'.
-export const ordinal = (n) => {
-    const tens = n % 100, ones = n % 10;
-    const suffix = tens >= 11 && tens <= 13 ? 'th' : ones === 1 ? 'st' : ones === 2 ? 'nd' : ones === 3 ? 'rd' : 'th';
-    return `${n}${suffix}`;
-};
+// The event's Event Pool breakdown (Platform Fee, Host Cut, Prize Pool, placement rows) for the
+// entrants signed up so far; teams that need players don't count.
+export const currentEventPool = (event) => eventPoolBreakdown(eventMoneyInputs(event), signedUpEntrants(event).length);
 
 // Whether the event's prizes are paid out, or when they will be.
 // { state: 'paid', at } | { state: 'due', at } | null (no money, or not finished yet).

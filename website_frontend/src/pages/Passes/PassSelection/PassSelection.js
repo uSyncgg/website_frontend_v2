@@ -9,6 +9,8 @@ import { PaymentForm, DynamicFormField, PaymentCart, LoadingWheel, CheckoutSteps
 import { useEventPasses } from "hooks";
 import { submitEventRegistration } from "services/event_registration";
 import { getApiErrorMessage, getLoadErrorMessage } from "utils/apiError";
+import { formatMoney } from "utils/moneyFormat";
+import { passPricing } from "utils/platformFee";
 
 const STEPS = ['Registration', 'Payment', 'Confirmation'];
 
@@ -68,11 +70,11 @@ function PassSelection() {
         [tiers, selectedTierId]
     );
 
-    // Work in whole cents so the fee shown is rounded to the cent, like the amount actually charged.
-    const passCents = selectedTier ? selectedTier.price_cents : 0;
-    const feeCents = Math.round(passCents * 0.05);
-    const pass = passCents / 100;
-    const fee = feeCents / 100;
+    // Pass price and Platform Fee in cents, rounded like the amount actually charged. PaymentCart
+    // still takes dollars (until #38).
+    const pricing = passPricing(selectedTier ? selectedTier.price_cents : 0);
+    const pass = pricing.price / 100;
+    const fee = pricing.fee / 100;
 
     const onSubmit = async (values) => {
         if (!selectedTier) return;
@@ -162,7 +164,7 @@ function PassSelection() {
                                                     onChange={() => setSelectedTierId(tier.id)}
                                                 />
                                                 <span className={pageStyles.tierName}>{tier.tier_name}</span>
-                                                <span className={pageStyles.tierPrice}>${(tier.price_cents / 100).toFixed(2)}</span>
+                                                <span className={pageStyles.tierPrice}>{formatMoney(tier.price_cents)}</span>
                                                 {purchasable && remaining !== null && (
                                                     <span className={pageStyles.tierRemaining}>{remaining} passes remaining</span>
                                                 )}

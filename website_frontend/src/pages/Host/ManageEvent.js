@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate, useOutletContext, useParams } from "react-router";
 import { FaCalendarAlt, FaClock, FaGamepad, FaMapMarkerAlt, FaSitemap } from "react-icons/fa";
-import { useHostEvent, useBracketMeta, rulesetsFor, updateEvent, deleteEvent, cancelEvent, delayStart, entrantsNeedingPlayers, inviteAdmin, removeAdmin, hasEntryFee, payoutPercents, payoutStatus } from "services/brackets";
-import { formatMoney, refreshWallet } from "services/wallet";
+import { useHostEvent, useBracketMeta, rulesetsFor, updateEvent, deleteEvent, cancelEvent, delayStart, entrantsNeedingPlayers, inviteAdmin, removeAdmin, hasEntryFee, payoutStatus } from "services/brackets";
+import { refreshWallet } from "services/wallet";
+import { formatMoney } from "utils/moneyFormat";
 import { Avatar, PlayerPicker } from "components/Teams/TeamParts";
 import { BracketError, Modal, ShareButton, StageChip, capacityLabel, formatDate, formatLabel, unitLabel, EventLoading, formatSummary, locationLabel, gameDisplayName, RestrictionList, RulesetInfo } from "./hostShared";
 import { SearchSelect } from "./SearchSelect";
@@ -86,7 +87,7 @@ const heldMoney = (event) => !!(event.money?.poolCents || event.money?.guarantee
 
 const prizeText = (event) => {
     const money = event.money ?? {};
-    const split = money.payoutStructure ? ` · ${payoutPercents(money.payoutStructure).map(p => `${p}%`).join(' / ')}` : '';
+    const split = money.payoutStructure ? ` · ${money.payoutStructure.map(shareBps => `${shareBps / 100}%`).join(' / ')}` : '';
     if (money.prizeFunding === 'guaranteed') return `${formatMoney(money.guaranteeCents)} guaranteed by you${money.guaranteeFunded ? ' (held)' : ''}${split}`;
     if (money.prizeFunding === 'entry_funded') return `From entry fees, after uSync's ${money.platformFeeBps / 100}% and your ${money.hostCutBps / 100}% cut${split}`;
     return event.prize || '-';

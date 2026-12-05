@@ -242,7 +242,7 @@ describe('CreateEvent', () => {
         fireEvent.change(screen.getByLabelText('Entry fee per player'), { target: { value: '5' } });
         fireEvent.click(screen.getByRole('radio', { name: 'From entry fees' }));
         fireEvent.change(screen.getByLabelText('Your cut of the entry fees (%)'), { target: { value: '15' } });
-        fireEvent.change(screen.getByLabelText('Places paid'), { target: { value: '2' } });
+        fireEvent.change(screen.getByLabelText('Placements paid'), { target: { value: '2' } });
         fireEvent.click(screen.getByRole('button', { name: 'Create event' }));
         expect(createEvent).toHaveBeenCalledWith(expect.objectContaining({
             entryFeeCents: 500, prizeFunding: 'entry_funded', hostCutBps: 1500, guaranteeCents: null,
@@ -256,14 +256,14 @@ describe('CreateEvent', () => {
         fireEvent.click(screen.getByRole('radio', { name: 'Guaranteed by me' }));
         expect(screen.queryByRole('radio', { name: 'From entry fees' })).not.toBeInTheDocument();
         fireEvent.change(screen.getByLabelText('Guaranteed prize pool'), { target: { value: '100' } });
-        fireEvent.change(screen.getByLabelText('2nd place percent'), { target: { value: '20' } });
-        fireEvent.change(screen.getByLabelText('3rd place percent'), { target: { value: '30' } });
+        fireEvent.change(screen.getByLabelText('2nd placement percent'), { target: { value: '20' } });
+        fireEvent.change(screen.getByLabelText('3rd placement percent'), { target: { value: '30' } });
         fireEvent.click(screen.getByRole('button', { name: 'Create event' }));
-        expect(screen.getByText("A place can't be paid more than the place above it")).toBeInTheDocument();
-        fireEvent.change(screen.getByLabelText('3rd place percent'), { target: { value: '20' } });
+        expect(screen.getByText("A placement can't be paid more than the placement above it")).toBeInTheDocument();
+        fireEvent.change(screen.getByLabelText('3rd placement percent'), { target: { value: '20' } });
         expect(screen.getByText('The percentages add up to 90%, not 100%')).toBeInTheDocument();
         expect(createEvent).not.toHaveBeenCalled();
-        fireEvent.change(screen.getByLabelText('2nd place percent'), { target: { value: '30' } });
+        fireEvent.change(screen.getByLabelText('2nd placement percent'), { target: { value: '30' } });
         fireEvent.click(screen.getByRole('button', { name: 'Create event' }));
         expect(createEvent).toHaveBeenCalledWith(expect.objectContaining({
             entryFeeCents: null, prizeFunding: 'guaranteed', guaranteeCents: 10000, hostCutBps: null, payoutStructure: [5000, 3000, 2000],

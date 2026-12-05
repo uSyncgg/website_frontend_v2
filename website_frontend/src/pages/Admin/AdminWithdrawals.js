@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { adminListWithdrawals, adminCompleteWithdrawal, adminReturnWithdrawal, formatMoney } from "services/wallet";
+import { adminListWithdrawals, adminCompleteWithdrawal, adminReturnWithdrawal } from "services/wallet";
+import { formatMoney } from "utils/moneyFormat";
 import { getApiErrorMessage } from "utils/apiError";
 import hostStyles from "pages/Host/Host.module.css";
 import styles from "./AdminAnalytics.module.css";
