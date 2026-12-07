@@ -27,17 +27,21 @@ export const liveVerifiedRowsForType = (payload, entries, section, { tagSection 
 
     const buckets = SECTION_EVENT_BUCKETS[section] ?? [];
 
-    return buckets.flatMap(bucket => payload[bucket] ?? []).flatMap(event => {
-        const entry = entries.find(e => e.apiGame === event.game);
-        const sectionPath = entry?.sections?.[section];
-        if (!sectionPath) return [];
+    return buckets
+        .flatMap((bucket) => payload[bucket] ?? [])
+        .flatMap((event) => {
+            const entry = entries.find((e) => e.apiGame === event.game);
+            const sectionPath = entry?.sections?.[section];
+            if (!sectionPath) return [];
 
-        return [{
-            name: event.name,
-            tag: tagSection ? `${event.game} ${SECTION_TAG_SUFFIX[section]}` : event.game,
-            path: buildEventPath(sectionPath, event.path),
-        }];
-    });
+            return [
+                {
+                    name: event.name,
+                    tag: tagSection ? `${event.game} ${SECTION_TAG_SUFFIX[section]}` : event.game,
+                    path: buildEventPath(sectionPath, event.path),
+                },
+            ];
+        });
 };
 
 // Rows for a verifiedBoard built from live /events/{game}/verified data
@@ -46,18 +50,18 @@ export const liveVerifiedRowsFor = (sections, entries, eventsByGame) => {
     const wanted = Array.isArray(sections) ? sections : [sections];
     if (!eventsByGame) return [];
 
-    return entries.flatMap(entry => {
+    return entries.flatMap((entry) => {
         const payload = entry.apiGame && eventsByGame[entry.apiGame];
         if (!payload) return [];
 
-        return wanted.flatMap(section => {
+        return wanted.flatMap((section) => {
             const sectionPath = entry.sections?.[section];
             if (!sectionPath) return [];
 
             const buckets = SECTION_EVENT_BUCKETS[section] ?? [];
             return buckets
-                .flatMap(bucket => payload[bucket] ?? [])
-                .map(item => ({
+                .flatMap((bucket) => payload[bucket] ?? [])
+                .map((item) => ({
                     name: item.name,
                     tag: `${entry.name} ${SECTION_TAG_SUFFIX[section]}`,
                     path: buildEventPath(sectionPath, item.path),

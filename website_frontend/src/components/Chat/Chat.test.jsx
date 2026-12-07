@@ -11,8 +11,13 @@ jest.mock('hooks', () => ({
 jest.mock('services/notifications', () => ({ onNotification: () => () => {} }));
 // The match actions load the event; leave it loading so only the chat itself is under test.
 jest.mock('services/brackets', () => ({
-    useHostEvent: () => undefined, useBracketError: () => '', clearBracketError: () => {},
-    matchView: () => ({}), reportScore: jest.fn(), reportNoShow: jest.fn(), disputeResult: jest.fn(),
+    useHostEvent: () => undefined,
+    useBracketError: () => '',
+    clearBracketError: () => {},
+    matchView: () => ({}),
+    reportScore: jest.fn(),
+    reportNoShow: jest.fn(),
+    disputeResult: jest.fn(),
 }));
 
 const channels = {};
@@ -24,29 +29,55 @@ jest.mock('services/chats', () => ({
     callAdmin: jest.fn(),
     subscribeToChat: (id, handlers) => {
         channels[id] = handlers;
-        return () => { delete channels[id]; };
+        return () => {
+            delete channels[id];
+        };
     },
 }));
 const api = require('services/chats');
 
 const chat = (over = {}) => ({
-    id: 'c1', kind: 'match', role: 'player', title: 'Alpha vs Bravo', subtitle: 'Winter Cup · R0M0',
-    eventPublicId: 'evt', matchCode: 'r0m0', hasUnread: false, lastMessageAt: null, closesAt: null,
-    openedAt: '2026-11-22T10:00:00+00:00', ...over,
+    id: 'c1',
+    kind: 'match',
+    role: 'player',
+    title: 'Alpha vs Bravo',
+    subtitle: 'Winter Cup · R0M0',
+    eventPublicId: 'evt',
+    matchCode: 'r0m0',
+    hasUnread: false,
+    lastMessageAt: null,
+    closesAt: null,
+    openedAt: '2026-11-22T10:00:00+00:00',
+    ...over,
 });
 const msg = (id, body, over = {}) => ({
-    id, body, senderProfileId: 'p2', senderName: 'bee', senderRole: 'player', createdAt: '2026-11-22T10:01:00+00:00', ...over,
+    id,
+    body,
+    senderProfileId: 'p2',
+    senderName: 'bee',
+    senderRole: 'player',
+    createdAt: '2026-11-22T10:01:00+00:00',
+    ...over,
 });
 
-const renderChat = () => render(
-    <MemoryRouter><ChatProvider><ChatButton /><ChatWindow /></ChatProvider></MemoryRouter>
-);
+const renderChat = () =>
+    render(
+        <MemoryRouter>
+            <ChatProvider>
+                <ChatButton />
+                <ChatWindow />
+            </ChatProvider>
+        </MemoryRouter>,
+    );
 
 describe('Match chat', () => {
     beforeEach(() => {
         api.markRead.mockResolvedValue();
         api.getChats.mockResolvedValue([chat({ hasUnread: true })]);
-        api.getMessages.mockResolvedValue([msg(1, 'gl hf'), msg(2, 'Ace (Event Admin) joined the chat.', { senderRole: 'system', senderName: null })]);
+        api.getMessages.mockResolvedValue([
+            msg(1, 'gl hf'),
+            msg(2, 'Ace (Event Admin) joined the chat.', { senderRole: 'system', senderName: null }),
+        ]);
     });
 
     it('lists open chats, highlights unread ones, and opens one with its history', async () => {

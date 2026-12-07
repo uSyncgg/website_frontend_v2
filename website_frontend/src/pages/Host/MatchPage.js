@@ -1,15 +1,33 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
-import { FaArrowLeft, FaCalendarAlt, FaComments, FaGamepad, FaMap, FaSitemap, FaUserShield } from "react-icons/fa";
-import { ReportMatchDialog } from "components/Bracket/Bracket";
-import { useChats } from "components/Chat/ChatContext";
-import { joinMatchChat } from "services/chats";
-import { getApiErrorMessage } from "utils/apiError";
-import { useHostEvent, matchState, matchView, reportScore, reportNoShow, disputeResult, ruleOnMatch } from "services/brackets";
-import { findMatch, isEntrant, matchRoundLabel } from "utils/bracket";
-import { profileUrl } from "utils/profiles";
-import { BracketError, EventLoading, entrantsById, formatDate, gameDisplayName, isTeamEvent, locationLabel, RestrictionList, RulesetInfo } from "./hostShared";
-import styles from "./Host.module.css";
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { FaArrowLeft, FaCalendarAlt, FaComments, FaGamepad, FaMap, FaSitemap, FaUserShield } from 'react-icons/fa';
+import { ReportMatchDialog } from 'components/Bracket/Bracket';
+import { useChats } from 'components/Chat/ChatContext';
+import { joinMatchChat } from 'services/chats';
+import { getApiErrorMessage } from 'utils/apiError';
+import {
+    useHostEvent,
+    matchState,
+    matchView,
+    reportScore,
+    reportNoShow,
+    disputeResult,
+    ruleOnMatch,
+} from 'services/brackets';
+import { findMatch, isEntrant, matchRoundLabel } from 'utils/bracket';
+import { profileUrl } from 'utils/profiles';
+import {
+    BracketError,
+    EventLoading,
+    entrantsById,
+    formatDate,
+    gameDisplayName,
+    isTeamEvent,
+    locationLabel,
+    RestrictionList,
+    RulesetInfo,
+} from './hostShared';
+import styles from './Host.module.css';
 
 const STATUS_TEXT = {
     pending: 'Waiting on earlier matches',
@@ -32,7 +50,9 @@ const Side = ({ id, entrant, match, isYou, team }) => {
     if (!isEntrant(id)) {
         return (
             <div className={styles.matchSide}>
-                <h2 className={styles.matchSideName}><em>{id ? 'Bye' : 'TBD'}</em></h2>
+                <h2 className={styles.matchSideName}>
+                    <em>{id ? 'Bye' : 'TBD'}</em>
+                </h2>
                 <p className={styles.muted}>{id ? 'No opponent this round.' : 'Decided by an earlier match.'}</p>
             </div>
         );
@@ -40,15 +60,20 @@ const Side = ({ id, entrant, match, isYou, team }) => {
     return (
         <div className={`${styles.matchSide} ${won ? styles.matchSideWon : ''} ${isYou ? styles.matchSideYou : ''}`}>
             <div className={styles.matchSideTop}>
-                <h2 className={styles.matchSideName}>{entrant?.name}{isYou && <span className={styles.chip}>You</span>}</h2>
+                <h2 className={styles.matchSideName}>
+                    {entrant?.name}
+                    {isYou && <span className={styles.chip}>You</span>}
+                </h2>
                 {score != null && <span className={styles.matchSideScore}>{match.forfeit && !won ? 'FF' : score}</span>}
             </div>
             {team && entrant?.captain && <p className={styles.muted}>Captain: {entrant.captain}</p>}
-            {team && entrant?.roster?.length > 0 &&
+            {team && entrant?.roster?.length > 0 && (
                 <ul className={styles.rosterList}>
-                    {entrant.roster.map(name => <li key={name}>{name}</li>)}
+                    {entrant.roster.map((name) => (
+                        <li key={name}>{name}</li>
+                    ))}
                 </ul>
-            }
+            )}
         </div>
     );
 };
@@ -82,8 +107,12 @@ export const MatchPage = () => {
                 <div className={styles.narrow}>
                     <div className={styles.emptyState}>
                         <h1 className={styles.sectionTitle}>Match not found</h1>
-                        <p className={styles.muted}>{built ? 'This match isn\'t in the bracket.' : 'The bracket hasn\'t been posted yet.'}</p>
-                        <Link to={backTo} className={styles.secondaryBtn}>Back to {event.name}</Link>
+                        <p className={styles.muted}>
+                            {built ? "This match isn't in the bracket." : "The bracket hasn't been posted yet."}
+                        </p>
+                        <Link to={backTo} className={styles.secondaryBtn}>
+                            Back to {event.name}
+                        </Link>
                     </div>
                 </div>
             </div>
@@ -117,12 +146,20 @@ export const MatchPage = () => {
     };
 
     const submitNoShow = () => {
-        if (window.confirm(`Report ${byId[opponentId]?.name} as a no-show? An admin will review it and decide what happens.`)) {
+        if (
+            window.confirm(
+                `Report ${byId[opponentId]?.name} as a no-show? An admin will review it and decide what happens.`,
+            )
+        ) {
             reportNoShow(event.id, match.id);
         }
     };
     const submitDispute = () => {
-        if (window.confirm('Dispute this result? The next match is put on hold until an admin reviews it. Each side can dispute a match once.')) {
+        if (
+            window.confirm(
+                'Dispute this result? The next match is put on hold until an admin reviews it. Each side can dispute a match once.',
+            )
+        ) {
             disputeResult(event.id, match.id);
         }
     };
@@ -139,26 +176,55 @@ export const MatchPage = () => {
                 <BracketError />
                 <div className={styles.pageHeader}>
                     <div>
-                        <p className={styles.eyebrow}><Link to={backTo} className={styles.eyebrow}><FaArrowLeft /> {event.name}</Link></p>
+                        <p className={styles.eyebrow}>
+                            <Link to={backTo} className={styles.eyebrow}>
+                                <FaArrowLeft /> {event.name}
+                            </Link>
+                        </p>
                         <h1 className={styles.title}>{round}</h1>
                         <div className={styles.metaRow}>
-                            <span className={`${styles.chip} ${styles[`match_${state}`] ?? ''}`}>{STATUS_TEXT[state] ?? state}</span>
-                            <span><FaSitemap /> Best of {bestOf} · first to {Math.ceil(bestOf / 2)}</span>
-                            <span><FaCalendarAlt /> {formatDate(event.startsAt)}</span>
+                            <span className={`${styles.chip} ${styles[`match_${state}`] ?? ''}`}>
+                                {STATUS_TEXT[state] ?? state}
+                            </span>
+                            <span>
+                                <FaSitemap /> Best of {bestOf} · first to {Math.ceil(bestOf / 2)}
+                            </span>
+                            <span>
+                                <FaCalendarAlt /> {formatDate(event.startsAt)}
+                            </span>
                         </div>
                     </div>
-                    {(event.canManage || myChat) &&
+                    {(event.canManage || myChat) && (
                         <div className={styles.btnRow}>
-                            {myChat
-                                ? <button type="button" className={styles.ghostBtn} onClick={() => openChat(myChat.id)}><FaComments /> Open chat</button>
-                                : event.canManage && view.chatId &&
-                                    <button type="button" className={styles.ghostBtn} onClick={joinChat}><FaComments /> Join chat</button>}
-                            {event.canManage && ['ready', 'complete'].includes(match.status) &&
-                                <button type="button" className={styles.primaryBtn} onClick={() => setDialog('host')}>Decide this match</button>}
-                            {event.canManage && <Link to={`/host/events/${event.id}/queue`} className={styles.ghostBtn}><FaUserShield /> Queue</Link>}
-                            {chatError && <span className={styles.fieldHint} role="alert">{chatError}</span>}
+                            {myChat ? (
+                                <button type="button" className={styles.ghostBtn} onClick={() => openChat(myChat.id)}>
+                                    <FaComments /> Open chat
+                                </button>
+                            ) : (
+                                event.canManage &&
+                                view.chatId && (
+                                    <button type="button" className={styles.ghostBtn} onClick={joinChat}>
+                                        <FaComments /> Join chat
+                                    </button>
+                                )
+                            )}
+                            {event.canManage && ['ready', 'complete'].includes(match.status) && (
+                                <button type="button" className={styles.primaryBtn} onClick={() => setDialog('host')}>
+                                    Decide this match
+                                </button>
+                            )}
+                            {event.canManage && (
+                                <Link to={`/host/events/${event.id}/queue`} className={styles.ghostBtn}>
+                                    <FaUserShield /> Queue
+                                </Link>
+                            )}
+                            {chatError && (
+                                <span className={styles.fieldHint} role="alert">
+                                    {chatError}
+                                </span>
+                            )}
                         </div>
-                    }
+                    )}
                 </div>
 
                 <section className={`${styles.card} ${styles.versus}`}>
@@ -167,79 +233,142 @@ export const MatchPage = () => {
                     <Side id={match.b} entrant={byId[match.b]} match={match} isYou={match.b === viewerId} team={team} />
                 </section>
 
-                {mine && match.status === 'ready' &&
+                {mine && match.status === 'ready' && (
                     <section className={`${styles.card} ${styles.myMatch}`}>
                         <h2 className={styles.sectionTitle}>Your match</h2>
                         {state === 'disputed' && <p className={styles.tagDisputed}>DISPUTED - an admin will decide</p>}
-                        {state === 'no_show' && <p className={styles.tagNoShow}>NO SHOW REPORTED - waiting on an admin</p>}
-                        {state === 'locked' && <p className={styles.tagNoShow}>ON HOLD - the match before this one is being reviewed</p>}
-                        {state === 'awaiting' && (
-                            view.reports?.[viewerId]
-                                ? <p className={styles.blurb}>You reported a score. Waiting for {byId[opponentId]?.name} to report.</p>
-                                : <p className={styles.blurb}>{byId[opponentId]?.name} reported a score. Report yours - if you both name the same winner, it's final.</p>
+                        {state === 'no_show' && (
+                            <p className={styles.tagNoShow}>NO SHOW REPORTED - waiting on an admin</p>
                         )}
-                        {state === 'ready' && <p className={styles.blurb}>Play your match, then both sides report the score. If you both name the same winner, it's final.</p>}
-                        {canAct
-                            ? (
-                                <div className={styles.stackBtns}>
-                                    {view.canReport && <button type="button" className={styles.primaryBtn} onClick={() => setDialog('player')}>Report score</button>}
-                                    {noShowAt && state !== 'no_show' && state !== 'locked' &&
-                                        <button type="button" className={styles.ghostBtn} disabled={!canNoShow} onClick={submitNoShow}>Report No Show</button>}
-                                    {noShowAt && !canNoShow && state !== 'no_show' &&
-                                        <span className={styles.fieldHint}>Unlocks at {clock(noShowAt)} ({event.noShowMinutes} min after the match started)</span>}
-                                </div>
-                            )
-                            : <p className={styles.fieldHint}>Your team's owner or a captain reports scores.</p>
-                        }
+                        {state === 'locked' && (
+                            <p className={styles.tagNoShow}>ON HOLD - the match before this one is being reviewed</p>
+                        )}
+                        {state === 'awaiting' &&
+                            (view.reports?.[viewerId] ? (
+                                <p className={styles.blurb}>
+                                    You reported a score. Waiting for {byId[opponentId]?.name} to report.
+                                </p>
+                            ) : (
+                                <p className={styles.blurb}>
+                                    {byId[opponentId]?.name} reported a score. Report yours - if you both name the same
+                                    winner, it's final.
+                                </p>
+                            ))}
+                        {state === 'ready' && (
+                            <p className={styles.blurb}>
+                                Play your match, then both sides report the score. If you both name the same winner,
+                                it's final.
+                            </p>
+                        )}
+                        {canAct ? (
+                            <div className={styles.stackBtns}>
+                                {view.canReport && (
+                                    <button
+                                        type="button"
+                                        className={styles.primaryBtn}
+                                        onClick={() => setDialog('player')}
+                                    >
+                                        Report score
+                                    </button>
+                                )}
+                                {noShowAt && state !== 'no_show' && state !== 'locked' && (
+                                    <button
+                                        type="button"
+                                        className={styles.ghostBtn}
+                                        disabled={!canNoShow}
+                                        onClick={submitNoShow}
+                                    >
+                                        Report No Show
+                                    </button>
+                                )}
+                                {noShowAt && !canNoShow && state !== 'no_show' && (
+                                    <span className={styles.fieldHint}>
+                                        Unlocks at {clock(noShowAt)} ({event.noShowMinutes} min after the match started)
+                                    </span>
+                                )}
+                            </div>
+                        ) : (
+                            <p className={styles.fieldHint}>Your team's owner or a captain reports scores.</p>
+                        )}
                     </section>
-                }
+                )}
 
-                {mine && match.status === 'complete' && canAct && canDispute &&
+                {mine && match.status === 'complete' && canAct && canDispute && (
                     <section className={`${styles.card} ${styles.myMatch}`}>
                         <h2 className={styles.sectionTitle}>Think this result is wrong?</h2>
                         <p className={styles.blurb}>
-                            You can dispute it until {clock(disputeUntil)}, as long as the next match hasn't been reported. The next match is put on
-                            hold until an admin reviews it.
+                            You can dispute it until {clock(disputeUntil)}, as long as the next match hasn't been
+                            reported. The next match is put on hold until an admin reviews it.
                         </p>
-                        <button type="button" className={styles.dangerBtn} onClick={submitDispute}>Dispute this result</button>
+                        <button type="button" className={styles.dangerBtn} onClick={submitDispute}>
+                            Dispute this result
+                        </button>
                     </section>
-                }
+                )}
 
                 <div className={styles.twoCol}>
                     <div>
                         <section className={styles.card}>
-                            <h2 className={styles.sectionTitle}><FaMap /> Maps</h2>
+                            <h2 className={styles.sectionTitle}>
+                                <FaMap /> Maps
+                            </h2>
                             <p className={styles.muted}>Maps and modes for this match will be posted here.</p>
                         </section>
                         <section className={styles.card}>
                             <h2 className={styles.sectionTitle}>Rules</h2>
                             <RulesetInfo event={event} />
-                            {event.restrictions?.length > 0 &&
+                            {event.restrictions?.length > 0 && (
                                 <>
-                                    <h3 className={styles.fieldLabel} style={{ marginTop: '1rem' }}>Restrictions</h3>
+                                    <h3 className={styles.fieldLabel} style={{ marginTop: '1rem' }}>
+                                        Restrictions
+                                    </h3>
                                     <RestrictionList event={event} />
                                 </>
-                            }
+                            )}
                         </section>
                     </div>
                     <div>
                         <section className={styles.card}>
                             <h2 className={styles.sectionTitle}>Match details</h2>
                             <dl className={styles.detailList}>
-                                <dt>Game</dt><dd><FaGamepad /> {gameDisplayName(event)}</dd>
-                                {event.gameMode && <><dt>Mode</dt><dd>{event.gameMode}</dd></>}
-                                <dt>Where</dt><dd>{locationLabel(event)}</dd>
-                                <dt>Round</dt><dd>{round}</dd>
-                                <dt>Best of</dt><dd>{bestOf}{event.finalBestOf && bestOf === event.finalBestOf && bestOf !== event.bestOf ? ' (finals)' : ''}</dd>
-                                <dt>No-show timer</dt><dd>{event.noShowMinutes == null ? 'Off' : `${event.noShowMinutes} min after the match starts`}</dd>
-                                <dt>Host</dt><dd>{event.host ? <Link to={profileUrl(event.host)}>{event.host.username}</Link> : '-'}</dd>
+                                <dt>Game</dt>
+                                <dd>
+                                    <FaGamepad /> {gameDisplayName(event)}
+                                </dd>
+                                {event.gameMode && (
+                                    <>
+                                        <dt>Mode</dt>
+                                        <dd>{event.gameMode}</dd>
+                                    </>
+                                )}
+                                <dt>Where</dt>
+                                <dd>{locationLabel(event)}</dd>
+                                <dt>Round</dt>
+                                <dd>{round}</dd>
+                                <dt>Best of</dt>
+                                <dd>
+                                    {bestOf}
+                                    {event.finalBestOf && bestOf === event.finalBestOf && bestOf !== event.bestOf
+                                        ? ' (finals)'
+                                        : ''}
+                                </dd>
+                                <dt>No-show timer</dt>
+                                <dd>
+                                    {event.noShowMinutes == null
+                                        ? 'Off'
+                                        : `${event.noShowMinutes} min after the match starts`}
+                                </dd>
+                                <dt>Host</dt>
+                                <dd>
+                                    {event.host ? <Link to={profileUrl(event.host)}>{event.host.username}</Link> : '-'}
+                                </dd>
                             </dl>
                         </section>
                     </div>
                 </div>
             </div>
 
-            {dialog === 'player' && view.canReport &&
+            {dialog === 'player' && view.canReport && (
                 <ReportMatchDialog
                     match={match}
                     entrants={byId}
@@ -248,10 +377,12 @@ export const MatchPage = () => {
                     viewerId={viewerId}
                     reports={view.reports ?? {}}
                     onClose={() => setDialog(null)}
-                    onSave={async (a, b) => { if (await reportScore(event.id, match.id, a, b)) setDialog(null); }}
+                    onSave={async (a, b) => {
+                        if (await reportScore(event.id, match.id, a, b)) setDialog(null);
+                    }}
                 />
-            }
-            {dialog === 'host' && event.canManage &&
+            )}
+            {dialog === 'host' && event.canManage && (
                 <ReportMatchDialog
                     match={match}
                     entrants={byId}
@@ -269,7 +400,7 @@ export const MatchPage = () => {
                         rule({ action: 'award', scoreA: aWins ? win : 0, scoreB: aWins ? 0 : win, forfeit: true });
                     }}
                 />
-            }
+            )}
         </div>
     );
 };

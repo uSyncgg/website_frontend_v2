@@ -7,11 +7,11 @@ import PassReceipt from 'pages/Passes/PassReceipt/PassReceipt';
 const PassesRoutes = () => (
     <Routes>
         {/* Registration-scoped steps, keyed only by registrationId */}
-        <Route path='registration/:registrationId/payment' element={<PassPayment />} />
-        <Route path='registration/:registrationId/receipt' element={<PassReceipt />} />
+        <Route path="registration/:registrationId/payment" element={<PassPayment />} />
+        <Route path="registration/:registrationId/receipt" element={<PassReceipt />} />
 
         {/* Generic fallback, powers pass selection for every event (slug may be multi-segment) */}
-        <Route path='*' element={<PassSelection />} />
+        <Route path="*" element={<PassSelection />} />
     </Routes>
 );
 

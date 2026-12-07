@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { FaComments } from "react-icons/fa";
-import { timeAgo } from "utils/humanize";
-import { useChats } from "./ChatContext";
-import styles from "./Chat.module.css";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { FaComments } from 'react-icons/fa';
+import { timeAgo } from 'utils/humanize';
+import { useChats } from './ChatContext';
+import styles from './Chat.module.css';
 
 // The chat icon left of the notification bell: your open match chats, the ones with messages
 // you haven't read highlighted. Picking one opens it in the chat window. Hidden until you have
@@ -16,8 +16,12 @@ export const ChatButton = () => {
     useEffect(() => {
         if (!open) return undefined;
         refresh();
-        const outside = (e) => { if (!ref.current?.contains(e.target)) close(); };
-        const escape = (e) => { if (e.key === 'Escape') close(); };
+        const outside = (e) => {
+            if (!ref.current?.contains(e.target)) close();
+        };
+        const escape = (e) => {
+            if (e.key === 'Escape') close();
+        };
         document.addEventListener('mousedown', outside);
         document.addEventListener('keydown', escape);
         return () => {
@@ -30,19 +34,33 @@ export const ChatButton = () => {
 
     return (
         <div className={styles.wrap} ref={ref}>
-            <button type="button" className={styles.iconButton} aria-label={`Match chats${unreadCount ? `, ${unreadCount} with new messages` : ''}`}
-                aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+            <button
+                type="button"
+                className={styles.iconButton}
+                aria-label={`Match chats${unreadCount ? `, ${unreadCount} with new messages` : ''}`}
+                aria-haspopup="true"
+                aria-expanded={open}
+                onClick={() => setOpen((o) => !o)}
+            >
                 <FaComments aria-hidden="true" />
                 {unreadCount > 0 && <span className={styles.badge}>{unreadCount > 99 ? '99+' : unreadCount}</span>}
             </button>
-            {open &&
+            {open && (
                 <div className={styles.panel}>
-                    <div className={styles.head}><h2>Match chats</h2></div>
+                    <div className={styles.head}>
+                        <h2>Match chats</h2>
+                    </div>
                     <ul className={styles.list}>
-                        {chats.map(c => (
+                        {chats.map((c) => (
                             <li key={c.id}>
-                                <button type="button" className={`${styles.chatRow} ${c.hasUnread ? styles.unread : ''}`}
-                                    onClick={() => { openChat(c.id); close(); }}>
+                                <button
+                                    type="button"
+                                    className={`${styles.chatRow} ${c.hasUnread ? styles.unread : ''}`}
+                                    onClick={() => {
+                                        openChat(c.id);
+                                        close();
+                                    }}
+                                >
                                     <span className={styles.chatTitle}>
                                         {c.title}
                                         {c.hasUnread && <span className={styles.dot} aria-label="New messages" />}
@@ -50,14 +68,16 @@ export const ChatButton = () => {
                                     <span className={styles.chatSubtitle}>{c.subtitle}</span>
                                     <span className={styles.chatMeta}>
                                         {c.role === 'admin' ? 'You joined as admin · ' : ''}
-                                        {c.lastMessageAt ? `Last message ${timeAgo(c.lastMessageAt)}` : 'No messages yet'}
+                                        {c.lastMessageAt
+                                            ? `Last message ${timeAgo(c.lastMessageAt)}`
+                                            : 'No messages yet'}
                                     </span>
                                 </button>
                             </li>
                         ))}
                     </ul>
                 </div>
-            }
+            )}
         </div>
     );
 };

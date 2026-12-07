@@ -12,4 +12,4 @@ export const CatalogSectionHeading = ({ label, aside }) => {
             {aside !== undefined && <div className={styles.aside}>{aside}</div>}
         </div>
     );
-}
+};

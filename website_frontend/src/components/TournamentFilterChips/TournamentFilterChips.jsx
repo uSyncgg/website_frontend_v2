@@ -5,7 +5,7 @@ import styles from './TournamentFilterChips.module.css';
 function TournamentFilterChips({ title, options, selectedOptions = [], onChange }) {
     const toggleOption = (option) => {
         const newSelectedOptions = selectedOptions.includes(option)
-            ? selectedOptions.filter(item => item !== option)
+            ? selectedOptions.filter((item) => item !== option)
             : [...selectedOptions, option];
 
         if (onChange) {
@@ -28,7 +28,7 @@ function TournamentFilterChips({ title, options, selectedOptions = [], onChange 
                     All
                 </button>
 
-                {options.map(option => (
+                {options.map((option) => (
                     <button
                         key={option}
                         type="button"

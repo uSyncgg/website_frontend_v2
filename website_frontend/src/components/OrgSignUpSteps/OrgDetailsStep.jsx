@@ -1,6 +1,6 @@
-import { FormSelectInput } from "components/FormSelectInput/FormSelectInput";
-import { FormTextInput } from "components/FormTextInput/FormTextInput";
-import { HOST_COUNTRY_OPTIONS } from "components/HostSignUpSteps/HostOrgStep";
+import { FormSelectInput } from 'components/FormSelectInput/FormSelectInput';
+import { FormTextInput } from 'components/FormTextInput/FormTextInput';
+import { HOST_COUNTRY_OPTIONS } from 'components/HostSignUpSteps/HostOrgStep';
 
 // An organization's details. Its name is its username (asked on the username step), so this is
 // where it's based (a country or a region, like a host's) and two optional ways to reach it.
@@ -8,40 +8,40 @@ import { HOST_COUNTRY_OPTIONS } from "components/HostSignUpSteps/HostOrgStep";
 export const OrgDetailsStep = () => (
     <div>
         <FormSelectInput
-            id={"org_country"}
+            id={'org_country'}
             required={true}
-            name={"org_country"}
-            label={"Country or region"}
-            placeholder={"Select your country or region"}
+            name={'org_country'}
+            label={'Country or region'}
+            placeholder={'Select your country or region'}
             options={HOST_COUNTRY_OPTIONS}
             disabled={false}
-            inputClassName={""}
-            errorClassName={""}
-            labelClassName={""}
+            inputClassName={''}
+            errorClassName={''}
+            labelClassName={''}
         />
 
         <FormTextInput
-            id={"website"}
+            id={'website'}
             required={false}
-            name={"website"}
-            label={"Website (optional)"}
-            placeholder={"https://usync.gg"}
+            name={'website'}
+            label={'Website (optional)'}
+            placeholder={'https://usync.gg'}
             disabled={false}
-            inputClassName={""}
-            errorClassName={""}
-            labelClassName={""}
+            inputClassName={''}
+            errorClassName={''}
+            labelClassName={''}
         />
 
         <FormTextInput
-            id={"contact_email"}
+            id={'contact_email'}
             required={false}
-            name={"contact_email"}
-            label={"Contact email (optional, shown on your profile)"}
-            placeholder={"contact@usync.gg"}
+            name={'contact_email'}
+            label={'Contact email (optional, shown on your profile)'}
+            placeholder={'contact@usync.gg'}
             disabled={false}
-            inputClassName={""}
-            errorClassName={""}
-            labelClassName={""}
+            inputClassName={''}
+            errorClassName={''}
+            labelClassName={''}
         />
     </div>
 );

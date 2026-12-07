@@ -12,8 +12,8 @@
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
-    font-size: .85rem;
-    margin-bottom: .75rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
 }
 
 .pageHeader h1 {
@@ -57,20 +57,23 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    background: rgba(28, 25, 33, .75);
+    background: rgba(28, 25, 33, 0.75);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 1rem;
     padding: 1.75rem 1rem;
-    box-shadow: 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, .6);
-    transition: transform .35s cubic-bezier(.16,1,.3,1), border-color .35s cubic-bezier(.16,1,.3,1), box-shadow .35s cubic-bezier(.16,1,.3,1);
+    box-shadow: 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, 0.6);
+    transition:
+        transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .statCard:hover {
-    transform: translateY(-.3rem);
-    border-color: rgba(255, 255, 255, .18);
-    box-shadow: 0 1.75rem 3rem -1.25rem rgba(0, 0, 0, .7);
+    transform: translateY(-0.3rem);
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 1.75rem 3rem -1.25rem rgba(0, 0, 0, 0.7);
 }
 
 .statValue {
@@ -86,15 +89,15 @@
 
 .statLabel {
     color: rgb(170, 166, 178);
-    margin: .25rem 0 0;
-    font-size: .9rem;
-    letter-spacing: .5px;
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
     text-transform: uppercase;
 }
 
 .resultCount {
     color: rgb(109, 106, 114);
-    font-size: .95rem;
+    font-size: 0.95rem;
     text-align: left;
     width: 90%;
     margin: 0 auto 1rem;
@@ -116,7 +119,7 @@
 
     .statCard {
         flex: 1 1 0;
-        padding: 1.25rem .75rem;
+        padding: 1.25rem 0.75rem;
     }
 
     .statValue {
@@ -124,7 +127,7 @@
     }
 
     .statLabel {
-        font-size: .8rem;
+        font-size: 0.8rem;
     }
 
     .resultCount {
@@ -134,12 +137,12 @@
 
 @media only screen and (max-width: 500px) {
     .statsRow {
-        gap: .75rem;
+        gap: 0.75rem;
     }
 
     .statCard {
         flex: 1 1 0;
-        padding: 1rem .5rem;
+        padding: 1rem 0.5rem;
     }
 
     .statValue {
@@ -147,7 +150,7 @@
     }
 
     .statLabel {
-        font-size: .7rem;
-        letter-spacing: .3px;
+        font-size: 0.7rem;
+        letter-spacing: 0.3px;
     }
 }

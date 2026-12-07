@@ -16,7 +16,9 @@ export const CheckoutSteps = ({ active, steps = DEFAULT_STEPS }) => {
                             {state === 'done' ? <FaCheck /> : step}
                         </span>
                         <span className={`${styles.label} ${styles[state]}`}>{label}</span>
-                        {step < steps.length && <span className={`${styles.connector} ${step < active ? styles.connectorDone : ''}`} />}
+                        {step < steps.length && (
+                            <span className={`${styles.connector} ${step < active ? styles.connectorDone : ''}`} />
+                        )}
                     </li>
                 );
             })}

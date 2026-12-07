@@ -52,7 +52,10 @@
     letter-spacing: 0.04em;
     padding: 0.45rem 1rem;
     cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        color 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .filterBtn:hover {
@@ -95,7 +98,9 @@
     font-weight: 700;
     padding: 0.45rem 1.2rem;
     cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .clearBtn:hover {
@@ -120,7 +125,9 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: border-color 0.25s ease, transform 0.25s ease;
+    transition:
+        border-color 0.25s ease,
+        transform 0.25s ease;
     text-decoration: none;
 }
 

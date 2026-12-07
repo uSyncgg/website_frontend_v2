@@ -1,9 +1,9 @@
-import React from "react";
-import { FaRegClock, FaGamepad, FaGlobeAmericas, FaMedal } from "react-icons/fa";
+import React from 'react';
+import { FaRegClock, FaGamepad, FaGlobeAmericas, FaMedal } from 'react-icons/fa';
 import styles from './TournamentCard.module.css';
 import { HOSTS } from './hosts';
 import { parseEstDate, getOrdinalSuffix } from 'utils/tournamentDate';
-import { trackTournamentJoinClick } from "utils/analytics";
+import { trackTournamentJoinClick } from 'utils/analytics';
 
 export const CodTournamentCard = ({ tournament, badge }) => {
     const host = HOSTS[tournament.site] || { label: tournament.site, logo: null };
@@ -21,7 +21,7 @@ export const CodTournamentCard = ({ tournament, badge }) => {
             timeZone: userTimeZone,
             hour: 'numeric',
             minute: '2-digit',
-            hour12: true
+            hour12: true,
         });
 
         // Local time zone abbreviation, e.g. "EST"
@@ -30,9 +30,9 @@ export const CodTournamentCard = ({ tournament, badge }) => {
             timeZoneName: 'short',
             hour: '2-digit',
             minute: '2-digit',
-            hour12: true
+            hour12: true,
         }).formatToParts(estDateObj);
-        abbreviation = timeZoneParts.find(part => part.type === 'timeZoneName')?.value || '';
+        abbreviation = timeZoneParts.find((part) => part.type === 'timeZoneName')?.value || '';
         // Drop any trailing offset like "GMT-4" -> "GMT"
         abbreviation = abbreviation.replace(/([A-Za-z]+)(\s?[+-]\d{1,2})?/, '$1');
 
@@ -42,10 +42,10 @@ export const CodTournamentCard = ({ tournament, badge }) => {
         const dateFieldParts = new Intl.DateTimeFormat('en-US', {
             timeZone: userTimeZone,
             month: 'short',
-            day: 'numeric'
+            day: 'numeric',
         }).formatToParts(estDateObj);
-        const month = dateFieldParts.find(part => part.type === 'month')?.value || '';
-        const dayNum = parseInt(dateFieldParts.find(part => part.type === 'day')?.value, 10);
+        const month = dateFieldParts.find((part) => part.type === 'month')?.value || '';
+        const dayNum = parseInt(dateFieldParts.find((part) => part.type === 'day')?.value, 10);
         formattedDate = Number.isNaN(dayNum) ? formattedDate : `${month} ${getOrdinalSuffix(dayNum)}`;
     }
 
@@ -60,18 +60,20 @@ export const CodTournamentCard = ({ tournament, badge }) => {
         ? null
         : requirements;
 
-    const isFreeEntry = tournament.is_free === true
-        || (tournament.entry || '').toLowerCase().includes('free');
+    const isFreeEntry = tournament.is_free === true || (tournament.entry || '').toLowerCase().includes('free');
 
     const cardTitle = `${tournament.team_size} ${series} · ${(tournament.gamemode || '').toUpperCase()}`;
 
     return (
-        <a className={styles.tournamentCard} href={tournament.url} target="_blank" rel="noopener noreferrer" onClick={() => trackTournamentJoinClick(tournament.site, cardTitle, tournament.url)}>
+        <a
+            className={styles.tournamentCard}
+            href={tournament.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackTournamentJoinClick(tournament.site, cardTitle, tournament.url)}
+        >
             <div className={styles.hostTile}>
-                {host.logo
-                    ? <img src={host.logo} alt={`${host.label} logo`} />
-                    : <span>{host.label}</span>
-                }
+                {host.logo ? <img src={host.logo} alt={`${host.label} logo`} /> : <span>{host.label}</span>}
             </div>
 
             <div className={styles.cardInfo}>
@@ -101,13 +103,9 @@ export const CodTournamentCard = ({ tournament, badge }) => {
 
             <div className={styles.cardActions}>
                 {restriction && <span className={styles.restriction}>{restriction}</span>}
-                <span className={`${styles.entry} ${isFreeEntry ? styles.entryFree : ''}`}>
-                    {tournament.entry}
-                </span>
-                <button className={styles.tournamentButton}>
-                    Join Now
-                </button>
+                <span className={`${styles.entry} ${isFreeEntry ? styles.entryFree : ''}`}>{tournament.entry}</span>
+                <button className={styles.tournamentButton}>Join Now</button>
             </div>
         </a>
-    )
-}
+    );
+};

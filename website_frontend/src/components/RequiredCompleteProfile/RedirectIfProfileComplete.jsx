@@ -1,6 +1,6 @@
-import { Navigate, Outlet } from "react-router";
-import { useCurrentUser } from "hooks";
-import { profileUrl } from "utils/profiles";
+import { Navigate, Outlet } from 'react-router';
+import { useCurrentUser } from 'hooks';
+import { profileUrl } from 'utils/profiles';
 
 // Wraps /complete-profile. Login (password and social) lands there, so users who
 // already have an account are sent on to their default profile; everyone else sees the sign-up wizard.

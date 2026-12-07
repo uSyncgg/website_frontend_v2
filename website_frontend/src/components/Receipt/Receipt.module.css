@@ -3,13 +3,13 @@
 }
 
 .cartContainer {
-    background: rgba(28, 25, 33, .75);
+    background: rgba(28, 25, 33, 0.75);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 1.25rem;
     padding: 1.75rem;
-    box-shadow: 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, .6);
+    box-shadow: 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, 0.6);
     text-align: center;
 }
 
@@ -20,7 +20,7 @@
     width: 3rem;
     height: 3rem;
     border-radius: 50%;
-    background: rgba(142, 106, 206, .16);
+    background: rgba(142, 106, 206, 0.16);
     color: #b18af0;
     font-size: 1.5rem;
     margin-bottom: 1rem;
@@ -30,12 +30,12 @@
     color: white;
     font-size: 1.3rem;
     font-weight: 800;
-    margin: 0 0 .4rem;
+    margin: 0 0 0.4rem;
 }
 
 .subtitle {
     color: rgb(170, 166, 178);
-    font-size: .85rem;
+    font-size: 0.85rem;
     margin: 0 0 1.5rem;
 }
 
@@ -44,8 +44,8 @@
     justify-content: space-between;
     flex-wrap: wrap;
     margin-bottom: 0.75rem;
-    color: rgba(255, 255, 255, .85);
-    font-size: .95rem;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.95rem;
     text-align: left;
 }
 
@@ -71,6 +71,6 @@
 .cartDivider {
     height: 1px;
     border: none;
-    background: rgba(255, 255, 255, .1);
-    margin: .25rem 0 1.1rem;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 0.25rem 0 1.1rem;
 }

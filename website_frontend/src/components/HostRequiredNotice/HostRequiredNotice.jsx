@@ -1,14 +1,22 @@
-import { useEffect } from "react";
-import { Link } from "react-router";
-import { FaTimes } from "react-icons/fa";
-import { dismissHostNotice, useHostNotice } from "hooks/usePostYourEvent";
-import { addProfileUrl, settingsUrl } from "utils/profiles";
-import styles from "./HostRequiredNotice.module.css";
+import { useEffect } from 'react';
+import { Link } from 'react-router';
+import { FaTimes } from 'react-icons/fa';
+import { dismissHostNotice, useHostNotice } from 'hooks/usePostYourEvent';
+import { addProfileUrl, settingsUrl } from 'utils/profiles';
+import styles from './HostRequiredNotice.module.css';
 
 const MESSAGES = {
     signed_out: { text: 'Posting an event needs a host account.', link: '/login', label: 'Log in' },
-    no_host: { text: 'You need a host profile to post events. You can add one in Settings.', link: addProfileUrl('host'), label: 'Add a host profile' },
-    hosting_off: { text: 'Bracket hosting is turned off for your host profile. Turn it on in Settings to post events.', link: settingsUrl('host'), label: 'Open Settings' },
+    no_host: {
+        text: 'You need a host profile to post events. You can add one in Settings.',
+        link: addProfileUrl('host'),
+        label: 'Add a host profile',
+    },
+    hosting_off: {
+        text: 'Bracket hosting is turned off for your host profile. Turn it on in Settings to post events.',
+        link: settingsUrl('host'),
+        label: 'Open Settings',
+    },
 };
 
 /**
@@ -30,7 +38,9 @@ export const HostRequiredNotice = () => {
     return (
         <div className={styles.notice} role="alert">
             <span>{text}</span>
-            <Link to={link} className={styles.link} onClick={dismissHostNotice}>{label}</Link>
+            <Link to={link} className={styles.link} onClick={dismissHostNotice}>
+                {label}
+            </Link>
             <button type="button" className={styles.close} onClick={dismissHostNotice} aria-label="Close">
                 <FaTimes aria-hidden="true" />
             </button>

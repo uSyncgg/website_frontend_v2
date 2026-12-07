@@ -7,10 +7,10 @@ import { LanDetail } from 'pages/Games/Shared/LanDetail';
 const LanRoutes = () => (
     <Routes>
         {/* All LANs */}
-        <Route path='all' element={<AllLans />} />
+        <Route path="all" element={<AllLans />} />
 
         {/* Generic fallback, powers every LAN event */}
-        <Route path='*' element={<LanDetail />} />
+        <Route path="*" element={<LanDetail />} />
     </Routes>
 );
 

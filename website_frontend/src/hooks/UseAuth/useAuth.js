@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { supabase } from "services/supabaseClient";
+import { useEffect, useState } from 'react';
+import { supabase } from 'services/supabaseClient';
 
 export function useAuth() {
     const [session, setSession] = useState(null);
@@ -11,20 +11,20 @@ export function useAuth() {
             setLoading(false);
         });
 
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            (_event, session) => setSession(session)
-        );
+        const {
+            data: { subscription },
+        } = supabase.auth.onAuthStateChange((_event, session) => setSession(session));
 
         return () => subscription.unsubscribe();
     }, []);
 
     const profileComplete = session?.user?.app_metadata?.profile_complete === true;
 
-    return { 
-        session, 
-        user: session?.user ?? null, 
-        isLoggedIn: !!session, 
+    return {
+        session,
+        user: session?.user ?? null,
+        isLoggedIn: !!session,
         profileComplete,
-        loading
+        loading,
     };
 }

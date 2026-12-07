@@ -10,7 +10,9 @@ const apiClient = axios.create({
 // are withheld from anonymous viewers on the backend.
 apiClient.interceptors.request.use(async (config) => {
     if (!config.headers.Authorization) {
-        const { data: { session } } = await supabase.auth.getSession();
+        const {
+            data: { session },
+        } = await supabase.auth.getSession();
         if (session) config.headers.Authorization = `Bearer ${session.access_token}`;
     }
     return config;

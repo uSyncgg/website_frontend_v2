@@ -52,7 +52,7 @@ export const CatalogFacets = ({
 
     return (
         <div className={styles.toolbar}>
-            {showSearch &&
+            {showSearch && (
                 <label className={styles.search}>
                     <span className={styles.srOnly}>{search.label}</span>
                     <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
@@ -64,12 +64,12 @@ export const CatalogFacets = ({
                         type="search"
                         value={inputValue}
                         placeholder={search.placeholder}
-                        onChange={e => handleChange(e.target.value)}
+                        onChange={(e) => handleChange(e.target.value)}
                     />
                 </label>
-            }
+            )}
 
-            {showFacet &&
+            {showFacet && (
                 <div className={styles.chips} role="group" aria-label={facet.allLabel}>
                     <button
                         type="button"
@@ -80,7 +80,7 @@ export const CatalogFacets = ({
                         {facet.allLabel}
                     </button>
 
-                    {options.map(option => (
+                    {options.map((option) => (
                         <button
                             key={option}
                             type="button"
@@ -92,7 +92,7 @@ export const CatalogFacets = ({
                         </button>
                     ))}
                 </div>
-            }
+            )}
         </div>
     );
-}
+};

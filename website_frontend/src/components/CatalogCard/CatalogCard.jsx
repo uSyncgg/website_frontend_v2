@@ -18,7 +18,7 @@ import { Link } from 'react-router';
  * .clip so the shadow's shape always matches what's actually visible.
  */
 export const CatalogCard = ({ entry, sections }) => {
-    const available = sections.filter(section => Boolean(entry.sections?.[section.key]));
+    const available = sections.filter((section) => Boolean(entry.sections?.[section.key]));
 
     return (
         <Link to={entry.path} className={styles.card}>
@@ -27,31 +27,29 @@ export const CatalogCard = ({ entry, sections }) => {
                     <div className={styles.art}>
                         {/* Decorative: the link's accessible name comes from the visible
                             title below, so alt text here would just announce it twice. */}
-                        <img
-                            className={styles.image}
-                            src={entry.image}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                        />
+                        <img className={styles.image} src={entry.image} alt="" loading="lazy" decoding="async" />
                     </div>
 
                     <div className={styles.body}>
                         <span className={styles.name}>{entry.name}</span>
 
-                        {available.length > 0 &&
+                        {available.length > 0 && (
                             <span className={styles.sections}>
                                 {available.map((section, i) => (
                                     <span key={section.key}>
-                                        {i > 0 && <span className={styles.sep} aria-hidden="true">/</span>}
+                                        {i > 0 && (
+                                            <span className={styles.sep} aria-hidden="true">
+                                                /
+                                            </span>
+                                        )}
                                         {section.label}
                                     </span>
                                 ))}
                             </span>
-                        }
+                        )}
                     </div>
                 </div>
             </div>
         </Link>
     );
-}
+};

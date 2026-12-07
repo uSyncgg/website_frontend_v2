@@ -12,10 +12,10 @@ import cs2 from 'assets/images/game_icons/game-icon-counter-strike-2_9.6.26.webp
  */
 export const GAME_ICONS = {
     'call-of-duty': callOfDuty,
-    'warzone': warzone,
-    'halo': halo,
+    warzone: warzone,
+    halo: halo,
     'league-of-legends': leagueOfLegends,
     'rocket-league': rocketLeague,
-    'valorant': valorant,
-    'cs2': cs2,
+    valorant: valorant,
+    cs2: cs2,
 };

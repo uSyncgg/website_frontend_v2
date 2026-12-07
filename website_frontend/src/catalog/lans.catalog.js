@@ -15,9 +15,7 @@
 
 import { GAME_ICONS } from 'catalog/gameIcons';
 
-export const SECTIONS = [
-    { key: 'lans', label: 'LANs' },
-];
+export const SECTIONS = [{ key: 'lans', label: 'LANs' }];
 
 export const lansCatalog = {
     key: 'lans',

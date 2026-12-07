@@ -1,4 +1,4 @@
-import apiClient from "./apiClient";
+import apiClient from './apiClient';
 
 // Kept apart from adminAnalytics.js so this small check is all that loads before the backend
 // confirms the visitor is an admin. Resolves for admins and rejects with 401/403 for others.

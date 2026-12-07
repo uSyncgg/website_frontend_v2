@@ -88,7 +88,9 @@
     padding: 0.4rem 0.5rem;
     border-radius: 0.5rem;
     white-space: nowrap;
-    transition: color 0.2s ease, background-color 0.2s ease;
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .toc a:hover {

@@ -39,7 +39,7 @@
 }
 
 .cardLink::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
@@ -60,21 +60,21 @@
 .stage {
     display: inline-flex;
     vertical-align: middle;
-    margin-left: .6rem;
-    padding: .2rem .65rem;
+    margin-left: 0.6rem;
+    padding: 0.2rem 0.65rem;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, .15);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     color: rgb(200, 196, 208);
-    font-size: .7rem;
+    font-size: 0.7rem;
     font-weight: 700;
 }
 
 .live {
-    border-color: rgba(61, 220, 151, .6);
+    border-color: rgba(61, 220, 151, 0.6);
     color: #3ddc97;
-    background: rgba(61, 220, 151, .1);
+    background: rgba(61, 220, 151, 0.1);
 }
 
 .more {
-    margin-top: .5rem;
+    margin-top: 0.5rem;
 }

@@ -15,16 +15,28 @@ import { LolWagers } from 'pages/Games/Lol/Wagers/LolWagers';
 const LolRoutes = () => (
     <Routes>
         <Route index element={<Lol />} />
-        <Route path='lans' element={<LolLans />} />
+        <Route path="lans" element={<LolLans />} />
         {/* H2H */}
-        <Route path='head-to-head' element={<LolHeadToHead />} />
-        <Route path='head-to-head/*' element={<PlatformDetail eventType="head-to-head" game="League of Legends" sectionPath="/games/LoL/head-to-head" />} />
+        <Route path="head-to-head" element={<LolHeadToHead />} />
+        <Route
+            path="head-to-head/*"
+            element={
+                <PlatformDetail
+                    eventType="head-to-head"
+                    game="League of Legends"
+                    sectionPath="/games/LoL/head-to-head"
+                />
+            }
+        />
         {/* Leagues */}
-        <Route path='leagues' element={<LolLeagues />} />
-        <Route path='leagues/*' element={<LeagueDetail game="League of Legends" sectionPath="/games/LoL/leagues" />} />
+        <Route path="leagues" element={<LolLeagues />} />
+        <Route path="leagues/*" element={<LeagueDetail game="League of Legends" sectionPath="/games/LoL/leagues" />} />
         {/* Wagers */}
-        <Route path='wagers' element={<LolWagers />} />
-        <Route path='wagers/*' element={<PlatformDetail eventType="wagers" game="League of Legends" sectionPath="/games/LoL/wagers" />} />
+        <Route path="wagers" element={<LolWagers />} />
+        <Route
+            path="wagers/*"
+            element={<PlatformDetail eventType="wagers" game="League of Legends" sectionPath="/games/LoL/wagers" />}
+        />
     </Routes>
 );
 

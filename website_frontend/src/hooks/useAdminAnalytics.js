@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
-import { getAdminAccounts, getAdminAnalytics, getAdminEvents } from "services/adminAnalytics";
-import { adminWalletSummary } from "services/wallet";
+import { useCallback, useEffect, useState } from 'react';
+import { getAdminAccounts, getAdminAnalytics, getAdminEvents } from 'services/adminAnalytics';
+import { adminWalletSummary } from 'services/wallet';
 
 // Loads one admin read when the tab opens. The API client attaches a current token to each
 // request, so a token refresh doesn't reload the dashboard. Import this file directly rather
@@ -11,16 +11,27 @@ function useAdminRead(fetcher) {
     const [error, setError] = useState(null);
     // Bumped by reload() to fetch again, e.g. after a money action changed a balance.
     const [version, setVersion] = useState(0);
-    const reload = useCallback(() => setVersion(v => v + 1), []);
+    const reload = useCallback(() => setVersion((v) => v + 1), []);
 
     useEffect(() => {
         let cancelled = false;
         setLoading(true);
         fetcher()
-            .then(res => { if (!cancelled) { setData(res); setError(null); } })
-            .catch(err => { if (!cancelled) setError(err); })
-            .finally(() => { if (!cancelled) setLoading(false); });
-        return () => { cancelled = true; };
+            .then((res) => {
+                if (!cancelled) {
+                    setData(res);
+                    setError(null);
+                }
+            })
+            .catch((err) => {
+                if (!cancelled) setError(err);
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
+        return () => {
+            cancelled = true;
+        };
     }, [fetcher, version]);
 
     return { data, loading, error, reload };

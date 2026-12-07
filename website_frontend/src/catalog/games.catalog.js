@@ -46,11 +46,11 @@
 import { GAME_ICONS } from 'catalog/gameIcons';
 
 export const SECTIONS = [
-    { key: 'leagues',     label: 'Leagues' },
-    { key: 'lans',        label: 'LANs' },
+    { key: 'leagues', label: 'Leagues' },
+    { key: 'lans', label: 'LANs' },
     { key: 'tournaments', label: 'Tournaments' },
-    { key: 'wagers',      label: 'Wagers' },
-    { key: 'h2h',         label: 'Head to Head' },
+    { key: 'wagers', label: 'Wagers' },
+    { key: 'h2h', label: 'Head to Head' },
 ];
 
 export const gamesCatalog = {
@@ -96,12 +96,12 @@ export const gamesCatalog = {
             path: '/games/call-of-duty',
             image: GAME_ICONS['call-of-duty'],
             sections: {
-                leagues:     '/games/call-of-duty/leagues',
-                lans:        '/games/call-of-duty/lans',
+                leagues: '/games/call-of-duty/leagues',
+                lans: '/games/call-of-duty/lans',
                 // Tournaments live outside the /games tree — CoD is the only title with them.
                 tournaments: '/tournaments/call-of-duty-tournaments',
-                wagers:      '/games/call-of-duty/wagers',
-                h2h:         '/games/call-of-duty/head-to-head',
+                wagers: '/games/call-of-duty/wagers',
+                h2h: '/games/call-of-duty/head-to-head',
             },
         },
         {
@@ -113,9 +113,9 @@ export const gamesCatalog = {
             image: GAME_ICONS['warzone'],
             sections: {
                 leagues: '/games/warzone/leagues',
-                lans:    '/games/warzone/lans',
-                wagers:  '/games/warzone/wagers',
-                h2h:     '/games/warzone/head-to-head',
+                lans: '/games/warzone/lans',
+                wagers: '/games/warzone/wagers',
+                h2h: '/games/warzone/head-to-head',
             },
         },
         {
@@ -127,9 +127,9 @@ export const gamesCatalog = {
             image: GAME_ICONS['halo'],
             sections: {
                 leagues: '/games/halo/leagues',
-                lans:    '/games/halo/lans',
-                wagers:  '/games/halo/wagers',
-                h2h:     '/games/halo/head-to-head',
+                lans: '/games/halo/lans',
+                wagers: '/games/halo/wagers',
+                h2h: '/games/halo/head-to-head',
             },
         },
         {
@@ -141,9 +141,9 @@ export const gamesCatalog = {
             image: GAME_ICONS['league-of-legends'],
             sections: {
                 leagues: '/games/LoL/leagues',
-                lans:    '/games/LoL/lans',
-                wagers:  '/games/LoL/wagers',
-                h2h:     '/games/LoL/head-to-head',
+                lans: '/games/LoL/lans',
+                wagers: '/games/LoL/wagers',
+                h2h: '/games/LoL/head-to-head',
             },
         },
         {
@@ -155,8 +155,8 @@ export const gamesCatalog = {
             image: GAME_ICONS['rocket-league'],
             sections: {
                 leagues: '/games/RocketLeague/leagues',
-                wagers:  '/games/RocketLeague/wagers',
-                h2h:     '/games/RocketLeague/head-to-head',
+                wagers: '/games/RocketLeague/wagers',
+                h2h: '/games/RocketLeague/head-to-head',
             },
         },
         {
@@ -168,8 +168,8 @@ export const gamesCatalog = {
             image: GAME_ICONS['valorant'],
             sections: {
                 leagues: '/games/Valorant/leagues',
-                wagers:  '/games/Valorant/wagers',
-                h2h:     '/games/Valorant/head-to-head',
+                wagers: '/games/Valorant/wagers',
+                h2h: '/games/Valorant/head-to-head',
             },
         },
         {
@@ -181,8 +181,8 @@ export const gamesCatalog = {
             image: GAME_ICONS['cs2'],
             sections: {
                 leagues: '/games/CS2/leagues',
-                wagers:  '/games/CS2/wagers',
-                h2h:     '/games/CS2/head-to-head',
+                wagers: '/games/CS2/wagers',
+                h2h: '/games/CS2/head-to-head',
             },
         },
     ],

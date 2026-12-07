@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router";
-import { Elements } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
+import { Elements } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
 import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
 import paymentStyles from 'components/PaymentComponent/PaymentComponent.module.css';
-import { CheckoutSteps, PaymentCart, LoadingWheel } from "components";
-import { NestedPaymentComponent } from "components/PaymentComponent/NestedPaymentComponent";
-import { stripeAppearance, stripeLoader } from "utils/stripeAppearance";
-import { createPaymentIntent } from "services/event_registration";
-import { useEventReceipt } from "hooks";
-import { getApiErrorMessage } from "utils/apiError";
+import { CheckoutSteps, PaymentCart, LoadingWheel } from 'components';
+import { NestedPaymentComponent } from 'components/PaymentComponent/NestedPaymentComponent';
+import { stripeAppearance, stripeLoader } from 'utils/stripeAppearance';
+import { createPaymentIntent } from 'services/event_registration';
+import { useEventReceipt } from 'hooks';
+import { getApiErrorMessage } from 'utils/apiError';
 
 const STEPS = ['Registration', 'Payment', 'Confirmation'];
 
@@ -55,7 +55,9 @@ function PassPayment() {
                 else setIntentError(getApiErrorMessage(err));
             });
 
-        return () => { cancelled = true; };
+        return () => {
+            cancelled = true;
+        };
     }, [registrationId]);
 
     const returnUrl = `${window.location.origin}/passes/registration/${registrationId}/receipt`;
@@ -89,11 +91,26 @@ function PassPayment() {
                         <LoadingWheel />
                     ) : (
                         <>
-                            <p style={{ textAlign: 'center', color: 'rgba(255, 255, 255, .7)', fontSize: '.9rem', margin: '0 0 1rem' }}>
-                                Your pass is reserved for {HOLD_MINUTES} minutes from registration. Complete payment before then to keep it.
+                            <p
+                                style={{
+                                    textAlign: 'center',
+                                    color: 'rgba(255, 255, 255, .7)',
+                                    fontSize: '.9rem',
+                                    margin: '0 0 1rem',
+                                }}
+                            >
+                                Your pass is reserved for {HOLD_MINUTES} minutes from registration. Complete payment
+                                before then to keep it.
                             </p>
-                            <Elements options={{ clientSecret, appearance: stripeAppearance, loader: stripeLoader }} stripe={stripePromise}>
-                                <NestedPaymentComponent price={total} returnUrl={returnUrl} onIntentCanceled={() => setExpired(true)} />
+                            <Elements
+                                options={{ clientSecret, appearance: stripeAppearance, loader: stripeLoader }}
+                                stripe={stripePromise}
+                            >
+                                <NestedPaymentComponent
+                                    price={total}
+                                    returnUrl={returnUrl}
+                                    onIntentCanceled={() => setExpired(true)}
+                                />
                             </Elements>
                         </>
                     )}
@@ -101,7 +118,7 @@ function PassPayment() {
 
                 <div className={styles.sectionTwoForm}>
                     {pass !== undefined && fee !== undefined && (
-                        <PaymentCart pass={pass} fee={fee} eventName={"Your Event Pass"} />
+                        <PaymentCart pass={pass} fee={fee} eventName={'Your Event Pass'} />
                     )}
                 </div>
             </div>

@@ -1,5 +1,5 @@
-import { Link } from "react-router";
-import { FaChevronRight } from "react-icons/fa";
+import { Link } from 'react-router';
+import { FaChevronRight } from 'react-icons/fa';
 import styles from './ChooseYourGame.module.css';
 import underline from 'assets/images/misc/underline-decorative-graphic_9.6.26.webp';
 import codIcon from 'assets/images/game_icons/game-icon-call-of-duty_9.6.26.webp';
@@ -7,9 +7,9 @@ import lolIcon from 'assets/images/game_icons/game-icon-league-of-legends_9.6.26
 import haloIcon from 'assets/images/game_icons/game-icon-halo_9.6.26.webp';
 
 const GAMES = [
-    { name: "Call of Duty", to: "/games/call-of-duty", logo: codIcon, accent: styles.accentCod },
-    { name: "League of Legends", to: "/games/LoL", logo: lolIcon, accent: styles.accentLol },
-    { name: "Halo", to: "/games/halo", logo: haloIcon, accent: styles.accentHalo },
+    { name: 'Call of Duty', to: '/games/call-of-duty', logo: codIcon, accent: styles.accentCod },
+    { name: 'League of Legends', to: '/games/LoL', logo: lolIcon, accent: styles.accentLol },
+    { name: 'Halo', to: '/games/halo', logo: haloIcon, accent: styles.accentHalo },
 ];
 
 export const ChooseYourGame = () => {
@@ -20,7 +20,7 @@ export const ChooseYourGame = () => {
             <img className="underlineImg" src={underline} alt="underline" />
 
             <div className={styles.grid}>
-                {GAMES.map(game => (
+                {GAMES.map((game) => (
                     <Link to={game.to} key={game.name} className={`${styles.tile} ${game.accent}`}>
                         <img src={game.logo} alt={game.name} className={styles.tileImage} />
                         <div className={styles.tileOverlay} />

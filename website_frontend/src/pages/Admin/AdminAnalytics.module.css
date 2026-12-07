@@ -17,11 +17,11 @@
 }
 
 .eyebrow {
-    margin: 0 0 .35rem;
+    margin: 0 0 0.35rem;
     color: var(--violet-bright);
-    font-size: .72rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: .08em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
@@ -32,18 +32,18 @@
 }
 
 .subtitle {
-    margin: .35rem 0 0;
+    margin: 0.35rem 0 0;
     color: var(--ink-3);
-    font-size: .85rem;
+    font-size: 0.85rem;
 }
 
 .mockBadge {
     flex-shrink: 0;
-    padding: .35rem .7rem;
+    padding: 0.35rem 0.7rem;
     border: 1px solid var(--gold);
     border-radius: 999px;
     color: var(--gold);
-    font-size: .75rem;
+    font-size: 0.75rem;
     font-weight: 700;
 }
 
@@ -58,13 +58,13 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .75rem;
+    gap: 0.75rem;
     margin-bottom: 1rem;
 }
 
 .filterLabel {
     color: var(--ink-2);
-    font-size: .85rem;
+    font-size: 0.85rem;
     font-weight: 600;
 }
 
@@ -72,22 +72,22 @@
 .tiles {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: .85rem;
+    gap: 0.85rem;
 }
 
 .tile {
     display: flex;
     flex-direction: column;
-    gap: .3rem;
+    gap: 0.3rem;
     padding: 1.1rem 1.2rem;
     border: 1px solid var(--line);
-    border-radius: .875rem;
+    border-radius: 0.875rem;
     background: var(--panel);
 }
 
 .tileLabel {
     color: var(--ink-2);
-    font-size: .8rem;
+    font-size: 0.8rem;
     font-weight: 600;
 }
 
@@ -100,7 +100,7 @@
 
 .tileDelta {
     color: var(--ink-3);
-    font-size: .78rem;
+    font-size: 0.78rem;
 }
 
 .tileDelta strong {
@@ -108,9 +108,9 @@
 }
 
 .footnote {
-    margin: .6rem 0 1.75rem;
+    margin: 0.6rem 0 1.75rem;
     color: var(--ink-4);
-    font-size: .75rem;
+    font-size: 0.75rem;
 }
 
 /* Cards */
@@ -118,7 +118,7 @@
     margin-bottom: 1.25rem;
     padding: 1.25rem;
     border: 1px solid var(--line);
-    border-radius: .875rem;
+    border-radius: 0.875rem;
     background: var(--panel);
 }
 
@@ -127,7 +127,7 @@
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
-    gap: .75rem;
+    gap: 0.75rem;
     margin-bottom: 1.25rem;
 }
 
@@ -138,9 +138,9 @@
 }
 
 .cardSubtitle {
-    margin: .25rem 0 0;
+    margin: 0.25rem 0 0;
     color: var(--ink-3);
-    font-size: .8rem;
+    font-size: 0.8rem;
 }
 
 .cardSubtitle strong {
@@ -148,9 +148,9 @@
 }
 
 .chartNote {
-    margin: .9rem 0 0;
+    margin: 0.9rem 0 0;
     color: var(--ink-3);
-    font-size: .78rem;
+    font-size: 0.78rem;
 }
 
 .chartNote strong {
@@ -184,7 +184,7 @@
     left: 0;
     transform: translateY(50%);
     color: var(--ink-4);
-    font-size: .68rem;
+    font-size: 0.68rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -212,7 +212,7 @@
     min-height: 1px;
     border-radius: 4px 4px 0 0;
     background: var(--violet);
-    transition: background .15s ease;
+    transition: background 0.15s ease;
 }
 
 .columnHover,
@@ -227,14 +227,14 @@
     z-index: 2;
     display: flex;
     flex-direction: column;
-    gap: .15rem;
-    padding: .5rem .65rem;
+    gap: 0.15rem;
+    padding: 0.5rem 0.65rem;
     border: 1px solid var(--line-strong);
     border-radius: 8px;
     background: var(--panel-solid);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     color: var(--ink-2);
-    font-size: .75rem;
+    font-size: 0.75rem;
     white-space: nowrap;
     pointer-events: none;
 }
@@ -256,14 +256,14 @@
 .columnAxis {
     display: flex;
     gap: 2px;
-    margin-top: .4rem;
+    margin-top: 0.4rem;
 }
 
 .axisLabel {
     flex: 1;
     overflow: visible;
     color: var(--ink-4);
-    font-size: .68rem;
+    font-size: 0.68rem;
     white-space: nowrap;
 }
 
@@ -271,19 +271,19 @@
 .barChart {
     display: flex;
     flex-direction: column;
-    gap: .55rem;
+    gap: 0.55rem;
 }
 
 .barRow {
     display: grid;
     grid-template-columns: 9.5rem 1fr 6.5rem;
     align-items: center;
-    gap: .85rem;
+    gap: 0.85rem;
 }
 
 .barLabel {
     color: var(--ink);
-    font-size: .88rem;
+    font-size: 0.88rem;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
@@ -293,7 +293,7 @@
 .barTrack {
     height: 1.1rem;
     border-radius: 4px;
-    background: rgba(255, 255, 255, .04);
+    background: rgba(255, 255, 255, 0.04);
 }
 
 .bar {
@@ -309,13 +309,13 @@
 
 .barValue {
     color: var(--ink);
-    font-size: .85rem;
+    font-size: 0.85rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
 
 .barPct {
-    margin-left: .3rem;
+    margin-left: 0.3rem;
     color: var(--ink-3);
     font-weight: 500;
 }
@@ -323,20 +323,20 @@
 /* Tabs */
 .tabs {
     display: flex;
-    gap: .25rem;
+    gap: 0.25rem;
     margin-bottom: 1.5rem;
     /* Drawn as a shadow so the active tab's underline can sit on top of it without overflowing. */
     box-shadow: inset 0 -1px 0 var(--line);
 }
 
 .tab {
-    padding: .65rem 1rem;
+    padding: 0.65rem 1rem;
     border: none;
     border-bottom: 2px solid transparent;
     background: transparent;
     color: var(--ink-2);
     font: inherit;
-    font-size: .9rem;
+    font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
 }
@@ -352,32 +352,32 @@
 
 /* Events tab */
 .select {
-    padding: .45rem .7rem;
+    padding: 0.45rem 0.7rem;
     border: 1px solid var(--line-strong);
     border-radius: 10px;
     background: var(--panel-solid);
     color: var(--ink);
     font: inherit;
-    font-size: .85rem;
+    font-size: 0.85rem;
 }
 
 .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: .5rem 1rem;
+    gap: 0.5rem 1rem;
     color: var(--ink-2);
-    font-size: .8rem;
+    font-size: 0.8rem;
 }
 
 .legendItem {
     display: inline-flex;
     align-items: center;
-    gap: .4rem;
+    gap: 0.4rem;
 }
 
 .swatch {
-    width: .8rem;
-    height: .8rem;
+    width: 0.8rem;
+    height: 0.8rem;
     border-radius: 3px;
 }
 
@@ -396,23 +396,23 @@
 .table {
     width: 100%;
     border-collapse: collapse;
-    font-size: .85rem;
+    font-size: 0.85rem;
 }
 
 .table th {
-    padding: .5rem .75rem;
+    padding: 0.5rem 0.75rem;
     border-bottom: 1px solid var(--line-strong);
     color: var(--ink-3);
-    font-size: .72rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: .04em;
+    letter-spacing: 0.04em;
     text-align: left;
     text-transform: uppercase;
     white-space: nowrap;
 }
 
 .table td {
-    padding: .65rem .75rem;
+    padding: 0.65rem 0.75rem;
     border-bottom: 1px solid var(--line);
     color: var(--ink-2);
     vertical-align: top;
@@ -420,7 +420,7 @@
 
 /* Stale rows: a tinted background plus a colored left edge, and the age is spelled out in text. */
 .rowAging td {
-    background: rgba(224, 177, 94, .1);
+    background: rgba(224, 177, 94, 0.1);
 }
 
 .rowAging td:first-child {
@@ -428,7 +428,7 @@
 }
 
 .rowStale td {
-    background: rgba(224, 105, 138, .12);
+    background: rgba(224, 105, 138, 0.12);
 }
 
 .rowStale td:first-child {
@@ -447,7 +447,7 @@
 .updatedAgo {
     display: block;
     color: var(--ink-3);
-    font-size: .75rem;
+    font-size: 0.75rem;
 }
 
 .updatedBy {
@@ -483,12 +483,12 @@
 }
 
 .frozenBadge {
-    margin-left: .5rem;
-    padding: .05rem .45rem;
+    margin-left: 0.5rem;
+    padding: 0.05rem 0.45rem;
     border: 1px solid var(--loss);
     border-radius: 999px;
     color: var(--loss);
-    font-size: .7rem;
+    font-size: 0.7rem;
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -515,10 +515,10 @@
 }
 
 .plannedList {
-    margin: .75rem 0 0;
+    margin: 0.75rem 0 0;
     padding-left: 1.25rem;
     color: var(--ink-2);
-    font-size: .9rem;
+    font-size: 0.9rem;
     line-height: 1.8;
 }
 
@@ -539,23 +539,23 @@
 
     .barRow {
         grid-template-columns: 6.5rem 1fr 5rem;
-        gap: .6rem;
+        gap: 0.6rem;
     }
 
     .barLabel {
-        font-size: .8rem;
+        font-size: 0.8rem;
     }
 }
 
 .input {
     width: 100%;
-    padding: .55rem .75rem;
+    padding: 0.55rem 0.75rem;
     border: 1px solid var(--line-strong);
     border-radius: 10px;
     background: var(--panel-solid);
     color: var(--ink);
     font: inherit;
-    font-size: .88rem;
+    font-size: 0.88rem;
 }
 
 .input:focus {
@@ -564,13 +564,13 @@
 }
 
 .ghostButton {
-    padding: .6rem 1.1rem;
+    padding: 0.6rem 1.1rem;
     border: 1px solid var(--line-strong);
     border-radius: 10px;
     background: transparent;
     color: var(--ink-2);
     font: inherit;
-    font-size: .88rem;
+    font-size: 0.88rem;
     font-weight: 700;
     cursor: pointer;
 }

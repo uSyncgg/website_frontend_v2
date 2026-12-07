@@ -2,10 +2,14 @@
 export function getOrdinalSuffix(n) {
     if (n >= 11 && n <= 13) return `${n}th`;
     switch (n % 10) {
-    case 1: return `${n}st`;
-    case 2: return `${n}nd`;
-    case 3: return `${n}rd`;
-    default: return `${n}th`;
+        case 1:
+            return `${n}st`;
+        case 2:
+            return `${n}nd`;
+        case 3:
+            return `${n}rd`;
+        default:
+            return `${n}th`;
     }
 }
 
@@ -18,8 +22,18 @@ export function parseEstDate(dateStr, timeStr) {
     if (!dateStr || !timeStr) return null;
 
     const MONTHS = {
-        jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
-        jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+        jan: 0,
+        feb: 1,
+        mar: 2,
+        apr: 3,
+        may: 4,
+        jun: 5,
+        jul: 6,
+        aug: 7,
+        sep: 8,
+        oct: 9,
+        nov: 10,
+        dec: 11,
     };
 
     // "Apr 14th" / "April 14" -> month name + day number

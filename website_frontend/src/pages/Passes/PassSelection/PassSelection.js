@@ -1,14 +1,16 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useForm, FormProvider } from "react-hook-form";
-import { useNavigate, useParams } from "react-router";
-import { FaLock } from "react-icons/fa";
+import React, { useEffect, useMemo, useState } from 'react';
+import { useForm, FormProvider } from 'react-hook-form';
+import { useNavigate, useParams } from 'react-router';
+import { FaLock } from 'react-icons/fa';
 import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
 import formStyles from 'components/PaymentForm/PaymentForm.module.css';
 import pageStyles from './PassSelection.module.css';
-import { PaymentForm, DynamicFormField, PaymentCart, LoadingWheel, CheckoutSteps } from "components";
-import { useEventPasses } from "hooks";
-import { submitEventRegistration } from "services/event_registration";
-import { getApiErrorMessage, getLoadErrorMessage } from "utils/apiError";
+import { PaymentForm, DynamicFormField, PaymentCart, LoadingWheel, CheckoutSteps } from 'components';
+import { useEventPasses } from 'hooks';
+import { submitEventRegistration } from 'services/event_registration';
+import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
+import { formatMoney } from 'utils/moneyFormat';
+import { passPricing } from 'utils/platformFee';
 
 const STEPS = ['Registration', 'Payment', 'Confirmation'];
 
@@ -65,14 +67,14 @@ function PassSelection() {
 
     const selectedTier = useMemo(
         () => (tiers || []).find((tier) => tier.id === selectedTierId) || null,
-        [tiers, selectedTierId]
+        [tiers, selectedTierId],
     );
 
-    // Work in whole cents so the fee shown is rounded to the cent, like the amount actually charged.
-    const passCents = selectedTier ? selectedTier.price_cents : 0;
-    const feeCents = Math.round(passCents * 0.05);
-    const pass = passCents / 100;
-    const fee = feeCents / 100;
+    // Pass price and Platform Fee in cents, rounded like the amount actually charged. PaymentCart
+    // still takes dollars (until #38).
+    const pricing = passPricing(selectedTier ? selectedTier.price_cents : 0);
+    const pass = pricing.price / 100;
+    const fee = pricing.fee / 100;
 
     const onSubmit = async (values) => {
         if (!selectedTier) return;
@@ -89,25 +91,25 @@ function PassSelection() {
         const requiresTeam = !!selectedTier.requires_team;
         const player_info = Array.from({ length: teamSize }).map((_, i) => ({
             gamertag: values.player_info?.[i]?.gamertag || '',
-            socials: values.player_info?.[i]?.socials || {}
+            socials: values.player_info?.[i]?.socials || {},
         }));
 
         const payload = {
             pass_tier_id: selectedTier.id,
-            team_name: requiresTeam ? (values.team_name || null) : null,
-            contact_username: requiresTeam ? (values.contact_username || null) : (player_info[0]?.gamertag || null),
+            team_name: requiresTeam ? values.team_name || null : null,
+            contact_username: requiresTeam ? values.contact_username || null : player_info[0]?.gamertag || null,
             contact_email: values.contact_email,
             org_twitter: values.org_twitter || null,
             player_info,
-            custom_fields: values.custom_fields || {}
+            custom_fields: values.custom_fields || {},
         };
 
         try {
-            const result = await submitEventRegistration(payload); 
+            const result = await submitEventRegistration(payload);
             // Remember where the passes page is, so the payment page can send the buyer back here
             // if their reservation expires. Router state survives a page refresh.
             navigate(`/passes/registration/${result.registration_id}/payment`, {
-                state: { passesPath: `/passes/${slug}` }
+                state: { passesPath: `/passes/${slug}` },
             });
         } catch (err) {
             // The tier (or its shared pool) filled up while they were filling in the form. Mark it
@@ -127,14 +129,16 @@ function PassSelection() {
                 <p className={styles.eyebrow}>Secure Checkout</p>
                 <h1 className={styles.eventTitle}>Event Pass Registration</h1>
                 <CheckoutSteps active={1} steps={STEPS} />
-                <p className={styles.trustNote}><FaLock /> Payments are processed securely by Stripe. uSync never stores your card details.</p>
+                <p className={styles.trustNote}>
+                    <FaLock /> Payments are processed securely by Stripe. uSync never stores your card details.
+                </p>
             </div>
 
             {loading ? (
                 <LoadingWheel />
             ) : error || !tiers || !tiers.length ? (
                 <p style={{ textAlign: 'center', color: 'white', fontSize: '1.5rem', padding: '2rem 0' }}>
-                    {getLoadErrorMessage(error, "Unable to load passes for this event right now.")}
+                    {getLoadErrorMessage(error, 'Unable to load passes for this event right now.')}
                 </p>
             ) : (
                 <FormProvider {...methods}>
@@ -162,11 +166,17 @@ function PassSelection() {
                                                     onChange={() => setSelectedTierId(tier.id)}
                                                 />
                                                 <span className={pageStyles.tierName}>{tier.tier_name}</span>
-                                                <span className={pageStyles.tierPrice}>${(tier.price_cents / 100).toFixed(2)}</span>
+                                                <span className={pageStyles.tierPrice}>
+                                                    {formatMoney(tier.price_cents)}
+                                                </span>
                                                 {purchasable && remaining !== null && (
-                                                    <span className={pageStyles.tierRemaining}>{remaining} passes remaining</span>
+                                                    <span className={pageStyles.tierRemaining}>
+                                                        {remaining} passes remaining
+                                                    </span>
                                                 )}
-                                                {!purchasable && <span className={pageStyles.tierSoldOut}>Sold Out</span>}
+                                                {!purchasable && (
+                                                    <span className={pageStyles.tierSoldOut}>Sold Out</span>
+                                                )}
                                             </label>
                                         );
                                     })}
@@ -176,7 +186,9 @@ function PassSelection() {
                                     <form onSubmit={methods.handleSubmit(onSubmit)}>
                                         <div className={`${styles.formGrid} ${pageStyles.fieldsGrid}`}>
                                             <div>
-                                                <PaymentForm.RequiredLabel htmlFor="contact_email">Contact Email</PaymentForm.RequiredLabel>
+                                                <PaymentForm.RequiredLabel htmlFor="contact_email">
+                                                    Contact Email
+                                                </PaymentForm.RequiredLabel>
                                                 <PaymentForm.TextInput
                                                     id="contact_email"
                                                     name="contact_email"
@@ -187,7 +199,9 @@ function PassSelection() {
                                             </div>
 
                                             <div>
-                                                <PaymentForm.RegularLabel htmlFor="org_twitter">Org Twitter (optional)</PaymentForm.RegularLabel>
+                                                <PaymentForm.RegularLabel htmlFor="org_twitter">
+                                                    Org Twitter (optional)
+                                                </PaymentForm.RegularLabel>
                                                 <PaymentForm.TextInput
                                                     id="org_twitter"
                                                     name="org_twitter"
@@ -199,7 +213,9 @@ function PassSelection() {
                                             {selectedTier.requires_team && (
                                                 <>
                                                     <div>
-                                                        <PaymentForm.RequiredLabel htmlFor="team_name">Team Name</PaymentForm.RequiredLabel>
+                                                        <PaymentForm.RequiredLabel htmlFor="team_name">
+                                                            Team Name
+                                                        </PaymentForm.RequiredLabel>
                                                         <PaymentForm.TextInput
                                                             id="team_name"
                                                             name="team_name"
@@ -208,7 +224,9 @@ function PassSelection() {
                                                         />
                                                     </div>
                                                     <div>
-                                                        <PaymentForm.RequiredLabel htmlFor="contact_username">Captain</PaymentForm.RequiredLabel>
+                                                        <PaymentForm.RequiredLabel htmlFor="contact_username">
+                                                            Captain
+                                                        </PaymentForm.RequiredLabel>
                                                         <PaymentForm.TextInput
                                                             id="contact_username"
                                                             name="contact_username"
@@ -224,7 +242,10 @@ function PassSelection() {
                                             const fields = selectedTier.player_fields || [];
                                             const fieldMeta = fields.map((field, idx) => ({
                                                 field,
-                                                name: idx === 0 ? `player_info.${i}.gamertag` : `player_info.${i}.socials.${field.key}`
+                                                name:
+                                                    idx === 0
+                                                        ? `player_info.${i}.gamertag`
+                                                        : `player_info.${i}.socials.${field.key}`,
                                             }));
                                             const requiredMeta = fieldMeta.filter((m) => m.field.required);
                                             const optionalMeta = fieldMeta.filter((m) => !m.field.required);
@@ -239,7 +260,12 @@ function PassSelection() {
                                                     {requiredMeta.length > 0 && (
                                                         <div className={`${styles.formGrid} ${pageStyles.fieldsGrid}`}>
                                                             {requiredMeta.map(({ field, name }) => (
-                                                                <DynamicFormField key={name} field={field} name={name} label={field.label || field.key} />
+                                                                <DynamicFormField
+                                                                    key={name}
+                                                                    field={field}
+                                                                    name={name}
+                                                                    label={field.label || field.key}
+                                                                />
                                                             ))}
                                                         </div>
                                                     )}
@@ -248,16 +274,25 @@ function PassSelection() {
                                                         <button
                                                             type="button"
                                                             className={pageStyles.expandToggle}
-                                                            onClick={() => setExpandedPlayers((prev) => ({ ...prev, [i]: true }))}
+                                                            onClick={() =>
+                                                                setExpandedPlayers((prev) => ({ ...prev, [i]: true }))
+                                                            }
                                                         >
                                                             + Click to add more information
                                                         </button>
                                                     )}
 
                                                     {optionalMeta.length > 0 && isExpanded && (
-                                                        <div className={`${styles.formGrid} ${pageStyles.fieldsGrid} ${pageStyles.optionalFieldsGrid}`}>
+                                                        <div
+                                                            className={`${styles.formGrid} ${pageStyles.fieldsGrid} ${pageStyles.optionalFieldsGrid}`}
+                                                        >
                                                             {optionalMeta.map(({ field, name }) => (
-                                                                <DynamicFormField key={name} field={field} name={name} label={field.label || field.key} />
+                                                                <DynamicFormField
+                                                                    key={name}
+                                                                    field={field}
+                                                                    name={name}
+                                                                    label={field.label || field.key}
+                                                                />
                                                             ))}
                                                         </div>
                                                     )}
@@ -266,9 +301,15 @@ function PassSelection() {
                                         })}
 
                                         {(selectedTier.form_fields || []).length > 0 && (
-                                            <div className={`${styles.formGrid} ${pageStyles.fieldsGrid} ${pageStyles.optionalFieldsGrid}`}>
+                                            <div
+                                                className={`${styles.formGrid} ${pageStyles.fieldsGrid} ${pageStyles.optionalFieldsGrid}`}
+                                            >
                                                 {selectedTier.form_fields.map((field) => (
-                                                    <DynamicFormField key={field.key} field={field} name={`custom_fields.${field.key}`} />
+                                                    <DynamicFormField
+                                                        key={field.key}
+                                                        field={field}
+                                                        name={`custom_fields.${field.key}`}
+                                                    />
                                                 ))}
                                             </div>
                                         )}
@@ -279,12 +320,16 @@ function PassSelection() {
                                             </div>
                                         )}
 
-                                        <button type="submit" className={formStyles.formButton} disabled={submitting || !isTierPurchasable(selectedTier)}>
+                                        <button
+                                            type="submit"
+                                            className={formStyles.formButton}
+                                            disabled={submitting || !isTierPurchasable(selectedTier)}
+                                        >
                                             {submitting
                                                 ? 'Submitting...'
                                                 : !isTierPurchasable(selectedTier)
-                                                    ? 'Pass Unavailable'
-                                                    : 'Go to Payment'}
+                                                  ? 'Pass Unavailable'
+                                                  : 'Go to Payment'}
                                         </button>
                                     </form>
                                 )}

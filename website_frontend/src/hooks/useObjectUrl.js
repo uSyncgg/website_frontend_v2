@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 // A temporary URL for previewing a picked file, or null when there's no file. The URL is
 // released when the file changes or the component unmounts, and cleared with it.

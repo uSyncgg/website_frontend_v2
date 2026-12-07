@@ -1,14 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router";
-import { FaCheckCircle } from "react-icons/fa";
+import React, { useEffect, useRef, useState } from 'react';
+import { useParams } from 'react-router';
+import { FaCheckCircle } from 'react-icons/fa';
 import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
 import formStyles from 'components/PaymentForm/PaymentForm.module.css';
 import receiptStyles from 'components/Receipt/Receipt.module.css';
 import pageStyles from './PassReceipt.module.css';
-import { CheckoutSteps, LoadingWheel } from "components";
-import { getEventReceipt } from "services/event_registration";
-import { getApiErrorMessage } from "utils/apiError";
-import { humanizeKey } from "utils/humanize";
+import { CheckoutSteps, LoadingWheel } from 'components';
+import { getEventReceipt } from 'services/event_registration';
+import { getApiErrorMessage } from 'utils/apiError';
+import { humanizeKey } from 'utils/humanize';
+import { formatMoney } from 'utils/moneyFormat';
 
 const STEPS = ['Registration', 'Payment', 'Confirmation'];
 const TERMINAL_STATUSES = ['paid', 'succeeded', 'complete', 'completed'];
@@ -67,7 +68,7 @@ function PassReceipt() {
         <div className="standardContainer">
             <div className={styles.checkoutHeader}>
                 <p className={styles.eyebrow}>Secure Checkout</p>
-                <h1 className={styles.eventTitle}>{isPaid ? "You're All Set" : "Finalizing Your Payment"}</h1>
+                <h1 className={styles.eventTitle}>{isPaid ? "You're All Set" : 'Finalizing Your Payment'}</h1>
                 <CheckoutSteps active={3} steps={STEPS} />
             </div>
 
@@ -84,27 +85,47 @@ function PassReceipt() {
                             <div className={`${styles.formGrid} ${pageStyles.fieldsGrid}`}>
                                 <div>
                                     <label className={formStyles.requiredLabel}>Contact Email</label>
-                                    <input className={formStyles.input} value={receipt.contact_email} disabled readOnly />
+                                    <input
+                                        className={formStyles.input}
+                                        value={receipt.contact_email}
+                                        disabled
+                                        readOnly
+                                    />
                                 </div>
 
                                 {receipt.org_twitter && (
                                     <div>
                                         <label className={formStyles.requiredLabel}>Org Twitter</label>
-                                        <input className={formStyles.input} value={receipt.org_twitter} disabled readOnly />
+                                        <input
+                                            className={formStyles.input}
+                                            value={receipt.org_twitter}
+                                            disabled
+                                            readOnly
+                                        />
                                     </div>
                                 )}
 
                                 {receipt.team_name && (
                                     <div>
                                         <label className={formStyles.requiredLabel}>Team Name</label>
-                                        <input className={formStyles.input} value={receipt.team_name} disabled readOnly />
+                                        <input
+                                            className={formStyles.input}
+                                            value={receipt.team_name}
+                                            disabled
+                                            readOnly
+                                        />
                                     </div>
                                 )}
 
                                 {receipt.contact_username && (
                                     <div>
                                         <label className={formStyles.requiredLabel}>Captain</label>
-                                        <input className={formStyles.input} value={receipt.contact_username} disabled readOnly />
+                                        <input
+                                            className={formStyles.input}
+                                            value={receipt.contact_username}
+                                            disabled
+                                            readOnly
+                                        />
                                     </div>
                                 )}
 
@@ -114,13 +135,28 @@ function PassReceipt() {
                                     return (
                                         <React.Fragment key={i}>
                                             <div>
-                                                <label className={formStyles.requiredLabel}>{playerPrefix}Gamertag</label>
-                                                <input className={formStyles.input} value={player.gamertag || ''} disabled readOnly />
+                                                <label className={formStyles.requiredLabel}>
+                                                    {playerPrefix}Gamertag
+                                                </label>
+                                                <input
+                                                    className={formStyles.input}
+                                                    value={player.gamertag || ''}
+                                                    disabled
+                                                    readOnly
+                                                />
                                             </div>
                                             {Object.entries(player.socials || {}).map(([platform, handle]) => (
                                                 <div key={platform}>
-                                                    <label className={formStyles.requiredLabel}>{playerPrefix}{humanizeKey(platform)}</label>
-                                                    <input className={formStyles.input} value={handle || ''} disabled readOnly />
+                                                    <label className={formStyles.requiredLabel}>
+                                                        {playerPrefix}
+                                                        {humanizeKey(platform)}
+                                                    </label>
+                                                    <input
+                                                        className={formStyles.input}
+                                                        value={handle || ''}
+                                                        disabled
+                                                        readOnly
+                                                    />
                                                 </div>
                                             ))}
                                         </React.Fragment>
@@ -143,29 +179,33 @@ function PassReceipt() {
                                 <div className={receiptStyles.successBadge}>
                                     <FaCheckCircle />
                                 </div>
-                                <h1 className={receiptStyles.title}>{isPaid ? "Payment Confirmed" : "Payment Processing"}</h1>
+                                <h1 className={receiptStyles.title}>
+                                    {isPaid ? 'Payment Confirmed' : 'Payment Processing'}
+                                </h1>
                                 <p className={receiptStyles.subtitle}>
                                     {isPaid
-                                        ? "A confirmation has been sent to your email."
+                                        ? 'A confirmation has been sent to your email.'
                                         : gaveUp
-                                            ? "This is taking a little longer than usual — we'll email your receipt as soon as it's confirmed."
-                                            : "Hang tight while we confirm your payment..."}
+                                          ? "This is taking a little longer than usual — we'll email your receipt as soon as it's confirmed."
+                                          : 'Hang tight while we confirm your payment...'}
                                 </p>
 
                                 <div className={receiptStyles.cartItem}>
                                     <span>Pass Price</span>
-                                    <span>${(receipt.price_snapshot_cents / 100).toFixed(2)}</span>
+                                    <span>{formatMoney(receipt.price_snapshot_cents)}</span>
                                 </div>
                                 <div className={receiptStyles.cartItem}>
                                     <span>Platform Fee</span>
-                                    <span>${(receipt.fee_snapshot_cents / 100).toFixed(2)}</span>
+                                    <span>{formatMoney(receipt.fee_snapshot_cents)}</span>
                                 </div>
 
                                 <hr className={receiptStyles.cartDivider} />
 
                                 <div className={receiptStyles.cartTotal}>
                                     <span>Price Total</span>
-                                    <span className={receiptStyles.totalValue}>${(receipt.total_snapshot_cents / 100).toFixed(2)}</span>
+                                    <span className={receiptStyles.totalValue}>
+                                        {formatMoney(receipt.total_snapshot_cents)}
+                                    </span>
                                 </div>
 
                                 {/* Event branding (logo/header) isn't modeled on the backend yet - add it here once it is. */}

@@ -1,21 +1,40 @@
-import { useEffect, useRef, useState } from "react";
-import { useFormContext } from "react-hook-form";
-import { useObjectUrl } from "hooks/useObjectUrl";
-import { ACCEPTED_IMAGE_TYPES, imageFileRules } from "utils/imageUpload";
-import { ImageCropModal } from "./ImageCropModal";
-import styles from "./FormPFPUpload.module.css";
+import { useEffect, useRef, useState } from 'react';
+import { useFormContext } from 'react-hook-form';
+import { useObjectUrl } from 'hooks/useObjectUrl';
+import { ACCEPTED_IMAGE_TYPES, imageFileRules } from 'utils/imageUpload';
+import { ImageCropModal } from './ImageCropModal';
+import styles from './FormPFPUpload.module.css';
 
 // currentUrl: an already-saved picture to show until a new file is picked (profile settings).
-export const FormPFPUpload = ({ id, name, label, required, currentUrl, inputClassName, labelClassName, errorClassName, onFieldChange }) => {
-    const { register, watch, getValues, formState: { errors } } = useFormContext();
+export const FormPFPUpload = ({
+    id,
+    name,
+    label,
+    required,
+    currentUrl,
+    inputClassName,
+    labelClassName,
+    errorClassName,
+    onFieldChange,
+}) => {
+    const {
+        register,
+        watch,
+        getValues,
+        formState: { errors },
+    } = useFormContext();
     // The picked image waiting in the crop dialog, and the uncropped original of the
     // file the form currently holds (so "Adjust" re-crops from the full image).
     const [cropFile, setCropFile] = useState(null);
     const [originalFile, setOriginalFile] = useState(null);
     const [cropError, setCropError] = useState(null);
     const inputRef = useRef(null);
-    const { onChange: rhfOnChange, ref: rhfRef, ...fieldProps } = register(name, {
-        required: required ? "This field is required" : false,
+    const {
+        onChange: rhfOnChange,
+        ref: rhfRef,
+        ...fieldProps
+    } = register(name, {
+        required: required ? 'This field is required' : false,
         validate: imageFileRules,
     });
 
@@ -34,7 +53,7 @@ export const FormPFPUpload = ({ id, name, label, required, currentUrl, inputClas
     const commitFiles = (files, source = null) => {
         const input = inputRef.current;
         input.files = files;
-        rhfOnChange({ target: input, type: "change" });
+        rhfOnChange({ target: input, type: 'change' });
         setOriginalFile(source);
         onFieldChange?.(files?.[0] ?? null);
     };
@@ -45,7 +64,7 @@ export const FormPFPUpload = ({ id, name, label, required, currentUrl, inputClas
         if (held?.length) {
             inputRef.current.files = held;
         } else {
-            inputRef.current.value = "";
+            inputRef.current.value = '';
         }
     };
 
@@ -76,22 +95,28 @@ export const FormPFPUpload = ({ id, name, label, required, currentUrl, inputClas
     // A failed crop is thrown away; the user has to pick the photo again.
     const handleCropError = () => {
         handleCropCancel();
-        setCropError("Something went wrong cropping your photo. Please try uploading it again.");
+        setCropError('Something went wrong cropping your photo. Please try uploading it again.');
     };
 
     return (
         <div className={styles.field}>
-            {label && <label htmlFor={id} className={`${styles.label} ${labelClassName}`}>{label}</label>}
+            {label && (
+                <label htmlFor={id} className={`${styles.label} ${labelClassName}`}>
+                    {label}
+                </label>
+            )}
             <div className={styles.row}>
                 <span className={styles.preview}>
-                    {previewUrl || currentUrl ? <img src={previewUrl ?? currentUrl} alt="Profile preview" /> : "?"}
+                    {previewUrl || currentUrl ? <img src={previewUrl ?? currentUrl} alt="Profile preview" /> : '?'}
                 </span>
-                <label htmlFor={id} className={styles.uploadBtn}>Upload a photo</label>
-                {originalFile && previewUrl &&
+                <label htmlFor={id} className={styles.uploadBtn}>
+                    Upload a photo
+                </label>
+                {originalFile && previewUrl && (
                     <button type="button" className={styles.adjustBtn} onClick={() => setCropFile(originalFile)}>
                         Adjust
                     </button>
-                }
+                )}
                 <input
                     id={id}
                     type="file"
@@ -105,11 +130,16 @@ export const FormPFPUpload = ({ id, name, label, required, currentUrl, inputClas
                     className={`${styles.input} ${inputClassName}`}
                 />
             </div>
-            {cropFile &&
-                <ImageCropModal file={cropFile} onCancel={handleCropCancel} onApply={handleCropApply} onError={handleCropError} />
-            }
+            {cropFile && (
+                <ImageCropModal
+                    file={cropFile}
+                    onCancel={handleCropCancel}
+                    onApply={handleCropApply}
+                    onError={handleCropError}
+                />
+            )}
             {cropError && <span className={`${styles.error} ${errorClassName}`}>{cropError}</span>}
             {errors[name] && <span className={`${styles.error} ${errorClassName}`}>{errors[name].message}</span>}
         </div>
-    )
-}
+    );
+};

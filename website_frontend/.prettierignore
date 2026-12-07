@@ -1,0 +1,5 @@
+/public/
+/email-templates/
+/.claude/
+package-lock.json
+*.md

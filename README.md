@@ -17,7 +17,14 @@ Other commands (run from `website_frontend/`):
 ```bash
 npm run build    # production build (output: build/)
 npm test         # Jest in interactive watch mode
+npm run lint     # ESLint (not run by start or build)
+npm run type-check        # TypeScript
+npm run check:new-js      # fails if your branch adds a .js/.jsx file under src/
+npm run check:conversion  # shows whether a JS-to-TS conversion changed more than types
+npm run format   # Prettier; `npm run format:check` only reports
 ```
+
+Both `check:` commands compare your commits with `origin/staging`. To use another branch: `npm run check:new-js -- origin/main`.
 
 ### Environment variables
 

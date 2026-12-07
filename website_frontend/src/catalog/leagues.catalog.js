@@ -11,9 +11,7 @@
 
 import { GAME_ICONS } from 'catalog/gameIcons';
 
-export const SECTIONS = [
-    { key: 'leagues', label: 'Leagues' },
-];
+export const SECTIONS = [{ key: 'leagues', label: 'Leagues' }];
 
 export const leaguesCatalog = {
     key: 'leagues',

@@ -1,31 +1,32 @@
-import { SelectableFormBlock } from "components/SelectableFormBlock/SelectableFormBlock";
-import { FormTextInput } from "components/FormTextInput/FormTextInput";
-import { useFormContext } from "react-hook-form";
-import styles from "./SignUpPathStep.module.css";
+import { SelectableFormBlock } from 'components/SelectableFormBlock/SelectableFormBlock';
+import { FormTextInput } from 'components/FormTextInput/FormTextInput';
+import { useFormContext } from 'react-hook-form';
+import styles from './SignUpPathStep.module.css';
 
 // Venue and Organization (which replaced "Team") aren't here: each is a profile of its own (a
 // top-level choice above). Must match the
 // backend's OtherRole list.
-const OTHER_ROLE_OPTIONS = ["Coach", "Sponsor", "Viewer", "Other"];
+const OTHER_ROLE_OPTIONS = ['Coach', 'Sponsor', 'Viewer', 'Other'];
 
 export const SignUpPathStep = () => {
-    const { watch, setValue, formState: { errors } } = useFormContext();
+    const {
+        watch,
+        setValue,
+        formState: { errors },
+    } = useFormContext();
     const selected = watch('signup_path') ?? [];
     const otherRoles = watch('other_roles') ?? [];
     const showOtherRoles = selected.includes('other');
     const otherRoleDetailSelected = otherRoles.includes('Other');
 
     const toggle = (value) => {
-        setValue('signup_path', selected.includes(value)
-            ? selected.filter(v => v !== value)
-            : [...selected, value]
-        );
+        setValue('signup_path', selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value]);
     };
 
     const toggleOtherRole = (value) => {
-        setValue('other_roles', otherRoles.includes(value)
-            ? otherRoles.filter(v => v !== value)
-            : [...otherRoles, value]
+        setValue(
+            'other_roles',
+            otherRoles.includes(value) ? otherRoles.filter((v) => v !== value) : [...otherRoles, value],
         );
     };
 
@@ -73,7 +74,7 @@ export const SignUpPathStep = () => {
                 <div className={styles.otherRoles}>
                     <p className={styles.otherRolesLabel}>Which of these best describes you?</p>
                     <div className={styles.tileRow} role="group" aria-label="Select the roles that describe you">
-                        {OTHER_ROLE_OPTIONS.map(opt => (
+                        {OTHER_ROLE_OPTIONS.map((opt) => (
                             <SelectableFormBlock
                                 key={opt}
                                 title={opt}
@@ -88,15 +89,15 @@ export const SignUpPathStep = () => {
                     {otherRoleDetailSelected && (
                         <div className={styles.otherDetailInput}>
                             <FormTextInput
-                                id={"other_role_detail"}
-                                name={"other_role_detail"}
-                                label={"Other: please specify"}
-                                placeholder={"e.g. Referee"}
+                                id={'other_role_detail'}
+                                name={'other_role_detail'}
+                                label={'Other: please specify'}
+                                placeholder={'e.g. Referee'}
                                 required={false}
                                 disabled={false}
-                                inputClassName={""}
-                                errorClassName={""}
-                                labelClassName={""}
+                                inputClassName={''}
+                                errorClassName={''}
+                                labelClassName={''}
                             />
                         </div>
                     )}
@@ -105,5 +106,5 @@ export const SignUpPathStep = () => {
 
             {errors.signup_path && <span className={styles.error}>{errors.signup_path.message}</span>}
         </div>
-    )
-}
+    );
+};

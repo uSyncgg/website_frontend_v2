@@ -9,18 +9,24 @@ export const FormSubmission = ({ review, disabled }) => {
         // sessionStorage.setItem('formData', JSON.stringify(data));
 
         navigate('/paymentform');
-    }
+    };
 
     return (
         <React.Fragment>
             {review ? (
                 <div className={styles.submissionRow}>
-                    <button type="button" onClick={goBack} className={styles.formEditButton}>Edit</button>
-                    <button type="submit" className={styles.formButton} disabled={disabled}>Go to Payment</button>
+                    <button type="button" onClick={goBack} className={styles.formEditButton}>
+                        Edit
+                    </button>
+                    <button type="submit" className={styles.formButton} disabled={disabled}>
+                        Go to Payment
+                    </button>
                 </div>
             ) : (
-                <button type="submit" className={styles.formButton}>Go to Review</button>
+                <button type="submit" className={styles.formButton}>
+                    Go to Review
+                </button>
             )}
         </React.Fragment>
-    )
-}
+    );
+};

@@ -8,7 +8,7 @@ import styles from './ProfileViewToggle.module.css';
 export const ProfileViewToggle = ({ views, active, onChange }) => {
     return (
         <div className={styles.seg} role="tablist" aria-label="Profile view">
-            {views.map(view => (
+            {views.map((view) => (
                 <button
                     key={view.key}
                     type="button"
@@ -22,4 +22,4 @@ export const ProfileViewToggle = ({ views, active, onChange }) => {
             ))}
         </div>
     );
-}
+};

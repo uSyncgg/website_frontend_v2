@@ -5,9 +5,9 @@ import { CatalogCard } from 'components/CatalogCard/CatalogCard';
 export const CatalogGrid = ({ entries, sections }) => {
     return (
         <div className={styles.grid}>
-            {entries.map(entry => (
+            {entries.map((entry) => (
                 <CatalogCard key={entry.slug} entry={entry} sections={sections} />
             ))}
         </div>
     );
-}
+};

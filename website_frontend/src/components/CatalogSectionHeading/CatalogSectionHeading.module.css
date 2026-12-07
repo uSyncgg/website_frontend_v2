@@ -11,7 +11,7 @@
     color: white;
     font-size: 1.05rem;
     font-weight: 700;
-    letter-spacing: .04em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     margin: 0;
     white-space: nowrap;
@@ -25,6 +25,6 @@
 
 .aside {
     color: rgb(170, 166, 178);
-    font-size: .88rem;
+    font-size: 0.88rem;
     white-space: nowrap;
 }

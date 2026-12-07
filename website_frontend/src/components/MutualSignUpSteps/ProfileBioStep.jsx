@@ -1,32 +1,32 @@
-import { FormTextArea } from "components/FormTextArea/FormTextArea";
-import { FormPFPUpload } from "components/FormPFPUpload/FormPFPUpload";
+import { FormTextArea } from 'components/FormTextArea/FormTextArea';
+import { FormPFPUpload } from 'components/FormPFPUpload/FormPFPUpload';
 
 export const ProfileBioStep = ({ currentPictureUrl }) => {
     return (
         <div>
             <FormPFPUpload
-                id={"profile_picture"}
-                name={"profile_picture"}
-                label={"Upload a Profile Picture"}
+                id={'profile_picture'}
+                name={'profile_picture'}
+                label={'Upload a Profile Picture'}
                 required={false}
                 currentUrl={currentPictureUrl}
-                inputClassName={""}
-                labelClassName={""}
-                errorClassName={""}
+                inputClassName={''}
+                labelClassName={''}
+                errorClassName={''}
             />
 
             <FormTextArea
-                id={"bio"}
-                name={"bio"}
+                id={'bio'}
+                name={'bio'}
                 required={false}
-                label={"Short Bio"}
+                label={'Short Bio'}
                 maxLength={500}
                 disabled={false}
-                labelClassName={""}
-                errorClassName={""}
-                inputClassName={""}
-                counterClassName={""}
+                labelClassName={''}
+                errorClassName={''}
+                inputClassName={''}
+                counterClassName={''}
             />
         </div>
-    )
-}
+    );
+};

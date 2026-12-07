@@ -8,14 +8,37 @@ jest.mock('hooks', () => ({ useCurrentUser: () => mockUser }));
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn() } }));
 
 const card = (over = {}) => ({
-    id: 'evt-1', name: 'Friday Night 4s', eventType: 'tournament', hostProfile: 'hostpub', hostName: 'Static Gaming',
-    game: 'Call of Duty', gameTitle: 'Black Ops 7', gameMode: 'Search and Destroy', format: 'single_elim',
-    formatLabel: 'Single Elimination', teamSize: '4v4', startsAt: '2026-11-28T01:00:00+00:00', platform: 'console_only',
-    locationType: 'online', venue: '', entryFeeCents: 500, prizeFunding: 'guaranteed', guaranteeCents: 50000,
-    poolCents: 0, signedUp: 3, maxEntrants: 16, stage: 'registration', ...over,
+    id: 'evt-1',
+    name: 'Friday Night 4s',
+    eventType: 'tournament',
+    hostProfile: 'hostpub',
+    hostName: 'Static Gaming',
+    game: 'Call of Duty',
+    gameTitle: 'Black Ops 7',
+    gameMode: 'Search and Destroy',
+    format: 'single_elim',
+    formatLabel: 'Single Elimination',
+    teamSize: '4v4',
+    startsAt: '2026-11-28T01:00:00+00:00',
+    platform: 'console_only',
+    locationType: 'online',
+    venue: '',
+    entryFeeCents: 500,
+    prizeFunding: 'guaranteed',
+    guaranteeCents: 50000,
+    poolCents: 0,
+    signedUp: 3,
+    maxEntrants: 16,
+    stage: 'registration',
+    ...over,
 });
 
-const open = (path) => render(<MemoryRouter initialEntries={[path]}><HostedEvents /></MemoryRouter>);
+const open = (path) =>
+    render(
+        <MemoryRouter initialEntries={[path]}>
+            <HostedEvents />
+        </MemoryRouter>,
+    );
 
 describe('HostedEvents', () => {
     beforeEach(() => apiClient.get.mockReset());
@@ -39,7 +62,12 @@ describe('HostedEvents', () => {
     it('loads the next page with the cursor', async () => {
         apiClient.get
             .mockResolvedValueOnce({ data: { events: [card({ id: 'evt-a', name: 'First' })], nextCursor: 'c1' } })
-            .mockResolvedValueOnce({ data: { events: [card({ id: 'evt-b', name: 'Second', entryFeeCents: null, prizeFunding: null })], nextCursor: null } });
+            .mockResolvedValueOnce({
+                data: {
+                    events: [card({ id: 'evt-b', name: 'Second', entryFeeCents: null, prizeFunding: null })],
+                    nextCursor: null,
+                },
+            });
         open('/games/halo/leagues');
 
         fireEvent.click(await screen.findByRole('button', { name: 'Show more' }));
@@ -55,7 +83,10 @@ describe('HostedEvents', () => {
         open('/games/warzone/lans');
 
         expect(await screen.findByText(/No hosted LANs for Warzone yet/)).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Host one →' })).toHaveAttribute('href', '/host/events/new?type=lan&game=Warzone');
+        expect(screen.getByRole('link', { name: 'Host one →' })).toHaveAttribute(
+            'href',
+            '/host/events/new?type=lan&game=Warzone',
+        );
     });
 
     it('renders nothing off a leagues, LANs or tournaments page', () => {

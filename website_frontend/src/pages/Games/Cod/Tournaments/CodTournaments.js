@@ -1,7 +1,15 @@
-import { TournamentList, TournamentFilter, TournamentPagination, filteredTournaments, SeoData, AddYourEventButton, HostedEvents } from "components";
-import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router";
-import axios from "axios";
+import {
+    TournamentList,
+    TournamentFilter,
+    TournamentPagination,
+    filteredTournaments,
+    SeoData,
+    AddYourEventButton,
+    HostedEvents,
+} from 'components';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router';
+import axios from 'axios';
 import styles from './CodTournaments.module.css';
 import '../../EventInformation.css';
 import underline from 'assets/images/misc/underline-decorative-graphic_9.6.26.webp';
@@ -23,7 +31,7 @@ export const CodTournaments = () => {
         setSelectedSkills([]);
         setSelectedEntry([]);
         setSelectedHosts([]);
-    }
+    };
 
     const teamOptions = ['1v1', '2v2', '3v3', '4v4'];
     const regionOptions = ['NA', 'EU', 'LATAM', 'United States'];
@@ -39,9 +47,10 @@ export const CodTournaments = () => {
     const cardsPerPage = 10;
 
     useEffect(() => {
-        axios.get(`${process.env.REACT_APP_API_BASE_URL}/tournaments/cod`)
-            .then(res => setTournaments(res.data))
-            .catch(err => console.log(err))
+        axios
+            .get(`${process.env.REACT_APP_API_BASE_URL}/tournaments/cod`)
+            .then((res) => setTournaments(res.data))
+            .catch((err) => console.log(err))
             .finally(() => setIsLoaded(true));
     }, []);
 
@@ -52,15 +61,24 @@ export const CodTournaments = () => {
     useEffect(() => {
         setCurrentPage(1);
         const params = new URLSearchParams(searchParams);
-        ['format', 'region', 'platform', 'skill', 'entry', 'host'].forEach(k => params.delete(k));
-        selectedFormats.forEach(v => params.append('format', v));
-        selectedRegions.forEach(v => params.append('region', v));
-        selectedPlatforms.forEach(v => params.append('platform', v));
-        selectedSkills.forEach(v => params.append('skill', v));
-        selectedEntry.forEach(v => params.append('entry', v));
-        selectedHosts.forEach(v => params.append('host', v));
+        ['format', 'region', 'platform', 'skill', 'entry', 'host'].forEach((k) => params.delete(k));
+        selectedFormats.forEach((v) => params.append('format', v));
+        selectedRegions.forEach((v) => params.append('region', v));
+        selectedPlatforms.forEach((v) => params.append('platform', v));
+        selectedSkills.forEach((v) => params.append('skill', v));
+        selectedEntry.forEach((v) => params.append('entry', v));
+        selectedHosts.forEach((v) => params.append('host', v));
         setSearchParams(params, { replace: true });
-    }, [selectedFormats, selectedRegions, selectedPlatforms, selectedSkills, selectedEntry, selectedHosts, setSearchParams]);
+    }, [
+        selectedFormats,
+        selectedRegions,
+        selectedPlatforms,
+        selectedSkills,
+        selectedEntry,
+        selectedHosts,
+        searchParams,
+        setSearchParams,
+    ]);
 
     const handleFilterChange = (setter, currentValues) => (selectedOptions) => {
         // If selectedOptions is an array, ensure deselected options are removed
@@ -69,14 +87,21 @@ export const CodTournaments = () => {
         } else {
             // If it's a single value toggle (boolean), remove if unchecked
             const updatedValues = currentValues.includes(selectedOptions)
-                ? currentValues.filter(item => item !== selectedOptions) // Remove if unchecked
+                ? currentValues.filter((item) => item !== selectedOptions) // Remove if unchecked
                 : [...currentValues, selectedOptions]; // Add if checked
 
             setter(updatedValues);
         }
     };
 
-    const filters = {selectedFormats, selectedRegions, selectedSkills, selectedPlatforms, selectedEntry, selectedHosts};
+    const filters = {
+        selectedFormats,
+        selectedRegions,
+        selectedSkills,
+        selectedPlatforms,
+        selectedEntry,
+        selectedHosts,
+    };
     const filteredTourneys = filteredTournaments(tournaments, filters);
 
     const totalFilteredPages = Math.ceil(filteredTourneys.length / cardsPerPage);
@@ -85,23 +110,22 @@ export const CodTournaments = () => {
     const indexOfFirstTournament = indexOfLastTournament - cardsPerPage;
     const currentTournaments = filteredTourneys.slice(indexOfFirstTournament, indexOfLastTournament);
 
-    const freeEntryCount = filteredTourneys.filter(tournament => tournament.is_free === true).length;
+    const freeEntryCount = filteredTourneys.filter((tournament) => tournament.is_free === true).length;
 
     return (
         <div className={`standardContainer ${styles.page}`}>
             <SeoData
-                title={"Call of Duty Tournaments"}
+                title={'Call of Duty Tournaments'}
                 description="Find all the live Call of Duty Tournaments for the day posted at uSync.gg/tournaments/call-of-duty-tournaments"
-                canonicalPath={"/games/call-of-duty/tournaments/call-of-duty-tournaments"}
+                canonicalPath={'/games/call-of-duty/tournaments/call-of-duty-tournaments'}
             />
 
             <div className={styles.pageHeader}>
                 <h1 className={styles.white}>CALL OF DUTY</h1>
                 <h1 className={styles.gradientText}>TOURNAMENTS</h1>
-                <img className={"underlineImg"} src={underline} alt="underline" />
+                <img className={'underlineImg'} src={underline} alt="underline" />
                 <p className={styles.subtext}>
-                    Updated every day.
-                    Filter by team size, region, platform, skill, and entry fee.
+                    Updated every day. Filter by team size, region, platform, skill, and entry fee.
                 </p>
 
                 <div className={styles.statsRow}>
@@ -121,43 +145,43 @@ export const CodTournaments = () => {
             <div className="totalTournamentContainer">
                 <div className="leftItem">
                     <TournamentFilter onClear={clearFilters}>
-                        <TournamentFilter.chips
-                            title={"Team Size"}
+                        <TournamentFilter.Chips
+                            title={'Team Size'}
                             options={teamOptions}
                             onChange={handleFilterChange(setSelectedFormats, selectedFormats)}
                             selectedOptions={selectedFormats}
                         />
 
-                        <TournamentFilter.chips
-                            title={"Region"}
+                        <TournamentFilter.Chips
+                            title={'Region'}
                             options={regionOptions}
                             onChange={handleFilterChange(setSelectedRegions, selectedRegions)}
                             selectedOptions={selectedRegions}
                         />
 
-                        <TournamentFilter.chips
-                            title={"Platform"}
+                        <TournamentFilter.Chips
+                            title={'Platform'}
                             options={consoleOptions}
                             onChange={handleFilterChange(setSelectedPlatforms, selectedPlatforms)}
                             selectedOptions={selectedPlatforms}
                         />
 
-                        <TournamentFilter.chips
-                            title={"Skill Level"}
+                        <TournamentFilter.Chips
+                            title={'Skill Level'}
                             options={skillOptions}
                             onChange={handleFilterChange(setSelectedSkills, selectedSkills)}
                             selectedOptions={selectedSkills}
                         />
 
-                        <TournamentFilter.chips
-                            title={"Entry Fee"}
+                        <TournamentFilter.Chips
+                            title={'Entry Fee'}
                             options={entryOptions}
                             onChange={handleFilterChange(setSelectedEntry, selectedEntry)}
                             selectedOptions={selectedEntry}
                         />
 
-                        <TournamentFilter.chips
-                            title={"Host"}
+                        <TournamentFilter.Chips
+                            title={'Host'}
                             options={hostOptions}
                             onChange={handleFilterChange(setSelectedHosts, selectedHosts)}
                             selectedOptions={selectedHosts}
@@ -200,4 +224,4 @@ export const CodTournaments = () => {
             </div>
         </div>
     );
-}
+};

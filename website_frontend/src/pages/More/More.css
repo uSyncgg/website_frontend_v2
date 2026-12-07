@@ -21,12 +21,12 @@
 
 .comingSoonTitle {
     font-size: 3rem;
-    padding-top: .9rem;
-    margin-bottom: .5rem;
+    padding-top: 0.9rem;
+    margin-bottom: 0.5rem;
 }
 
 /* Articles Styling */
-.articleSectionOne { 
+.articleSectionOne {
     flex: 2.7;
     justify-content: left;
 }
@@ -38,7 +38,7 @@
 .articleContainer {
     display: flex;
     flex-wrap: wrap;
-    gap: 30px; 
+    gap: 30px;
     max-width: 100%;
     margin: 0 auto;
 }
@@ -56,7 +56,9 @@
     color: blue;
 }
 
-.articleSectionOne p, .articleSectionOne h1, .articleSectionOne h3 {
+.articleSectionOne p,
+.articleSectionOne h1,
+.articleSectionOne h3 {
     color: black;
     text-align: left;
     font-weight: 700;
@@ -64,8 +66,8 @@
 }
 
 .articleSectionOne h3 {
-    padding-top: .5rem;
-    padding-bottom: .5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
     font-size: xx-large;
 }
 
@@ -83,7 +85,7 @@
 }
 
 .articleLanMap {
-    background-image: linear-gradient(#00000080,#00000080),url(https://i.imgur.com/gvdIL9C.png);
+    background-image: linear-gradient(#00000080, #00000080), url(https://i.imgur.com/gvdIL9C.png);
     background-position: 50%;
     background-size: cover;
     height: 15rem;
@@ -163,7 +165,8 @@
         width: 95%;
     }
 
-    .articleSectionOne, .articleSectionTwo {
+    .articleSectionOne,
+    .articleSectionTwo {
         flex: none;
     }
 
@@ -173,4 +176,3 @@
         vertical-align: middle;
     } */
 }
-

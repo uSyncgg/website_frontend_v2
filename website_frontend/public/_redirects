@@ -108,7 +108,6 @@
 # Payment
 /paymentform /index.html 200
 /paymentform/review /index.html 200
-/checkout /index.html 200
 /paymentform/test/receipt /index.html 200
 /payment /index.html 200
 /passes/* /200.html 200

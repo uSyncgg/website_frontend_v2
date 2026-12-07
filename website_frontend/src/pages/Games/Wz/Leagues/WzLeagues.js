@@ -1,9 +1,17 @@
-import { useMemo, useState } from "react";
-import { SeoData, HostBanner, HeaderImage, EventListFilters, NoEvents, AddYourEventButton, HostedEvents } from "components";
-import { useLeagueEvents } from "hooks";
+import { useMemo, useState } from 'react';
+import {
+    SeoData,
+    HostBanner,
+    HeaderImage,
+    EventListFilters,
+    NoEvents,
+    AddYourEventButton,
+    HostedEvents,
+} from 'components';
+import { useLeagueEvents } from 'hooks';
 import { buildEventPath } from 'utils/eventPaths';
 import '../../EventBanners.css';
-import { getLoadErrorMessage } from "utils/apiError";
+import { getLoadErrorMessage } from 'utils/apiError';
 
 const normalizeHost = (host) => {
     const grouped = Array.isArray(host.leagues) && host.leagues.length > 0;
@@ -20,9 +28,8 @@ const normalizeHost = (host) => {
 };
 
 const applyFiltersAndSort = (list, { selectedRegions, verifiedOnly, sort }) => {
-    let result = list.filter(l =>
-        (selectedRegions.length === 0 || selectedRegions.includes(l.region)) &&
-        (!verifiedOnly || l.verified)
+    let result = list.filter(
+        (l) => (selectedRegions.length === 0 || selectedRegions.includes(l.region)) && (!verifiedOnly || l.verified),
     );
 
     if (sort === 'az') {
@@ -38,30 +45,28 @@ const applyFiltersAndSort = (list, { selectedRegions, verifiedOnly, sort }) => {
 
 const LeagueBanner = ({ league }) => (
     <HostBanner path={league.path}>
-        <HostBanner.Title path={league.path} verified={league.verified}>{league.name}</HostBanner.Title>
-        <HostBanner.Image
-            path={league.path}
-            imgUrl={league.imgUrl}
-            alt={league.alt}
-        />
+        <HostBanner.Title path={league.path} verified={league.verified}>
+            {league.name}
+        </HostBanner.Title>
+        <HostBanner.Image path={league.path} imgUrl={league.imgUrl} alt={league.alt} />
         <HostBanner.Region>{league.region}</HostBanner.Region>
         <HostBanner.Button title={league.buttonTitle} path={league.path} />
     </HostBanner>
 );
 
 export const WzLeagues = () => {
-    const { data, loading, error } = useLeagueEvents("Warzone");
+    const { data, loading, error } = useLeagueEvents('Warzone');
 
     const [sort, setSort] = useState('featured');
     const [selectedRegions, setSelectedRegions] = useState([]);
     const [verifiedOnly, setVerifiedOnly] = useState(false);
 
     const allLeagues = useMemo(() => (data || []).map(normalizeHost), [data]);
-    const regionOptions = useMemo(() => Array.from(new Set(allLeagues.map(l => l.region))), [allLeagues]);
+    const regionOptions = useMemo(() => Array.from(new Set(allLeagues.map((l) => l.region))), [allLeagues]);
 
     const filteredLeagues = useMemo(
         () => applyFiltersAndSort(allLeagues, { selectedRegions, verifiedOnly, sort }),
-        [allLeagues, sort, selectedRegions, verifiedOnly]
+        [allLeagues, sort, selectedRegions, verifiedOnly],
     );
 
     const clearFilters = () => {
@@ -72,15 +77,15 @@ export const WzLeagues = () => {
     return (
         <div className="standardContainer minorBottomSpace">
             <SeoData
-                title={"Warzone Leagues"}
+                title={'Warzone Leagues'}
                 description="Find Warzone leagues. Browse competitive Call of Duty Warzone league opportunities for players looking to compete in organized team play."
-                canonicalPath={"/games/warzone/leagues"}
+                canonicalPath={'/games/warzone/leagues'}
             />
-            <HeaderImage title={"Warzone Leagues"} imageClass={"wzLeaguePage"} />
+            <HeaderImage title={'Warzone Leagues'} imageClass={'wzLeaguePage'} />
 
             <HostedEvents />
 
-            {!loading && !error && allLeagues.length > 0 &&
+            {!loading && !error && allLeagues.length > 0 && (
                 <EventListFilters
                     sort={sort}
                     onSortChange={setSort}
@@ -92,27 +97,33 @@ export const WzLeagues = () => {
                     resultCount={filteredLeagues.length}
                     onClear={clearFilters}
                 />
-            }
+            )}
 
             <AddYourEventButton />
 
             {loading ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>Loading leagues...</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    Loading leagues...
+                </h2>
             ) : error ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>{getLoadErrorMessage(error, "Unable to load leagues right now.")}</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    {getLoadErrorMessage(error, 'Unable to load leagues right now.')}
+                </h2>
             ) : allLeagues.length === 0 ? (
                 <div className="eventBannerContainer">
-                    <NoEvents pageType={"Leagues"} />
+                    <NoEvents pageType={'Leagues'} />
                 </div>
             ) : filteredLeagues.length === 0 ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>No leagues match your filters.</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    No leagues match your filters.
+                </h2>
             ) : (
                 <div className="eventBannerContainer">
-                    {filteredLeagues.map(league => (
+                    {filteredLeagues.map((league) => (
                         <LeagueBanner key={league.path} league={league} />
                     ))}
                 </div>
             )}
         </div>
     );
-}
+};

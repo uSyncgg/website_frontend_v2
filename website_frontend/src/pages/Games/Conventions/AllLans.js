@@ -1,21 +1,21 @@
-import { useMemo, useState } from "react";
-import { SeoData, HostBanner, NoEvents, LanMap, EventListFilters, AddYourEventButton } from "components";
-import { useAllLans } from "hooks";
+import { useMemo, useState } from 'react';
+import { SeoData, HostBanner, NoEvents, LanMap, EventListFilters, AddYourEventButton } from 'components';
+import { useAllLans } from 'hooks';
 import { toLanMarkers } from 'data/lanMarkers';
 import { buildEventPath } from 'utils/eventPaths';
 import '../EventBanners.css';
-import { getLoadErrorMessage } from "utils/apiError";
+import { getLoadErrorMessage } from 'utils/apiError';
 
 // Display labels for the game filter, in the order they should appear.
 // "Conventions/Other" is shown to visitors but maps back to the "Conventions"
 // game value the API/lan markers use.
-const GAME_FILTER_OPTIONS = ["Call of Duty", "Halo", "Warzone", "League of Legends", "Conventions/Other"];
+const GAME_FILTER_OPTIONS = ['Call of Duty', 'Halo', 'Warzone', 'League of Legends', 'Conventions/Other'];
 const GAME_BY_FILTER_LABEL = {
-    "Call of Duty": "Call of Duty",
-    "Halo": "Halo",
-    "Warzone": "Warzone",
-    "League of Legends": "League of Legends",
-    "Conventions/Other": "Conventions",
+    'Call of Duty': 'Call of Duty',
+    Halo: 'Halo',
+    Warzone: 'Warzone',
+    'League of Legends': 'League of Legends',
+    'Conventions/Other': 'Conventions',
 };
 
 const normalizeLan = (event) => ({
@@ -26,14 +26,14 @@ const normalizeLan = (event) => ({
     verified: !!event.verified,
     region: event.location,
     game: event.game,
-    buttonTitle: "More Info",
+    buttonTitle: 'More Info',
 });
 
 const applyFiltersAndSort = (list, { selectedGames, verifiedOnly, sort }) => {
-    const selectedGameValues = selectedGames.map(label => GAME_BY_FILTER_LABEL[label]);
-    let result = list.filter(l =>
-        (selectedGameValues.length === 0 || selectedGameValues.includes(l.game)) &&
-        (!verifiedOnly || l.verified)
+    const selectedGameValues = selectedGames.map((label) => GAME_BY_FILTER_LABEL[label]);
+    let result = list.filter(
+        (l) =>
+            (selectedGameValues.length === 0 || selectedGameValues.includes(l.game)) && (!verifiedOnly || l.verified),
     );
 
     if (sort === 'az') {
@@ -49,12 +49,10 @@ const applyFiltersAndSort = (list, { selectedGames, verifiedOnly, sort }) => {
 
 const LanBanner = ({ lan }) => (
     <HostBanner path={lan.path}>
-        <HostBanner.Title path={lan.path} verified={lan.verified}>{lan.name}</HostBanner.Title>
-        <HostBanner.Image
-            path={lan.path}
-            imgUrl={lan.imgUrl}
-            alt={lan.alt}
-        />
+        <HostBanner.Title path={lan.path} verified={lan.verified}>
+            {lan.name}
+        </HostBanner.Title>
+        <HostBanner.Image path={lan.path} imgUrl={lan.imgUrl} alt={lan.alt} />
         <HostBanner.Region>{lan.region}</HostBanner.Region>
         <HostBanner.Button title={lan.buttonTitle} path={lan.path} />
     </HostBanner>
@@ -72,7 +70,7 @@ export const AllLans = () => {
 
     const filteredLans = useMemo(
         () => applyFiltersAndSort(allLans, { selectedGames, verifiedOnly, sort }),
-        [allLans, sort, selectedGames, verifiedOnly]
+        [allLans, sort, selectedGames, verifiedOnly],
     );
 
     const clearFilters = () => {
@@ -83,9 +81,9 @@ export const AllLans = () => {
     return (
         <div className="standardContainer minorBottomSpace">
             <SeoData
-                title={"All LANs"}
+                title={'All LANs'}
                 description="Find all esports LAN events across every game title on an interactive map. Browse upcoming in-person gaming tournaments and LAN parties near you."
-                canonicalPath={"/lans/all"}
+                canonicalPath={'/lans/all'}
             />
 
             <div className="lanMapContainer">
@@ -108,22 +106,28 @@ export const AllLans = () => {
             <AddYourEventButton type="lan" />
 
             {loading ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>Loading LANs...</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    Loading LANs...
+                </h2>
             ) : error ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>{getLoadErrorMessage(error, "Unable to load LANs right now.")}</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    {getLoadErrorMessage(error, 'Unable to load LANs right now.')}
+                </h2>
             ) : allLans.length === 0 ? (
                 <div className="eventBannerContainer">
-                    <NoEvents pageType={"LANs"} />
+                    <NoEvents pageType={'LANs'} />
                 </div>
             ) : filteredLans.length === 0 ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>No results match your filters.</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    No results match your filters.
+                </h2>
             ) : (
                 <div className="eventBannerContainer">
-                    {filteredLans.map(lan => (
+                    {filteredLans.map((lan) => (
                         <LanBanner key={lan.path} lan={lan} />
                     ))}
                 </div>
             )}
         </div>
     );
-}
+};

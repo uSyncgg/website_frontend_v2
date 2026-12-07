@@ -1,6 +1,6 @@
-import { useEffect } from "react";
-import { useLocation } from "react-router";
-import { trackPageView } from "utils/analytics";
+import { useEffect } from 'react';
+import { useLocation } from 'react-router';
+import { trackPageView } from 'utils/analytics';
 
 // Scrolls the window to the top whenever the route (pathname) changes.
 export const ScrollToTop = () => {

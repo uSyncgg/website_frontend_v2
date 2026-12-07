@@ -5,17 +5,17 @@
     padding: 3px;
     border: 1px solid var(--line-strong);
     border-radius: 10px;
-    background: rgba(255, 255, 255, .02);
+    background: rgba(255, 255, 255, 0.02);
 }
 
 .segment {
-    padding: .4rem .75rem;
+    padding: 0.4rem 0.75rem;
     border: none;
     border-radius: 7px;
     background: transparent;
     color: var(--ink-2);
     font: inherit;
-    font-size: .8rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
 }

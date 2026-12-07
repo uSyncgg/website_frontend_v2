@@ -1,13 +1,19 @@
-import { useEffect, useRef, useState } from "react";
-import { EditModal } from "components/EditModal/EditModal";
-import { SelectableFormBlock } from "components/SelectableFormBlock/SelectableFormBlock";
-import { GAME_OPTIONS } from "components/MutualSignUpSteps/UserGamesStep";
-import { HOST_EVENT_OPTIONS } from "components/HostSignUpSteps/HostEventStep";
-import { useAuth, useCurrentUser } from "hooks";
-import { changeUsername, checkUsername, getProfileSettings, updateProfilePicture, updateProfileSettings } from "services/user";
-import { ImageCropModal } from "components/FormPFPUpload/ImageCropModal";
-import { getApiErrorMessage } from "utils/apiError";
-import styles from "./ProfileEditors.module.css";
+import { useEffect, useRef, useState } from 'react';
+import { EditModal } from 'components/EditModal/EditModal';
+import { SelectableFormBlock } from 'components/SelectableFormBlock/SelectableFormBlock';
+import { GAME_OPTIONS } from 'components/MutualSignUpSteps/UserGamesStep';
+import { HOST_EVENT_OPTIONS } from 'components/HostSignUpSteps/HostEventStep';
+import { useAuth, useCurrentUser } from 'hooks';
+import {
+    changeUsername,
+    checkUsername,
+    getProfileSettings,
+    updateProfilePicture,
+    updateProfileSettings,
+} from 'services/user';
+import { ImageCropModal } from 'components/FormPFPUpload/ImageCropModal';
+import { getApiErrorMessage } from 'utils/apiError';
+import styles from './ProfileEditors.module.css';
 
 // Owner-only editors for the profile page (username, About, Games, Locations). The settings
 // ones save through the same PATCH /users/me/profiles/{type} as profile settings (which only
@@ -32,14 +38,30 @@ const useSave = (type, onSaved) => {
     return { save, saving, error, token: session?.access_token };
 };
 
-const toggleIn = (list, value) => (list.includes(value) ? list.filter(v => v !== value) : [...list, value]);
+const toggleIn = (list, value) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
 // Each profile type has its own About (the bio is per profile), so the editor speaks to that type.
 const ABOUT_COPY = {
-    player: { title: 'About the player', hint: 'Shown on your player profile.', placeholder: 'Your role, your main games, what you compete in...' },
-    host: { title: 'About the host', hint: 'Shown on your host profile, with the kinds of events you run.', placeholder: 'Who you are, what events you run, where...' },
-    venue: { title: 'About the venue', hint: 'Shown on your venue profile.', placeholder: 'Your space, setups, capacity, what you host...' },
-    org: { title: 'About the organization', hint: 'Shown on your organization profile.', placeholder: 'Who you are, the games you compete in, your achievements...' },
+    player: {
+        title: 'About the player',
+        hint: 'Shown on your player profile.',
+        placeholder: 'Your role, your main games, what you compete in...',
+    },
+    host: {
+        title: 'About the host',
+        hint: 'Shown on your host profile, with the kinds of events you run.',
+        placeholder: 'Who you are, what events you run, where...',
+    },
+    venue: {
+        title: 'About the venue',
+        hint: 'Shown on your venue profile.',
+        placeholder: 'Your space, setups, capacity, what you host...',
+    },
+    org: {
+        title: 'About the organization',
+        hint: 'Shown on your organization profile.',
+        placeholder: 'Who you are, the games you compete in, your achievements...',
+    },
 };
 
 // A host's About also picks which kinds of events it shows (its event_types).
@@ -50,9 +72,8 @@ export const EditAboutModal = ({ profile, onClose, onSaved }) => {
     const isHost = profile.type === 'host';
     const copy = ABOUT_COPY[profile.type];
 
-    const submit = () => save(isHost
-        ? { bio: bio.trim() || null, details: { event_types: eventTypes } }
-        : { bio: bio.trim() || null });
+    const submit = () =>
+        save(isHost ? { bio: bio.trim() || null, details: { event_types: eventTypes } } : { bio: bio.trim() || null });
 
     return (
         <EditModal
@@ -71,23 +92,23 @@ export const EditAboutModal = ({ profile, onClose, onSaved }) => {
                 placeholder={copy.placeholder}
                 autoFocus
             />
-            {isHost &&
+            {isHost && (
                 <>
                     <p className={styles.label}>Events you run</p>
                     <div className={styles.tiles}>
-                        {HOST_EVENT_OPTIONS.map(opt => (
+                        {HOST_EVENT_OPTIONS.map((opt) => (
                             <SelectableFormBlock
                                 key={opt.value}
                                 title={opt.title}
                                 selected={eventTypes.includes(opt.value)}
-                                onToggle={() => setEventTypes(list => toggleIn(list, opt.value))}
+                                onToggle={() => setEventTypes((list) => toggleIn(list, opt.value))}
                                 blockClassName={styles.tile}
                                 selectedClassName={styles.tileSelected}
                             />
                         ))}
                     </div>
                 </>
-            }
+            )}
         </EditModal>
     );
 };
@@ -96,7 +117,12 @@ export const EditAboutModal = ({ profile, onClose, onSaved }) => {
 // either can add one that isn't listed under "Other".
 const GAME_FIELDS = {
     player: { list: 'interests', other: 'other_games', title: 'Games', hint: 'The games you play.' },
-    host: { list: 'hosted_games', other: 'other_hosted_games', title: 'Hosted games', hint: 'The games you host events for.' },
+    host: {
+        list: 'hosted_games',
+        other: 'other_hosted_games',
+        title: 'Hosted games',
+        hint: 'The games you host events for.',
+    },
     org: { list: 'games', other: 'other_games', title: 'Team titles', hint: 'The games your teams compete in.' },
 };
 
@@ -111,11 +137,11 @@ export const EditGamesModal = ({ profile, onClose, onSaved }) => {
     useEffect(() => {
         if (!token) return;
         getProfileSettings(profile.type, token)
-            .then(settings => {
+            .then((settings) => {
                 setSelected(settings.details?.[fields.list] ?? []);
                 setOther(settings.details?.[fields.other] ?? '');
             })
-            .catch(err => setLoadError(getApiErrorMessage(err)));
+            .catch((err) => setLoadError(getApiErrorMessage(err)));
     }, [profile.type, token, fields]);
 
     const submit = () => {
@@ -134,31 +160,31 @@ export const EditGamesModal = ({ profile, onClose, onSaved }) => {
             disabled={!selected}
             error={error ?? loadError}
         >
-            {selected &&
+            {selected && (
                 <>
                     <div className={styles.tiles}>
-                        {GAME_OPTIONS.map(opt => (
+                        {GAME_OPTIONS.map((opt) => (
                             <SelectableFormBlock
                                 key={opt.value}
                                 image={opt.image}
                                 title={opt.title}
                                 selected={selected.includes(opt.value)}
-                                onToggle={() => setSelected(current => toggleIn(current, opt.value))}
+                                onToggle={() => setSelected((current) => toggleIn(current, opt.value))}
                                 blockClassName={styles.tile}
                                 selectedClassName={styles.tileSelected}
                             />
                         ))}
                     </div>
-                    {selected.includes('Other') &&
+                    {selected.includes('Other') && (
                         <input
                             className={styles.input}
                             value={other}
                             onChange={(e) => setOther(e.target.value)}
                             placeholder="Other: which game? e.g. Apex Legends"
                         />
-                    }
+                    )}
                 </>
-            }
+            )}
         </EditModal>
     );
 };
@@ -168,17 +194,20 @@ const EMPTY_LOCATION = { name: '', location: '' };
 // A venue's locations: add, change or remove them. Saved as the whole list, so the profile's
 // location count follows.
 export const EditLocationsModal = ({ profile, onClose, onSaved }) => {
-    const [rows, setRows] = useState(() => (profile.details?.locations?.length ? profile.details.locations : [EMPTY_LOCATION]));
+    const [rows, setRows] = useState(() =>
+        profile.details?.locations?.length ? profile.details.locations : [EMPTY_LOCATION],
+    );
     const { save, saving, error } = useSave(profile.type, onSaved);
     const [missing, setMissing] = useState(false);
 
-    const update = (i, key, value) => setRows(list => list.map((row, j) => (j === i ? { ...row, [key]: value } : row)));
+    const update = (i, key, value) =>
+        setRows((list) => list.map((row, j) => (j === i ? { ...row, [key]: value } : row)));
 
     const submit = () => {
         const filled = rows
-            .map(r => ({ name: r.name.trim(), location: r.location.trim() }))
-            .filter(r => r.name || r.location);
-        if (filled.length === 0 || filled.some(r => !r.name || !r.location)) {
+            .map((r) => ({ name: r.name.trim(), location: r.location.trim() }))
+            .filter((r) => r.name || r.location);
+        if (filled.length === 0 || filled.some((r) => !r.name || !r.location)) {
             setMissing(true);
             return;
         }
@@ -193,16 +222,40 @@ export const EditLocationsModal = ({ profile, onClose, onSaved }) => {
             onClose={onClose}
             onSubmit={submit}
             saving={saving}
-            error={error ?? (missing ? 'Every location needs a name and where it is, and you need at least one.' : null)}
+            error={
+                error ?? (missing ? 'Every location needs a name and where it is, and you need at least one.' : null)
+            }
         >
             {rows.map((row, i) => (
                 <div key={i} className={styles.locationRow}>
-                    <input className={styles.input} value={row.name} onChange={(e) => update(i, 'name', e.target.value)} placeholder="Name, e.g. uSync Arena" aria-label={`Location ${i + 1} name`} />
-                    <input className={styles.input} value={row.location} onChange={(e) => update(i, 'location', e.target.value)} placeholder="City, State" aria-label={`Location ${i + 1} place`} />
-                    <button type="button" className={styles.remove} onClick={() => setRows(list => list.filter((_, j) => j !== i))} disabled={rows.length === 1} aria-label={`Remove location ${i + 1}`}>×</button>
+                    <input
+                        className={styles.input}
+                        value={row.name}
+                        onChange={(e) => update(i, 'name', e.target.value)}
+                        placeholder="Name, e.g. uSync Arena"
+                        aria-label={`Location ${i + 1} name`}
+                    />
+                    <input
+                        className={styles.input}
+                        value={row.location}
+                        onChange={(e) => update(i, 'location', e.target.value)}
+                        placeholder="City, State"
+                        aria-label={`Location ${i + 1} place`}
+                    />
+                    <button
+                        type="button"
+                        className={styles.remove}
+                        onClick={() => setRows((list) => list.filter((_, j) => j !== i))}
+                        disabled={rows.length === 1}
+                        aria-label={`Remove location ${i + 1}`}
+                    >
+                        ×
+                    </button>
                 </div>
             ))}
-            <button type="button" className={styles.add} onClick={() => setRows(list => [...list, EMPTY_LOCATION])}>+ Add location</button>
+            <button type="button" className={styles.add} onClick={() => setRows((list) => [...list, EMPTY_LOCATION])}>
+                + Add location
+            </button>
         </EditModal>
     );
 };
@@ -278,7 +331,13 @@ export const EditUsernameModal = ({ profile, onClose, onRenamed }) => {
             disabled={blocked}
             error={error}
         >
-            <input className={styles.input} value={username} onChange={(e) => setUsername(e.target.value)} autoFocus aria-label="Username" />
+            <input
+                className={styles.input}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoFocus
+                aria-label="Username"
+            />
             {status === 'checking' && <p className={styles.status}>Checking…</p>}
             {status?.ok && <p className={`${styles.status} ${styles.ok}`}>{trimmed} is available.</p>}
             {status?.ok === false && <p className={`${styles.status} ${styles.bad}`}>{status.message}</p>}
@@ -286,7 +345,7 @@ export const EditUsernameModal = ({ profile, onClose, onRenamed }) => {
     );
 };
 
-const PICTURE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const PICTURE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const PICTURE_MAX_BYTES = 5 * 1024 * 1024;
 
 // The owner's profile picture change: pick an image, crop it (same cropper as sign-up), upload.
@@ -326,19 +385,22 @@ export const usePictureEditor = (profile, onSaved) => {
     const element = (
         <>
             <input ref={inputRef} type="file" accept={PICTURE_TYPES.join(',')} hidden onChange={pick} />
-            {file &&
+            {file && (
                 <ImageCropModal
                     file={file}
                     onCancel={() => setFile(null)}
                     onApply={upload}
-                    onError={() => { setFile(null); setError("That image couldn't be cropped. Try another one."); }}
+                    onError={() => {
+                        setFile(null);
+                        setError("That image couldn't be cropped. Try another one.");
+                    }}
                 />
-            }
-            {(uploading || error) &&
+            )}
+            {(uploading || error) && (
                 <p className={`${styles.pictureStatus} ${error ? styles.bad : ''}`} role={error ? 'alert' : 'status'}>
                     {uploading ? 'Uploading your picture…' : error}
                 </p>
-            }
+            )}
         </>
     );
 

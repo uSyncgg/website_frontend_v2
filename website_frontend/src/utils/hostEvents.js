@@ -1,7 +1,7 @@
-import { gamesCatalog } from "catalog/games.catalog";
+import { gamesCatalog } from 'catalog/games.catalog';
 
 // Games a host can run an event for: the site's supported titles, named as the API names them.
-export const HOST_GAMES = gamesCatalog.entries.map(entry => entry.apiGame);
+export const HOST_GAMES = gamesCatalog.entries.map((entry) => entry.apiGame);
 
 // The kinds of event a host can post. LANs are always in person. Wagers and head-to-head
 // aren't offered (for now), so those pages don't get the "Add your event" button.
@@ -21,12 +21,12 @@ export const TOURNAMENT_GAME = 'Call of Duty';
 // The API's game keys (the games lookup table), by the name the site uses for the game.
 export const GAME_KEYS = {
     'Call of Duty': 'call_of_duty',
-    'Warzone': 'warzone',
-    'Halo': 'halo',
-    'CS2': 'cs2',
+    Warzone: 'warzone',
+    Halo: 'halo',
+    CS2: 'cs2',
     'League of Legends': 'league_of_legends',
     'Rocket League': 'rocket_league',
-    'Valorant': 'valorant',
+    Valorant: 'valorant',
 };
 
 // Catalog section key -> event type.
@@ -62,4 +62,5 @@ export const gameDisplayName = (event) => {
 export const PLATFORMS = { pc_allowed: 'PC allowed', console_only: 'Console only' };
 
 // A match's own page (who you play, rules, maps, reporting).
-export const matchUrl = (eventId, matchId) => `/brackets/${encodeURIComponent(eventId)}/matches/${encodeURIComponent(matchId)}`;
+export const matchUrl = (eventId, matchId) =>
+    `/brackets/${encodeURIComponent(eventId)}/matches/${encodeURIComponent(matchId)}`;

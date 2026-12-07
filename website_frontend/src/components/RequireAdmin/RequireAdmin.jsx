@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { Link, Outlet } from "react-router";
-import { useAuth, useCurrentUser } from "hooks";
-import { LoadingWheel } from "components/LoadingWheel/LoadingWheel";
-import { checkAdminAccess } from "services/adminAccess";
+import { useEffect, useState } from 'react';
+import { Link, Outlet } from 'react-router';
+import { useAuth, useCurrentUser } from 'hooks';
+import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
+import { checkAdminAccess } from 'services/adminAccess';
 
 const Message = ({ title, text }) => (
     <div className="standardContainer" style={{ textAlign: 'center', padding: '6rem 1.5rem', minHeight: '60vh' }}>
@@ -30,18 +30,23 @@ export function RequireAdmin() {
         let cancelled = false;
         setAccess('checking');
         checkAdminAccess()
-            .then(() => { if (!cancelled) setAccess('allowed'); })
-            .catch(err => {
+            .then(() => {
+                if (!cancelled) setAccess('allowed');
+            })
+            .catch((err) => {
                 if (cancelled) return;
                 setAccess([401, 403].includes(err.response?.status) ? 'denied' : 'error');
             });
-        return () => { cancelled = true; };
+        return () => {
+            cancelled = true;
+        };
     }, [userId]);
 
     if (status === 'loading') return <LoadingWheel />;
     if (status === 'anonymous') return <NoAccess />;
     if (access === 'checking') return <LoadingWheel />;
     if (access === 'denied') return <NoAccess />;
-    if (access === 'error') return <Message title="Something went wrong" text="We couldn't check your access. Please try again." />;
+    if (access === 'error')
+        return <Message title="Something went wrong" text="We couldn't check your access. Please try again." />;
     return <Outlet />;
 }

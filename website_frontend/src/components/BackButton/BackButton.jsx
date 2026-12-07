@@ -6,13 +6,12 @@ export const BackButton = ({ path }) => {
     const navigator = useNavigate();
 
     const handleSubmit = () => {
-        return(
-            navigator(path)
-        );
-    }
+        return navigator(path);
+    };
 
     return (
-        <button onClick={handleSubmit} className={styles.button} type='submit'>Back</button>
+        <button onClick={handleSubmit} className={styles.button} type="submit">
+            Back
+        </button>
     );
-}
-
+};

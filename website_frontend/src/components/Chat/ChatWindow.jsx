@@ -1,15 +1,21 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
-import { FaTimes, FaUserShield } from "react-icons/fa";
-import { ReportMatchDialog } from "components/Bracket/Bracket";
-import { callAdmin } from "services/chats";
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { FaTimes, FaUserShield } from 'react-icons/fa';
+import { ReportMatchDialog } from 'components/Bracket/Bracket';
+import { callAdmin } from 'services/chats';
 import {
-    clearBracketError, disputeResult, matchView, reportNoShow, reportScore, useBracketError, useHostEvent,
-} from "services/brackets";
-import { findMatch } from "utils/bracket";
-import { getApiErrorMessage } from "utils/apiError";
-import { useChats } from "./ChatContext";
-import styles from "./Chat.module.css";
+    clearBracketError,
+    disputeResult,
+    matchView,
+    reportNoShow,
+    reportScore,
+    useBracketError,
+    useHostEvent,
+} from 'services/brackets';
+import { findMatch } from 'utils/bracket';
+import { getApiErrorMessage } from 'utils/apiError';
+import { useChats } from './ChatContext';
+import styles from './Chat.module.css';
 
 const MAX_LENGTH = 500;
 const clock = (iso) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -45,13 +51,15 @@ const MatchActions = ({ chat, onError, onChat }) => {
     if (chat.role === 'admin' || !match) {
         return (
             <div className={styles.actions}>
-                <Link to={matchLink} className={styles.actionBtn}>{chat.role === 'admin' ? 'Decide on match page' : 'Match page'}</Link>
+                <Link to={matchLink} className={styles.actionBtn}>
+                    {chat.role === 'admin' ? 'Decide on match page' : 'Match page'}
+                </Link>
             </div>
         );
     }
 
     const view = matchView(event, match);
-    const byId = Object.fromEntries(event.entrants.map(e => [e.id, e]));
+    const byId = Object.fromEntries(event.entrants.map((e) => [e.id, e]));
     const viewerId = event.viewerEntrantId ?? '';
     const opponent = byId[match.a === viewerId ? match.b : match.a]?.name ?? 'the other side';
     const bestOf = match.bestOf ?? event.bestOf;
@@ -68,15 +76,21 @@ const MatchActions = ({ chat, onError, onChat }) => {
         return ok;
     };
     const noShow = () => {
-        if (window.confirm(`Report ${opponent} as a no-show? An admin will review it and decide what happens.`)) act(() => reportNoShow(event.id, match.id));
+        if (window.confirm(`Report ${opponent} as a no-show? An admin will review it and decide what happens.`))
+            act(() => reportNoShow(event.id, match.id));
     };
     const dispute = () => {
-        if (window.confirm('Dispute this result? The next match is put on hold until an admin reviews it. Each side can dispute a match once.')) {
+        if (
+            window.confirm(
+                'Dispute this result? The next match is put on hold until an admin reviews it. Each side can dispute a match once.',
+            )
+        ) {
             act(() => disputeResult(event.id, match.id));
         }
     };
     const call = async () => {
-        if (!window.confirm('Call the host or an event admin into this chat? They\'ll see the whole conversation.')) return;
+        if (!window.confirm("Call the host or an event admin into this chat? They'll see the whole conversation."))
+            return;
         setBusy(true);
         try {
             onChat(await callAdmin(chat.eventPublicId, chat.matchCode));
@@ -89,13 +103,34 @@ const MatchActions = ({ chat, onError, onChat }) => {
 
     return (
         <div className={styles.actions}>
-            {view.canReport && <button type="button" className={styles.actionPrimary} onClick={() => setDialog(true)}>Report score</button>}
-            {canNoShow && view.state !== 'no_show' && <button type="button" className={styles.actionBtn} onClick={noShow}>Claim no-show</button>}
-            {canDispute && <button type="button" className={styles.actionDanger} onClick={dispute} title={`Until ${clock(view.disputeClosesAt)}`}>Dispute</button>}
-            <button type="button" className={styles.actionBtn} disabled={busy} onClick={call}><FaUserShield aria-hidden="true" /> Call an admin</button>
-            <Link to={matchLink} className={styles.actionLink}>Match page</Link>
+            {view.canReport && (
+                <button type="button" className={styles.actionPrimary} onClick={() => setDialog(true)}>
+                    Report score
+                </button>
+            )}
+            {canNoShow && view.state !== 'no_show' && (
+                <button type="button" className={styles.actionBtn} onClick={noShow}>
+                    Claim no-show
+                </button>
+            )}
+            {canDispute && (
+                <button
+                    type="button"
+                    className={styles.actionDanger}
+                    onClick={dispute}
+                    title={`Until ${clock(view.disputeClosesAt)}`}
+                >
+                    Dispute
+                </button>
+            )}
+            <button type="button" className={styles.actionBtn} disabled={busy} onClick={call}>
+                <FaUserShield aria-hidden="true" /> Call an admin
+            </button>
+            <Link to={matchLink} className={styles.actionLink}>
+                Match page
+            </Link>
 
-            {dialog && view.canReport &&
+            {dialog && view.canReport && (
                 <ReportMatchDialog
                     match={match}
                     entrants={byId}
@@ -104,9 +139,11 @@ const MatchActions = ({ chat, onError, onChat }) => {
                     viewerId={viewerId}
                     reports={view.reports ?? {}}
                     onClose={() => setDialog(false)}
-                    onSave={async (a, b) => { if (await act(() => reportScore(event.id, match.id, a, b))) setDialog(false); }}
+                    onSave={async (a, b) => {
+                        if (await act(() => reportScore(event.id, match.id, a, b))) setDialog(false);
+                    }}
                 />
-            }
+            )}
         </div>
     );
 };
@@ -135,7 +172,10 @@ export const ChatWindow = () => {
     const listRef = useRef(null);
     const chatId = chat?.id;
 
-    useEffect(() => { setError(''); setText(''); }, [chatId]);
+    useEffect(() => {
+        setError('');
+        setText('');
+    }, [chatId]);
 
     useEffect(() => {
         const el = listRef.current;
@@ -147,7 +187,9 @@ export const ChatWindow = () => {
         return (
             <div className={styles.toast} role="status">
                 {closedNotice}
-                <button type="button" onClick={dismissClosedNotice} aria-label="Dismiss"><FaTimes /></button>
+                <button type="button" onClick={dismissClosedNotice} aria-label="Dismiss">
+                    <FaTimes />
+                </button>
             </div>
         );
     }
@@ -177,14 +219,20 @@ export const ChatWindow = () => {
                     <h2 className={styles.windowTitle}>{chat.title}</h2>
                     <p className={styles.windowSubtitle}>{chat.subtitle}</p>
                 </div>
-                <button type="button" className={styles.closeBtn} onClick={closeWindow} aria-label="Close chat"><FaTimes /></button>
+                <button type="button" className={styles.closeBtn} onClick={closeWindow} aria-label="Close chat">
+                    <FaTimes />
+                </button>
             </header>
             {closingSoon && <p className={styles.closing}>This chat closes at {clock(chat.closesAt)}.</p>}
 
             <ul className={styles.messages} ref={listRef} aria-live="polite">
                 {messages === undefined && <li className={styles.system}>Loading…</li>}
-                {messages?.length === 0 && <li className={styles.system}>No messages yet. Say hi to the other side.</li>}
-                {messages?.map(m => <Message key={m.id} message={m} />)}
+                {messages?.length === 0 && (
+                    <li className={styles.system}>No messages yet. Say hi to the other side.</li>
+                )}
+                {messages?.map((m) => (
+                    <Message key={m.id} message={m} />
+                ))}
             </ul>
 
             {chat.kind === 'match' && <MatchActions chat={chat} onError={setError} onChat={showChat} />}
@@ -198,13 +246,27 @@ export const ChatWindow = () => {
                     placeholder="Message"
                     aria-label="Message"
                     onChange={(e) => setText(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) submit(e); }}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) submit(e);
+                    }}
                 />
-                <button type="submit" className={styles.sendBtn} disabled={sending || !text.trim()}>Send</button>
+                <button type="submit" className={styles.sendBtn} disabled={sending || !text.trim()}>
+                    Send
+                </button>
             </form>
             <div className={styles.composeFoot}>
-                {error ? <span className={styles.error} role="alert">{error}</span> : <span />}
-                {text.length > MAX_LENGTH - 100 && <span className={styles.count}>{text.length}/{MAX_LENGTH}</span>}
+                {error ? (
+                    <span className={styles.error} role="alert">
+                        {error}
+                    </span>
+                ) : (
+                    <span />
+                )}
+                {text.length > MAX_LENGTH - 100 && (
+                    <span className={styles.count}>
+                        {text.length}/{MAX_LENGTH}
+                    </span>
+                )}
             </div>
         </section>
     );

@@ -1,5 +1,5 @@
-import { getProfile, getProfileSettings } from "services/user";
-import { useAsync } from "./useEvents";
+import { getProfile, getProfileSettings } from 'services/user';
+import { useAsync } from './useEvents';
 
 export function useProfile(publicId) {
     return useAsync(() => getProfile(publicId), [publicId]);

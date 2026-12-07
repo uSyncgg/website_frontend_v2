@@ -5,11 +5,12 @@ import { AddYourEventButton } from './AddYourEventButton';
 let mockView = null;
 jest.mock('hooks', () => ({ useCurrentUser: () => ({ defaultProfile: mockView }) }));
 
-const renderAt = (url, props = {}) => render(
-    <MemoryRouter initialEntries={[url]}>
-        <AddYourEventButton {...props} />
-    </MemoryRouter>
-);
+const renderAt = (url, props = {}) =>
+    render(
+        <MemoryRouter initialEntries={[url]}>
+            <AddYourEventButton {...props} />
+        </MemoryRouter>,
+    );
 
 describe('AddYourEventButton', () => {
     it('shows in the Host view, pre-filled from the page', () => {

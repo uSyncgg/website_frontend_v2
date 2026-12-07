@@ -22,9 +22,16 @@ const NO_SECTIONS = [];
  */
 export const CatalogIndex = ({ catalog, heroAction }) => {
     const {
-        query, setQuery,
-        activeFacets, toggleFacet, clearFacets,
-        clear, entries, sections, facetOptions, isFiltered,
+        query,
+        setQuery,
+        activeFacets,
+        toggleFacet,
+        clearFacets,
+        clear,
+        entries,
+        sections,
+        facetOptions,
+        isFiltered,
     } = useCatalogFilter(catalog);
 
     const count = entries.length;
@@ -41,23 +48,24 @@ export const CatalogIndex = ({ catalog, heroAction }) => {
     const byGameRows = useVerifiedBoardRows(
         catalog.key,
         isByGame ? catalog.heroAside.sections : NO_SECTIONS,
-        catalog.entries
+        catalog.entries,
     );
     const byTypeRows = useVerifiedBoardRowsByType(
         catalog.key,
         isByType ? catalog.heroAside.eventType : null,
         catalog.entries,
         isByType ? catalog.heroAside.section : null,
-        { tagSection: catalog.heroAside?.tagSection }
+        { tagSection: catalog.heroAside?.tagSection },
     );
 
     const verifiedRows = isByGame ? byGameRows : isByType ? byTypeRows : catalog.heroAside?.rows;
 
-    const aside = catalog.heroAside?.type === 'verifiedBoard' && verifiedRows?.length > 0
-        ? <VerifiedBoard label={catalog.heroAside.label} rows={verifiedRows} />
-        : catalog.heroAside?.type === 'cta'
-            ? <HeroCta {...catalog.heroAside} />
-            : undefined;
+    const aside =
+        catalog.heroAside?.type === 'verifiedBoard' && verifiedRows?.length > 0 ? (
+            <VerifiedBoard label={catalog.heroAside.label} rows={verifiedRows} />
+        ) : catalog.heroAside?.type === 'cta' ? (
+            <HeroCta {...catalog.heroAside} />
+        ) : undefined;
 
     return (
         <>
@@ -74,18 +82,16 @@ export const CatalogIndex = ({ catalog, heroAction }) => {
                 onFacetClear={clearFacets}
             />
 
-            <CatalogSectionHeading
-                label={catalog.heading}
-                aside={isFiltered ? `${count} of ${total}` : undefined}
-            />
+            <CatalogSectionHeading label={catalog.heading} aside={isFiltered ? `${count} of ${total}` : undefined} />
 
             <p className={styles.srOnly} role="status" aria-live="polite">
                 {count} {count === 1 ? 'result' : 'results'}
             </p>
 
-            {count > 0
-                ? <CatalogGrid entries={entries} sections={sections} />
-                : <div className={styles.emptyWrap}>
+            {count > 0 ? (
+                <CatalogGrid entries={entries} sections={sections} />
+            ) : (
+                <div className={styles.emptyWrap}>
                     <EmptyState
                         title="No titles match that search"
                         body="Try different wording, or clear the filter to see everything."
@@ -96,7 +102,7 @@ export const CatalogIndex = ({ catalog, heroAction }) => {
                         }
                     />
                 </div>
-            }
+            )}
         </>
     );
-}
+};

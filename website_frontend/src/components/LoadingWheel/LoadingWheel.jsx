@@ -7,5 +7,5 @@ export const LoadingWheel = () => {
                 <h1 className={styles.white}>Loading...</h1>
             </div>
         </div>
-    )
-}
+    );
+};

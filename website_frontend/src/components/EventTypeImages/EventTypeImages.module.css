@@ -12,7 +12,7 @@
     border-radius: 1.563rem;
     height: auto;
     margin: auto;
-    transition: box-shadow .3s ease-in-out;
+    transition: box-shadow 0.3s ease-in-out;
     width: 100%;
 }
 
@@ -34,7 +34,7 @@
     border-radius: 1.563rem;
     height: auto;
     margin: auto;
-    transition: box-shadow .3s ease-in-out;
+    transition: box-shadow 0.3s ease-in-out;
     width: 100%;
 }
 
@@ -59,7 +59,9 @@
     letter-spacing: 0.04em;
     padding: 0.6rem 2rem;
     text-decoration: none;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .moreArticlesBtn:hover {
@@ -78,7 +80,7 @@
 }
 
 .imageEventContainer img:hover {
-    box-shadow: 0 0 1.563rem .188rem rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 1.563rem 0.188rem rgba(255, 255, 255, 0.8);
 }
 
 .soloImage {
@@ -93,5 +95,5 @@
 }
 
 .articlePageImg:hover {
-    box-shadow: 0 0 1.563rem .188rem rgba(0, 0, 0, 0.8) !important;
+    box-shadow: 0 0 1.563rem 0.188rem rgba(0, 0, 0, 0.8) !important;
 }

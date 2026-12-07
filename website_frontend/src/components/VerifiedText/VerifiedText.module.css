@@ -13,7 +13,6 @@
     width: 30%;
 }
 
-
 @media only screen and (max-width: 768px) {
     .verifiedImage {
         width: 10%;
@@ -24,6 +23,6 @@
     }
 
     .verifiedImgContainer {
-        gap: 10px
+        gap: 10px;
     }
 }
