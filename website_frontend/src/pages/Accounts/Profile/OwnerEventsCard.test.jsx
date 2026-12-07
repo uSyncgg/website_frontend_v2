@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { settle } from 'test/settle';
 import { OwnerEventsCard } from './ProfileSections';
 import apiClient from 'services/apiClient';
 import { bracketSummary, page, apiGetFrom } from 'test/bracketFixtures';
@@ -37,8 +38,9 @@ describe('OwnerEventsCard', () => {
         expect(screen.getByRole('link', { name: '+ Add event' })).toHaveAttribute('href', '/host/events/new?profile=hostpub');
     });
 
-    it("doesn't offer + Add event on a player profile", () => {
+    it("doesn't offer + Add event on a player profile", async () => {
         renderCard({ type: 'player', public_id: 'playpub' });
         expect(screen.queryByText('+ Add event')).toBeNull();
+        await settle();
     });
 });

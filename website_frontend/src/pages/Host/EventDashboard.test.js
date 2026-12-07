@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { settle } from 'test/settle';
 import { EventDashboard } from './EventDashboard';
 import apiClient from 'services/apiClient';
 import { bracketSummary, page } from 'test/bracketFixtures';
@@ -37,18 +38,20 @@ describe('EventDashboard', () => {
         expect(await screen.findByText("You're not entered in any events")).toBeInTheDocument();
     });
 
-    it('offers to switch to Host on the Hosting tab from the player view', () => {
+    it('offers to switch to Host on the Hosting tab from the player view', async () => {
         mockUser = { defaultProfile: player, profiles: [player, host], switchProfile: jest.fn().mockResolvedValue() };
         renderAt();
         fireEvent.click(screen.getByRole('button', { name: 'Hosting' }));
         fireEvent.click(screen.getByRole('button', { name: 'Switch to Host' }));
         expect(mockUser.switchProfile).toHaveBeenCalledWith('host');
+        await settle();
     });
 
-    it('points a player with no host profile to adding one', () => {
+    it('points a player with no host profile to adding one', async () => {
         mockUser = { defaultProfile: player, profiles: [player], switchProfile: jest.fn() };
         renderAt('/dashboard?tab=hosting');
         expect(screen.getByRole('link', { name: 'Add a host profile' })).toHaveAttribute('href', '/settings/profile/add/host');
+        await settle();
     });
 
     it('opens a host on Hosting with the queue count, and still shows the events they entered', async () => {
