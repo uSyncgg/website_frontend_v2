@@ -15,6 +15,9 @@ jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.
 const get = apiClient.get as jest.Mock;
 const post = apiClient.post as jest.Mock;
 
+type BracketEvent = ReturnType<typeof bracketEvent>;
+interface Wallet { totalCents: number; frozen: boolean }
+
 const team = {
     public_id: 't-duo', name: 'Duo', my_role: 'captain', owner: mockProfile,
     games: [{ key: 'call_of_duty', name: 'Call of Duty' }],
@@ -27,13 +30,13 @@ const team = {
 // $5.00 a player in a 2v2, so a team's entry costs $10.00.
 const feeEvent = bracketEvent({ id: 'evt', name: 'Duos Cup', teamSize: '2v2', entrants: [], viewerEntrantId: null, money: { entryFeeCents: 500 } });
 const freeEvent = bracketEvent({ id: 'evt', name: 'Duos Cup', teamSize: '2v2', entrants: [], viewerEntrantId: null });
-const entered = (event: object) => ({
+const entered = (event: BracketEvent) => ({
     ...event, viewerEntrantId: 'e-duo',
     entrants: [bracketEntrant('e-duo', 'Duo', { teamId: 't-duo', players: team.members.slice(0, 2) })],
 });
 
-const openDialog = async (event: object, wallet: object = { totalCents: 5000, frozen: false }) => {
-    get.mockImplementation(apiGetFrom({ '/brackets/evt': event, '/teams/me': [team], '/wallet': wallet }));
+const openDialog = async (event: BracketEvent, wallet: Wallet = { totalCents: 5000, frozen: false }, myTeam: typeof team = team) => {
+    get.mockImplementation(apiGetFrom({ '/brackets/evt': event, '/teams/me': [myTeam], '/wallet': wallet }));
     render(
         <MemoryRouter initialEntries={['/brackets/evt']}>
             <Routes><Route path="/brackets/:eventId" element={<PublicBracket />} /></Routes>
@@ -45,7 +48,8 @@ const openDialog = async (event: object, wallet: object = { totalCents: 5000, fr
     return dialog;
 };
 
-const fillIn = (dialog: Awaited<ReturnType<typeof openDialog>>) => {
+type Dialog = Awaited<ReturnType<typeof openDialog>>;
+const fillIn = (dialog: Dialog) => {
     fireEvent.click(dialog.getByRole('radio', { name: /Duo/ }));
     fireEvent.click(dialog.getByRole('checkbox', { name: /Ace/ }));
     fireEvent.click(dialog.getByRole('checkbox', { name: /Bee/ }));
@@ -109,6 +113,33 @@ describe('Registration', () => {
         fireEvent.click(dialog.getByRole('button', { name: 'Sign up' }));
         expect(dialog.getByText('Fill in: a team you can enter, email.')).toBeInTheDocument();
         expect(post).not.toHaveBeenCalled();
+    });
+
+    const questionEvent = bracketEvent({
+        ...freeEvent, signupForm: { playerFields: [], questions: [{ label: 'Discord', type: 'text', required: true, options: '' }] },
+    });
+    it.each<[string, BracketEvent, (dialog: Dialog) => void]>([
+        ['2 players', freeEvent, (dialog) => fireEvent.click(dialog.getByRole('checkbox', { name: /Bee/ }))],
+        // The browser's own email check lets this one through.
+        ['email', freeEvent, (dialog) => fireEvent.change(dialog.getByLabelText('Contact email'), { target: { value: 'ace@example' } })],
+        ['Discord', questionEvent, () => {}],
+    ])('registers nothing when only %s is missing', async (missing, event, spoil) => {
+        const dialog = await openDialog(event);
+        fillIn(dialog);
+        spoil(dialog);
+        fireEvent.click(dialog.getByRole('button', { name: 'Sign up' }));
+        expect(dialog.getByText(`Fill in: ${missing}.`)).toBeInTheDocument();
+        expect(post).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['Only the owner or a captain can enter this team', { my_role: 'player' }],
+        ["Doesn't play Call of Duty", { games: [] }],
+        ['Not enough players on the roster (needs 2, has 1)', { members: team.members.slice(0, 1) }],
+    ])("won't let a team be picked that can't enter: %s", async (problem, change) => {
+        const dialog = await openDialog(freeEvent, undefined, { ...team, ...change });
+        expect(dialog.getByText(problem)).toBeInTheDocument();
+        expect(dialog.getByRole('radio', { name: /Duo/ })).toBeDisabled();
     });
 
     it('keeps the form open with the reason when a teammate has no Auto-Pay, and lets the captain ask for it', async () => {
