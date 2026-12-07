@@ -60,9 +60,7 @@ export const CodTournaments = () => {
         selectedEntry.forEach(v => params.append('entry', v));
         selectedHosts.forEach(v => params.append('host', v));
         setSearchParams(params, { replace: true });
-        // searchParams is left out because this effect sets it: depending on it would loop.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedFormats, selectedRegions, selectedPlatforms, selectedSkills, selectedEntry, selectedHosts, setSearchParams]);
+    }, [selectedFormats, selectedRegions, selectedPlatforms, selectedSkills, selectedEntry, selectedHosts, searchParams, setSearchParams]);
 
     const handleFilterChange = (setter, currentValues) => (selectedOptions) => {
         // If selectedOptions is an array, ensure deselected options are removed

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import styles from './GeneralPaymentForm.module.css';
 import { PaymentForm , PaymentCart, FormDataCheck } from "components";
 import { CheckoutSteps } from 'components/CheckoutSteps/CheckoutSteps';
@@ -26,8 +26,8 @@ function GeneralPaymentForm(
         }
     })();
     const formData = location.state?.formData || savedFormData;
+    const takenRef = useRef([]);
 
-    const [takenFields, setTakenFields] = useState([]);
     const [error, setError] = useState(false); // debating
 
     const fee = (passPrice / 100) * 0.05;
@@ -52,10 +52,10 @@ function GeneralPaymentForm(
                 const result = await FormDataCheck({ endpoint: reviewEndpoint, formData: formCheck, collectionName: formType });
                 
                 if (result.success) {
-                    setTakenFields([]);
+                    takenRef.current = [];
                     setError(false);
                 } else {
-                    setTakenFields(Object.keys(result.errorData || {}));
+                    takenRef.current = Object.keys(result.errorData || {});
                     setError(true);
                 }
             }
@@ -63,7 +63,7 @@ function GeneralPaymentForm(
             fetchData();
         }
 
-        // formData is re-parsed from sessionStorage every render: depending on it would loop.
+        // formData is re-parsed from sessionStorage every render: depending on it would repeat the request.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [review]);
     
@@ -100,7 +100,7 @@ function GeneralPaymentForm(
                             name={"team_name"} 
                             placeholder={"uSync"}
                             disabled={review}
-                            taken={takenFields.includes("team_name") ? "Team Name" : ""}
+                            taken={takenRef.current.includes("team_name") ? "Team Name" : ""}
                         />
                         <PaymentForm.TextInput 
                             id={"captain_activision"} 
