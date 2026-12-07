@@ -1,0 +1,67 @@
+name: Checks
+
+# No branch or path filter: a required check that never runs blocks the PR.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  type-check:
+    name: Type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website_frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website_frontend/package-lock.json
+      # Skipping install scripts avoids downloading react-snap's Chromium.
+      - run: npm ci --ignore-scripts
+      - run: npm run type-check
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website_frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website_frontend/package-lock.json
+      # Skipping install scripts avoids downloading react-snap's Chromium.
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+
+  no-new-js:
+    name: No new JS
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website_frontend
+    steps:
+      # A PR checks out as a merge commit, whose first parent is the target branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm run check:new-js -- HEAD^1
