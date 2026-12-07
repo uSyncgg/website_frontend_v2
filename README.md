@@ -17,6 +17,7 @@ Other commands (run from `website_frontend/`):
 ```bash
 npm run build    # production build (output: build/)
 npm test         # Jest in interactive watch mode
+npm run lint     # ESLint (not run by start or build)
 ```
 
 ### Environment variables
