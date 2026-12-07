@@ -3,11 +3,11 @@ import { buildEventPath } from 'utils/eventPaths';
 // Maps the game name used by the backend/API to the short key LanMap uses
 // for its legend, marker color, and per-page filtering.
 export const LAN_GAME_KEY = {
-    "Call of Duty": "CoD",
-    "League of Legends": "LoL",
-    "Halo": "Halo",
-    "Warzone": "Warzone",
-    "Conventions": "Conventions",
+    'Call of Duty': 'CoD',
+    'League of Legends': 'LoL',
+    Halo: 'Halo',
+    Warzone: 'Warzone',
+    Conventions: 'Conventions',
 };
 
 // Every game (API name) that currently has a LANs section.
@@ -16,11 +16,11 @@ export const LAN_GAMES = Object.keys(LAN_GAME_KEY);
 // Where each game's own LANs listing page lives, for a LAN detail page's
 // back button (the API game name doesn't map 1:1 onto its URL segment).
 export const LAN_GAME_SECTION_PATH = {
-    "Call of Duty": "/games/call-of-duty/lans",
-    "Warzone": "/games/warzone/lans",
-    "Halo": "/games/halo/lans",
-    "League of Legends": "/games/LoL/lans",
-    "Conventions": "/other-lans",
+    'Call of Duty': '/games/call-of-duty/lans',
+    Warzone: '/games/warzone/lans',
+    Halo: '/games/halo/lans',
+    'League of Legends': '/games/LoL/lans',
+    Conventions: '/other-lans',
 };
 
 const hasCoordinates = (event) =>
@@ -38,6 +38,4 @@ const toLanMarker = (event) => ({
 });
 
 export const toLanMarkers = (events, game) =>
-    (events || [])
-        .filter(hasCoordinates)
-        .map(e => toLanMarker(game ? { ...e, game } : e));
+    (events || []).filter(hasCoordinates).map((e) => toLanMarker(game ? { ...e, game } : e));

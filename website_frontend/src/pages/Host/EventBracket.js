@@ -1,12 +1,20 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router";
-import { FaUndo } from "react-icons/fa";
-import { Bracket, ReportMatchDialog } from "components/Bracket/Bracket";
-import { publishBracket, resetBracket, ruleOnMatch, getDecisions, revertDecision, matchState, matchView } from "services/brackets";
-import { allMatches } from "utils/bracket";
-import { useManagedEvent } from "./ManageEvent";
-import { entrantsById } from "./hostShared";
-import styles from "./Host.module.css";
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { FaUndo } from 'react-icons/fa';
+import { Bracket, ReportMatchDialog } from 'components/Bracket/Bracket';
+import {
+    publishBracket,
+    resetBracket,
+    ruleOnMatch,
+    getDecisions,
+    revertDecision,
+    matchState,
+    matchView,
+} from 'services/brackets';
+import { allMatches } from 'utils/bracket';
+import { useManagedEvent } from './ManageEvent';
+import { entrantsById } from './hostShared';
+import styles from './Host.module.css';
 
 const ACTION_LABELS = {
     award: 'Result awarded',
@@ -28,7 +36,9 @@ export const EventBracket = () => {
 
     useEffect(() => {
         if (!live) return;
-        getDecisions(event.id).then(setDecisions).catch(() => {});
+        getDecisions(event.id)
+            .then(setDecisions)
+            .catch(() => {});
     }, [event.id, live, progressKey, event.bracket?.matches]);
 
     if (!event.bracket) {
@@ -36,7 +46,9 @@ export const EventBracket = () => {
             <div className={styles.emptyState}>
                 <h2 className={styles.sectionTitle}>No bracket yet</h2>
                 <p className={styles.muted}>Set the seeding order to generate the bracket.</p>
-                <Link to={`/host/events/${event.id}/seeding`} className={styles.primaryBtn}>Set seeding</Link>
+                <Link to={`/host/events/${event.id}/seeding`} className={styles.primaryBtn}>
+                    Set seeding
+                </Link>
             </div>
         );
     }
@@ -47,7 +59,7 @@ export const EventBracket = () => {
     const { done, total } = built.progress;
     const stateOf = (m) => matchState(event, m);
     // Re-find the match each render so the dialog always shows current data.
-    const selected = selectedId && allMatches(built).find(m => m.id === selectedId);
+    const selected = selectedId && allMatches(built).find((m) => m.id === selectedId);
     const view = matchView(event, selected);
 
     // Hosts can only throw away a draft. Once published, only uSync support can reset it.
@@ -60,48 +72,80 @@ export const EventBracket = () => {
         if (await ruleOnMatch(event.id, selected.id, ruling)) close();
     };
 
-    const result = (r) => (r.status === 'complete' && r.scoreA != null
-        ? `${name(r.winner)} ${Math.max(r.scoreA, r.scoreB)}-${Math.min(r.scoreA, r.scoreB)}`
-        : 'no result');
+    const result = (r) =>
+        r.status === 'complete' && r.scoreA != null
+            ? `${name(r.winner)} ${Math.max(r.scoreA, r.scoreB)}-${Math.min(r.scoreA, r.scoreB)}`
+            : 'no result';
 
     return (
         <>
-            {live && event.openIssues > 0 &&
+            {live && event.openIssues > 0 && (
                 <section className={`${styles.card} ${styles.alertCard}`}>
-                    <h2 className={styles.sectionTitle}>{event.openIssues} issue{event.openIssues > 1 ? 's' : ''} in the queue</h2>
-                    <p className={styles.blurb}>Disputes, no-shows and unanswered reports wait in the queue for you or another admin.</p>
-                    <Link to={`/host/events/${event.id}/queue`} className={styles.primaryBtn}>Open the queue</Link>
+                    <h2 className={styles.sectionTitle}>
+                        {event.openIssues} issue{event.openIssues > 1 ? 's' : ''} in the queue
+                    </h2>
+                    <p className={styles.blurb}>
+                        Disputes, no-shows and unanswered reports wait in the queue for you or another admin.
+                    </p>
+                    <Link to={`/host/events/${event.id}/queue`} className={styles.primaryBtn}>
+                        Open the queue
+                    </Link>
                 </section>
-            }
+            )}
 
             <section className={styles.card}>
                 <div className={styles.cardHeader}>
                     <div>
                         <h2 className={styles.sectionTitle}>{live ? 'Bracket' : 'Bracket draft'}</h2>
-                        {live
-                            ? (
-                                <div className={styles.progress} style={{ marginTop: '.4rem' }}>
-                                    <span>{done} of {total} matches decided</span>
-                                    <div className={styles.fillBar}><span style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
+                        {live ? (
+                            <div className={styles.progress} style={{ marginTop: '.4rem' }}>
+                                <span>
+                                    {done} of {total} matches decided
+                                </span>
+                                <div className={styles.fillBar}>
+                                    <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
                                 </div>
-                            )
-                            : <p className={styles.muted} style={{ margin: '.25rem 0 0' }}>Only you and your admins can see this. Publish it to show players and start the matches.</p>
-                        }
+                            </div>
+                        ) : (
+                            <p className={styles.muted} style={{ margin: '.25rem 0 0' }}>
+                                Only you and your admins can see this. Publish it to show players and start the matches.
+                            </p>
+                        )}
                     </div>
                     <div className={styles.btnRow}>
-                        {!live && <Link to={`/host/events/${event.id}/seeding`} className={styles.ghostBtn}>Edit seeding</Link>}
-                        {!live && <button type="button" className={styles.dangerBtn} onClick={reset}>Reset bracket</button>}
-                        {!live && <button type="button" className={styles.primaryBtn} onClick={() => publishBracket(event.id)}>Publish bracket</button>}
-                        {live && <Link to={`/brackets/${event.id}`} className={styles.secondaryBtn}>Player view</Link>}
+                        {!live && (
+                            <Link to={`/host/events/${event.id}/seeding`} className={styles.ghostBtn}>
+                                Edit seeding
+                            </Link>
+                        )}
+                        {!live && (
+                            <button type="button" className={styles.dangerBtn} onClick={reset}>
+                                Reset bracket
+                            </button>
+                        )}
+                        {!live && (
+                            <button
+                                type="button"
+                                className={styles.primaryBtn}
+                                onClick={() => publishBracket(event.id)}
+                            >
+                                Publish bracket
+                            </button>
+                        )}
+                        {live && (
+                            <Link to={`/brackets/${event.id}`} className={styles.secondaryBtn}>
+                                Player view
+                            </Link>
+                        )}
                     </div>
                 </div>
 
-                {live &&
+                {live && (
                     <p className={styles.blurb}>
-                        Players report their own scores - when both name the same winner, that winner advances. Click any match to
-                        decide it yourself. Your decisions are final.
+                        Players report their own scores - when both name the same winner, that winner advances. Click
+                        any match to decide it yourself. Your decisions are final.
                     </p>
-                }
+                )}
 
                 <Bracket
                     format={event.format}
@@ -112,42 +156,58 @@ export const EventBracket = () => {
                 />
             </section>
 
-            {live &&
+            {live && (
                 <section className={styles.card}>
                     <h2 className={styles.sectionTitle}>Decision history</h2>
-                    {decisions.length === 0
-                        ? <p className={styles.muted}>No decisions yet.</p>
-                        : (
-                            <ul className={styles.logList}>
-                                {decisions.map(d => {
-                                    const m = allMatches(built).find(x => x.id === d.matchId);
-                                    return (
-                                        <li key={d.id} className={`${styles.logItem} ${d.reverted ? styles.logReverted : ''}`}>
-                                            <div>
-                                                <span className={styles.logMatch}>{m ? `${name(m.a)} vs ${name(m.b)}` : d.matchId}</span>
-                                                <span className={styles.logDetail}>
-                                                    {ACTION_LABELS[d.action] ?? d.action}: {result(d.before)} → {result(d.after)}
-                                                    {d.by && ` · ${d.by}`}
-                                                    {' · '}{new Date(d.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
-                                                    {d.reverted && ' · Reverted'}
-                                                </span>
-                                            </div>
-                                            {d.canRevert &&
-                                                <button type="button" className={`${styles.ghostBtn} ${styles.smallBtn}`}
-                                                    onClick={() => window.confirm('Revert this decision? The match goes back to how it was before it.') && revertDecision(event.id, d.id)}>
-                                                    <FaUndo /> Revert
-                                                </button>
-                                            }
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        )
-                    }
+                    {decisions.length === 0 ? (
+                        <p className={styles.muted}>No decisions yet.</p>
+                    ) : (
+                        <ul className={styles.logList}>
+                            {decisions.map((d) => {
+                                const m = allMatches(built).find((x) => x.id === d.matchId);
+                                return (
+                                    <li
+                                        key={d.id}
+                                        className={`${styles.logItem} ${d.reverted ? styles.logReverted : ''}`}
+                                    >
+                                        <div>
+                                            <span className={styles.logMatch}>
+                                                {m ? `${name(m.a)} vs ${name(m.b)}` : d.matchId}
+                                            </span>
+                                            <span className={styles.logDetail}>
+                                                {ACTION_LABELS[d.action] ?? d.action}: {result(d.before)} →{' '}
+                                                {result(d.after)}
+                                                {d.by && ` · ${d.by}`}
+                                                {' · '}
+                                                {new Date(d.at).toLocaleTimeString('en-US', {
+                                                    hour: 'numeric',
+                                                    minute: '2-digit',
+                                                })}
+                                                {d.reverted && ' · Reverted'}
+                                            </span>
+                                        </div>
+                                        {d.canRevert && (
+                                            <button
+                                                type="button"
+                                                className={`${styles.ghostBtn} ${styles.smallBtn}`}
+                                                onClick={() =>
+                                                    window.confirm(
+                                                        'Revert this decision? The match goes back to how it was before it.',
+                                                    ) && revertDecision(event.id, d.id)
+                                                }
+                                            >
+                                                <FaUndo /> Revert
+                                            </button>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
                 </section>
-            }
+            )}
 
-            {selected &&
+            {selected && (
                 <ReportMatchDialog
                     key={selected.id}
                     match={selected}
@@ -166,7 +226,7 @@ export const EventBracket = () => {
                         rule({ action: 'award', scoreA: aWins ? win : 0, scoreB: aWins ? 0 : win, forfeit: true });
                     }}
                 />
-            }
+            )}
         </>
     );
 };

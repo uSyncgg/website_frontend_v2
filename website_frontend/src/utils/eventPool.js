@@ -12,11 +12,12 @@ export const entryCostCents = ({ entryFeeCents, teamSize }) => (entryFeeCents ??
 
 // Preview only: each Payout Structure share of the Prize Pool, rounded half up. Real per-placement
 // amounts (ties, unreached placements, leftover cents) come from the backend's standings.
-const placementRows = (payoutStructure, prizePool) => (payoutStructure ?? []).map((shareBps, i) => ({
-    placement: ordinal(i + 1),
-    sharePercent: shareBps / 100,
-    cents: basisPointsOf(prizePool, shareBps),
-}));
+const placementRows = (payoutStructure, prizePool) =>
+    (payoutStructure ?? []).map((shareBps, i) => ({
+        placement: ordinal(i + 1),
+        sharePercent: shareBps / 100,
+        cents: basisPointsOf(prizePool, shareBps),
+    }));
 
 /**
  * An event's money settings, as the backend's event money JSON has them plus the Team Size as a
@@ -44,8 +45,10 @@ export const eventPoolBreakdown = (money, entrants) => {
     // Guaranteed: the host pays the Prize Pool up front and keeps the Event Pool after the
     // Platform Fee (payouts.py; the fee never comes out of the guarantee).
     const guaranteed = money.prizeFunding === 'guaranteed';
-    const hostCut = guaranteed ? eventPool - platformFee : basisPointsOf(eventPool - platformFee, money.hostCutBps ?? 0);
-    const prizePool = guaranteed ? money.guaranteeCents ?? 0 : eventPool - platformFee - hostCut;
+    const hostCut = guaranteed
+        ? eventPool - platformFee
+        : basisPointsOf(eventPool - platformFee, money.hostCutBps ?? 0);
+    const prizePool = guaranteed ? (money.guaranteeCents ?? 0) : eventPool - platformFee - hostCut;
     return { eventPool, platformFee, hostCut, prizePool, placements: placementRows(money.payoutStructure, prizePool) };
 };
 
@@ -68,17 +71,25 @@ export const MAX_PLACEMENTS = 16;
 export const eventMoneyProblems = (money, { chargesEntryFee }) => {
     const problems = {};
     const fee = parseMoneyInput(money.fee);
-    if (chargesEntryFee && (fee == null || fee < ENTRY_FEE_MIN_CENTS || fee > ENTRY_FEE_MAX_CENTS)) problems.fee = 'Entry fees are $1.00 to $500.00 per player';
+    if (chargesEntryFee && (fee == null || fee < ENTRY_FEE_MIN_CENTS || fee > ENTRY_FEE_MAX_CENTS))
+        problems.fee = 'Entry fees are $1.00 to $500.00 per player';
     // Whole dollars, at least $1 (backend event_money.py: a guarantee is a whole number of dollars).
-    if (money.prize === 'guaranteed' && (!/^\d+$/.test(money.guarantee.trim()) || Number(money.guarantee) < 1)) problems.guarantee = 'Enter the guaranteed prize in whole dollars';
+    if (money.prize === 'guaranteed' && (!/^\d+$/.test(money.guarantee.trim()) || Number(money.guarantee) < 1))
+        problems.guarantee = 'Enter the guaranteed prize in whole dollars';
     const hostCutPercent = Number(money.hostCut);
-    if (money.prize === 'entry_funded' && !(Number.isInteger(hostCutPercent) && hostCutPercent >= 0 && hostCutPercent <= HOST_CUT_MAX_PERCENT)) problems.hostCut = 'Your cut is a whole percent from 0 to 50';
+    if (
+        money.prize === 'entry_funded' &&
+        !(Number.isInteger(hostCutPercent) && hostCutPercent >= 0 && hostCutPercent <= HOST_CUT_MAX_PERCENT)
+    )
+        problems.hostCut = 'Your cut is a whole percent from 0 to 50';
     if (money.prize !== 'none') {
         // Payout Structure: whole percents of at least 1%, never increasing, summing to 100.
         const shares = money.split.map(Number);
         const total = shares.reduce((sum, share) => sum + share, 0);
-        if (shares.some(share => !Number.isInteger(share) || share < 1)) problems.split = 'Every paid placement gets a whole percent, at least 1%';
-        else if (shares.some((share, i) => i > 0 && share > shares[i - 1])) problems.split = "A placement can't be paid more than the placement above it";
+        if (shares.some((share) => !Number.isInteger(share) || share < 1))
+            problems.split = 'Every paid placement gets a whole percent, at least 1%';
+        else if (shares.some((share, i) => i > 0 && share > shares[i - 1]))
+            problems.split = "A placement can't be paid more than the placement above it";
         else if (total !== 100) problems.split = `The percentages add up to ${total}%, not 100%`;
     }
     return problems;

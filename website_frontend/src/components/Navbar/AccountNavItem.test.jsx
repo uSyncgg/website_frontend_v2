@@ -10,12 +10,25 @@ jest.mock('components/NotificationBell/NotificationBell', () => ({ NotificationB
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn() } }));
 const apiClient = require('services/apiClient').default;
 
-const renderMenu = () => render(<MemoryRouter><AccountNavItem /></MemoryRouter>);
+const renderMenu = () =>
+    render(
+        <MemoryRouter>
+            <AccountNavItem />
+        </MemoryRouter>,
+    );
 
 describe('AccountNavItem', () => {
     beforeEach(() => {
-        apiClient.get.mockResolvedValue({ data: { depositedCents: 2500, earningsCents: 1050, totalCents: 3550, frozen: false, frozenAt: null } });
-        mockUser = { status: 'complete', defaultProfile: host, profiles: [player, host], switchProfile: jest.fn(), logout: jest.fn() };
+        apiClient.get.mockResolvedValue({
+            data: { depositedCents: 2500, earningsCents: 1050, totalCents: 3550, frozen: false, frozenAt: null },
+        });
+        mockUser = {
+            status: 'complete',
+            defaultProfile: host,
+            profiles: [player, host],
+            switchProfile: jest.fn(),
+            logout: jest.fn(),
+        };
     });
 
     it('opens the account menu from the avatar, without "Viewing as"', () => {

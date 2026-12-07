@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useSyncExternalStore } from "react";
-import apiClient from "./apiClient";
-import { getApiErrorMessage } from "utils/apiError";
-import { eventPoolBreakdown } from "utils/eventPool";
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import apiClient from './apiClient';
+import { getApiErrorMessage } from 'utils/apiError';
+import { eventPoolBreakdown } from 'utils/eventPool';
 
 // Bracket hosting, backed by the backend's /brackets routes. The backend builds every bracket
 // and works out every rule (who can report, when a no-show unlocks, whether a result can still
@@ -43,7 +43,7 @@ const listeners = new Set();
 
 const set = (change) => {
     state = { ...state, ...change(state) };
-    listeners.forEach(fn => fn());
+    listeners.forEach((fn) => fn());
 };
 
 const subscribe = (fn) => {
@@ -52,7 +52,7 @@ const subscribe = (fn) => {
 };
 
 const put = (event) => {
-    set(s => ({ events: { ...s.events, [event.id]: event } }));
+    set((s) => ({ events: { ...s.events, [event.id]: event } }));
     return event;
 };
 
@@ -83,11 +83,13 @@ const url = (id, rest = '') => `/brackets/${encodeURIComponent(id)}${rest}`;
 
 // ---- one event -------------------------------------------------------------
 
-export const fetchEvent = (id) => apiClient.get(url(id))
-    .then(res => put(res.data))
-    .catch(err => {
-        if (err.response?.status === 404) set(s => ({ events: { ...s.events, [id]: null } }));
-    });
+export const fetchEvent = (id) =>
+    apiClient
+        .get(url(id))
+        .then((res) => put(res.data))
+        .catch((err) => {
+            if (err.response?.status === 404) set((s) => ({ events: { ...s.events, [id]: null } }));
+        });
 
 // One event: undefined while loading, null if it doesn't exist. Refreshes every 30 seconds while
 // the tab is visible, and straight away when you come back to it, so live brackets pick up the
@@ -96,7 +98,9 @@ export const useHostEvent = (id) => {
     useEffect(() => {
         if (!id) return undefined;
         fetchEvent(id);
-        const tick = () => { if (document.visibilityState === 'visible') fetchEvent(id); };
+        const tick = () => {
+            if (document.visibilityState === 'visible') fetchEvent(id);
+        };
         const t = setInterval(tick, 30000);
         document.addEventListener('visibilitychange', tick);
         return () => {
@@ -121,7 +125,7 @@ const loadPage = async (key, path, more = false) => {
     if (more && !cursor) return;
     try {
         const res = await apiClient.get(path, { params: cursor ? { cursor } : {} });
-        set(s => ({
+        set((s) => ({
             pages: {
                 ...s.pages,
                 [key]: {
@@ -133,7 +137,12 @@ const loadPage = async (key, path, more = false) => {
             },
         }));
     } catch {
-        set(s => ({ pages: { ...s.pages, [key]: { path, events: s.pages[key]?.events ?? [], nextCursor: null, loading: false } } }));
+        set((s) => ({
+            pages: {
+                ...s.pages,
+                [key]: { path, events: s.pages[key]?.events ?? [], nextCursor: null, loading: false },
+            },
+        }));
     }
 };
 
@@ -179,9 +188,12 @@ let metaRequest = null;
 export const useBracketMeta = () => {
     useEffect(() => {
         if (state.meta || metaRequest) return;
-        metaRequest = apiClient.get('/brackets/meta')
-            .then(res => set(() => ({ meta: res.data })))
-            .catch(() => { metaRequest = null; });
+        metaRequest = apiClient
+            .get('/brackets/meta')
+            .then((res) => set(() => ({ meta: res.data })))
+            .catch(() => {
+                metaRequest = null;
+            });
     }, []);
     return useSyncExternalStore(subscribe, () => state.meta);
 };
@@ -189,7 +201,7 @@ export const useBracketMeta = () => {
 // The rulesets a host can pick for a game (an entry from meta.games) and title: the game's
 // general ones plus the title's own. Once there are any, the event has to pick one.
 export const rulesetsFor = (gameEntry, titleKey) =>
-    (gameEntry?.rulesets ?? []).filter(r => !r.title || r.title === titleKey);
+    (gameEntry?.rulesets ?? []).filter((r) => !r.title || r.title === titleKey);
 
 // ---- reading an event ---------------------------------------------------------
 
@@ -203,9 +215,9 @@ export const isSolo = (event) => teamSizeOf(event) === 1;
 // An entrant that lost a picked player and needs another before the bracket is published.
 export const needsPlayers = (_event, entrant) => entrant.status === 'needs_players';
 
-export const signedUpEntrants = (event) => event.entrants.filter(e => e.status === 'signed_up');
+export const signedUpEntrants = (event) => event.entrants.filter((e) => e.status === 'signed_up');
 
-export const entrantsNeedingPlayers = (event) => event.entrants.filter(e => e.status === 'needs_players');
+export const entrantsNeedingPlayers = (event) => event.entrants.filter((e) => e.status === 'needs_players');
 
 // Every entrant takes a spot, signed up or not.
 export const isFull = (event) => event.maxEntrants != null && event.entrants.length >= event.maxEntrants;
@@ -253,7 +265,7 @@ export const viewerMatch = (event, built) => {
     const me = event.viewerEntrantId;
     if (!me || !built) return null;
     const all = [...built.rounds.flat(), ...(built.losersRounds ?? []).flat(), ...(built.grandFinal ?? [])];
-    return all.find(m => m.status === 'ready' && (m.a === me || m.b === me)) ?? null;
+    return all.find((m) => m.status === 'ready' && (m.a === me || m.b === me)) ?? null;
 };
 
 // ---- writes ----------------------------------------------------------------
@@ -266,7 +278,7 @@ export const updateEvent = (id, fields) => eventCall(apiClient.patch(url(id), fi
 export const deleteEvent = async (id) => {
     const ok = await run(apiClient.delete(url(id)));
     if (ok) {
-        set(s => ({ events: { ...s.events, [id]: null } }));
+        set((s) => ({ events: { ...s.events, [id]: null } }));
         refreshPages();
     }
     return ok;
@@ -308,14 +320,16 @@ export const cancelEvent = (id) => eventCall(apiClient.post(url(id, '/cancel')))
 
 // A captain asks teammates (profile public ids) to turn Auto-Pay on, so the team can sign up
 // with each player paying their own fee. Resolves to true, or null on failure.
-export const requestAutoPay = (id, teamId, players) => run(apiClient.post(url(id, '/auto-pay-requests'), { teamId, players }));
+export const requestAutoPay = (id, teamId, players) =>
+    run(apiClient.post(url(id, '/auto-pay-requests'), { teamId, players }));
 
 // ---- playing ------------------------------------------------------------------
 
 const matchUrlOf = (id, code, rest) => url(id, `/matches/${encodeURIComponent(code)}${rest}`);
 
 // A side reports its score; when both name the same winner, that winner advances.
-export const reportScore = (id, code, scoreA, scoreB) => eventCall(apiClient.post(matchUrlOf(id, code, '/reports'), { scoreA, scoreB }));
+export const reportScore = (id, code, scoreA, scoreB) =>
+    eventCall(apiClient.post(matchUrlOf(id, code, '/reports'), { scoreA, scoreB }));
 
 export const reportNoShow = (id, code) => eventCall(apiClient.post(matchUrlOf(id, code, '/no-show')));
 
@@ -325,31 +339,33 @@ export const disputeResult = (id, code) => eventCall(apiClient.post(matchUrlOf(i
 // Host / admin: { action: 'award' | 'clear' | 'uphold', scoreA?, scoreB?, forfeit? }. Final.
 export const ruleOnMatch = (id, code, ruling) => eventCall(apiClient.post(matchUrlOf(id, code, '/ruling'), ruling));
 
-export const getDecisions = (id) => apiClient.get(url(id, '/decisions')).then(res => res.data);
+export const getDecisions = (id) => apiClient.get(url(id, '/decisions')).then((res) => res.data);
 
 export const revertDecision = (id, decisionId) => eventCall(apiClient.post(url(id, `/decisions/${decisionId}/revert`)));
 
 // ---- the admin queue ------------------------------------------------------------
 
 // { open: [issue], closed: [issue] }, oldest open first.
-export const getQueue = (id) => apiClient.get(url(id, '/issues')).then(res => res.data);
+export const getQueue = (id) => apiClient.get(url(id, '/issues')).then((res) => res.data);
 
 // "Go to issue": resolves to { matchId }, or throws with "Another admin claimed this" /
 // "This notification has been resolved".
-export const claimIssue = (id, issueId) => apiClient.post(url(id, `/issues/${issueId}/claim`)).then(res => res.data);
+export const claimIssue = (id, issueId) => apiClient.post(url(id, `/issues/${issueId}/claim`)).then((res) => res.data);
 
-export const dismissIssue = (id, issueId) => apiClient.post(url(id, `/issues/${issueId}/dismiss`)).then(res => res.data);
+export const dismissIssue = (id, issueId) =>
+    apiClient.post(url(id, `/issues/${issueId}/dismiss`)).then((res) => res.data);
 
 // ---- admins ------------------------------------------------------------------
 
 // The host invites a player profile (by public_id) to help run the event; they accept from the bell.
-export const inviteAdmin = (id, profilePublicId) => eventCall(apiClient.post(url(id, '/admins'), { profile: profilePublicId }));
+export const inviteAdmin = (id, profilePublicId) =>
+    eventCall(apiClient.post(url(id, '/admins'), { profile: profilePublicId }));
 
 // The host removes an admin or cancels an invite; an admin can also step down.
 export const removeAdmin = (id, adminId) => eventCall(apiClient.delete(url(id, `/admins/${adminId}`)));
 
 // Admin invites waiting on the signed in account: [{ id, eventId, eventName, game, startsAt, host }].
-export const getAdminInvites = () => apiClient.get('/brackets/admin-invites').then(res => res.data);
+export const getAdminInvites = () => apiClient.get('/brackets/admin-invites').then((res) => res.data);
 
 // Accept or decline; resolves to the invites still waiting. Accepting refreshes the lists.
 export const respondAdminInvite = async (inviteId, accept) => {

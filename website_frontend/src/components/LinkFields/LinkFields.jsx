@@ -10,7 +10,8 @@ const GROUPS = [
 
 const PLACEHOLDERS = { website: 'yoursite.com', discord: 'username' };
 
-const placeholder = (p) => (p.invite ? 'Link to your server, ensure it never expires' : PLACEHOLDERS[p.key]) ?? 'Handle or link to your page';
+const placeholder = (p) =>
+    (p.invite ? 'Link to your server, ensure it never expires' : PLACEHOLDERS[p.key]) ?? 'Handle or link to your page';
 
 // Where a typed/pasted value will actually link, shown under the field so people can see that
 // a pasted URL was understood (and that only the handle is kept).
@@ -30,22 +31,34 @@ export const linkPreview = (p, value) => {
 export const LinkFields = ({ type, values, onChange, comingSoon = false }) => {
     const platforms = platformsFor(type);
 
-    return GROUPS.map(group => {
-        const inGroup = platforms.filter(p => p.group === group.key);
+    return GROUPS.map((group) => {
+        const inGroup = platforms.filter((p) => p.group === group.key);
         if (inGroup.length === 0) return null;
         return (
             <fieldset key={group.key} className={styles.group}>
                 <legend className={styles.legend}>{group.title}</legend>
-                {inGroup.map(platform => {
+                {inGroup.map((platform) => {
                     const p = comingSoon ? { ...platform, comingSoon: true } : platform;
                     // Game accounts get linked by signing in to the platform (for live stats).
                     // That isn't built yet, so the button doesn't do anything for now.
                     if (p.group === 'game') {
                         return (
-                            <div key={p.key} className={`${styles.field} ${styles.gameField} ${p.comingSoon ? styles.soon : ''}`}>
-                                <span className={styles.mark} aria-hidden="true"><img src={p.icon} alt="" /></span>
+                            <div
+                                key={p.key}
+                                className={`${styles.field} ${styles.gameField} ${p.comingSoon ? styles.soon : ''}`}
+                            >
+                                <span className={styles.mark} aria-hidden="true">
+                                    <img src={p.icon} alt="" />
+                                </span>
                                 <span className={styles.label}>{p.label}</span>
-                                <button type="button" className={styles.linkButton} disabled={p.comingSoon} aria-label={p.comingSoon ? `Linking ${p.label} is coming soon` : `Link ${p.label} account`}>
+                                <button
+                                    type="button"
+                                    className={styles.linkButton}
+                                    disabled={p.comingSoon}
+                                    aria-label={
+                                        p.comingSoon ? `Linking ${p.label} is coming soon` : `Link ${p.label} account`
+                                    }
+                                >
                                     {p.comingSoon ? 'Coming soon' : 'Link account'}
                                 </button>
                             </div>
@@ -60,16 +73,20 @@ export const LinkFields = ({ type, values, onChange, comingSoon = false }) => {
                             <span className={styles.label}>{p.label}</span>
                             <input
                                 className={styles.input}
-                                value={p.comingSoon ? '' : values[p.key] ?? ''}
+                                value={p.comingSoon ? '' : (values[p.key] ?? '')}
                                 placeholder={p.comingSoon ? 'Coming soon' : placeholder(p)}
                                 disabled={p.comingSoon}
                                 onChange={(e) => onChange(p.key, e.target.value)}
                                 autoComplete="off"
                                 spellCheck={false}
                             />
-                            {preview &&
-                                <span className={`${styles.preview} ${preview.startsWith('Not a valid') ? styles.invalid : ''}`}>→ {preview}</span>
-                            }
+                            {preview && (
+                                <span
+                                    className={`${styles.preview} ${preview.startsWith('Not a valid') ? styles.invalid : ''}`}
+                                >
+                                    → {preview}
+                                </span>
+                            )}
                         </label>
                     );
                 })}

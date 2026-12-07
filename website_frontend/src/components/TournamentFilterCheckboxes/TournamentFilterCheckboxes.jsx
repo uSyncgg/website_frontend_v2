@@ -1,8 +1,8 @@
-import { CFormCheck } from "@coreui/react";
-import { useState, useEffect, useRef } from "react";
+import { CFormCheck } from '@coreui/react';
+import { useState, useEffect, useRef } from 'react';
 import styles from './TournamentFilterCheckboxes.module.css';
 
-function TournamentFilterCheckboxes ({ title, options, onChange, selectedOptions: externalSelectedOptions }) {
+function TournamentFilterCheckboxes({ title, options, onChange, selectedOptions: externalSelectedOptions }) {
     const [isOpen, setIsOpen] = useState(false);
     const [selectedOptions, setSelectedOptions] = useState(externalSelectedOptions || []);
     const dropdownRef = useRef(null);
@@ -13,7 +13,7 @@ function TournamentFilterCheckboxes ({ title, options, onChange, selectedOptions
     // Sync with external state if provided
     useEffect(() => {
         if (externalSelectedOptions) {
-        setSelectedOptions(externalSelectedOptions);
+            setSelectedOptions(externalSelectedOptions);
         }
     }, [externalSelectedOptions]);
 
@@ -39,15 +39,15 @@ function TournamentFilterCheckboxes ({ title, options, onChange, selectedOptions
     // Handle individual checkbox change
     const handleCheckboxChange = (option) => {
         let newSelectedOptions;
-        
+
         if (selectedOptions.includes(option)) {
-            newSelectedOptions = selectedOptions.filter(item => item !== option);
+            newSelectedOptions = selectedOptions.filter((item) => item !== option);
         } else {
             newSelectedOptions = [...selectedOptions, option];
         }
-        
+
         setSelectedOptions(newSelectedOptions);
-        
+
         // Call external onChange handler
         if (onChange) {
             onChange(newSelectedOptions);
@@ -55,17 +55,17 @@ function TournamentFilterCheckboxes ({ title, options, onChange, selectedOptions
     };
 
     // Toggle all checkboxes
-    const toggleAll = () => { 
+    const toggleAll = () => {
         let newSelectedOptions;
-        
+
         if (selectedOptions.length === options.length) {
-        newSelectedOptions = [];
+            newSelectedOptions = [];
         } else {
-        newSelectedOptions = [...options];
+            newSelectedOptions = [...options];
         }
-        
+
         setSelectedOptions(newSelectedOptions);
-        
+
         // Call external onChange handler
         if (onChange) {
             onChange(newSelectedOptions);
@@ -76,16 +76,16 @@ function TournamentFilterCheckboxes ({ title, options, onChange, selectedOptions
         if (isOpen && dropdownContentRef.current) {
             setTimeout(() => {
                 if (dropdownContentRef.current) {
-                const height = dropdownContentRef.current.scrollHeight;
-                
-                setDropdownHeight(prev => prev === 0 && height > 0 ? height : prev);
+                    const height = dropdownContentRef.current.scrollHeight;
+
+                    setDropdownHeight((prev) => (prev === 0 && height > 0 ? height : prev));
                 }
             });
         } else {
-            setDropdownHeight(0); 
+            setDropdownHeight(0);
         }
     }, [isOpen, options]);
-    
+
     // Determine if main checkbox should be checked or indeterminate
     const isChecked = selectedOptions.length > 0;
     const isIndeterminate = selectedOptions.length > 0 && selectedOptions.length < options.length;
@@ -99,32 +99,32 @@ function TournamentFilterCheckboxes ({ title, options, onChange, selectedOptions
                     checked={isChecked}
                     onChange={toggleAll}
                     indeterminate={isIndeterminate ? true : undefined}
-                    onClick={(e) => e.stopPropagation()} />
+                    onClick={(e) => e.stopPropagation()}
+                />
                 <span>{title} ▾ </span>
             </div>
 
-            <div 
-                className={styles.subContainer} 
-                ref={dropdownContentRef} 
-                style={{ 
-                    '--opacity': isOpen ? 1 : 0, 
-                    '--height': isOpen ? `${dropdownHeight}px` : 0
+            <div
+                className={styles.subContainer}
+                ref={dropdownContentRef}
+                style={{
+                    '--opacity': isOpen ? 1 : 0,
+                    '--height': isOpen ? `${dropdownHeight}px` : 0,
                 }}
             >
                 {options.map((option, index) => (
                     <div key={index} className={`${styles.dropdownItem} tourney-dropdown`}>
                         <CFormCheck
-                        id={`${title}-option-${index}`}
-                        checked={selectedOptions.includes(option)}
-                        onChange={() => handleCheckboxChange(option)}
-                        label={option}
+                            id={`${title}-option-${index}`}
+                            checked={selectedOptions.includes(option)}
+                            onChange={() => handleCheckboxChange(option)}
+                            label={option}
                         />
                     </div>
                 ))}
-
             </div>
         </div>
-    )
+    );
 }
 
 export default TournamentFilterCheckboxes;

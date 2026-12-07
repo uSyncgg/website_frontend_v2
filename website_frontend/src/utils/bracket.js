@@ -22,7 +22,10 @@ export const shuffle = (list, rand = Math.random) => {
 };
 
 export const SEEDING_METHODS = {
-    registration: { label: 'Registration order', sort: (list) => [...list].sort((a, b) => a.registeredAt.localeCompare(b.registeredAt)) },
+    registration: {
+        label: 'Registration order',
+        sort: (list) => [...list].sort((a, b) => a.registeredAt.localeCompare(b.registeredAt)),
+    },
     random: { label: 'Random', sort: (list) => shuffle(list) },
 };
 
@@ -56,7 +59,7 @@ export const allMatches = (built) => [
     ...(built?.grandFinal ?? []),
 ];
 
-export const findMatch = (built, matchId) => allMatches(built).find(m => m.id === matchId) ?? null;
+export const findMatch = (built, matchId) => allMatches(built).find((m) => m.id === matchId) ?? null;
 
 // How many first-round byes a single elimination draft has.
-export const firstRoundByes = (built) => (built?.rounds?.[0] ?? []).filter(m => m.status === 'bye').length;
+export const firstRoundByes = (built) => (built?.rounds?.[0] ?? []).filter((m) => m.status === 'bye').length;

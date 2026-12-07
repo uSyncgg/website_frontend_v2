@@ -14,16 +14,17 @@ const Probe = () => {
     return null;
 };
 
-const renderAt = () => render(
-    <MemoryRouter initialEntries={['/']}>
-        <HostRequiredNotice />
-        <Probe />
-        <Routes>
-            <Route path="/" element={<p>home</p>} />
-            <Route path="/host/events/new" element={<p>event form</p>} />
-        </Routes>
-    </MemoryRouter>
-);
+const renderAt = () =>
+    render(
+        <MemoryRouter initialEntries={['/']}>
+            <HostRequiredNotice />
+            <Probe />
+            <Routes>
+                <Route path="/" element={<p>home</p>} />
+                <Route path="/host/events/new" element={<p>event form</p>} />
+            </Routes>
+        </MemoryRouter>,
+    );
 
 describe('usePostYourEvent', () => {
     it('takes a host straight to the event form', async () => {
@@ -35,7 +36,12 @@ describe('usePostYourEvent', () => {
     });
 
     it('switches to the host view first when viewing as another profile', async () => {
-        mockUser = { status: 'complete', profiles: [player, host], defaultProfile: player, switchProfile: jest.fn().mockResolvedValue() };
+        mockUser = {
+            status: 'complete',
+            profiles: [player, host],
+            defaultProfile: player,
+            switchProfile: jest.fn().mockResolvedValue(),
+        };
         renderAt();
         await act(() => post());
         expect(mockUser.switchProfile).toHaveBeenCalledWith('host');
@@ -46,10 +52,15 @@ describe('usePostYourEvent', () => {
         mockUser = { status: 'complete', profiles: [player], defaultProfile: player, switchProfile: jest.fn() };
         renderAt();
         let posted;
-        await act(async () => { posted = await post(); });
+        await act(async () => {
+            posted = await post();
+        });
         expect(posted).toBe(false);
         expect(screen.getByRole('alert')).toHaveTextContent('You need a host profile to post events');
-        expect(screen.getByRole('link', { name: 'Add a host profile' })).toHaveAttribute('href', '/settings/profile/add/host');
+        expect(screen.getByRole('link', { name: 'Add a host profile' })).toHaveAttribute(
+            'href',
+            '/settings/profile/add/host',
+        );
         expect(screen.getByText('home')).toBeInTheDocument();
     });
 

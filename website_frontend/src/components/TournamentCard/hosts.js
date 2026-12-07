@@ -7,8 +7,8 @@ import codagentLogo from 'assets/images/esports_agent_logo.svg';
 export const HOSTS = {
     cmg: { label: 'CMG', logo: cmgLogo },
     codagent: { label: 'CoD Agent', logo: codagentLogo },
-    consolekings: { label: "Console Kings", logo: consolekingsLogo }
+    consolekings: { label: 'Console Kings', logo: consolekingsLogo },
 };
 
 export const hostKeyFromLabel = (label) =>
-    Object.keys(HOSTS).find(key => HOSTS[key].label === label) || String(label).toLowerCase();
+    Object.keys(HOSTS).find((key) => HOSTS[key].label === label) || String(label).toLowerCase();

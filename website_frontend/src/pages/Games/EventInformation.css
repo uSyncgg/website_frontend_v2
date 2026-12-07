@@ -16,7 +16,6 @@
     order: -1;
 }
 
-
 /* Fee card always goes in right column */
 .eventInfoCardContainer > div:has([data-fee-callout]) {
     grid-column: 2 / 3;
@@ -66,7 +65,6 @@
     .eventInfoCardContainer > div:has([data-fee-callout]) {
         grid-column: 1;
     }
-
 
     .eventButtonContainer {
         justify-content: center;
@@ -124,15 +122,15 @@
     grid-template-columns: fit-content(400px) 1fr;
     grid-template-rows: auto auto;
     grid-template-areas:
-        "left right"
-        "bottom bottom";
+        'left right'
+        'bottom bottom';
     gap: 1rem;
 }
 
 .totalTournamentContainer h1 {
     text-align: center;
     /* padding-top: 1.5rem; */
-    margin-bottom: .5rem;
+    margin-bottom: 0.5rem;
 }
 
 .leftItem {
@@ -163,11 +161,10 @@
 
 @media only screen and (max-width: 1000px) {
     .totalTournamentContainer {
-        grid-template-areas: 
-            "left left"
-            "right right"
-            "bottom bottom";
-        
+        grid-template-areas:
+            'left left'
+            'right right'
+            'bottom bottom';
     }
 
     .leftItem {

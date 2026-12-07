@@ -3,15 +3,18 @@
     text-align: left;
     padding: 1.25rem;
     border-radius: 1rem;
-    border: 1.5px solid rgba(255, 255, 255, .12);
-    background: rgba(255, 255, 255, .03);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
     color: inherit;
     cursor: pointer;
-    transition: border-color .2s, background .2s, transform .2s;
+    transition:
+        border-color 0.2s,
+        background 0.2s,
+        transform 0.2s;
 }
 
 .choice:hover {
-    border-color: rgba(255, 255, 255, .3);
+    border-color: rgba(255, 255, 255, 0.3);
     transform: translateY(-1px);
 }
 
@@ -21,19 +24,19 @@
 
 .choiceSelected {
     border-color: #8e6ace;
-    background: rgba(142, 106, 206, .12);
+    background: rgba(142, 106, 206, 0.12);
 }
 
 .choice h2 {
-    font-size: .95rem;
+    font-size: 0.95rem;
     font-weight: 700;
     margin: 0;
 }
 
 .choice p {
     color: var(--ink-3);
-    font-size: .82rem;
-    margin: .2rem 0 0;
+    font-size: 0.82rem;
+    margin: 0.2rem 0 0;
 }
 
 .profileSection + .profileSection {
@@ -44,6 +47,6 @@
 
 .profileHeading {
     margin: 0 0 1rem;
-    font-size: .95rem;
+    font-size: 0.95rem;
     font-weight: 700;
 }

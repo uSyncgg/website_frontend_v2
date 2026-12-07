@@ -21,6 +21,6 @@ export const passPricing = (priceCents, bps = DEFAULT_PLATFORM_FEE_BPS) => {
 // dollar text the host typed, so one that doesn't parse is skipped rather than shown as $0.00.
 // null when no Pass has a usable price.
 export const lowestPassPriceCents = (tiers) => {
-    const prices = (tiers ?? []).map(tier => parseMoneyInput(tier.price)).filter(cents => cents != null);
+    const prices = (tiers ?? []).map((tier) => parseMoneyInput(tier.price)).filter((cents) => cents != null);
     return prices.length ? Math.min(...prices) : null;
 };

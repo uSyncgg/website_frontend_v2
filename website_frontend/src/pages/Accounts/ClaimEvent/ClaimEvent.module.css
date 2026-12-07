@@ -9,11 +9,11 @@
 }
 
 .eyebrow {
-    margin: 0 0 .35rem;
+    margin: 0 0 0.35rem;
     color: var(--violet-bright);
-    font-size: .72rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: .08em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
@@ -29,7 +29,7 @@
     gap: 1.1rem;
     padding: 1.4rem;
     border: 1px solid var(--line);
-    border-radius: .875rem;
+    border-radius: 0.875rem;
     background: var(--panel);
 }
 
@@ -42,7 +42,7 @@
 .text {
     margin: 0;
     color: var(--ink-2);
-    font-size: .9rem;
+    font-size: 0.9rem;
     line-height: 1.55;
 }
 
@@ -53,18 +53,18 @@
 .eventBox {
     display: flex;
     flex-direction: column;
-    gap: .2rem;
-    padding: .8rem 1rem;
-    border: 1px solid rgba(155, 111, 224, .45);
+    gap: 0.2rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid rgba(155, 111, 224, 0.45);
     border-radius: 10px;
     background: var(--violet-dim);
 }
 
 .eventLabel {
     color: var(--violet-bright);
-    font-size: .7rem;
+    font-size: 0.7rem;
     font-weight: 800;
-    letter-spacing: .08em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
@@ -85,9 +85,9 @@
 }
 
 .label {
-    margin-bottom: .45rem;
-    color: rgba(255, 255, 255, .85);
-    font-size: .85rem;
+    margin-bottom: 0.45rem;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.85rem;
     font-weight: 600;
 }
 
@@ -96,16 +96,18 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: .35rem;
+    gap: 0.35rem;
     min-height: 10rem;
     padding: 1rem;
     border: 1px dashed var(--line-strong);
     border-radius: 12px;
-    background: rgba(255, 255, 255, .02);
+    background: rgba(255, 255, 255, 0.02);
     color: var(--ink-2);
-    font-size: .88rem;
+    font-size: 0.88rem;
     cursor: pointer;
-    transition: border-color .2s ease, background .2s ease;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
 }
 
 .dropzone:hover {
@@ -114,7 +116,7 @@
 }
 
 .dropzoneFilled {
-    padding: .5rem;
+    padding: 0.5rem;
     border-style: solid;
 }
 
@@ -140,9 +142,9 @@
 }
 
 .hint {
-    margin: .35rem 0 0;
+    margin: 0.35rem 0 0;
     color: var(--ink-4);
-    font-size: .75rem;
+    font-size: 0.75rem;
 }
 
 .changeLink {
@@ -154,31 +156,31 @@
 .checkRow {
     display: flex;
     align-items: flex-start;
-    gap: .55rem;
+    gap: 0.55rem;
     color: var(--ink-2);
-    font-size: .85rem;
+    font-size: 0.85rem;
     line-height: 1.45;
     cursor: pointer;
 }
 
 .checkRow input {
-    margin-top: .15rem;
+    margin-top: 0.15rem;
     width: 1rem;
     height: 1rem;
     accent-color: var(--violet);
 }
 
 .error {
-    margin: .35rem 0 0;
+    margin: 0.35rem 0 0;
     color: var(--loss);
-    font-size: .8rem;
+    font-size: 0.8rem;
     font-weight: 600;
 }
 
 .actions {
     display: flex;
     justify-content: flex-end;
-    gap: .6rem;
+    gap: 0.6rem;
 }
 
 .primaryBtn,
@@ -186,10 +188,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: .65rem 1.15rem;
+    padding: 0.65rem 1.15rem;
     border-radius: 8px;
     font: inherit;
-    font-size: .9rem;
+    font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -212,7 +214,7 @@
 }
 
 .primaryBtn:disabled {
-    opacity: .6;
+    opacity: 0.6;
     cursor: default;
     filter: none;
 }
@@ -245,7 +247,7 @@
 .contactRow {
     display: flex;
     align-items: flex-start;
-    gap: .5rem;
+    gap: 0.5rem;
 }
 
 /* The shared form fields: a narrow method picker, then the contact box. */

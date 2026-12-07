@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import { useFormContext } from "react-hook-form";
-import { isRateLimited, RATE_LIMIT_MESSAGE } from "utils/apiError";
-import { checkUsername } from "services/user";
+import { useEffect, useState } from 'react';
+import { useFormContext } from 'react-hook-form';
+import { isRateLimited, RATE_LIMIT_MESSAGE } from 'utils/apiError';
+import { checkUsername } from 'services/user';
 
 const USERNAME_CHECK_DEBOUNCE_MS = 300;
 
@@ -11,19 +11,16 @@ const USERNAME_CHECK_DEBOUNCE_MS = 300;
 // - field: the form field to put errors on.
 // - skip(value) returns true for values that shouldn't be checked (e.g. the profile's current name).
 // Returns the value that was found taken ("" when it's free), for FormTextInput's `taken` prop.
-export function useUsernameAvailability(username, type, { field = "username", skip = () => false } = {}) {
+export function useUsernameAvailability(username, type, { field = 'username', skip = () => false } = {}) {
     const { setError, clearErrors } = useFormContext();
-    const [usernameTaken, setUsernameTaken] = useState("");
+    const [usernameTaken, setUsernameTaken] = useState('');
 
     // Check once the user stops typing rather than on every keystroke, which keeps them
     // well under the backend's rate limit. Each keystroke cancels the pending check,
     // and a response for an older value is ignored.
     useEffect(() => {
         let stale = false;
-        const timer = setTimeout(
-            () => checkAvailability(username, () => stale),
-            USERNAME_CHECK_DEBOUNCE_MS
-        );
+        const timer = setTimeout(() => checkAvailability(username, () => stale), USERNAME_CHECK_DEBOUNCE_MS);
         return () => {
             stale = true;
             clearTimeout(timer);
@@ -33,28 +30,28 @@ export function useUsernameAvailability(username, type, { field = "username", sk
 
     const checkAvailability = async (value, isStale) => {
         if (!value || !type || skip(value)) {
-            setUsernameTaken("");
+            setUsernameTaken('');
             return;
         }
 
         try {
             await checkUsername(value, type);
             if (isStale()) return;
-            setUsernameTaken("");
+            setUsernameTaken('');
             clearErrors(field);
         } catch (err) {
             if (isStale()) return;
             if (isRateLimited(err)) {
-                setUsernameTaken("");
-                setError(field, { type: "server", message: RATE_LIMIT_MESSAGE });
+                setUsernameTaken('');
+                setError(field, { type: 'server', message: RATE_LIMIT_MESSAGE });
             } else if (err.response?.status === 409) {
                 setUsernameTaken(value);
             } else if (err.response?.status === 422) {
-                setUsernameTaken("");
+                setUsernameTaken('');
                 const msg = err.response.data?.detail?.[0]?.msg;
-                setError(field, { type: "validation", message: msg ?? "That username isn't valid." });
+                setError(field, { type: 'validation', message: msg ?? "That username isn't valid." });
             } else {
-                setUsernameTaken("");
+                setUsernameTaken('');
             }
         }
     };

@@ -1,6 +1,6 @@
 import { LINKED_PLATFORMS, linkChanges, platformsFor, toHandle } from './linkedPlatforms';
 
-const platform = (key) => LINKED_PLATFORMS.find(p => p.key === key);
+const platform = (key) => LINKED_PLATFORMS.find((p) => p.key === key);
 const linkFor = (key, input) => {
     const handle = toHandle(platform(key), input);
     return handle ? platform(key).url(handle) : '';
@@ -85,7 +85,7 @@ describe('toHandle', () => {
         ['https://discord.gg/usync', ''],
         ['discord.com/users/123', ''],
     ])('player Discord is a username only: %s', (input, handle) => {
-        const discord = platformsFor('player').find(p => p.key === 'discord');
+        const discord = platformsFor('player').find((p) => p.key === 'discord');
         expect(discord.url).toBeUndefined();
         expect(toHandle(discord, input)).toBe(handle);
     });
@@ -98,7 +98,7 @@ describe('toHandle', () => {
         'usync',
     ])('host/venue Discord server always links to discord.gg: %s', (input) => {
         for (const type of ['host', 'venue']) {
-            const server = platformsFor(type).find(p => p.key === 'discord');
+            const server = platformsFor(type).find((p) => p.key === 'discord');
             expect(server.url(toHandle(server, input))).toBe('https://discord.gg/usync');
         }
     });
@@ -107,20 +107,27 @@ describe('toHandle', () => {
 describe('linkChanges', () => {
     test('player: socials reduced to handles, coming-soon links kept, game accounts never sent', () => {
         const existing = { type: 'player', links: { faceit: 'OldFaceit', twitch: 'old' } };
-        expect(linkChanges(existing, {
-            twitter: 'https://x.com/JakeBrewskie?s=1',
-            twitch: '',
-            riot: 'Brewskie#NA1',
-            faceit: 'ignored',
-        })).toEqual({ twitter: 'JakeBrewskie', faceit: 'OldFaceit' });
+        expect(
+            linkChanges(existing, {
+                twitter: 'https://x.com/JakeBrewskie?s=1',
+                twitch: '',
+                riot: 'Brewskie#NA1',
+                faceit: 'ignored',
+            }),
+        ).toEqual({ twitter: 'JakeBrewskie', faceit: 'OldFaceit' });
     });
 
     test('host: brand links and Discord server, platforms a host cannot have are dropped', () => {
-        expect(linkChanges({ type: 'host' }, {
-            website: 'https://www.usync.gg/',
-            discord: 'https://discord.gg/AbC123',
-            steam: '123',
-            faceit: 'x',
-        })).toEqual({ website: 'www.usync.gg', discord: 'AbC123' });
+        expect(
+            linkChanges(
+                { type: 'host' },
+                {
+                    website: 'https://www.usync.gg/',
+                    discord: 'https://discord.gg/AbC123',
+                    steam: '123',
+                    faceit: 'x',
+                },
+            ),
+        ).toEqual({ website: 'www.usync.gg', discord: 'AbC123' });
     });
 });

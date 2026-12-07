@@ -9,23 +9,26 @@
 .backButton {
     display: inline-flex;
     align-items: center;
-    gap: .5rem;
-    color: rgba(255, 255, 255, .7);
-    background: rgba(255, 255, 255, .04);
-    border: 1px solid rgba(255, 255, 255, .12);
+    gap: 0.5rem;
+    color: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
-    padding: .5rem 1.1rem;
-    font-size: .8rem;
+    padding: 0.5rem 1.1rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
     margin-bottom: 1.75rem;
-    transition: border-color .2s ease-in-out, color .2s ease-in-out, background .2s ease-in-out;
+    transition:
+        border-color 0.2s ease-in-out,
+        color 0.2s ease-in-out,
+        background 0.2s ease-in-out;
 }
 
 .backButton:hover {
     color: white;
-    border-color: rgba(255, 255, 255, .3);
-    background: rgba(255, 255, 255, .08);
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.08);
 }
 
 .eyebrow {
@@ -33,24 +36,24 @@
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
-    font-size: .8rem;
-    margin: 0 0 .5rem;
+    font-size: 0.8rem;
+    margin: 0 0 0.5rem;
 }
 
 .eventTitle {
     color: white;
     font-size: 2.25rem;
     font-weight: 800;
-    letter-spacing: -.75px;
+    letter-spacing: -0.75px;
     margin: 0 0 2rem;
 }
 
 .trustNote {
     display: inline-flex;
     align-items: center;
-    gap: .5rem;
+    gap: 0.5rem;
     color: rgb(170, 166, 178);
-    font-size: .85rem;
+    font-size: 0.85rem;
     margin: 0;
 }
 
@@ -82,7 +85,8 @@
     grid-column: 1 / -1;
 }
 
-.fullWidth label, .fullWidth input {
+.fullWidth label,
+.fullWidth input {
     width: 100%;
 }
 
@@ -111,6 +115,6 @@
     }
 
     .checkoutHeader {
-        padding: 2rem 1rem .5rem;
+        padding: 2rem 1rem 0.5rem;
     }
 }

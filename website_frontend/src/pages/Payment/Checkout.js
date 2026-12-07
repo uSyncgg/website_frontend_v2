@@ -1,7 +1,7 @@
-import { LoadingWheel } from "components";
+import { LoadingWheel } from 'components';
 
 function Checkout() {
     return <LoadingWheel />;
 }
 
-export default Checkout
+export default Checkout;

@@ -4,7 +4,7 @@ import { CodTournaments } from 'pages/Games/Cod/Tournaments/CodTournaments';
 
 const TournamentRoutes = () => (
     <Routes>
-        <Route path='call-of-duty-tournaments' element={<CodTournaments />} />
+        <Route path="call-of-duty-tournaments" element={<CodTournaments />} />
     </Routes>
 );
 

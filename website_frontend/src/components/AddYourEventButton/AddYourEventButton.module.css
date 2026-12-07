@@ -18,7 +18,7 @@
     border-radius: 8px;
     color: white;
     background: linear-gradient(135deg, rgb(142, 106, 206), rgb(110, 76, 176));
-    box-shadow: 0 4px 14px rgba(122, 90, 201, .35);
+    box-shadow: 0 4px 14px rgba(122, 90, 201, 0.35);
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;

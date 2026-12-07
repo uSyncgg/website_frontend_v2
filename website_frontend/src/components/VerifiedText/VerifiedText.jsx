@@ -6,8 +6,8 @@ import verifiedBadgeVariant2 from 'assets/images/misc/verified-badge-usync-verif
 export const VerifiedText = () => {
     return (
         <Link to="/more/verification" className={styles.verifiedImgContainer}>
-            <img className={`${styles.verifiedImage}`} src={verifiedBadge} alt='uSync Verified' />
-            <img className={`${styles.verifiedText}`} src={verifiedBadgeVariant2} alt='uSync Verified Text' />
+            <img className={`${styles.verifiedImage}`} src={verifiedBadge} alt="uSync Verified" />
+            <img className={`${styles.verifiedText}`} src={verifiedBadgeVariant2} alt="uSync Verified Text" />
         </Link>
-    )
-}
+    );
+};

@@ -30,6 +30,7 @@ export const parseMoneyInput = (text) => {
 // (10000 -> "100"), for fields entered in whole dollars like a guaranteed prize.
 export const toMoneyInput = (cents, { wholeDollars = false } = {}) => {
     if (cents == null) return '';
-    const whole = Math.floor(cents / 100), rest = cents % 100;
+    const whole = Math.floor(cents / 100),
+        rest = cents % 100;
     return wholeDollars && rest === 0 ? String(whole) : `${whole}.${String(rest).padStart(2, '0')}`;
 };

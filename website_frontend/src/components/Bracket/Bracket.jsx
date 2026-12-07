@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { FaTrophy, FaSearchMinus, FaSearchPlus, FaExpand } from "react-icons/fa";
-import { roundName, losersRoundName, isEntrant } from "utils/bracket";
-import { timeAgo } from "utils/humanize";
-import styles from "./Bracket.module.css";
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { FaTrophy, FaSearchMinus, FaSearchPlus, FaExpand } from 'react-icons/fa';
+import { roundName, losersRoundName, isEntrant } from 'utils/bracket';
+import { timeAgo } from 'utils/humanize';
+import styles from './Bracket.module.css';
 
 const MIN_ZOOM = 0.3;
 const MAX_ZOOM = 2.5;
@@ -32,11 +32,12 @@ const PanZoom = ({ children }) => {
     }, []);
 
     // Zoom so the point under (cx, cy) stays put.
-    const zoomAt = (factor, cx, cy) => setView(v => {
-        const zoom = clampZoom(v.zoom * factor);
-        const k = zoom / v.zoom;
-        return { zoom, x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k };
-    });
+    const zoomAt = (factor, cx, cy) =>
+        setView((v) => {
+            const zoom = clampZoom(v.zoom * factor);
+            const k = zoom / v.zoom;
+            return { zoom, x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k };
+        });
 
     const zoomCenter = (factor) => {
         const r = frameRef.current.getBoundingClientRect();
@@ -122,7 +123,7 @@ const PanZoom = ({ children }) => {
             const start = pinch.current;
             const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
             const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-            const zoom = clampZoom(start.view.zoom * dist / start.dist);
+            const zoom = clampZoom((start.view.zoom * dist) / start.dist);
             const k = zoom / start.view.zoom;
             setView({ zoom, x: mid.x - (start.mid.x - start.view.x) * k, y: mid.y - (start.mid.y - start.view.y) * k });
             return;
@@ -138,7 +139,7 @@ const PanZoom = ({ children }) => {
             capture(d.id);
             setDragging(true);
         }
-        setView(v => ({ ...v, x: d.x + dx, y: d.y + dy }));
+        setView((v) => ({ ...v, x: d.x + dx, y: d.y + dy }));
     };
 
     const endDrag = (e) => {
@@ -155,7 +156,9 @@ const PanZoom = ({ children }) => {
         if (pointers.current.size === 0) {
             if (wasGesture) {
                 justDragged.current = true;
-                setTimeout(() => { justDragged.current = false; }, 0);
+                setTimeout(() => {
+                    justDragged.current = false;
+                }, 0);
             }
             pinch.current = null;
             drag.current = null;
@@ -167,10 +170,33 @@ const PanZoom = ({ children }) => {
         <div className={styles.zoomFrame}>
             <div className={styles.zoomBar}>
                 <span className={styles.zoomHint}>Drag to move · scroll or pinch to zoom</span>
-                <button type="button" onClick={() => zoomCenter(1 / 1.2)} aria-label="Zoom out" disabled={view.zoom <= MIN_ZOOM}><FaSearchMinus /></button>
-                <button type="button" className={styles.zoomValue} onClick={() => setView({ x: 0, y: 0, zoom: 1 })} title="Reset to 100%">{Math.round(view.zoom * 100)}%</button>
-                <button type="button" onClick={() => zoomCenter(1.2)} aria-label="Zoom in" disabled={view.zoom >= MAX_ZOOM}><FaSearchPlus /></button>
-                <button type="button" onClick={fit} aria-label="Fit bracket to view" title="Fit to view"><FaExpand /></button>
+                <button
+                    type="button"
+                    onClick={() => zoomCenter(1 / 1.2)}
+                    aria-label="Zoom out"
+                    disabled={view.zoom <= MIN_ZOOM}
+                >
+                    <FaSearchMinus />
+                </button>
+                <button
+                    type="button"
+                    className={styles.zoomValue}
+                    onClick={() => setView({ x: 0, y: 0, zoom: 1 })}
+                    title="Reset to 100%"
+                >
+                    {Math.round(view.zoom * 100)}%
+                </button>
+                <button
+                    type="button"
+                    onClick={() => zoomCenter(1.2)}
+                    aria-label="Zoom in"
+                    disabled={view.zoom >= MAX_ZOOM}
+                >
+                    <FaSearchPlus />
+                </button>
+                <button type="button" onClick={fit} aria-label="Fit bracket to view" title="Fit to view">
+                    <FaExpand />
+                </button>
             </div>
             <div
                 ref={frameRef}
@@ -181,7 +207,12 @@ const PanZoom = ({ children }) => {
                 onPointerUp={endDrag}
                 onPointerCancel={endDrag}
                 // Swallow the click that ends a drag so it doesn't open a match.
-                onClickCapture={(e) => { if (justDragged.current) { e.stopPropagation(); e.preventDefault(); } }}
+                onClickCapture={(e) => {
+                    if (justDragged.current) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                    }
+                }}
             >
                 <div
                     ref={contentRef}
@@ -203,20 +234,22 @@ const STATE_BADGES = {
 };
 
 const Slot = ({ id, entrants, seed, score, isWinner, isLoser, isYou, forfeit }) => (
-    <div className={`${styles.slot} ${isWinner ? styles.slotWinner : ''} ${isLoser ? styles.slotLoser : ''} ${isYou ? styles.slotYou : ''}`}>
+    <div
+        className={`${styles.slot} ${isWinner ? styles.slotWinner : ''} ${isLoser ? styles.slotLoser : ''} ${isYou ? styles.slotYou : ''}`}
+    >
         <span className={styles.seed}>{seed ?? ''}</span>
         <span className={styles.slotName}>
             {isEntrant(id) ? entrants[id]?.name : <em>{id ? 'Bye' : 'TBD'}</em>}
             {isYou && <span className={styles.youTag}>You</span>}
         </span>
-        <span className={styles.score}>{forfeit && isLoser ? 'FF' : score ?? ''}</span>
+        <span className={styles.score}>{forfeit && isLoser ? 'FF' : (score ?? '')}</span>
     </div>
 );
 
 const MatchCard = ({ match, entrants, label, stateOf, onSelect, canSelect, viewerId, view }) => {
     const state = stateOf ? stateOf(match) : match.status;
     const done = match.status === 'complete';
-    const clickable = onSelect && (canSelect ? canSelect(match, state) : (match.status === 'ready' || done));
+    const clickable = onSelect && (canSelect ? canSelect(match, state) : match.status === 'ready' || done);
     const badge = STATE_BADGES[state];
     const Tag = clickable ? 'button' : 'div';
 
@@ -230,20 +263,37 @@ const MatchCard = ({ match, entrants, label, stateOf, onSelect, canSelect, viewe
                 state === 'disputed' && styles.matchDisputed,
                 (state === 'no_show' || state === 'locked') && styles.matchNoShow,
                 match.status === 'bye' && styles.matchBye,
-            ].filter(Boolean).join(' ')}
+            ]
+                .filter(Boolean)
+                .join(' ')}
             onClick={clickable ? () => onSelect(match) : undefined}
-            aria-label={clickable ? `${view ? 'View match' : `${done ? 'Edit' : 'Report'} result`}: ${entrants[match.a]?.name ?? 'TBD'} vs ${entrants[match.b]?.name ?? 'TBD'}` : undefined}
+            aria-label={
+                clickable
+                    ? `${view ? 'View match' : `${done ? 'Edit' : 'Report'} result`}: ${entrants[match.a]?.name ?? 'TBD'} vs ${entrants[match.b]?.name ?? 'TBD'}`
+                    : undefined
+            }
         >
             {label && <span className={styles.matchLabel}>{label}</span>}
-            {['a', 'b'].map(side => (
-                <Slot key={side} id={match[side]} entrants={entrants} seed={side === 'a' ? match.seedA : match.seedB}
+            {['a', 'b'].map((side) => (
+                <Slot
+                    key={side}
+                    id={match[side]}
+                    entrants={entrants}
+                    seed={side === 'a' ? match.seedA : match.seedB}
                     score={done ? (side === 'a' ? match.scoreA : match.scoreB) : null}
-                    isWinner={done && match.winner === match[side]} isLoser={done && match.winner !== match[side]}
-                    isYou={viewerId && match[side] === viewerId} forfeit={match.forfeit} />
+                    isWinner={done && match.winner === match[side]}
+                    isLoser={done && match.winner !== match[side]}
+                    isYou={viewerId && match[side] === viewerId}
+                    forfeit={match.forfeit}
+                />
             ))}
             {badge && <span className={`${styles.badge} ${styles[badge.className]}`}>{badge.label}</span>}
-            {!badge && clickable && state === 'ready' && (!view || (viewerId && (match.a === viewerId || match.b === viewerId))) &&
-                <span className={styles.reportHint}>{view ? 'Your match' : 'Report score'}</span>}
+            {!badge &&
+                clickable &&
+                state === 'ready' &&
+                (!view || (viewerId && (match.a === viewerId || match.b === viewerId))) && (
+                    <span className={styles.reportHint}>{view ? 'Your match' : 'Report score'}</span>
+                )}
         </Tag>
     );
 };
@@ -258,13 +308,24 @@ const Tree = ({ rounds, titleOf, merges, cardProps }) => (
                 <div key={r} className={styles.round}>
                     <h4 className={styles.roundTitle}>{titleOf(r)}</h4>
                     <div className={styles.roundMatches}>
-                        {round.map(match => {
-                            const out = last ? '' : merges[r] ? (match.slot % 2 ? styles.outUp : styles.outDown) : styles.outStraight;
+                        {round.map((match) => {
+                            const out = last
+                                ? ''
+                                : merges[r]
+                                  ? match.slot % 2
+                                      ? styles.outUp
+                                      : styles.outDown
+                                  : styles.outStraight;
                             return (
-                                <div key={match.id} className={`${styles.matchWrap} ${r > 0 ? styles.hasIn : ''} ${match.status === 'empty' ? '' : out}`}>
-                                    {match.status === 'empty'
-                                        ? <div className={styles.emptySlot} />
-                                        : <MatchCard match={match} {...cardProps} />}
+                                <div
+                                    key={match.id}
+                                    className={`${styles.matchWrap} ${r > 0 ? styles.hasIn : ''} ${match.status === 'empty' ? '' : out}`}
+                                >
+                                    {match.status === 'empty' ? (
+                                        <div className={styles.emptySlot} />
+                                    ) : (
+                                        <MatchCard match={match} {...cardProps} />
+                                    )}
                                 </div>
                             );
                         })}
@@ -284,19 +345,27 @@ const PLACES = [
 // Final standings, shown above the bracket once the event is decided.
 const Podium = ({ places, entrants }) => (
     <div className={styles.podium} aria-label="Final placings">
-        {PLACES.map((place, i) => places[i] && (
-            <div key={place.label} className={`${styles.podiumSpot} ${styles[place.className]}`}>
-                <FaTrophy className={styles.podiumIcon} aria-hidden="true" />
-                <span className={styles.podiumLabel}>{place.label}</span>
-                <span className={styles.podiumName}>{entrants[places[i]]?.name}</span>
-            </div>
-        ))}
+        {PLACES.map(
+            (place, i) =>
+                places[i] && (
+                    <div key={place.label} className={`${styles.podiumSpot} ${styles[place.className]}`}>
+                        <FaTrophy className={styles.podiumIcon} aria-hidden="true" />
+                        <span className={styles.podiumLabel}>{place.label}</span>
+                        <span className={styles.podiumName}>{entrants[places[i]]?.name}</span>
+                    </div>
+                ),
+        )}
     </div>
 );
 
 const SingleElim = ({ built, cardProps }) => (
     <div className={styles.treeRow}>
-        <Tree rounds={built.rounds} titleOf={r => roundName(r, built.rounds.length)} merges={built.rounds.map(() => true)} cardProps={cardProps} />
+        <Tree
+            rounds={built.rounds}
+            titleOf={(r) => roundName(r, built.rounds.length)}
+            merges={built.rounds.map(() => true)}
+            cardProps={cardProps}
+        />
     </div>
 );
 
@@ -307,8 +376,12 @@ const DoubleElim = ({ built, cardProps }) => {
             <div className={styles.treeRow}>
                 <div>
                     <h3 className={styles.bracketHeading}>Winners bracket</h3>
-                    <Tree rounds={built.rounds} titleOf={r => roundName(r, built.rounds.length, 'Winners')}
-                        merges={built.rounds.map(() => true)} cardProps={cardProps} />
+                    <Tree
+                        rounds={built.rounds}
+                        titleOf={(r) => roundName(r, built.rounds.length, 'Winners')}
+                        merges={built.rounds.map(() => true)}
+                        cardProps={cardProps}
+                    />
                 </div>
                 <div className={styles.grandCol}>
                     <h3 className={styles.bracketHeading}>Grand final</h3>
@@ -318,17 +391,22 @@ const DoubleElim = ({ built, cardProps }) => {
                             {match.status === 'empty' ? null : <MatchCard match={match} {...cardProps} />}
                         </div>
                     ))}
-                    {built.grandFinal.length === 1 && built.grandFinal[0].status !== 'complete' &&
-                        <p className={styles.grandNote}>If the losers-bracket side wins, a reset match decides it.</p>}
+                    {built.grandFinal.length === 1 && built.grandFinal[0].status !== 'complete' && (
+                        <p className={styles.grandNote}>If the losers-bracket side wins, a reset match decides it.</p>
+                    )}
                 </div>
             </div>
-            {lr.length > 0 &&
+            {lr.length > 0 && (
                 <div>
                     <h3 className={styles.bracketHeading}>Losers bracket</h3>
-                    <Tree rounds={lr} titleOf={r => losersRoundName(r, lr.length)}
-                        merges={lr.map((round, r) => r < lr.length - 1 && lr[r + 1].length < round.length)} cardProps={cardProps} />
+                    <Tree
+                        rounds={lr}
+                        titleOf={(r) => losersRoundName(r, lr.length)}
+                        merges={lr.map((round, r) => r < lr.length - 1 && lr[r + 1].length < round.length)}
+                        cardProps={cardProps}
+                    />
                 </div>
-            }
+            )}
         </div>
     );
 };
@@ -338,7 +416,14 @@ const PoolPlay = ({ built, cardProps }) => (
         <div className={styles.tableWrap}>
             <table className={styles.standings}>
                 <thead>
-                    <tr><th>#</th><th>Entrant</th><th>W</th><th>L</th><th>Played</th><th>+/-</th></tr>
+                    <tr>
+                        <th>#</th>
+                        <th>Entrant</th>
+                        <th>W</th>
+                        <th>L</th>
+                        <th>Played</th>
+                        <th>+/-</th>
+                    </tr>
                 </thead>
                 <tbody>
                     {built.standings.map((row, i) => (
@@ -358,7 +443,9 @@ const PoolPlay = ({ built, cardProps }) => (
             {built.rounds.map((round, r) => (
                 <div key={r} className={styles.rrRound}>
                     <h4 className={styles.roundTitle}>Round {r + 1}</h4>
-                    {round.map(match => <MatchCard key={match.id} match={match} {...cardProps} />)}
+                    {round.map((match) => (
+                        <MatchCard key={match.id} match={match} {...cardProps} />
+                    ))}
                 </div>
             ))}
         </div>
@@ -375,31 +462,38 @@ export const Bracket = ({ format, built, entrants, onSelect, canSelect, stateOf,
     const places = built.placements;
     return (
         <>
-        {places && <Podium places={places} entrants={entrants} />}
-        <PanZoom>
-            {(format === 'round_robin' || format === 'swiss') && <PoolPlay built={built} cardProps={cardProps} />}
-            {format === 'double_elim' && <DoubleElim built={built} cardProps={cardProps} />}
-            {format === 'single_elim' && <SingleElim built={built} cardProps={cardProps} />}
-        </PanZoom>
+            {places && <Podium places={places} entrants={entrants} />}
+            <PanZoom>
+                {(format === 'round_robin' || format === 'swiss') && <PoolPlay built={built} cardProps={cardProps} />}
+                {format === 'double_elim' && <DoubleElim built={built} cardProps={cardProps} />}
+                {format === 'single_elim' && <SingleElim built={built} cardProps={cardProps} />}
+            </PanZoom>
         </>
     );
 };
 
 const Stepper = ({ value, onChange, max, name }) => (
     <div className={styles.stepper}>
-        <button type="button" onClick={() => onChange(v => Math.max(0, v - 1))} aria-label={`Lower ${name}'s score`}>−</button>
+        <button type="button" onClick={() => onChange((v) => Math.max(0, v - 1))} aria-label={`Lower ${name}'s score`}>
+            −
+        </button>
         <span className={styles.stepValue}>{value}</span>
-        <button type="button" onClick={() => onChange(v => Math.min(max, v + 1))} aria-label={`Raise ${name}'s score`}>+</button>
+        <button
+            type="button"
+            onClick={() => onChange((v) => Math.min(max, v + 1))}
+            aria-label={`Raise ${name}'s score`}
+        >
+            +
+        </button>
     </div>
 );
-
 
 const claimOf = (match, name, r) =>
     `${name(r.scoreA > r.scoreB ? match.a : match.b)} won ${Math.max(r.scoreA, r.scoreB)}-${Math.min(r.scoreA, r.scoreB)}`;
 
 const ISSUE_LABELS = {
     dispute: 'DISPUTED - the two reports disagree',
-    one_sided_report: 'ONE-SIDED REPORT - the other side hasn\'t answered',
+    one_sided_report: "ONE-SIDED REPORT - the other side hasn't answered",
     no_show: 'NO SHOW REPORTED',
     post_advancement_dispute: 'DISPUTED AFTER ADVANCING - the next match is on hold',
 };
@@ -410,11 +504,22 @@ const ISSUE_LABELS = {
 // uphold the result.
 // mode 'player': the viewer reports their own match; if the other side names the same winner, it's final.
 export const ReportMatchDialog = ({
-    match, entrants, bestOf, mode = 'host', viewerId, reports = {}, issues = [],
-    onSave, onClear, onForfeit, onUphold, onClose,
+    match,
+    entrants,
+    bestOf,
+    mode = 'host',
+    viewerId,
+    reports = {},
+    issues = [],
+    onSave,
+    onClear,
+    onForfeit,
+    onUphold,
+    onClose,
 }) => {
     const mine = mode === 'player' ? reports[viewerId] : null;
-    const start = match.status === 'complete' ? [match.scoreA, match.scoreB] : mine ? [mine.scoreA, mine.scoreB] : [0, 0];
+    const start =
+        match.status === 'complete' ? [match.scoreA, match.scoreB] : mine ? [mine.scoreA, mine.scoreB] : [0, 0];
     const [scoreA, setScoreA] = useState(start[0]);
     const [scoreB, setScoreB] = useState(start[1]);
     const maxScore = Math.ceil(bestOf / 2);
@@ -432,64 +537,117 @@ export const ReportMatchDialog = ({
     const reportList = Object.entries(reports);
 
     return (
-        <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="report-title" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+        <div
+            className={styles.overlay}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="report-title"
+            onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+        >
             <div className={styles.dialog}>
                 <h3 id="report-title" className={styles.dialogTitle}>
-                    {mode === 'player' ? 'Report your result' : match.status === 'complete' ? 'Change the result' : 'Decide this match'}
+                    {mode === 'player'
+                        ? 'Report your result'
+                        : match.status === 'complete'
+                          ? 'Change the result'
+                          : 'Decide this match'}
                 </h3>
                 <p className={styles.dialogHint}>
                     Best of {bestOf} · first to {maxScore}
-                    {mode === 'player' ? ' · if the other side names the same winner, it\'s final' : ' · your decision is final'}
+                    {mode === 'player'
+                        ? " · if the other side names the same winner, it's final"
+                        : ' · your decision is final'}
                 </p>
 
-                {mode === 'host' && issues.map(type => (
-                    <div key={type} className={`${styles.notice} ${type === 'dispute' ? styles.noticeDisputed : styles.noticeNoShow}`}>
-                        <strong>{ISSUE_LABELS[type] ?? type}</strong>
-                        {type === 'no_show' &&
-                            <div className={styles.noticeActions}>
-                                {[match.a, match.b].map(id => (
-                                    <button key={id} type="button" className={styles.ghostBtn} onClick={() => onForfeit(id)}>{name(id)} wins by forfeit</button>
-                                ))}
-                            </div>
-                        }
-                        {type === 'post_advancement_dispute' &&
-                            <div className={styles.noticeActions}>
-                                <button type="button" className={styles.primaryBtn} onClick={onUphold}>The result stands</button>
-                                <span className={styles.ago}>or give the win to the other side below.</span>
-                            </div>
-                        }
-                    </div>
-                ))}
+                {mode === 'host' &&
+                    issues.map((type) => (
+                        <div
+                            key={type}
+                            className={`${styles.notice} ${type === 'dispute' ? styles.noticeDisputed : styles.noticeNoShow}`}
+                        >
+                            <strong>{ISSUE_LABELS[type] ?? type}</strong>
+                            {type === 'no_show' && (
+                                <div className={styles.noticeActions}>
+                                    {[match.a, match.b].map((id) => (
+                                        <button
+                                            key={id}
+                                            type="button"
+                                            className={styles.ghostBtn}
+                                            onClick={() => onForfeit(id)}
+                                        >
+                                            {name(id)} wins by forfeit
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                            {type === 'post_advancement_dispute' && (
+                                <div className={styles.noticeActions}>
+                                    <button type="button" className={styles.primaryBtn} onClick={onUphold}>
+                                        The result stands
+                                    </button>
+                                    <span className={styles.ago}>or give the win to the other side below.</span>
+                                </div>
+                            )}
+                        </div>
+                    ))}
 
-                {mode === 'host' && reportList.length > 0 &&
+                {mode === 'host' && reportList.length > 0 && (
                     <div className={styles.notice}>
                         {reportList.map(([who, r]) => (
-                            <p key={who}><b>{name(who)}</b> reported: {claimOf(match, name, r)} <span className={styles.ago}>({timeAgo(r.at)})</span></p>
+                            <p key={who}>
+                                <b>{name(who)}</b> reported: {claimOf(match, name, r)}{' '}
+                                <span className={styles.ago}>({timeAgo(r.at)})</span>
+                            </p>
                         ))}
                     </div>
-                }
+                )}
 
-                {mode === 'player' && mine &&
-                    <div className={styles.notice}><p>You reported: {claimOf(match, name, mine)}. Waiting for the other side to report.</p></div>
-                }
+                {mode === 'player' && mine && (
+                    <div className={styles.notice}>
+                        <p>You reported: {claimOf(match, name, mine)}. Waiting for the other side to report.</p>
+                    </div>
+                )}
 
-                {[[match.a, scoreA, setScoreA], [match.b, scoreB, setScoreB]].map(([id, value, set]) => (
+                {[
+                    [match.a, scoreA, setScoreA],
+                    [match.b, scoreB, setScoreB],
+                ].map(([id, value, set]) => (
                     <div key={id} className={styles.reportRow}>
-                        <span className={styles.reportName}>{name(id)}{id === viewerId && <span className={styles.youTag}>You</span>}</span>
+                        <span className={styles.reportName}>
+                            {name(id)}
+                            {id === viewerId && <span className={styles.youTag}>You</span>}
+                        </span>
                         <Stepper value={value} onChange={set} max={maxScore} name={name(id)} />
                     </div>
                 ))}
 
                 <p className={styles.dialogStatus}>
-                    {valid ? <>Winner: <strong>{winnerName}</strong>{mode === 'host' ? ' advances' : ''}</> : `The winner needs ${maxScore}, the loser fewer.`}
+                    {valid ? (
+                        <>
+                            Winner: <strong>{winnerName}</strong>
+                            {mode === 'host' ? ' advances' : ''}
+                        </>
+                    ) : (
+                        `The winner needs ${maxScore}, the loser fewer.`
+                    )}
                 </p>
 
                 <div className={styles.dialogActions}>
-                    {mode === 'host' && (match.status === 'complete' || reportList.length > 0) &&
-                        <button type="button" className={styles.dangerBtn} onClick={onClear}>Clear so it's replayed</button>}
+                    {mode === 'host' && (match.status === 'complete' || reportList.length > 0) && (
+                        <button type="button" className={styles.dangerBtn} onClick={onClear}>
+                            Clear so it's replayed
+                        </button>
+                    )}
                     <span className={styles.spacer} />
-                    <button type="button" className={styles.ghostBtn} onClick={onClose}>Cancel</button>
-                    <button type="button" className={styles.primaryBtn} disabled={!valid} onClick={() => onSave(scoreA, scoreB)}>
+                    <button type="button" className={styles.ghostBtn} onClick={onClose}>
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.primaryBtn}
+                        disabled={!valid}
+                        onClick={() => onSave(scoreA, scoreB)}
+                    >
                         {mode === 'player' ? 'Submit report' : 'Save decision'}
                     </button>
                 </div>

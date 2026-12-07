@@ -16,7 +16,14 @@ const LinkChip = ({ platform, handle }) => {
 
     if (platform.url) {
         return (
-            <a className={styles.chip} href={platform.url(handle)} target="_blank" rel="noopener noreferrer" title={title} aria-label={title}>
+            <a
+                className={styles.chip}
+                href={platform.url(handle)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={title}
+                aria-label={title}
+            >
                 <PlatformMark platform={platform} />
             </a>
         );
@@ -33,11 +40,19 @@ const LinkChip = ({ platform, handle }) => {
     };
 
     return (
-        <button type="button" className={`${styles.chip} ${platform.iconOnly && !copied ? '' : styles.idChip}`} onClick={copy} title={`${title} (click to copy)`} aria-label={`Copy ${title}`}>
+        <button
+            type="button"
+            className={`${styles.chip} ${platform.iconOnly && !copied ? '' : styles.idChip}`}
+            onClick={copy}
+            title={`${title} (click to copy)`}
+            aria-label={`Copy ${title}`}
+        >
             <PlatformMark platform={platform} />
-            {platform.iconOnly
-                ? copied && <span className={styles.handle}>Copied</span>
-                : <span className={styles.handle}>{copied ? 'Copied' : handle}</span>}
+            {platform.iconOnly ? (
+                copied && <span className={styles.handle}>Copied</span>
+            ) : (
+                <span className={styles.handle}>{copied ? 'Copied' : handle}</span>
+            )}
         </button>
     );
 };
@@ -49,28 +64,32 @@ const LinkChip = ({ platform, handle }) => {
  */
 export const ProfileLinks = ({ profile, onEdit }) => {
     const accounts = linkedAccounts(profile);
-    const links = accounts.filter(a => a.platform.group !== 'game');
-    const gameIds = accounts.filter(a => a.platform.group === 'game');
+    const links = accounts.filter((a) => a.platform.group !== 'game');
+    const gameIds = accounts.filter((a) => a.platform.group === 'game');
 
     if (accounts.length === 0 && !onEdit) return null;
 
     return (
         <div className={styles.row}>
-            {links.length > 0 &&
+            {links.length > 0 && (
                 <div className={styles.group}>
-                    {links.map(a => <LinkChip key={a.platform.key} {...a} />)}
+                    {links.map((a) => (
+                        <LinkChip key={a.platform.key} {...a} />
+                    ))}
                 </div>
-            }
-            {gameIds.length > 0 &&
+            )}
+            {gameIds.length > 0 && (
                 <div className={styles.group}>
-                    {gameIds.map(a => <LinkChip key={a.platform.key} {...a} />)}
+                    {gameIds.map((a) => (
+                        <LinkChip key={a.platform.key} {...a} />
+                    ))}
                 </div>
-            }
-            {onEdit &&
+            )}
+            {onEdit && (
                 <button type="button" className={styles.edit} onClick={onEdit}>
                     {accounts.length > 0 ? 'Edit links' : '+ Link your accounts'}
                 </button>
-            }
+            )}
         </div>
     );
 };

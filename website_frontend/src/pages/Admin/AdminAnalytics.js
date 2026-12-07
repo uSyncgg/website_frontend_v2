@@ -1,13 +1,13 @@
-import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router";
-import { LoadingWheel, Segmented } from "components";
-import { useAdminAnalytics } from "hooks/useAdminAnalytics";
-import { isMockAnalytics, isoDay } from "services/adminAnalytics";
-import { getLoadErrorMessage } from "utils/apiError";
-import { AdminEventsTab } from "./AdminEventsTab";
-import { AdminFinanceTab } from "./AdminFinanceTab";
-import { AdminAccountsTab } from "./AdminAccountsTab";
-import styles from "./AdminAnalytics.module.css";
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { LoadingWheel, Segmented } from 'components';
+import { useAdminAnalytics } from 'hooks/useAdminAnalytics';
+import { isMockAnalytics, isoDay } from 'services/adminAnalytics';
+import { getLoadErrorMessage } from 'utils/apiError';
+import { AdminEventsTab } from './AdminEventsTab';
+import { AdminFinanceTab } from './AdminFinanceTab';
+import { AdminAccountsTab } from './AdminAccountsTab';
+import styles from './AdminAnalytics.module.css';
 
 // /admin/analytics - read-only dashboard for site admins: accounts, events and (soon) finance.
 // RequireAdmin decides who reaches this page.
@@ -84,7 +84,7 @@ const StatTile = ({ label, value, added, caption }) => (
 
 const SignupChart = ({ buckets, role, bucket }) => {
     const [hover, setHover] = useState(null);
-    const max = Math.max(1, ...buckets.map(b => b[role]));
+    const max = Math.max(1, ...buckets.map((b) => b[role]));
     const peak = buckets.reduce((best, b) => (b[role] > (best?.[role] ?? -1) ? b : best), null);
     const labelEvery = Math.ceil(buckets.length / 6);
     // Evenly spaced, skipping any too close to the right edge to fit.
@@ -93,8 +93,12 @@ const SignupChart = ({ buckets, role, bucket }) => {
     return (
         <div className={styles.columnChart}>
             <div className={styles.columnGrid}>
-                <span className={styles.gridValue} style={{ bottom: '100%' }}>{fmt(max)}</span>
-                <span className={styles.gridValue} style={{ bottom: '50%' }}>{fmt(Math.round(max / 2))}</span>
+                <span className={styles.gridValue} style={{ bottom: '100%' }}>
+                    {fmt(max)}
+                </span>
+                <span className={styles.gridValue} style={{ bottom: '50%' }}>
+                    {fmt(Math.round(max / 2))}
+                </span>
                 <span className={styles.gridLine} style={{ bottom: '100%' }} />
                 <span className={styles.gridLine} style={{ bottom: '50%' }} />
             </div>
@@ -113,12 +117,14 @@ const SignupChart = ({ buckets, role, bucket }) => {
                             className={`${styles.column} ${hover === i ? styles.columnHover : ''}`}
                             style={{ height: `${(b[role] / max) * 100}%` }}
                         />
-                        {hover === i &&
+                        {hover === i && (
                             <div className={`${styles.tooltip} ${i > buckets.length / 2 ? styles.tooltipLeft : ''}`}>
                                 <span className={styles.tooltipTitle}>{bucketLabel(b.key, bucket)}</span>
-                                <span><strong>{fmt(b[role])}</strong> sign-ups</span>
+                                <span>
+                                    <strong>{fmt(b[role])}</strong> sign-ups
+                                </span>
                             </div>
-                        }
+                        )}
                     </div>
                 ))}
             </div>
@@ -129,22 +135,22 @@ const SignupChart = ({ buckets, role, bucket }) => {
                     </span>
                 ))}
             </div>
-            {peak && peak[role] > 0 &&
+            {peak && peak[role] > 0 && (
                 <p className={styles.chartNote}>
                     Busiest: <strong>{bucketLabel(peak.key, bucket)}</strong> with {fmt(peak[role])} sign-ups
                 </p>
-            }
+            )}
         </div>
     );
 };
 
 const GameChart = ({ games, base }) => {
     const total = games.reduce((n, g) => n + g.count, 0);
-    const max = Math.max(1, ...games.map(g => g.count));
+    const max = Math.max(1, ...games.map((g) => g.count));
 
     return (
         <div className={styles.barChart}>
-            {games.map(g => (
+            {games.map((g) => (
                 <div key={g.game} className={styles.barRow} title={`${g.game}: ${fmt(g.count)} profiles`}>
                     <span className={styles.barLabel}>{g.game}</span>
                     <div className={styles.barTrack}>
@@ -156,8 +162,8 @@ const GameChart = ({ games, base }) => {
                 </div>
             ))}
             <p className={styles.chartNote}>
-                {fmt(total)} picks from {fmt(base)} profiles. Each profile counts once per game and can
-                list several games, so percentages are share of profiles and can add up to more than 100%.
+                {fmt(total)} picks from {fmt(base)} profiles. Each profile counts once per game and can list several
+                games, so percentages are share of profiles and can add up to more than 100%.
             </p>
         </div>
     );
@@ -169,7 +175,7 @@ const OverviewTab = () => {
     const [role, setRole] = useState('total');
     const [audience, setAudience] = useState('players');
 
-    const range = RANGES.find(r => r.key === rangeKey);
+    const range = RANGES.find((r) => r.key === rangeKey);
 
     const inRange = useMemo(() => {
         if (!data) return [];
@@ -178,7 +184,13 @@ const OverviewTab = () => {
 
     const added = useMemo(() => {
         const sum = (key) => inRange.reduce((n, d) => n + d[key], 0);
-        return { total: sum('total'), unfinished: sum('unfinished'), players: sum('players'), hosts: sum('hosts'), venues: sum('venues') };
+        return {
+            total: sum('total'),
+            unfinished: sum('unfinished'),
+            players: sum('players'),
+            hosts: sum('hosts'),
+            venues: sum('venues'),
+        };
     }, [inRange]);
 
     const buckets = useMemo(() => groupSignups(inRange, range.bucket), [inRange, range]);
@@ -199,14 +211,16 @@ const OverviewTab = () => {
     }, [data, audience]);
 
     if (loading) return <LoadingWheel />;
-    if (error) return <p className={styles.error}>{getLoadErrorMessage(error, "Unable to load analytics right now.")}</p>;
+    if (error)
+        return <p className={styles.error}>{getLoadErrorMessage(error, 'Unable to load analytics right now.')}</p>;
 
-    const topGame = gameRows.find(g => g.game !== 'Other');
+    const topGame = gameRows.find((g) => g.game !== 'Other');
 
     return (
         <>
             <p className={styles.subtitle}>
-                Updated {new Date(data.generated_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+                Updated{' '}
+                {new Date(data.generated_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
             </p>
 
             <div className={styles.filterRow}>
@@ -216,13 +230,29 @@ const OverviewTab = () => {
 
             <section className={styles.tiles} aria-label="Account totals">
                 <StatTile label="Signed up" value={data.totals.total} added={added.total} caption={range.caption} />
-                <StatTile label="Not finished" value={data.totals.unfinished} added={added.unfinished} caption={range.caption} />
-                <StatTile label="Player profiles" value={data.totals.players} added={added.players} caption={range.caption} />
+                <StatTile
+                    label="Not finished"
+                    value={data.totals.unfinished}
+                    added={added.unfinished}
+                    caption={range.caption}
+                />
+                <StatTile
+                    label="Player profiles"
+                    value={data.totals.players}
+                    added={added.players}
+                    caption={range.caption}
+                />
                 <StatTile label="Host profiles" value={data.totals.hosts} added={added.hosts} caption={range.caption} />
-                <StatTile label="Venue profiles" value={data.totals.venues} added={added.venues} caption={range.caption} />
+                <StatTile
+                    label="Venue profiles"
+                    value={data.totals.venues}
+                    added={added.venues}
+                    caption={range.caption}
+                />
             </section>
             <p className={styles.footnote}>
-                One account can have several profiles, so profile counts can add up to more than the accounts that finished.
+                One account can have several profiles, so profile counts can add up to more than the accounts that
+                finished.
             </p>
 
             <section className={styles.card}>
@@ -230,7 +260,8 @@ const OverviewTab = () => {
                     <div>
                         <h2 className={styles.cardTitle}>Accounts created</h2>
                         <p className={styles.cardSubtitle}>
-                            {fmt(added[role])} {ROLES.find(r => r.key === role).label.toLowerCase()} · {range.caption}, by {range.bucket}
+                            {fmt(added[role])} {ROLES.find((r) => r.key === role).label.toLowerCase()} · {range.caption}
+                            , by {range.bucket}
                         </p>
                     </div>
                     <Segmented options={ROLES} value={role} onChange={setRole} label="Account type" />
@@ -243,7 +274,14 @@ const OverviewTab = () => {
                     <div>
                         <h2 className={styles.cardTitle}>Games on profiles</h2>
                         <p className={styles.cardSubtitle}>
-                            Current picks{topGame && <> · top game: <strong>{topGame.game}</strong> ({pct(topGame.count, gameBase)} of {audience === 'combined' ? 'profiles' : audience})</>}
+                            Current picks
+                            {topGame && (
+                                <>
+                                    {' '}
+                                    · top game: <strong>{topGame.game}</strong> ({pct(topGame.count, gameBase)} of{' '}
+                                    {audience === 'combined' ? 'profiles' : audience})
+                                </>
+                            )}
                         </p>
                     </div>
                     <Segmented options={GAME_AUDIENCES} value={audience} onChange={setAudience} label="Audience" />
@@ -264,7 +302,7 @@ const TABS = [
 export const AdminAnalytics = () => {
     // The open tab lives in the URL (?tab=events) so it survives a refresh and can be linked.
     const [params, setParams] = useSearchParams();
-    const tab = TABS.find(t => t.key === params.get('tab')) ?? TABS[0];
+    const tab = TABS.find((t) => t.key === params.get('tab')) ?? TABS[0];
 
     return (
         <div className={`standardContainer ${styles.page}`}>
@@ -277,15 +315,15 @@ export const AdminAnalytics = () => {
                         <p className={styles.eyebrow}>Admin</p>
                         <h1 className={styles.title}>Analytics</h1>
                     </div>
-                    {isMockAnalytics &&
+                    {isMockAnalytics && (
                         <span className={styles.mockBadge} title="REACT_APP_ADMIN_ANALYTICS_MOCK is on">
                             Sample data
                         </span>
-                    }
+                    )}
                 </header>
 
                 <nav className={styles.tabs} role="tablist" aria-label="Admin sections">
-                    {TABS.map(t => (
+                    {TABS.map((t) => (
                         <button
                             key={t.key}
                             type="button"

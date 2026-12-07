@@ -7,19 +7,19 @@ import 'leaflet/dist/leaflet.css';
 import './LanMap.css';
 
 const GAME_COLORS = {
-    'CoD':         '#3a7bd5',
-    'LoL':         '#962d2d',
-    'Halo':        '#eee242',
-    'Warzone':     '#2ea855',
-    'Conventions': '#e07b27',
+    CoD: '#3a7bd5',
+    LoL: '#962d2d',
+    Halo: '#eee242',
+    Warzone: '#2ea855',
+    Conventions: '#e07b27',
 };
 
 const GAME_LABELS = {
-    'CoD':         'Call of Duty',
-    'LoL':         'League of Legends',
-    'Halo':        'Halo',
-    'Warzone':     'Warzone',
-    'Conventions': 'Other',
+    CoD: 'Call of Duty',
+    LoL: 'League of Legends',
+    Halo: 'Halo',
+    Warzone: 'Warzone',
+    Conventions: 'Other',
 };
 
 const GAME_ORDER = ['CoD', 'LoL', 'Halo', 'Warzone', 'Conventions'];
@@ -43,8 +43,7 @@ function createMarkerIcon(game) {
     });
 }
 
-const isTouchDevice = () =>
-    typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+const isTouchDevice = () => typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
 
 const DEFAULT_CENTER = [39.5, -98.35];
 const DEFAULT_ZOOM = 4;
@@ -55,7 +54,9 @@ function SelectionController({ selected, setSelected, markersById, markerRefs })
     // Keep the latest selection readable inside the popup handler (subscribed
     // once) without re-binding the listener on every selection change.
     const selectedRef = useRef(selected);
-    useEffect(() => { selectedRef.current = selected; }, [selected]);
+    useEffect(() => {
+        selectedRef.current = selected;
+    }, [selected]);
 
     // Recenter to the default view only when the user closes the *currently
     // selected* event's popup. A popup that closes because we're switching to a
@@ -115,8 +116,13 @@ function CtrlScrollZoom() {
         let hideTimer = null;
         let warned = false;
 
-        const show = () => { overlay.style.opacity = '1'; };
-        const hide = () => { overlay.style.opacity = '0'; warned = false; };
+        const show = () => {
+            overlay.style.opacity = '1';
+        };
+        const hide = () => {
+            overlay.style.opacity = '0';
+            warned = false;
+        };
 
         const onWheel = (e) => {
             if (e.ctrlKey) {
@@ -163,31 +169,43 @@ function ListPanelControl({ legendGames, filteredMarkers, listOpen, setListOpen,
         <div className={`lanMapListPanel${listOpen ? ' open' : ''}`}>
             <button
                 className="lanMapListToggle"
-                onClick={() => setListOpen(o => !o)}
+                onClick={() => setListOpen((o) => !o)}
                 title={listOpen ? 'Close list' : 'Browse events'}
             >
-                {listOpen
-                    ? <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="1" y1="1" x2="12" y2="12"/><line x1="12" y1="1" x2="1" y2="12"/></svg>
-                    : <svg width="15" height="13" viewBox="0 0 15 13" fill="currentColor"><rect y="0" width="15" height="2" rx="1"/><rect y="5.5" width="15" height="2" rx="1"/><rect y="11" width="15" height="2" rx="1"/></svg>
-                }
+                {listOpen ? (
+                    <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 13 13"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                    >
+                        <line x1="1" y1="1" x2="12" y2="12" />
+                        <line x1="12" y1="1" x2="1" y2="12" />
+                    </svg>
+                ) : (
+                    <svg width="15" height="13" viewBox="0 0 15 13" fill="currentColor">
+                        <rect y="0" width="15" height="2" rx="1" />
+                        <rect y="5.5" width="15" height="2" rx="1" />
+                        <rect y="11" width="15" height="2" rx="1" />
+                    </svg>
+                )}
             </button>
 
             {listOpen && (
                 <div className="lanMapListContent">
-                    {legendGames.map(g => {
-                        const gameMarkers = filteredMarkers
-                            .filter(m => (m.game || 'Conventions') === g);
+                    {legendGames.map((g) => {
+                        const gameMarkers = filteredMarkers.filter((m) => (m.game || 'Conventions') === g);
                         if (!gameMarkers.length) return null;
                         return (
                             <div key={g} className="lanMapListGroup">
                                 <div className="lanMapListGameHeader">
-                                    <span
-                                        className="lanMapListDot"
-                                        style={{ backgroundColor: getColor(g) }}
-                                    />
+                                    <span className="lanMapListDot" style={{ backgroundColor: getColor(g) }} />
                                     {GAME_LABELS[g]}
                                 </div>
-                                {gameMarkers.map(m => (
+                                {gameMarkers.map((m) => (
                                     <button
                                         key={markerId(m)}
                                         className="lanMapListItem"
@@ -202,7 +220,7 @@ function ListPanelControl({ legendGames, filteredMarkers, listOpen, setListOpen,
                 </div>
             )}
         </div>,
-        el
+        el,
     );
 }
 
@@ -224,17 +242,14 @@ function LegendControl({ legendGames, activeGames, toggleGame }) {
         };
     }, [map, el]);
 
-    const allActive = legendGames.every(g => activeGames.has(g));
+    const allActive = legendGames.every((g) => activeGames.has(g));
 
     return createPortal(
         <div className="lanMapLegend">
-            <button
-                className="lanMapLegendChip lanMapLegendAll active"
-                onClick={() => toggleGame('__all__')}
-            >
+            <button className="lanMapLegendChip lanMapLegendAll active" onClick={() => toggleGame('__all__')}>
                 {allActive ? 'Deselect All' : 'Select All'}
             </button>
-            {legendGames.map(g => {
+            {legendGames.map((g) => {
                 const isActive = activeGames.has(g);
                 const color = getColor(g);
                 return (
@@ -244,16 +259,13 @@ function LegendControl({ legendGames, activeGames, toggleGame }) {
                         style={isActive ? { borderColor: color, boxShadow: `0 0 10px ${color}55` } : {}}
                         onClick={() => toggleGame(g)}
                     >
-                        <span
-                            className="lanMapLegendDot"
-                            style={{ backgroundColor: isActive ? color : '#555' }}
-                        />
+                        <span className="lanMapLegendDot" style={{ backgroundColor: isActive ? color : '#555' }} />
                         {GAME_LABELS[g]}
                     </button>
                 );
             })}
         </div>,
-        el
+        el,
     );
 }
 
@@ -267,20 +279,20 @@ export const LanMap = ({ markers = [], className = 'lanMap', game = null, showAl
     const legendGames = showAllGames
         ? GAME_ORDER
         : game
-            ? [game]
-            : GAME_ORDER.filter(g => markers.some(m => (m.game || 'Conventions') === g));
+          ? [game]
+          : GAME_ORDER.filter((g) => markers.some((m) => (m.game || 'Conventions') === g));
 
     const [activeGames, setActiveGames] = useState(() => new Set(legendGames));
 
     const toggleGame = (g) => {
         if (g === '__all__') {
-            setActiveGames(prev => {
-                const allActive = legendGames.every(x => prev.has(x));
+            setActiveGames((prev) => {
+                const allActive = legendGames.every((x) => prev.has(x));
                 return allActive ? new Set() : new Set(legendGames);
             });
             return;
         }
-        setActiveGames(prev => {
+        setActiveGames((prev) => {
             const next = new Set(prev);
             if (next.has(g)) {
                 next.delete(g);
@@ -291,8 +303,8 @@ export const LanMap = ({ markers = [], className = 'lanMap', game = null, showAl
         });
     };
 
-    const filteredMarkers = markers.filter(m => activeGames.has(m.game || 'Conventions'));
-    const markersById = new Map(filteredMarkers.map(m => [markerId(m), m]));
+    const filteredMarkers = markers.filter((m) => activeGames.has(m.game || 'Conventions'));
+    const markersById = new Map(filteredMarkers.map((m) => [markerId(m), m]));
 
     const handleListSelect = (id) => {
         setSelected({ id, nonce: Date.now() });
@@ -323,11 +335,7 @@ export const LanMap = ({ markers = [], className = 'lanMap', game = null, showAl
                     setListOpen={setListOpen}
                     handleListSelect={handleListSelect}
                 />
-                <LegendControl
-                    legendGames={legendGames}
-                    activeGames={activeGames}
-                    toggleGame={toggleGame}
-                />
+                <LegendControl legendGames={legendGames} activeGames={activeGames} toggleGame={toggleGame} />
                 <TileLayer
                     // Single fixed host instead of Leaflet's default {s} a/b/c
                     // sharding — under HTTP/2 that sharding just forces three
@@ -367,7 +375,9 @@ export const LanMap = ({ markers = [], className = 'lanMap', game = null, showAl
                                 href={`https://www.google.com/maps/dir/?api=1&destination=${marker.lat},${marker.lng}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                            >Get Directions →</a>
+                            >
+                                Get Directions →
+                            </a>
                         </Popup>
                     </Marker>
                 ))}

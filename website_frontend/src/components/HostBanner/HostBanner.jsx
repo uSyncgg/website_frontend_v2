@@ -1,9 +1,9 @@
-import BannerImage from "components/BannerImage/BannerImage";
-import BannerRegion from "components/BannerRegion/BannerRegion";
-import BannerTitle from "components/BannerTitle/BannerTitle";
-import MoreInfoButton from "components/MoreInfoButton/MoreInfoButton";
-import React from "react";
-import { useNavigate } from "react-router";
+import BannerImage from 'components/BannerImage/BannerImage';
+import BannerRegion from 'components/BannerRegion/BannerRegion';
+import BannerTitle from 'components/BannerTitle/BannerTitle';
+import MoreInfoButton from 'components/MoreInfoButton/MoreInfoButton';
+import React from 'react';
+import { useNavigate } from 'react-router';
 
 import styles from './HostBanner.module.css';
 
@@ -33,7 +33,7 @@ export const HostBanner = ({ children, path }) => {
             {children}
         </div>
     );
-}
+};
 
 HostBanner.Image = BannerImage;
 HostBanner.Region = BannerRegion;

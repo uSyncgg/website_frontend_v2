@@ -6,7 +6,7 @@ export function pickHomepageTournaments(tournaments) {
     const now = new Date();
 
     return (tournaments || [])
-        .map(tournament => ({ tournament, startDate: parseEstDate(tournament.date, tournament.time) }))
+        .map((tournament) => ({ tournament, startDate: parseEstDate(tournament.date, tournament.time) }))
         .filter(({ startDate }) => startDate && startDate > now)
         .sort((a, b) => a.startDate - b.startDate)
         .slice(0, 4)

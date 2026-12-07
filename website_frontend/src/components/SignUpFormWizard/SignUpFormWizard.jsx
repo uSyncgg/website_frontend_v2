@@ -1,16 +1,24 @@
-import { useMemo, useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
-import { FormButton } from "components/FormButton/FormButton";
-import { useAuth, useCurrentUser } from "hooks";
-import { getApiErrorMessage, isRateLimited, RATE_LIMIT_MESSAGE } from "utils/apiError";
-import { PROFILE_LABELS, pictureField, profileUrl, usernameField } from "utils/profiles";
-import { buildSignUpRequest, buildAddProfileRequest, toFormData } from "utils/profileForm";
-import { submitSignUpForm, addProfile } from "services/user";
-import { TOS_URL } from "utils/legal";
-import styles from "./SignUpFormWizard.module.css";
+import { useMemo, useState } from 'react';
+import { FormProvider, useForm } from 'react-hook-form';
+import { Link, useNavigate } from 'react-router';
+import { FormButton } from 'components/FormButton/FormButton';
+import { useAuth, useCurrentUser } from 'hooks';
+import { getApiErrorMessage, isRateLimited, RATE_LIMIT_MESSAGE } from 'utils/apiError';
+import { PROFILE_LABELS, pictureField, profileUrl, usernameField } from 'utils/profiles';
+import { buildSignUpRequest, buildAddProfileRequest, toFormData } from 'utils/profileForm';
+import { submitSignUpForm, addProfile } from 'services/user';
+import { TOS_URL } from 'utils/legal';
+import styles from './SignUpFormWizard.module.css';
 
-import { buildStepSequence, buildAddProfileSteps, selectedTypes, otherNeedsProfile, isStepComplete, hasRequiredInfo, COMPLETION_WATCH_FIELDS } from "./stepConfig";
+import {
+    buildStepSequence,
+    buildAddProfileSteps,
+    selectedTypes,
+    otherNeedsProfile,
+    isStepComplete,
+    hasRequiredInfo,
+    COMPLETION_WATCH_FIELDS,
+} from './stepConfig';
 
 const EMPTY_VENUE = { name: '', location: '' };
 
@@ -19,8 +27,8 @@ const EMPTY_VENUE = { name: '', location: '' };
 // a host profile) -> "profile_picture_host". `types` is the profile types in the order they were sent.
 function fieldForErrorLoc(loc, types) {
     if (!Array.isArray(loc)) return null;
-    const last = [...loc].reverse().find(part => typeof part === 'string');
-    const typeAt = () => loc.includes('profiles') ? types[loc[loc.indexOf('profiles') + 1]] : types[0];
+    const last = [...loc].reverse().find((part) => typeof part === 'string');
+    const typeAt = () => (loc.includes('profiles') ? types[loc[loc.indexOf('profiles') + 1]] : types[0]);
 
     if (last === 'username') {
         const type = typeAt();
@@ -47,7 +55,14 @@ export const SignUpFormWizard = ({ addType = null }) => {
         defaultValues: { signup_path: [], venues: [EMPTY_VENUE], org_teams: [] },
         mode: 'onBlur',
     });
-    const { watch, trigger, setError, clearErrors, handleSubmit, formState: { isSubmitting, errors } } = methods;
+    const {
+        watch,
+        trigger,
+        setError,
+        clearErrors,
+        handleSubmit,
+        formState: { isSubmitting, errors },
+    } = methods;
     const { session } = useAuth();
     const { refresh, defaultProfile } = useCurrentUser();
     const navigate = useNavigate();
@@ -58,9 +73,9 @@ export const SignUpFormWizard = ({ addType = null }) => {
     const pathKey = [...pathSelection].sort().join(',');
     const types = isSignUp ? selectedTypes(pathSelection) : [addType];
     const stepSequence = useMemo(
-        () => isSignUp ? buildStepSequence(pathSelection) : buildAddProfileSteps(addType),
+        () => (isSignUp ? buildStepSequence(pathSelection) : buildAddProfileSteps(addType)),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [isSignUp, pathKey, addType]
+        [isSignUp, pathKey, addType],
     );
 
     const completionWatch = watch(COMPLETION_WATCH_FIELDS);
@@ -69,7 +84,7 @@ export const SignUpFormWizard = ({ addType = null }) => {
     // has Submit instead of Continue) never block it.
     // Sign-up also needs the Terms of Service box ticked (shown on the last step).
     const tosAccepted = watch('tos_accepted') === true;
-    const hasStepInfo = types.length > 0 && stepSequence.every(step => hasRequiredInfo(step, completionValues));
+    const hasStepInfo = types.length > 0 && stepSequence.every((step) => hasRequiredInfo(step, completionValues));
     const canSubmit = hasStepInfo && (!isSignUp || tosAccepted);
 
     const currentStep = stepSequence[Math.min(stepIndex, stepSequence.length - 1)];
@@ -77,17 +92,22 @@ export const SignUpFormWizard = ({ addType = null }) => {
     // On sign-up the first step alone (nothing picked yet) is never the last.
     const isLastStep = stepIndex === stepSequence.length - 1 && !(isSignUp && isFirstStep);
 
-    const stepIndexForField = (fieldName) =>
-        stepSequence.findIndex(step => step.fields.includes(fieldName));
+    const stepIndexForField = (fieldName) => stepSequence.findIndex((step) => step.fields.includes(fieldName));
 
     const handleNext = async () => {
         if (isSignUp && isFirstStep) {
             if (types.length === 0) {
-                setError('signup_path', { type: 'manual', message: 'Pick Player, Host, Venue or Organization to continue.' });
+                setError('signup_path', {
+                    type: 'manual',
+                    message: 'Pick Player, Host, Venue or Organization to continue.',
+                });
                 return;
             }
             if (otherNeedsProfile(pathSelection)) {
-                setError('signup_path', { type: 'manual', message: 'Other must be paired with Player, Host, Venue or Organization.' });
+                setError('signup_path', {
+                    type: 'manual',
+                    message: 'Other must be paired with Player, Host, Venue or Organization.',
+                });
                 return;
             }
             if (pathSelection.includes('other') && (watch('other_roles') ?? []).length === 0) {
@@ -147,7 +167,7 @@ export const SignUpFormWizard = ({ addType = null }) => {
     // A field that fails validation on a step other than the one showing would otherwise make
     // Submit look like it did nothing, so jump to the first step with an error.
     const onInvalid = (formErrors) => {
-        const targetIndex = stepSequence.findIndex(step => step.fields.some(field => formErrors[field]));
+        const targetIndex = stepSequence.findIndex((step) => step.fields.some((field) => formErrors[field]));
         if (targetIndex !== -1) setStepIndex(targetIndex);
     };
 
@@ -160,7 +180,9 @@ export const SignUpFormWizard = ({ addType = null }) => {
                 // then forwards the user to their default profile page.
                 await refresh();
             } else {
-                const request = buildAddProfileRequest(addType, values, { defaultHasPicture: !!defaultProfile?.profile_picture });
+                const request = buildAddProfileRequest(addType, values, {
+                    defaultHasPicture: !!defaultProfile?.profile_picture,
+                });
                 const created = await addProfile(toFormData(request), token);
                 // Navigate first: once refresh() shows the new profile, the add page would
                 // otherwise redirect to its settings instead.
@@ -173,7 +195,6 @@ export const SignUpFormWizard = ({ addType = null }) => {
         }
     };
 
-
     const title = isSignUp ? 'Create account' : `New ${PROFILE_LABELS[addType].toLowerCase()} profile`;
     const progressPct = Math.round((stepIndex / Math.max(1, stepSequence.length - 1)) * 100);
 
@@ -184,16 +205,31 @@ export const SignUpFormWizard = ({ addType = null }) => {
                     <aside className={styles.shellSide}>
                         <div className={styles.sidebar}>
                             <h3>{title}</h3>
-                            <div className={styles.progress}><span className={styles.progressBar} style={{ width: `${progressPct}%` }} /></div>
-                            <span className={styles.progressLabel}>Step {stepIndex + 1} of {stepSequence.length}</span>
+                            <div className={styles.progress}>
+                                <span className={styles.progressBar} style={{ width: `${progressPct}%` }} />
+                            </div>
+                            <span className={styles.progressLabel}>
+                                Step {stepIndex + 1} of {stepSequence.length}
+                            </span>
 
                             <ul className={styles.steps}>
                                 {stepSequence.map((step, index) => {
-                                    const state = index === stepIndex ? 'active' : isStepComplete(step, completionValues, passedSteps) ? 'done' : 'upcoming';
+                                    const state =
+                                        index === stepIndex
+                                            ? 'active'
+                                            : isStepComplete(step, completionValues, passedSteps)
+                                              ? 'done'
+                                              : 'upcoming';
                                     return (
                                         <li key={step.key} className={styles.stepItem} data-state={state}>
-                                            <button type="button" className={styles.stepButton} onClick={() => setStepIndex(index)}>
-                                                <span className={styles.bubble}>{state === 'done' ? '✓' : index + 1}</span>
+                                            <button
+                                                type="button"
+                                                className={styles.stepButton}
+                                                onClick={() => setStepIndex(index)}
+                                            >
+                                                <span className={styles.bubble}>
+                                                    {state === 'done' ? '✓' : index + 1}
+                                                </span>
                                                 <span className={styles.stepLabel}>{step.title}</span>
                                             </button>
                                         </li>
@@ -212,7 +248,9 @@ export const SignUpFormWizard = ({ addType = null }) => {
 
                     <div className={styles.shellMain}>
                         <div className={styles.card}>
-                            <p className={styles.eyebrow}>Step {stepIndex + 1} of {stepSequence.length}</p>
+                            <p className={styles.eyebrow}>
+                                Step {stepIndex + 1} of {stepSequence.length}
+                            </p>
                             <h1 className={styles.stepTitle}>{currentStep.title}</h1>
                             {currentStep.subtitle && <p className={styles.stepSub}>{currentStep.subtitle}</p>}
 
@@ -223,7 +261,10 @@ export const SignUpFormWizard = ({ addType = null }) => {
                                     <input type="checkbox" {...methods.register('tos_accepted')} />
                                     <span>
                                         I have read and agree to the{' '}
-                                        <Link to={TOS_URL} target="_blank" rel="noopener noreferrer">Terms of Service</Link>.
+                                        <Link to={TOS_URL} target="_blank" rel="noopener noreferrer">
+                                            Terms of Service
+                                        </Link>
+                                        .
                                     </span>
                                 </label>
                             )}
@@ -232,25 +273,44 @@ export const SignUpFormWizard = ({ addType = null }) => {
 
                             <div className={styles.stepFooter}>
                                 {!isFirstStep && (
-                                    <FormButton type="button" onClick={handleBack} label="Back" className={styles.btnSecondary} />
+                                    <FormButton
+                                        type="button"
+                                        onClick={handleBack}
+                                        label="Back"
+                                        className={styles.btnSecondary}
+                                    />
                                 )}
 
                                 {!isLastStep ? (
-                                    <FormButton key="continue" type="button" onClick={handleNext} label="Continue" className={styles.btnPrimary} />
+                                    <FormButton
+                                        key="continue"
+                                        type="button"
+                                        onClick={handleNext}
+                                        label="Continue"
+                                        className={styles.btnPrimary}
+                                    />
                                 ) : (
-                                    <FormButton key="submit" type="submit" disabled={!canSubmit || isSubmitting} label={isSubmitting ? 'Submitting...' : 'Submit'} className={styles.btnPrimary} />
+                                    <FormButton
+                                        key="submit"
+                                        type="submit"
+                                        disabled={!canSubmit || isSubmitting}
+                                        label={isSubmitting ? 'Submitting...' : 'Submit'}
+                                        className={styles.btnPrimary}
+                                    />
                                 )}
                             </div>
-                            {isLastStep && !hasStepInfo &&
-                                <p className={styles.submitHint}>Finish the steps without a ✓ in the sidebar to submit.</p>
-                            }
-                            {isLastStep && hasStepInfo && !canSubmit &&
+                            {isLastStep && !hasStepInfo && (
+                                <p className={styles.submitHint}>
+                                    Finish the steps without a ✓ in the sidebar to submit.
+                                </p>
+                            )}
+                            {isLastStep && hasStepInfo && !canSubmit && (
                                 <p className={styles.submitHint}>Agree to the Terms of Service to submit.</p>
-                            }
+                            )}
                         </div>
                     </div>
                 </form>
             </FormProvider>
         </div>
-    )
-}
+    );
+};

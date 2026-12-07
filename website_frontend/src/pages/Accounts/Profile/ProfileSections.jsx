@@ -1,20 +1,20 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { ProfileCard } from "components";
-import { useAuth, useCurrentUser } from "hooks";
-import { useAsync } from "hooks/useEvents";
-import { gamesCatalog } from "catalog/games.catalog";
-import { getProfileEvents } from "services/user";
-import { useHostEvents, useEnteredEvents, useProfileBracketEvents, STAGE_LABELS } from "services/brackets";
-import { getMyTeams } from "services/teams";
-import { TeamCard } from "components/Teams/TeamParts";
-import teamStyles from "components/Teams/Teams.module.css";
-import { buildEventPath } from "utils/eventPaths";
-import { EVENT_DASHBOARD_PATH, EVENT_TYPES } from "utils/hostEvents";
-import { canHostBrackets, createEventUrl } from "utils/profiles";
-import { formatDate } from "pages/Host/hostShared";
-import { initials } from "./profileGames";
-import styles from "./Profile.module.css";
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { ProfileCard } from 'components';
+import { useAuth, useCurrentUser } from 'hooks';
+import { useAsync } from 'hooks/useEvents';
+import { gamesCatalog } from 'catalog/games.catalog';
+import { getProfileEvents } from 'services/user';
+import { useHostEvents, useEnteredEvents, useProfileBracketEvents, STAGE_LABELS } from 'services/brackets';
+import { getMyTeams } from 'services/teams';
+import { TeamCard } from 'components/Teams/TeamParts';
+import teamStyles from 'components/Teams/Teams.module.css';
+import { buildEventPath } from 'utils/eventPaths';
+import { EVENT_DASHBOARD_PATH, EVENT_TYPES } from 'utils/hostEvents';
+import { canHostBrackets, createEventUrl } from 'utils/profiles';
+import { formatDate } from 'pages/Host/hostShared';
+import { initials } from './profileGames';
+import styles from './Profile.module.css';
 
 // Which catalog section (and so which page) each kind of event lives under. Bracket events
 // aren't in the catalog: their path is already the public bracket page.
@@ -25,14 +25,14 @@ const KIND_LABEL = { lan: 'LAN', league: 'League', wager: 'Wagers', h2h: 'Head-t
 // link them. Events whose game isn't in the catalog have no page to link to.
 const eventUrl = (event) => {
     if (event.kind === 'bracket') return event.path;
-    const entry = gamesCatalog.entries.find(e => e.apiGame === event.game);
+    const entry = gamesCatalog.entries.find((e) => e.apiGame === event.game);
     const section = entry?.sections?.[KIND_SECTION[event.kind]];
     return section ? buildEventPath(section, event.path) : null;
 };
 
 // Bracket events this profile runs (GET /brackets/profile/:id), shaped like the API's profile events.
-const bracketRows = (events) => events
-    .map(e => ({
+const bracketRows = (events) =>
+    events.map((e) => ({
         kind: 'bracket',
         event_type: e.eventType,
         name: e.name,
@@ -51,7 +51,11 @@ const AddEventButton = ({ profile }) => {
     const [busy, setBusy] = useState(false);
 
     if (defaultProfile?.public_id === profile.public_id) {
-        return <Link to={createEventUrl(profile.public_id)} className={styles.cardAction}>+ Add event</Link>;
+        return (
+            <Link to={createEventUrl(profile.public_id)} className={styles.cardAction}>
+                + Add event
+            </Link>
+        );
     }
 
     const switchAndGo = async () => {
@@ -88,12 +92,10 @@ export const EventsCard = ({ profile }) => {
             ) : failed ? (
                 <p className={styles.muted}>Events can't be loaded right now.</p>
             ) : events.length === 0 ? (
-                <p className={styles.muted}>
-                    {`${profile.username} doesn't have any events on uSync yet.`}
-                </p>
+                <p className={styles.muted}>{`${profile.username} doesn't have any events on uSync yet.`}</p>
             ) : (
                 <div>
-                    {events.map(event => {
+                    {events.map((event) => {
                         const url = eventUrl(event);
                         // Bracket events send their start as an ISO timestamp; other kinds send display text.
                         const date = event.kind === 'bracket' && event.date ? formatDate(event.date) : event.date;
@@ -101,13 +103,23 @@ export const EventsCard = ({ profile }) => {
                             <div key={`${event.kind}-${event.path}`} className={styles.game}>
                                 <div className={styles.emblem}>{initials(event.name)}</div>
                                 <div>
-                                    <div className={styles.eyebrow}>{event.game} · {(event.kind === 'bracket' && EVENT_TYPES[event.event_type]) || KIND_LABEL[event.kind]}</div>
+                                    <div className={styles.eyebrow}>
+                                        {event.game} ·{' '}
+                                        {(event.kind === 'bracket' && EVENT_TYPES[event.event_type]) ||
+                                            KIND_LABEL[event.kind]}
+                                    </div>
                                     <div className={styles.gameName}>{event.name}</div>
-                                    {(date || event.location) &&
-                                        <div className={styles.location}>{[date, event.location].filter(Boolean).join(' · ')}</div>
-                                    }
+                                    {(date || event.location) && (
+                                        <div className={styles.location}>
+                                            {[date, event.location].filter(Boolean).join(' · ')}
+                                        </div>
+                                    )}
                                 </div>
-                                {url && <Link to={url} className={styles.gameLink}>View event</Link>}
+                                {url && (
+                                    <Link to={url} className={styles.gameLink}>
+                                        View event
+                                    </Link>
+                                )}
                             </div>
                         );
                     })}
@@ -130,12 +142,23 @@ export const OwnerEventsCard = ({ profile }) => {
     const entered = useEnteredEvents().events;
     const hosted = useHostEvents().events;
     const { profiles } = useCurrentUser();
-    const own = profiles.find(p => p.public_id === profile.public_id);
+    const own = profiles.find((p) => p.public_id === profile.public_id);
     const hosting = profile.type !== 'player';
     const rows = hosting
-        ? hosted.filter(event => event.hostProfile === profile.public_id)
-            .map(event => ({ event, url: `/host/events/${event.id}`, action: 'Manage', note: `${event.signedUp} signed up` }))
-        : entered.map(event => ({ event, url: `/brackets/${event.id}`, action: 'View event', note: `Entered as ${event.viewerEntrantName}` }));
+        ? hosted
+              .filter((event) => event.hostProfile === profile.public_id)
+              .map((event) => ({
+                  event,
+                  url: `/host/events/${event.id}`,
+                  action: 'Manage',
+                  note: `${event.signedUp} signed up`,
+              }))
+        : entered.map((event) => ({
+              event,
+              url: `/brackets/${event.id}`,
+              action: 'View event',
+              note: `Entered as ${event.viewerEntrantName}`,
+          }));
     const dashboardUrl = `${EVENT_DASHBOARD_PATH}?tab=${hosting ? 'hosting' : 'entered'}`;
 
     return (
@@ -144,7 +167,9 @@ export const OwnerEventsCard = ({ profile }) => {
             action={
                 <div className={styles.cardActions}>
                     {hosting && canHostBrackets(own) && <AddEventButton profile={own} />}
-                    <Link to={dashboardUrl} className={styles.cardAction}>Event Dashboard</Link>
+                    <Link to={dashboardUrl} className={styles.cardAction}>
+                        Event Dashboard
+                    </Link>
                 </div>
             }
         >
@@ -158,18 +183,25 @@ export const OwnerEventsCard = ({ profile }) => {
                         <div key={event.id} className={styles.game}>
                             <div className={styles.emblem}>{initials(event.name)}</div>
                             <div>
-                                <div className={styles.eyebrow}>{event.game} · {EVENT_TYPES[event.eventType] ?? 'Event'} · {STAGE_LABELS[event.stage]}</div>
+                                <div className={styles.eyebrow}>
+                                    {event.game} · {EVENT_TYPES[event.eventType] ?? 'Event'} ·{' '}
+                                    {STAGE_LABELS[event.stage]}
+                                </div>
                                 <div className={styles.gameName}>{event.name}</div>
-                                <div className={styles.location}>{formatDate(event.startsAt)} · {note}</div>
+                                <div className={styles.location}>
+                                    {formatDate(event.startsAt)} · {note}
+                                </div>
                             </div>
-                            <Link to={url} className={styles.gameLink}>{action}</Link>
+                            <Link to={url} className={styles.gameLink}>
+                                {action}
+                            </Link>
                         </div>
                     ))}
-                    {rows.length > OWNER_EVENTS_SHOWN &&
+                    {rows.length > OWNER_EVENTS_SHOWN && (
                         <p className={styles.muted}>
                             <Link to={dashboardUrl}>See all {rows.length} in your Event Dashboard</Link>
                         </p>
-                    }
+                    )}
                 </div>
             )}
         </ProfileCard>
@@ -185,18 +217,30 @@ export const OwnerTeamsCard = ({ profile }) => {
     const token = session?.access_token;
     const { data: teams } = useAsync(() => getMyTeams(token), [token], { skip: !token });
     // This profile's teams: the ones it runs, and (for a player) the ones it plays on.
-    const mine = (teams ?? []).filter(t => t.owner.public_id === profile.public_id || (profile.type === 'player' && t.my_role && t.my_role !== 'owner'));
+    const mine = (teams ?? []).filter(
+        (t) =>
+            t.owner.public_id === profile.public_id ||
+            (profile.type === 'player' && t.my_role && t.my_role !== 'owner'),
+    );
 
     return (
         <ProfileCard
             title="Your teams"
-            action={<Link to={`${EVENT_DASHBOARD_PATH}?tab=teams`} className={styles.cardAction}>Manage teams</Link>}
+            action={
+                <Link to={`${EVENT_DASHBOARD_PATH}?tab=teams`} className={styles.cardAction}>
+                    Manage teams
+                </Link>
+            }
         >
             {mine.length === 0 ? (
-                <p className={styles.muted}>You aren't on a team yet. Create one or accept an invite from the Teams dashboard.</p>
+                <p className={styles.muted}>
+                    You aren't on a team yet. Create one or accept an invite from the Teams dashboard.
+                </p>
             ) : (
                 <div className={teamStyles.grid}>
-                    {mine.map(team => <TeamCard key={team.public_id} team={team} />)}
+                    {mine.map((team) => (
+                        <TeamCard key={team.public_id} team={team} />
+                    ))}
                 </div>
             )}
         </ProfileCard>
@@ -222,28 +266,30 @@ export const AboutCard = ({ profile, action }) => {
 
     return (
         <ProfileCard title={title} action={action}>
-            {profile.type === 'host' && details.organization &&
+            {profile.type === 'host' && details.organization && (
                 <div className={styles.fact}>
                     <span className={styles.eyebrow}>Organization</span>
                     <span className={styles.factValue}>{details.organization}</span>
                 </div>
-            }
-            {profile.type === 'venue' && locations > 0 &&
+            )}
+            {profile.type === 'venue' && locations > 0 && (
                 <div className={styles.fact}>
                     <span className={styles.eyebrow}>Locations</span>
                     <span className={styles.factValue}>{locations}</span>
                 </div>
-            }
+            )}
 
-            {profile.bio
-                ? <p className={styles.bio}>{profile.bio}</p>
-                : <p className={styles.muted}>{empty}</p>}
+            {profile.bio ? <p className={styles.bio}>{profile.bio}</p> : <p className={styles.muted}>{empty}</p>}
 
-            {profile.type === 'host' && details.event_types?.length > 0 &&
+            {profile.type === 'host' && details.event_types?.length > 0 && (
                 <div className={`${styles.tags} ${styles.aboutTags}`}>
-                    {details.event_types.map(type => <span key={type} className={styles.tag}>{type}</span>)}
+                    {details.event_types.map((type) => (
+                        <span key={type} className={styles.tag}>
+                            {type}
+                        </span>
+                    ))}
                 </div>
-            }
+            )}
         </ProfileCard>
     );
 };

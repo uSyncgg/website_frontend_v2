@@ -1,6 +1,6 @@
-import { useFormContext } from "react-hook-form";
+import { useFormContext } from 'react-hook-form';
 import styles from './PaymentForm.module.css';
-import React from "react";
+import React from 'react';
 
 const TEXT_LIKE_TYPES = ['text', 'email', 'number', 'tel', 'date'];
 
@@ -17,7 +17,10 @@ function getNestedError(errors, name) {
 // or `player_info.0.socials.Twitter`), since the same field schema shape is
 // reused at different nesting depths depending on where it came from.
 export const DynamicFormField = ({ field, name, label }) => {
-    const { register, formState: { errors } } = useFormContext();
+    const {
+        register,
+        formState: { errors },
+    } = useFormContext();
     const displayLabel = label || field.label || field.key;
     const requiredMessage = field.required ? `${displayLabel} is required.` : false;
     const fieldError = getNestedError(errors, name);
@@ -26,12 +29,22 @@ export const DynamicFormField = ({ field, name, label }) => {
         return (
             <div>
                 <label htmlFor={name} className={styles.requiredLabel}>
-                    {displayLabel}{field.required && <span> *</span>}
+                    {displayLabel}
+                    {field.required && <span> *</span>}
                 </label>
-                <select id={name} className={styles.input} defaultValue="" {...register(name, { required: requiredMessage })}>
-                    <option value="" disabled>Select...</option>
+                <select
+                    id={name}
+                    className={styles.input}
+                    defaultValue=""
+                    {...register(name, { required: requiredMessage })}
+                >
+                    <option value="" disabled>
+                        Select...
+                    </option>
                     {(field.options || []).map((option) => (
-                        <option key={option} value={option}>{option}</option>
+                        <option key={option} value={option}>
+                            {option}
+                        </option>
                     ))}
                 </select>
                 {fieldError && <span className={styles.formError}>{fieldError.message}</span>}
@@ -54,7 +67,8 @@ export const DynamicFormField = ({ field, name, label }) => {
         return (
             <div>
                 <label htmlFor={name} className={styles.requiredLabel}>
-                    {displayLabel}{field.required && <span> *</span>}
+                    {displayLabel}
+                    {field.required && <span> *</span>}
                 </label>
                 <textarea
                     id={name}
@@ -72,7 +86,8 @@ export const DynamicFormField = ({ field, name, label }) => {
     return (
         <div>
             <label htmlFor={name} className={styles.requiredLabel}>
-                {displayLabel}{field.required && <span> *</span>}
+                {displayLabel}
+                {field.required && <span> *</span>}
             </label>
             <input
                 id={name}

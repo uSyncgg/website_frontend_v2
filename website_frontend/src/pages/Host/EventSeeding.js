@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { FaArrowDown, FaArrowUp, FaGripVertical, FaRandom } from "react-icons/fa";
-import { Bracket } from "components/Bracket/Bracket";
-import { saveBracketDraft, publishBracket, signedUpEntrants, entrantsNeedingPlayers } from "services/brackets";
-import { SEEDING_METHODS, firstRoundByes } from "utils/bracket";
-import { useManagedEvent } from "./ManageEvent";
-import { entrantsById, isTeamEvent } from "./hostShared";
-import styles from "./Host.module.css";
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { FaArrowDown, FaArrowUp, FaGripVertical, FaRandom } from 'react-icons/fa';
+import { Bracket } from 'components/Bracket/Bracket';
+import { saveBracketDraft, publishBracket, signedUpEntrants, entrantsNeedingPlayers } from 'services/brackets';
+import { SEEDING_METHODS, firstRoundByes } from 'utils/bracket';
+import { useManagedEvent } from './ManageEvent';
+import { entrantsById, isTeamEvent } from './hostShared';
+import styles from './Host.module.css';
 
 const SAVE_DELAY_MS = 400;
 
@@ -26,13 +26,13 @@ export const EventSeeding = () => {
     const pool = signedUpEntrants(event);
 
     // Start from the saved draft when there is one, otherwise in sign-up order.
-    const [order, setOrder] = useState(() => (
-        draft ? draft.seeds.filter(id => byId[id]) : SEEDING_METHODS.registration.sort(pool).map(e => e.id)
-    ));
+    const [order, setOrder] = useState(() =>
+        draft ? draft.seeds.filter((id) => byId[id]) : SEEDING_METHODS.registration.sort(pool).map((e) => e.id),
+    );
 
     // Keep the order in step with the pool if the entrants change.
-    const poolIds = pool.map(e => e.id);
-    const seeds = [...order.filter(id => poolIds.includes(id)), ...poolIds.filter(id => !order.includes(id))];
+    const poolIds = pool.map((e) => e.id);
+    const seeds = [...order.filter((id) => poolIds.includes(id)), ...poolIds.filter((id) => !order.includes(id))];
     const seedKey = seeds.join(',');
     const tooFew = seeds.length < 2;
 
@@ -50,7 +50,7 @@ export const EventSeeding = () => {
 
     const applyMethod = (key) => {
         setMethod(key);
-        setOrder(SEEDING_METHODS[key].sort(pool).map(e => e.id));
+        setOrder(SEEDING_METHODS[key].sort(pool).map((e) => e.id));
     };
 
     const move = (from, to) => {
@@ -66,8 +66,12 @@ export const EventSeeding = () => {
         return (
             <div className={styles.emptyState}>
                 <h2 className={styles.sectionTitle}>The bracket is already live</h2>
-                <p className={styles.muted}>Seeding is locked once a bracket is published. Reset the bracket from the Bracket tab to reseed.</p>
-                <Link to="../bracket" relative="path" className={styles.secondaryBtn}>Go to bracket</Link>
+                <p className={styles.muted}>
+                    Seeding is locked once a bracket is published. Reset the bracket from the Bracket tab to reseed.
+                </p>
+                <Link to="../bracket" relative="path" className={styles.secondaryBtn}>
+                    Go to bracket
+                </Link>
             </div>
         );
     }
@@ -77,7 +81,7 @@ export const EventSeeding = () => {
     const publish = async () => {
         if (seedKey !== saved.current) {
             saved.current = seedKey;
-            if (!await saveBracketDraft(event.id, seeds)) return;
+            if (!(await saveBracketDraft(event.id, seeds))) return;
         }
         if (await publishBracket(event.id)) navigate(`/host/events/${event.id}/bracket`);
     };
@@ -91,49 +95,93 @@ export const EventSeeding = () => {
                     <span className={styles.optionLabel}>Seed by</span>
                     <div className={styles.btnRow}>
                         {Object.entries(SEEDING_METHODS).map(([key, m]) => (
-                            <button key={key} type="button"
+                            <button
+                                key={key}
+                                type="button"
                                 className={`${styles.ghostBtn} ${styles.smallBtn} ${method === key ? styles.segmentActive : ''}`}
-                                onClick={() => applyMethod(key)}>
+                                onClick={() => applyMethod(key)}
+                            >
                                 {key === 'random' && <FaRandom />} {m.label}
                             </button>
                         ))}
                     </div>
                     <p className={styles.fieldHint}>
-                        {method === 'manual' ? 'Manual order - drag players or use the arrows.' : 'Drag players or use the arrows to fine-tune.'}
+                        {method === 'manual'
+                            ? 'Manual order - drag players or use the arrows.'
+                            : 'Drag players or use the arrows to fine-tune.'}
                         {method === 'random' && ' Click Random again to reshuffle.'}
                     </p>
                 </div>
 
-                {entrantsNeedingPlayers(event).length > 0 &&
+                {entrantsNeedingPlayers(event).length > 0 && (
                     <p className={styles.fieldHint}>
-                        {entrantsNeedingPlayers(event).map(e => e.name).join(', ')} {entrantsNeedingPlayers(event).length > 1 ? 'need' : 'needs'} players
-                        and won't be seeded. If {entrantsNeedingPlayers(event).length > 1 ? 'they are' : "it's"} still short when you publish, {entrantsNeedingPlayers(event).length > 1 ? 'they' : 'it'} will be dropped from the event.
+                        {entrantsNeedingPlayers(event)
+                            .map((e) => e.name)
+                            .join(', ')}{' '}
+                        {entrantsNeedingPlayers(event).length > 1 ? 'need' : 'needs'} players and won't be seeded. If{' '}
+                        {entrantsNeedingPlayers(event).length > 1 ? 'they are' : "it's"} still short when you publish,{' '}
+                        {entrantsNeedingPlayers(event).length > 1 ? 'they' : 'it'} will be dropped from the event.
                     </p>
-                }
+                )}
 
                 <ol className={styles.seedList}>
                     {seeds.map((id, i) => (
-                        <li key={id}
+                        <li
+                            key={id}
                             draggable
                             onDragStart={() => setDragIndex(i)}
-                            onDragOver={(e) => { e.preventDefault(); setOverIndex(i); }}
-                            onDragEnd={() => { setDragIndex(null); setOverIndex(null); }}
-                            onDrop={(e) => { e.preventDefault(); if (dragIndex !== null) move(dragIndex, i); setDragIndex(null); setOverIndex(null); }}
+                            onDragOver={(e) => {
+                                e.preventDefault();
+                                setOverIndex(i);
+                            }}
+                            onDragEnd={() => {
+                                setDragIndex(null);
+                                setOverIndex(null);
+                            }}
+                            onDrop={(e) => {
+                                e.preventDefault();
+                                if (dragIndex !== null) move(dragIndex, i);
+                                setDragIndex(null);
+                                setOverIndex(null);
+                            }}
                             className={`${styles.seedItem} ${dragIndex === i ? styles.seedItemDragging : ''} ${overIndex === i && dragIndex !== i ? styles.seedItemOver : ''}`}
                         >
                             <span className={styles.seedNum}>{i + 1}</span>
                             <FaGripVertical className={styles.grip} aria-hidden="true" />
                             <span className={styles.seedName}>{byId[id].name}</span>
                             <span className={styles.seedMoves}>
-                                <button type="button" className={styles.iconBtn} disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move ${byId[id].name} up`}><FaArrowUp /></button>
-                                <button type="button" className={styles.iconBtn} disabled={i === seeds.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move ${byId[id].name} down`}><FaArrowDown /></button>
+                                <button
+                                    type="button"
+                                    className={styles.iconBtn}
+                                    disabled={i === 0}
+                                    onClick={() => move(i, i - 1)}
+                                    aria-label={`Move ${byId[id].name} up`}
+                                >
+                                    <FaArrowUp />
+                                </button>
+                                <button
+                                    type="button"
+                                    className={styles.iconBtn}
+                                    disabled={i === seeds.length - 1}
+                                    onClick={() => move(i, i + 1)}
+                                    aria-label={`Move ${byId[id].name} down`}
+                                >
+                                    <FaArrowDown />
+                                </button>
                             </span>
                         </li>
                     ))}
                 </ol>
-                {tooFew && <p className={styles.fieldError}>You need at least 2 {isTeamEvent(event) ? 'teams' : 'players'} to build a bracket.</p>}
-                {event.minEntrants != null && seeds.length < event.minEntrants &&
-                    <p className={styles.fieldHint}>This event needs at least {event.minEntrants} signed up before it can start.</p>}
+                {tooFew && (
+                    <p className={styles.fieldError}>
+                        You need at least 2 {isTeamEvent(event) ? 'teams' : 'players'} to build a bracket.
+                    </p>
+                )}
+                {event.minEntrants != null && seeds.length < event.minEntrants && (
+                    <p className={styles.fieldHint}>
+                        This event needs at least {event.minEntrants} signed up before it can start.
+                    </p>
+                )}
             </section>
 
             <section className={styles.card}>
@@ -142,18 +190,28 @@ export const EventSeeding = () => {
                         <h2 className={styles.sectionTitle}>Bracket preview</h2>
                         <p className={styles.muted} style={{ margin: '.25rem 0 0' }}>
                             {!preview && !tooFew && 'Updating the preview…'}
-                            {preview && event.format === 'single_elim' && (firstRoundByes(preview)
-                                ? `${firstRoundByes(preview)} top seed${firstRoundByes(preview) > 1 ? 's get' : ' gets'} a first-round bye.`
-                                : 'No byes - the field fills the bracket.')}
-                            {preview && event.format === 'round_robin' && `${preview.rounds.flat().length} matches over ${preview.rounds.length} rounds.`}
-                            {preview && event.format === 'swiss' && `${preview.rounds.length} rounds. Each round after the first is paired by record once the last one is played.`}
+                            {preview &&
+                                event.format === 'single_elim' &&
+                                (firstRoundByes(preview)
+                                    ? `${firstRoundByes(preview)} top seed${firstRoundByes(preview) > 1 ? 's get' : ' gets'} a first-round bye.`
+                                    : 'No byes - the field fills the bracket.')}
+                            {preview &&
+                                event.format === 'round_robin' &&
+                                `${preview.rounds.flat().length} matches over ${preview.rounds.length} rounds.`}
+                            {preview &&
+                                event.format === 'swiss' &&
+                                `${preview.rounds.length} rounds. Each round after the first is paired by record once the last one is played.`}
                         </p>
                     </div>
                     <div className={styles.btnRow}>
-                        <button type="button" className={styles.primaryBtn} disabled={tooFew} onClick={publish}>Publish bracket</button>
+                        <button type="button" className={styles.primaryBtn} disabled={tooFew} onClick={publish}>
+                            Publish bracket
+                        </button>
                     </div>
                 </div>
-                <p className={styles.fieldHint}>The order saves as a draft automatically. Publishing rechecks who's signed up.</p>
+                <p className={styles.fieldHint}>
+                    The order saves as a draft automatically. Publishing rechecks who's signed up.
+                </p>
                 {preview && <Bracket format={event.format} built={preview} entrants={byId} />}
             </section>
         </div>

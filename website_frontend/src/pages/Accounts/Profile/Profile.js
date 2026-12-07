@@ -1,24 +1,41 @@
-import { useState } from "react";
-import { useParams, useNavigate, Link, Navigate } from "react-router";
-import { TeamCard } from "components/Teams/TeamParts";
-import teamStyles from "components/Teams/Teams.module.css";
-import { EVENT_DASHBOARD_PATH } from "utils/hostEvents";
-import { SeoData, LoadingWheel, ProfileHeader, ProfileLinks, LinkAccountsModal, ProfileViewToggle, ProfileCard, ShareButton } from "components";
-import { useCurrentUser, useProfile } from "hooks";
-import { NotFound } from "pages/NotFound";
-import styles from "./Profile.module.css";
-import { getLoadErrorMessage } from "utils/apiError";
-import { resolveViews } from "./profileViews";
-import { EditAboutModal, EditGamesModal, EditLocationsModal, EditUsernameModal, usePictureEditor } from "./ProfileEditors";
-import { PlayerStats } from "./PlayerStats";
-import { AboutCard, EventsCard, OwnerEventsCard, OwnerTeamsCard } from "./ProfileSections";
-import { WalletCard } from "components/Wallet/WalletCard";
-import { gameEmblem, initials, playerGames } from "./profileGames";
-import { PROFILE_LABELS, profileUrl, statsUrl } from "utils/profiles";
+import { useState } from 'react';
+import { useParams, useNavigate, Link, Navigate } from 'react-router';
+import { TeamCard } from 'components/Teams/TeamParts';
+import teamStyles from 'components/Teams/Teams.module.css';
+import { EVENT_DASHBOARD_PATH } from 'utils/hostEvents';
+import {
+    SeoData,
+    LoadingWheel,
+    ProfileHeader,
+    ProfileLinks,
+    LinkAccountsModal,
+    ProfileViewToggle,
+    ProfileCard,
+    ShareButton,
+} from 'components';
+import { useCurrentUser, useProfile } from 'hooks';
+import { NotFound } from 'pages/NotFound';
+import styles from './Profile.module.css';
+import { getLoadErrorMessage } from 'utils/apiError';
+import { resolveViews } from './profileViews';
+import {
+    EditAboutModal,
+    EditGamesModal,
+    EditLocationsModal,
+    EditUsernameModal,
+    usePictureEditor,
+} from './ProfileEditors';
+import { PlayerStats } from './PlayerStats';
+import { AboutCard, EventsCard, OwnerEventsCard, OwnerTeamsCard } from './ProfileSections';
+import { WalletCard } from 'components/Wallet/WalletCard';
+import { gameEmblem, initials, playerGames } from './profileGames';
+import { PROFILE_LABELS, profileUrl, statsUrl } from 'utils/profiles';
 
 // The owner's "Edit" button on a card.
 const EditButton = ({ onClick }) => (
-    <button type="button" className={styles.cardAction} onClick={onClick}>Edit</button>
+    <button type="button" className={styles.cardAction} onClick={onClick}>
+        Edit
+    </button>
 );
 
 // A host's games, each linking to that game's events.
@@ -26,14 +43,18 @@ const GamesCard = ({ title, games, emptyText, onEdit }) => (
     <ProfileCard title={title} action={onEdit && <EditButton onClick={onEdit} />}>
         {games?.length > 0 ? (
             <div>
-                {playerGames(games).map(game => (
+                {playerGames(games).map((game) => (
                     <div key={game.slug} className={styles.game}>
                         {gameEmblem(game)}
                         <div>
                             {game.genre && <div className={styles.eyebrow}>{game.genre}</div>}
                             <div className={styles.gameName}>{game.name}</div>
                         </div>
-                        {game.path && <Link to={game.path} className={styles.gameLink}>View events</Link>}
+                        {game.path && (
+                            <Link to={game.path} className={styles.gameLink}>
+                                View events
+                            </Link>
+                        )}
                     </div>
                 ))}
             </div>
@@ -47,7 +68,7 @@ const VenuesCard = ({ locations, onEdit }) => (
     <ProfileCard title="Locations" action={onEdit && <EditButton onClick={onEdit} />}>
         {locations?.length > 0 ? (
             <div>
-                {locations.map(venue => (
+                {locations.map((venue) => (
                     <div key={`${venue.name}-${venue.location}`} className={styles.game}>
                         <div className={styles.emblem}>{initials(venue.name)}</div>
                         <div>
@@ -68,11 +89,19 @@ const VenuesCard = ({ locations, onEdit }) => (
 const OrgTeamsCard = ({ teams, isOwner }) => (
     <ProfileCard
         title="Teams"
-        action={isOwner && <Link to={`${EVENT_DASHBOARD_PATH}?tab=teams`} className={styles.cardAction}>Manage teams</Link>}
+        action={
+            isOwner && (
+                <Link to={`${EVENT_DASHBOARD_PATH}?tab=teams`} className={styles.cardAction}>
+                    Manage teams
+                </Link>
+            )
+        }
     >
         {teams?.length > 0 ? (
             <div className={teamStyles.grid}>
-                {teams.map(team => <TeamCard key={team.public_id} team={team} />)}
+                {teams.map((team) => (
+                    <TeamCard key={team.public_id} team={team} />
+                ))}
             </div>
         ) : (
             <p className={styles.muted}>No teams yet.</p>
@@ -96,7 +125,12 @@ const OrgCard = ({ details }) => {
                     {website && (
                         <div>
                             <div className={styles.location}>Website</div>
-                            <a href={website} target="_blank" rel="noopener noreferrer nofollow ugc" className={styles.orgLink}>
+                            <a
+                                href={website}
+                                target="_blank"
+                                rel="noopener noreferrer nofollow ugc"
+                                className={styles.orgLink}
+                            >
                                 {websiteLabel(website)}
                             </a>
                         </div>
@@ -104,7 +138,9 @@ const OrgCard = ({ details }) => {
                     {details.contact_email && (
                         <div>
                             <div className={styles.location}>Contact</div>
-                            <a href={`mailto:${details.contact_email}`} className={styles.orgLink}>{details.contact_email}</a>
+                            <a href={`mailto:${details.contact_email}`} className={styles.orgLink}>
+                                {details.contact_email}
+                            </a>
                         </div>
                     )}
                 </div>
@@ -130,7 +166,12 @@ const TYPE_CONTENT = {
     host: (profile, { edit, isOwner }) => (
         <>
             {isOwner ? <OwnerEventsCard profile={profile} /> : <EventsCard profile={profile} />}
-            <GamesCard title="Hosted Games" games={profile.details.hosted_games} emptyText="No hosted games added yet." onEdit={edit('games')} />
+            <GamesCard
+                title="Hosted Games"
+                games={profile.details.hosted_games}
+                emptyText="No hosted games added yet."
+                onEdit={edit('games')}
+            />
         </>
     ),
     venue: (profile, { edit, isOwner }) => (
@@ -144,12 +185,17 @@ const TYPE_CONTENT = {
         <>
             <OrgCard details={profile.details} />
             <OrgTeamsCard teams={profile.details.teams} isOwner={isOwner} />
-            <GamesCard title="Team Titles" games={profile.details.games} emptyText="No titles added yet." onEdit={edit('games')} />
+            <GamesCard
+                title="Team Titles"
+                games={profile.details.games}
+                emptyText="No titles added yet."
+                onEdit={edit('games')}
+            />
         </>
     ),
 };
 
-const without = (games, value) => (games ?? []).filter(g => g !== value);
+const without = (games, value) => (games ?? []).filter((g) => g !== value);
 
 // The profile as the owner just saved it from one of the page's editors, until it's refetched.
 // `settings` is the save's response; its details also hold private fields (phone, name...),
@@ -207,13 +253,17 @@ export const Profile = ({ stats = false }) => {
     }
 
     if (loading || (!error && !profile)) {
-        return <div className="standardContainer"><LoadingWheel /></div>;
+        return (
+            <div className="standardContainer">
+                <LoadingWheel />
+            </div>
+        );
     }
 
     if (error) {
         return (
             <div className="standardContainer">
-                <p className={styles.status}>{getLoadErrorMessage(error, "Unable to load this profile right now.")}</p>
+                <p className={styles.status}>{getLoadErrorMessage(error, 'Unable to load this profile right now.')}</p>
             </div>
         );
     }
@@ -227,13 +277,13 @@ export const Profile = ({ stats = false }) => {
     }
 
     const { views, active } = resolveViews(profile);
-    const openView = (key) => navigate(views.find(view => view.key === key).path);
+    const openView = (key) => navigate(views.find((view) => view.key === key).path);
 
     const otherRoles = profile.other_roles ?? [];
     const roles = [PROFILE_LABELS[profile.type], ...otherRoles];
     // The editors only show for the owner; saving also checks it (the saves only ever change
     // the signed in user's own profile).
-    const isOwner = myProfiles.some(mine => mine.public_id === profile.public_id);
+    const isOwner = myProfiles.some((mine) => mine.public_id === profile.public_id);
     const edit = (what) => (isOwner ? () => setEditing(what) : undefined);
     const closeEditor = () => setEditing(null);
 
@@ -265,46 +315,53 @@ export const Profile = ({ stats = false }) => {
                     onEditName={edit('username')}
                 >
                     <ShareButton title={`${profile.username} on uSync`} />
-                    {views.length > 1 &&
-                        <ProfileViewToggle views={views} active={active} onChange={openView} />
-                    }
+                    {views.length > 1 && <ProfileViewToggle views={views} active={active} onChange={openView} />}
                 </ProfileHeader>
 
                 {isOwner && picture.element}
                 {editing === 'links' && <LinkAccountsModal profile={profile} onClose={closeEditor} onSaved={onSaved} />}
                 {editing === 'about' && <EditAboutModal profile={profile} onClose={closeEditor} onSaved={onSaved} />}
                 {editing === 'games' && <EditGamesModal profile={profile} onClose={closeEditor} onSaved={onSaved} />}
-                {editing === 'locations' && <EditLocationsModal profile={profile} onClose={closeEditor} onSaved={onSaved} />}
-                {editing === 'username' && <EditUsernameModal profile={profile} onClose={closeEditor} onRenamed={onRenamed} />}
+                {editing === 'locations' && (
+                    <EditLocationsModal profile={profile} onClose={closeEditor} onSaved={onSaved} />
+                )}
+                {editing === 'username' && (
+                    <EditUsernameModal profile={profile} onClose={closeEditor} onRenamed={onRenamed} />
+                )}
 
                 <div className={styles.cols}>
                     <div>
                         {/* The account's wallet: only on your own profiles, never anyone else's. */}
                         {isOwner && <WalletCard />}
-                        {TYPE_CONTENT[profile.type]({ ...profile, details: profile.details ?? {} }, { edit, isOwner, gameSlug: gameStats ? gameSlug : null })}
+                        {TYPE_CONTENT[profile.type](
+                            { ...profile, details: profile.details ?? {} },
+                            { edit, isOwner, gameSlug: gameStats ? gameSlug : null },
+                        )}
                     </div>
 
                     <aside>
                         <AboutCard profile={profile} action={isOwner && <EditButton onClick={edit('about')} />} />
 
-                        {otherRoles.length > 0 &&
+                        {otherRoles.length > 0 && (
                             <ProfileCard title="Other roles">
                                 <div className={styles.tags}>
-                                    {otherRoles.map(role => (
-                                        <span key={role} className={styles.tag}>{role}</span>
+                                    {otherRoles.map((role) => (
+                                        <span key={role} className={styles.tag}>
+                                            {role}
+                                        </span>
                                     ))}
                                 </div>
-                                {profile.other_role_detail &&
+                                {profile.other_role_detail && (
                                     <p className={styles.detail}>{profile.other_role_detail}</p>
-                                }
+                                )}
                             </ProfileCard>
-                        }
+                        )}
                     </aside>
                 </div>
             </div>
         </div>
     );
-}
+};
 
 // /profile - the signed in user's own profile (the navbar's "Profile" link). With a finished
 // account it forwards to the default profile's page. Before sign-up is finished there's no
@@ -314,7 +371,11 @@ export const MyProfile = () => {
     const { status, defaultProfile } = useCurrentUser();
 
     if (status === 'loading' || status === 'anonymous') {
-        return <div className="standardContainer"><LoadingWheel /></div>;
+        return (
+            <div className="standardContainer">
+                <LoadingWheel />
+            </div>
+        );
     }
 
     if (status === 'complete' && defaultProfile) {
@@ -339,7 +400,9 @@ export const MyProfile = () => {
                         <ProfileCard title="Profile">
                             <div className={styles.incomplete}>
                                 <p className={styles.incompleteText}>Your profile is incomplete.</p>
-                                <Link to="/complete-profile" className={styles.completeLink}>Complete it here</Link>
+                                <Link to="/complete-profile" className={styles.completeLink}>
+                                    Complete it here
+                                </Link>
                             </div>
                         </ProfileCard>
                     </div>

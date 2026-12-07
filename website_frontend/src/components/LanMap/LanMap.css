@@ -37,7 +37,11 @@
     font-weight: 700;
     letter-spacing: 0.4px;
     cursor: pointer;
-    transition: opacity 0.18s ease, filter 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    transition:
+        opacity 0.18s ease,
+        filter 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
     white-space: nowrap;
     user-select: none;
     outline: none;
@@ -131,7 +135,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
     outline: none;
     flex-shrink: 0;
 }
@@ -213,7 +220,9 @@
     color: #d8d0ea;
     font-size: 0.8rem;
     cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
     line-height: 1.35;
     outline: none;
 }

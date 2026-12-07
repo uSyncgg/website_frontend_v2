@@ -1,14 +1,14 @@
-import { useMemo, useState } from "react";
-import { SeoData, HostBanner, NoEvents, LanMap, EventListFilters, AddYourEventButton, HostedEvents } from "components";
-import { useLanEvents } from "hooks";
+import { useMemo, useState } from 'react';
+import { SeoData, HostBanner, NoEvents, LanMap, EventListFilters, AddYourEventButton, HostedEvents } from 'components';
+import { useLanEvents } from 'hooks';
 import { toLanMarkers } from 'data/lanMarkers';
 import { buildEventPath } from 'utils/eventPaths';
 import { getStateFromLocation } from 'utils/location';
 import '../../EventBanners.css';
-import { getLoadErrorMessage } from "utils/apiError";
+import { getLoadErrorMessage } from 'utils/apiError';
 
-const GAME = "Halo";
-const MAP_GAME = "Halo";
+const GAME = 'Halo';
+const MAP_GAME = 'Halo';
 
 const normalizeLan = (event) => ({
     name: event.name,
@@ -18,13 +18,12 @@ const normalizeLan = (event) => ({
     verified: !!event.verified,
     region: event.location,
     state: getStateFromLocation(event.location),
-    buttonTitle: "More Info",
+    buttonTitle: 'More Info',
 });
 
 const applyFiltersAndSort = (list, { selectedStates, verifiedOnly, sort }) => {
-    let result = list.filter(l =>
-        (selectedStates.length === 0 || selectedStates.includes(l.state)) &&
-        (!verifiedOnly || l.verified)
+    let result = list.filter(
+        (l) => (selectedStates.length === 0 || selectedStates.includes(l.state)) && (!verifiedOnly || l.verified),
     );
 
     if (sort === 'az') {
@@ -40,12 +39,10 @@ const applyFiltersAndSort = (list, { selectedStates, verifiedOnly, sort }) => {
 
 const LanBanner = ({ lan }) => (
     <HostBanner path={lan.path}>
-        <HostBanner.Title path={lan.path} verified={lan.verified}>{lan.name}</HostBanner.Title>
-        <HostBanner.Image
-            path={lan.path}
-            imgUrl={lan.imgUrl}
-            alt={lan.alt}
-        />
+        <HostBanner.Title path={lan.path} verified={lan.verified}>
+            {lan.name}
+        </HostBanner.Title>
+        <HostBanner.Image path={lan.path} imgUrl={lan.imgUrl} alt={lan.alt} />
         <HostBanner.Region>{lan.region}</HostBanner.Region>
         <HostBanner.Button title={lan.buttonTitle} path={lan.path} />
     </HostBanner>
@@ -61,14 +58,11 @@ export const HaloLans = () => {
     const allLans = useMemo(() => (data || []).map(normalizeLan), [data]);
     const markers = useMemo(() => toLanMarkers(data, GAME), [data]);
 
-    const stateOptions = useMemo(
-        () => Array.from(new Set(allLans.map(l => l.state))).sort(),
-        [allLans]
-    );
+    const stateOptions = useMemo(() => Array.from(new Set(allLans.map((l) => l.state))).sort(), [allLans]);
 
     const filteredLans = useMemo(
         () => applyFiltersAndSort(allLans, { selectedStates, verifiedOnly, sort }),
-        [allLans, sort, selectedStates, verifiedOnly]
+        [allLans, sort, selectedStates, verifiedOnly],
     );
 
     const clearFilters = () => {
@@ -79,9 +73,11 @@ export const HaloLans = () => {
     return (
         <div className="standardContainer minorBottomSpace">
             <SeoData
-                title={"Halo LANs"}
-                description={"Halo LAN tournaments near you and across the world. Find the closest Halo LAN to you today."}
-                canonicalPath={"/games/halo/lans"}
+                title={'Halo LANs'}
+                description={
+                    'Halo LAN tournaments near you and across the world. Find the closest Halo LAN to you today.'
+                }
+                canonicalPath={'/games/halo/lans'}
             />
 
             <div className="lanMapContainer">
@@ -106,22 +102,28 @@ export const HaloLans = () => {
             <AddYourEventButton />
 
             {loading ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>Loading LANs...</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    Loading LANs...
+                </h2>
             ) : error ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>{getLoadErrorMessage(error, "Unable to load LANs right now.")}</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    {getLoadErrorMessage(error, 'Unable to load LANs right now.')}
+                </h2>
             ) : allLans.length === 0 ? (
                 <div className="eventBannerContainer">
-                    <NoEvents pageType={"LANs"} />
+                    <NoEvents pageType={'LANs'} />
                 </div>
             ) : filteredLans.length === 0 ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>No results match your filters.</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    No results match your filters.
+                </h2>
             ) : (
                 <div className="eventBannerContainer">
-                    {filteredLans.map(lan => (
+                    {filteredLans.map((lan) => (
                         <LanBanner key={lan.path} lan={lan} />
                     ))}
                 </div>
             )}
         </div>
     );
-}
+};

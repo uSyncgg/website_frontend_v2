@@ -8,11 +8,11 @@
 .card {
     display: block;
     text-decoration: none;
-    transition: transform .35s cubic-bezier(.16,1,.3,1);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card:hover {
-    transform: translateY(-.3rem);
+    transform: translateY(-0.3rem);
 }
 
 .shell {
@@ -21,12 +21,14 @@
        the image inside it. Its radius is purely cosmetic, kept in sync with
        .clip's (via the shared .radius modifier) so the shadow's shape always
        matches what's actually visible. */
-    box-shadow: 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, .6);
-    transition: box-shadow .35s cubic-bezier(.16,1,.3,1);
+    box-shadow: 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, 0.6);
+    transition: box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card:hover .shell {
-    box-shadow: 0 1.75rem 3rem -1.25rem rgba(0, 0, 0, .7), 0 0 1.5rem rgba(142, 106, 206, .35);
+    box-shadow:
+        0 1.75rem 3rem -1.25rem rgba(0, 0, 0, 0.7),
+        0 0 1.5rem rgba(142, 106, 206, 0.35);
 }
 
 .clip {
@@ -54,29 +56,29 @@
 
 .body {
     display: block;
-    padding: .75rem .85rem .9rem;
+    padding: 0.75rem 0.85rem 0.9rem;
 }
 
 .name {
     display: block;
     color: white;
-    font-size: .92rem;
+    font-size: 0.92rem;
     font-weight: 600;
 }
 
 .sections {
     display: flex;
     flex-wrap: wrap;
-    gap: .3rem;
-    margin-top: .5rem;
+    gap: 0.3rem;
+    margin-top: 0.5rem;
     color: rgb(150, 146, 158);
-    font-size: .68rem;
+    font-size: 0.68rem;
     font-weight: 600;
-    letter-spacing: .06em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
 .sep {
     color: rgb(142, 106, 206);
-    margin-right: .3rem;
+    margin-right: 0.3rem;
 }

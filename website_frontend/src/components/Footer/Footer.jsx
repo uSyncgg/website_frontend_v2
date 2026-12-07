@@ -1,5 +1,5 @@
-import { Link } from "react-router";
-import styles from './Footer.module.css'
+import { Link } from 'react-router';
+import styles from './Footer.module.css';
 import navbarLogo from 'assets/images/misc/usync-navbar-logo_9.6.26.webp';
 import linkedinIcon from 'assets/images/social_icons/social-icon-linkedin-purple_9.6.26.webp';
 import instagramIcon from 'assets/images/social_icons/social-icon-instagram-purple_9.6.26.webp';
@@ -7,14 +7,15 @@ import xIcon from 'assets/images/social_icons/social-icon-x-purple_9.6.26.webp';
 import emailIcon from 'assets/images/social_icons/social-icon-email-purple_9.6.26.webp';
 
 function Footer() {
-
     return (
         <footer className={styles.footer}>
             <div className={styles.hostBanner}>
                 <p className={styles.hostBannerText}>
                     Are you a host or organizer? <span>Learn how uSync Verified builds trust with players.</span>
                 </p>
-                <Link to="/more/verification" className={styles.hostBannerLink}>Learn about Verified</Link>
+                <Link to="/more/verification" className={styles.hostBannerLink}>
+                    Learn about Verified
+                </Link>
             </div>
 
             <div className={styles.top}>
@@ -22,9 +23,7 @@ function Footer() {
                     <Link to="/" className={styles.logoLink}>
                         <img src={navbarLogo} alt="uSync Logo" className={styles.logo} />
                     </Link>
-                    <p className={styles.tagline}>
-                        The all-in-one hub for esports LANs, leagues, and tournaments.
-                    </p>
+                    <p className={styles.tagline}>The all-in-one hub for esports LANs, leagues, and tournaments.</p>
                     <div className={styles.socials}>
                         <Link to="https://www.linkedin.com/company/usync-llc/" target="_blank" aria-label="LinkedIn">
                             <img src={linkedinIcon} alt="LinkedIn Icon" />
@@ -73,14 +72,18 @@ function Footer() {
                     <span suppressHydrationWarning>© {new Date().getFullYear()} uSync LLC. All rights reserved.</span>
                     <br />
                     <Link to="/more/terms-of-service">Terms of Service</Link>
-                    <span className={styles.separator} aria-hidden="true">·</span>
+                    <span className={styles.separator} aria-hidden="true">
+                        ·
+                    </span>
                     <Link to="/more/privacy-policy">Privacy Policy</Link>
-                    <span className={styles.separator} aria-hidden="true">·</span>
+                    <span className={styles.separator} aria-hidden="true">
+                        ·
+                    </span>
                     <a href="mailto:contact@usync.gg">contact@usync.gg</a>
                 </p>
                 <p className={styles.disclaimer}>
-                    All content, game titles, trade names and/or trade dress, trademarks, artworks and associated imagery
-                    are trademarks and/or copyright material of their respective owners.
+                    All content, game titles, trade names and/or trade dress, trademarks, artworks and associated
+                    imagery are trademarks and/or copyright material of their respective owners.
                 </p>
             </div>
         </footer>

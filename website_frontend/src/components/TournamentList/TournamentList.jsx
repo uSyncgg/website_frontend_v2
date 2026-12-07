@@ -1,5 +1,5 @@
-import React from "react";
-import { CodTournamentCard } from "components";
+import React from 'react';
+import { CodTournamentCard } from 'components';
 import styles from './TournamentList.module.css';
 
 // "Apr 14th" -> "Apr 14", so dates can be compared to today's
@@ -16,7 +16,7 @@ export const TournamentList = ({ tournaments, game }) => {
 
     // Group consecutive tournaments that share a date under one heading
     const groups = [];
-    tournaments.forEach(tournament => {
+    tournaments.forEach((tournament) => {
         const lastGroup = groups[groups.length - 1];
         if (lastGroup && lastGroup.date === tournament.date) {
             lastGroup.items.push(tournament);
@@ -27,11 +27,9 @@ export const TournamentList = ({ tournaments, game }) => {
 
     return (
         <React.Fragment>
-            {groups.map(group => (
+            {groups.map((group) => (
                 <div key={group.date} className={styles.dateGroup}>
-                    <h2 className={styles.dateHeading}>
-                        {isToday(group.date) ? `Today · ${group.date}` : group.date}
-                    </h2>
+                    <h2 className={styles.dateHeading}>{isToday(group.date) ? `Today · ${group.date}` : group.date}</h2>
 
                     {group.items.map((tournament, index) => (
                         <CodTournamentCard key={`${group.date}-${index}`} tournament={tournament} />
@@ -40,4 +38,4 @@ export const TournamentList = ({ tournaments, game }) => {
             ))}
         </React.Fragment>
     );
-}
+};

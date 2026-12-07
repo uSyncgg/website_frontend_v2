@@ -1,16 +1,23 @@
-import { useMemo, useRef, useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
-import { FormButton } from "components/FormButton/FormButton";
-import { AccountSettingsStep } from "components/AccountSettingsStep/AccountSettingsStep";
-import { buildSettingsSteps } from "components/SignUpFormWizard/stepConfig";
-import { useAuth, useCurrentUser } from "hooks";
-import { getApiErrorMessage } from "utils/apiError";
-import { PROFILE_LABELS } from "utils/profiles";
-import { toFormValues, buildProfileUpdate } from "utils/profileForm";
-import { updateProfileSettings, updateProfilePicture } from "services/user";
-import styles from "components/SignUpFormWizard/SignUpFormWizard.module.css";
+import { useMemo, useRef, useState } from 'react';
+import { FormProvider, useForm } from 'react-hook-form';
+import { FormButton } from 'components/FormButton/FormButton';
+import { AccountSettingsStep } from 'components/AccountSettingsStep/AccountSettingsStep';
+import { buildSettingsSteps } from 'components/SignUpFormWizard/stepConfig';
+import { useAuth, useCurrentUser } from 'hooks';
+import { getApiErrorMessage } from 'utils/apiError';
+import { PROFILE_LABELS } from 'utils/profiles';
+import { toFormValues, buildProfileUpdate } from 'utils/profileForm';
+import { updateProfileSettings, updateProfilePicture } from 'services/user';
+import styles from 'components/SignUpFormWizard/SignUpFormWizard.module.css';
 
-const ACCOUNT_STEP = { key: 'account', title: 'Account', subtitle: "Change this profile's username, make it your default, delete it, or delete your account.", Component: AccountSettingsStep, fields: [], saveFields: [] };
+const ACCOUNT_STEP = {
+    key: 'account',
+    title: 'Account',
+    subtitle: "Change this profile's username, make it your default, delete it, or delete your account.",
+    Component: AccountSettingsStep,
+    fields: [],
+    saveFields: [],
+};
 
 const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -20,7 +27,15 @@ export const ProfileSettingsWizard = ({ settings }) => {
     const type = settings.type;
     const defaultValues = useMemo(() => toFormValues(settings), [settings]);
     const methods = useForm({ defaultValues, mode: 'onBlur' });
-    const { trigger, getValues, setValue, resetField, setError, clearErrors, formState: { errors } } = methods;
+    const {
+        trigger,
+        getValues,
+        setValue,
+        resetField,
+        setError,
+        clearErrors,
+        formState: { errors },
+    } = methods;
     const { session } = useAuth();
     const { refresh } = useCurrentUser();
     const token = session?.access_token;
@@ -43,13 +58,13 @@ export const ProfileSettingsWizard = ({ settings }) => {
 
     const changedFields = (step) => {
         const values = getValues();
-        return step.saveFields.filter(field =>
-            field !== 'profile_picture' && !sameValue(values[field], savedValues.current[field])
+        return step.saveFields.filter(
+            (field) => field !== 'profile_picture' && !sameValue(values[field], savedValues.current[field]),
         );
     };
 
     const newPicture = (step) =>
-        step.saveFields.includes('profile_picture') ? getValues('profile_picture')?.[0] ?? null : null;
+        step.saveFields.includes('profile_picture') ? (getValues('profile_picture')?.[0] ?? null) : null;
 
     const hasUnsavedChanges = (step) => changedFields(step).length > 0 || !!newPicture(step);
 
@@ -75,7 +90,7 @@ export const ProfileSettingsWizard = ({ settings }) => {
     const showSaveError = (err) => {
         // FastAPI validation errors point at the bad field, e.g. ["body", "details", "first_name"].
         const loc = err.response?.status === 422 ? err.response.data?.detail?.[0]?.loc : null;
-        const field = Array.isArray(loc) ? loc.find(part => currentStep.saveFields.includes(part)) : null;
+        const field = Array.isArray(loc) ? loc.find((part) => currentStep.saveFields.includes(part)) : null;
 
         if (field && field !== 'venues') {
             setError(field, { type: 'server', message: err.response.data.detail[0].msg });
@@ -91,7 +106,10 @@ export const ProfileSettingsWizard = ({ settings }) => {
 
         if (update) {
             await updateProfileSettings(type, update, token);
-            savedValues.current = { ...savedValues.current, ...Object.fromEntries(changed.map(field => [field, values[field]])) };
+            savedValues.current = {
+                ...savedValues.current,
+                ...Object.fromEntries(changed.map((field) => [field, values[field]])),
+            };
         }
 
         const picture = newPicture(step);
@@ -113,7 +131,7 @@ export const ProfileSettingsWizard = ({ settings }) => {
         setSaving(true);
         try {
             await saveStep(currentStep);
-            setStepIndex(i => Math.min(i + 1, steps.length - 1));
+            setStepIndex((i) => Math.min(i + 1, steps.length - 1));
         } catch (err) {
             showSaveError(err);
         } finally {
@@ -136,12 +154,14 @@ export const ProfileSettingsWizard = ({ settings }) => {
     const stepProps = {
         ...(currentStep.props ?? {}),
         ...(currentStep.key === 'profile_bio' ? { currentPictureUrl: pictureUrl } : {}),
-        ...(isAccountStep ? {
-            type,
-            savedUsername,
-            isDefault: settings.is_default,
-            onUsernameSaved: handleUsernameSaved,
-        } : {}),
+        ...(isAccountStep
+            ? {
+                  type,
+                  savedUsername,
+                  isDefault: settings.is_default,
+                  onUsernameSaved: handleUsernameSaved,
+              }
+            : {}),
     };
 
     const progressPct = Math.round((stepIndex / Math.max(1, steps.length - 1)) * 100);
@@ -153,13 +173,25 @@ export const ProfileSettingsWizard = ({ settings }) => {
                     <aside className={styles.shellSide}>
                         <div className={styles.sidebar}>
                             <h3>{PROFILE_LABELS[type]} profile</h3>
-                            <div className={styles.progress}><span className={styles.progressBar} style={{ width: `${progressPct}%` }} /></div>
-                            <span className={styles.progressLabel}>Step {stepIndex + 1} of {steps.length}</span>
+                            <div className={styles.progress}>
+                                <span className={styles.progressBar} style={{ width: `${progressPct}%` }} />
+                            </div>
+                            <span className={styles.progressLabel}>
+                                Step {stepIndex + 1} of {steps.length}
+                            </span>
 
                             <ul className={styles.steps}>
                                 {steps.map((step, index) => (
-                                    <li key={step.key} className={styles.stepItem} data-state={index === stepIndex ? 'active' : 'upcoming'}>
-                                        <button type="button" className={styles.stepButton} onClick={() => goToStep(index)}>
+                                    <li
+                                        key={step.key}
+                                        className={styles.stepItem}
+                                        data-state={index === stepIndex ? 'active' : 'upcoming'}
+                                    >
+                                        <button
+                                            type="button"
+                                            className={styles.stepButton}
+                                            onClick={() => goToStep(index)}
+                                        >
                                             <span className={styles.bubble}>{index + 1}</span>
                                             <span className={styles.stepLabel}>{step.title}</span>
                                         </button>
@@ -171,7 +203,9 @@ export const ProfileSettingsWizard = ({ settings }) => {
 
                     <div className={styles.shellMain}>
                         <div className={styles.card}>
-                            <p className={styles.eyebrow}>Step {stepIndex + 1} of {steps.length}</p>
+                            <p className={styles.eyebrow}>
+                                Step {stepIndex + 1} of {steps.length}
+                            </p>
                             <h1 className={styles.stepTitle}>{currentStep.title}</h1>
                             {currentStep.subtitle && <p className={styles.stepSub}>{currentStep.subtitle}</p>}
 
@@ -181,7 +215,12 @@ export const ProfileSettingsWizard = ({ settings }) => {
 
                             <div className={styles.stepFooter}>
                                 {stepIndex > 0 && (
-                                    <FormButton type="button" onClick={() => goToStep(stepIndex - 1)} label="Back" className={styles.btnSecondary} />
+                                    <FormButton
+                                        type="button"
+                                        onClick={() => goToStep(stepIndex - 1)}
+                                        label="Back"
+                                        className={styles.btnSecondary}
+                                    />
                                 )}
 
                                 {!isAccountStep && (

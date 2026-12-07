@@ -1,15 +1,20 @@
-import { useState } from "react";
-import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
-import { Modal } from "pages/Host/hostShared";
-import { stripeAppearance, stripeLoader } from "utils/stripeAppearance";
-import { getApiErrorMessage } from "utils/apiError";
+import { useState } from 'react';
+import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
+import { Modal } from 'pages/Host/hostShared';
+import { stripeAppearance, stripeLoader } from 'utils/stripeAppearance';
+import { getApiErrorMessage } from 'utils/apiError';
 import {
-    DEPOSIT_MIN_CENTS, DEPOSIT_DAILY_LIMIT_CENTS, depositFee, depositFeeLabel, waitForDeposit, newIdempotencyKey,
-} from "services/wallet";
-import { formatMoney, parseMoneyInput } from "utils/moneyFormat";
-import hostStyles from "pages/Host/Host.module.css";
-import styles from "./Wallet.module.css";
+    DEPOSIT_MIN_CENTS,
+    DEPOSIT_DAILY_LIMIT_CENTS,
+    depositFee,
+    depositFeeLabel,
+    waitForDeposit,
+    newIdempotencyKey,
+} from 'services/wallet';
+import { formatMoney, parseMoneyInput } from 'utils/moneyFormat';
+import hostStyles from 'pages/Host/Host.module.css';
+import styles from './Wallet.module.css';
 
 // Paying for a deposit with the Payment Element (the same one LAN passes use). Card and Link pay
 // in place; methods that redirect (e.g. Cash App) come back to this page, and the wallet card
@@ -28,10 +33,16 @@ const PayStep = ({ deposit, walletTotal, onDone }) => {
         const { error } = await stripe.confirmPayment({
             elements,
             redirect: 'if_required',
-            confirmParams: { return_url: `${window.location.origin}${window.location.pathname}?deposit=returned#wallet` },
+            confirmParams: {
+                return_url: `${window.location.origin}${window.location.pathname}?deposit=returned#wallet`,
+            },
         });
         if (error) {
-            setMessage(error.type === 'card_error' || error.type === 'validation_error' ? error.message : 'The payment did not go through. Please try again.');
+            setMessage(
+                error.type === 'card_error' || error.type === 'validation_error'
+                    ? error.message
+                    : 'The payment did not go through. Please try again.',
+            );
             setPaying(false);
             return;
         }
@@ -43,7 +54,11 @@ const PayStep = ({ deposit, walletTotal, onDone }) => {
     return (
         <form onSubmit={pay}>
             <PaymentElement options={{ layout: 'accordion' }} />
-            {message && <p className={hostStyles.fieldHint} role="status">{message}</p>}
+            {message && (
+                <p className={hostStyles.fieldHint} role="status">
+                    {message}
+                </p>
+            )}
             <div className={hostStyles.formActions}>
                 <button type="submit" className={hostStyles.primaryBtn} disabled={paying || !stripe || !elements}>
                     {paying ? 'Processing…' : `Pay ${formatMoney(deposit.totalCents)}`}
@@ -104,47 +119,87 @@ export const DepositDialog = ({ walletTotal, onClose, onDeposited, start }) => {
                             : 'Your payment went through. It can take a minute to show in your wallet - refresh shortly.'}
                     </p>
                     <div className={hostStyles.formActions}>
-                        <button type="button" className={hostStyles.primaryBtn} onClick={onClose}>Done</button>
+                        <button type="button" className={hostStyles.primaryBtn} onClick={onClose}>
+                            Done
+                        </button>
                     </div>
                 </>
             ) : deposit ? (
                 <>
                     <dl className={`${hostStyles.detailList} ${styles.breakdown}`}>
-                        <dt>Deposit</dt><dd>{formatMoney(deposit.amountCents)}</dd>
-                        <dt>uSync fee ({depositFeeLabel(deposit.amountCents)})</dt><dd>{formatMoney(deposit.feeCents)}</dd>
-                        <dt><strong>Total charged</strong></dt><dd><strong>{formatMoney(deposit.totalCents)}</strong></dd>
+                        <dt>Deposit</dt>
+                        <dd>{formatMoney(deposit.amountCents)}</dd>
+                        <dt>uSync fee ({depositFeeLabel(deposit.amountCents)})</dt>
+                        <dd>{formatMoney(deposit.feeCents)}</dd>
+                        <dt>
+                            <strong>Total charged</strong>
+                        </dt>
+                        <dd>
+                            <strong>{formatMoney(deposit.totalCents)}</strong>
+                        </dd>
                     </dl>
-                    <Elements stripe={stripePromise} options={{ clientSecret: deposit.clientSecret, appearance: stripeAppearance, loader: stripeLoader }}>
+                    <Elements
+                        stripe={stripePromise}
+                        options={{
+                            clientSecret: deposit.clientSecret,
+                            appearance: stripeAppearance,
+                            loader: stripeLoader,
+                        }}
+                    >
                         <PayStep deposit={deposit} walletTotal={walletTotal} onDone={finished} />
                     </Elements>
                 </>
             ) : (
                 <form onSubmit={begin} className={hostStyles.form}>
                     <div className={hostStyles.field}>
-                        <label htmlFor="deposit-amount">Amount to deposit (minimum {formatMoney(DEPOSIT_MIN_CENTS)})</label>
-                        <input id="deposit-amount" className={hostStyles.input} inputMode="decimal" placeholder="$25.00"
-                            value={amountText} onChange={e => { setAmountText(e.target.value); setKey(newIdempotencyKey()); }} />
-                        {amountText && !valid &&
+                        <label htmlFor="deposit-amount">
+                            Amount to deposit (minimum {formatMoney(DEPOSIT_MIN_CENTS)})
+                        </label>
+                        <input
+                            id="deposit-amount"
+                            className={hostStyles.input}
+                            inputMode="decimal"
+                            placeholder="$25.00"
+                            value={amountText}
+                            onChange={(e) => {
+                                setAmountText(e.target.value);
+                                setKey(newIdempotencyKey());
+                            }}
+                        />
+                        {amountText && !valid && (
                             <p className={hostStyles.fieldError}>
-                                Enter an amount between {formatMoney(DEPOSIT_MIN_CENTS)} and {formatMoney(DEPOSIT_DAILY_LIMIT_CENTS)}.
-                            </p>}
+                                Enter an amount between {formatMoney(DEPOSIT_MIN_CENTS)} and{' '}
+                                {formatMoney(DEPOSIT_DAILY_LIMIT_CENTS)}.
+                            </p>
+                        )}
                     </div>
-                    {valid &&
+                    {valid && (
                         <dl className={`${hostStyles.detailList} ${styles.breakdown}`}>
-                            <dt>Deposit</dt><dd>{formatMoney(amountCents)}</dd>
-                            <dt>uSync fee ({depositFeeLabel(amountCents)})</dt><dd>{formatMoney(fee)}</dd>
-                            <dt><strong>Total charged</strong></dt><dd><strong>{formatMoney(amountCents + fee)}</strong></dd>
-                        </dl>}
+                            <dt>Deposit</dt>
+                            <dd>{formatMoney(amountCents)}</dd>
+                            <dt>uSync fee ({depositFeeLabel(amountCents)})</dt>
+                            <dd>{formatMoney(fee)}</dd>
+                            <dt>
+                                <strong>Total charged</strong>
+                            </dt>
+                            <dd>
+                                <strong>{formatMoney(amountCents + fee)}</strong>
+                            </dd>
+                        </dl>
+                    )}
                     <label className={styles.consent}>
-                        <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
+                        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
                         <span>
-                            I understand deposited funds can be used to enter events on uSync but can't be withdrawn. Only earnings
-                            (prizes and host payouts) can be withdrawn. Deposits are limited to {formatMoney(DEPOSIT_DAILY_LIMIT_CENTS)} in 24 hours.
+                            I understand deposited funds can be used to enter events on uSync but can't be withdrawn.
+                            Only earnings (prizes and host payouts) can be withdrawn. Deposits are limited to{' '}
+                            {formatMoney(DEPOSIT_DAILY_LIMIT_CENTS)} in 24 hours.
                         </span>
                     </label>
                     {error && <p className={hostStyles.fieldError}>{error}</p>}
                     <div className={hostStyles.formActions}>
-                        <button type="button" className={hostStyles.ghostBtn} onClick={onClose}>Cancel</button>
+                        <button type="button" className={hostStyles.ghostBtn} onClick={onClose}>
+                            Cancel
+                        </button>
                         <button type="submit" className={hostStyles.primaryBtn} disabled={!valid || !agree || starting}>
                             {starting ? 'Starting…' : 'Continue to payment'}
                         </button>

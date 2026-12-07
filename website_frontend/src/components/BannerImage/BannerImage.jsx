@@ -2,7 +2,7 @@ import styles from './BannerImage.module.css';
 import { Link } from 'react-router';
 import React from 'react';
 
-function BannerImage({path, imgUrl, alt}) {
+function BannerImage({ path, imgUrl, alt }) {
     return (
         <div className={styles.bannerImageWrapper}>
             <Link to={path} onClick={(e) => e.stopPropagation()}>

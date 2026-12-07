@@ -8,7 +8,7 @@
 }
 
 .balance {
-    background: rgba(255, 255, 255, .03);
+    background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 12px 14px;
@@ -27,7 +27,7 @@
     display: block;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: .04em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--ink-3);
 }
@@ -56,8 +56,8 @@
     margin: 0 0 14px;
     padding: 10px 12px;
     border-radius: 10px;
-    background: rgba(220, 80, 80, .12);
-    border: 1px solid rgba(220, 80, 80, .4);
+    background: rgba(220, 80, 80, 0.12);
+    border: 1px solid rgba(220, 80, 80, 0.4);
     color: #ffb4b4;
     font-size: 14px;
 }
@@ -102,8 +102,8 @@
 /* The navbar dropdown's compact version, above the menu links. */
 .menuBalances {
     display: block;
-    padding: .75rem 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, .1);
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     color: white;
     text-decoration: none;
     min-width: 12rem;
@@ -113,12 +113,12 @@
     display: flex;
     justify-content: space-between;
     gap: 1.5rem;
-    font-size: .9rem;
+    font-size: 0.9rem;
     line-height: 1.7;
 }
 
 .menuRow span:first-child {
-    color: rgba(255, 255, 255, .6);
+    color: rgba(255, 255, 255, 0.6);
 }
 
 .menuRow strong {
@@ -127,7 +127,7 @@
 
 .menuFrozen {
     display: block;
-    font-size: .8rem;
+    font-size: 0.8rem;
     color: #ffb4b4;
 }
 
@@ -147,7 +147,7 @@
 .autoPay {
     margin-top: 16px;
     padding-top: 14px;
-    border-top: 1px solid var(--line, rgba(255, 255, 255, .08));
+    border-top: 1px solid var(--line, rgba(255, 255, 255, 0.08));
 }
 
 .autoPayText {

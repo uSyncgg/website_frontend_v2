@@ -6,17 +6,17 @@
 
 /* Soft accent glow behind the copy, matching the prototype's hero wash */
 .hero::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: -40% 30% 40% -10%;
-    background: radial-gradient(circle at 30% 40%, rgba(142, 106, 206, .16), transparent 62%);
+    background: radial-gradient(circle at 30% 40%, rgba(142, 106, 206, 0.16), transparent 62%);
     pointer-events: none;
 }
 
 .inner {
     position: relative;
     display: grid;
-    grid-template-columns: 1.35fr .95fr;
+    grid-template-columns: 1.35fr 0.95fr;
     gap: 3.5rem;
     align-items: end;
     max-width: 1180px;
@@ -33,14 +33,14 @@
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
-    font-size: .85rem;
-    margin: 0 0 .75rem;
+    font-size: 0.85rem;
+    margin: 0 0 0.75rem;
 }
 
 .headline {
     font-size: clamp(2.15rem, 5.6vw, 3.9rem);
     font-weight: 800;
-    line-height: .96;
+    line-height: 0.96;
     letter-spacing: -1px;
     text-transform: uppercase;
     margin: 0;

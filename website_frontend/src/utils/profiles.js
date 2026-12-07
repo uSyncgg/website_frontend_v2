@@ -33,7 +33,8 @@ export const settingsUrl = (type) => `/settings/profile/${type}`;
 
 // Host and venue profiles post bracket events, unless they turned bracket hosting off. It's on
 // by default, so a profile summary from before /users/me listed bracket_hosting counts as on.
-export const canHostBrackets = (profile) => !!profile && !NO_BRACKET_TYPES.includes(profile.type) && profile.bracket_hosting !== false;
+export const canHostBrackets = (profile) =>
+    !!profile && !NO_BRACKET_TYPES.includes(profile.type) && profile.bracket_hosting !== false;
 
 // Creating a bracket event, posted as the given host or venue profile (by public_id). `type`
 // and `game` pre-fill the form, e.g. from the Leagues page you were on.
@@ -51,4 +52,4 @@ export const byProfileType = (a, b) => PROFILE_TYPES.indexOf(a.type) - PROFILE_T
 
 // The types the account doesn't have yet, i.e. the ones it can still add.
 export const missingProfileTypes = (profiles = []) =>
-    PROFILE_TYPES.filter(type => !profiles.some(profile => profile.type === type));
+    PROFILE_TYPES.filter((type) => !profiles.some((profile) => profile.type === type));

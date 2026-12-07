@@ -8,11 +8,13 @@
     font-size: 3rem;
 }
 
-.eventContainer h3, .eventContainer p {
+.eventContainer h3,
+.eventContainer p {
     font-size: 2rem;
 }
 
-.eventContainer h1, .eventContainer h3 {
+.eventContainer h1,
+.eventContainer h3 {
     color: #fff;
 }
 

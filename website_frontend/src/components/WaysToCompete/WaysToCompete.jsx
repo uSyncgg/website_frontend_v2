@@ -5,11 +5,11 @@ import styles from './WaysToCompete.module.css';
 export const WaysToCompete = ({ formats }) => {
     return (
         <div className={styles.grid}>
-            {formats.map(f => (
+            {formats.map((f) => (
                 <Link
                     key={f.key}
                     to={f.path}
-                    className={`${styles.card} ${f.live ? "" : styles.disabled}`}
+                    className={`${styles.card} ${f.live ? '' : styles.disabled}`}
                     onClick={() => trackEventCardClick(f.path, f.name)}
                 >
                     <h3 className={styles.name}>{f.name}</h3>
@@ -18,4 +18,4 @@ export const WaysToCompete = ({ formats }) => {
             ))}
         </div>
     );
-}
+};

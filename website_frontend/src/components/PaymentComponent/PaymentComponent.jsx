@@ -11,11 +11,11 @@ export const PaymentComponent = ({ id, price }) => {
     // const stripePromise = loadStripe(stripePublicKey);
 
     // FOR TESTING
-    const stripePublicTestKey = process.env.REACT_APP_STRIPE_TK; 
+    const stripePublicTestKey = process.env.REACT_APP_STRIPE_TK;
     const stripePromise = loadStripe(stripePublicTestKey);
 
     // BELOW IS FOR STRIPE PAYMENTS, DO NOT REMOVE DO NOT UNCOMMENT
-    const [clientSecret, setClientSecret] = useState("");
+    const [clientSecret, setClientSecret] = useState('');
 
     // Test Credit Card - 4242 4242 4242 4242 with any 3 digit svc and any valid date
     const location = useLocation();
@@ -28,10 +28,12 @@ export const PaymentComponent = ({ id, price }) => {
         // Test Link: "http://localhost:4242/usyncPayments/generalPayment"
         // fetch("http://localhost:4242/usyncPayments/generalPayment", {
         // Live Link: "https://website-backend-5m32.onrender.com/usyncPayments/generalPayment"
-        fetch("https://website-backend-5m32.onrender.com/usyncPayments/generalPayment", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ items: [{ id: id, amount: price, formData: formData, formType: formType, eventName: eventName }] }),
+        fetch('https://website-backend-5m32.onrender.com/usyncPayments/generalPayment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                items: [{ id: id, amount: price, formData: formData, formType: formType, eventName: eventName }],
+            }),
         })
             .then((res) => res.json())
             .then((data) => setClientSecret(data.clientSecret));
@@ -42,10 +44,13 @@ export const PaymentComponent = ({ id, price }) => {
     return (
         <React.Fragment>
             {clientSecret && (
-                <Elements options={{clientSecret, appearance: stripeAppearance, loader: stripeLoader}} stripe={stripePromise}>
+                <Elements
+                    options={{ clientSecret, appearance: stripeAppearance, loader: stripeLoader }}
+                    stripe={stripePromise}
+                >
                     <NestedPaymentComponent price={price} />
                 </Elements>
             )}
         </React.Fragment>
     );
-}
+};

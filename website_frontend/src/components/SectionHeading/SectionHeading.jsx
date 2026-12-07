@@ -8,4 +8,4 @@ export const SectionHeading = ({ children }) => {
             <img className={styles.underline} src={underline} alt="underline" />
         </div>
     );
-}
+};

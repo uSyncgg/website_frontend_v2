@@ -9,32 +9,35 @@
 
 .label {
     display: block;
-    color: rgba(255, 255, 255, .85);
+    color: rgba(255, 255, 255, 0.85);
     font-weight: 600;
-    font-size: .85rem;
-    margin-bottom: .45rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.45rem;
 }
 
 .select {
     width: 100%;
-    padding: .8rem 1rem;
+    padding: 0.8rem 1rem;
     font-size: 1rem;
-    border-radius: .65rem;
-    border: 1px solid rgba(255, 255, 255, .12);
-    background: rgba(255, 255, 255, .04);
+    border-radius: 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
     color: var(--ink);
     outline: none;
-    transition: border-color .2s, box-shadow .2s, background .2s;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s,
+        background 0.2s;
 }
 
 .select:focus {
     border-color: #8e6ace;
-    background: rgba(142, 106, 206, .08);
-    box-shadow: 0 0 0 3px rgba(142, 106, 206, .18);
+    background: rgba(142, 106, 206, 0.08);
+    box-shadow: 0 0 0 3px rgba(142, 106, 206, 0.18);
 }
 
 .select:disabled {
-    opacity: .6;
+    opacity: 0.6;
     cursor: not-allowed;
 }
 
@@ -45,8 +48,8 @@
 
 .error {
     display: block;
-    margin-top: .4rem;
+    margin-top: 0.4rem;
     color: var(--loss);
-    font-size: .8rem;
+    font-size: 0.8rem;
     font-weight: 600;
 }

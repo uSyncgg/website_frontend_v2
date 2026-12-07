@@ -1,10 +1,10 @@
 .requiredLabel {
     display: block;
-    margin-bottom: .45rem;
-    color: rgba(255, 255, 255, .85);
+    margin-bottom: 0.45rem;
+    color: rgba(255, 255, 255, 0.85);
     font-weight: 600;
-    font-size: .85rem;
-    letter-spacing: .2px;
+    font-size: 0.85rem;
+    letter-spacing: 0.2px;
     text-align: left;
 }
 
@@ -15,35 +15,38 @@
 .input {
     width: 100%;
     box-sizing: border-box;
-    padding: .8rem 1rem;
+    padding: 0.8rem 1rem;
     font-size: 1rem;
-    border-radius: .65rem;
-    border: 1px solid rgba(255, 255, 255, .12);
-    background: rgba(255, 255, 255, .04);
+    border-radius: 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
     color: rgb(255, 255, 255);
     outline: none;
-    transition: border-color .2s ease-in-out, box-shadow .2s ease-in-out, background .2s ease-in-out;
+    transition:
+        border-color 0.2s ease-in-out,
+        box-shadow 0.2s ease-in-out,
+        background 0.2s ease-in-out;
     text-align: left;
 }
 
 .input::placeholder {
-    color: rgba(255, 255, 255, .32);
+    color: rgba(255, 255, 255, 0.32);
 }
 
 .input:hover {
-    border-color: rgba(255, 255, 255, .22);
+    border-color: rgba(255, 255, 255, 0.22);
 }
 
 .input:focus {
     border-color: #8e6ace;
-    background: rgba(142, 106, 206, .08);
-    box-shadow: 0 0 0 3px rgba(142, 106, 206, .18);
+    background: rgba(142, 106, 206, 0.08);
+    box-shadow: 0 0 0 3px rgba(142, 106, 206, 0.18);
 }
 
 .input:disabled {
-    color: rgba(255, 255, 255, .55);
-    background: rgba(255, 255, 255, .02);
-    border-color: rgba(255, 255, 255, .07);
+    color: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.07);
     cursor: default;
 }
 
@@ -61,16 +64,19 @@
     border: none;
     color: rgb(255, 255, 255);
     font-size: 1.05rem;
-    border-radius: .85rem;
+    border-radius: 0.85rem;
     cursor: pointer;
     font-weight: 700;
-    letter-spacing: .3px;
-    transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s cubic-bezier(.16,1,.3,1), filter .2s ease-in-out;
+    letter-spacing: 0.3px;
+    transition:
+        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.2s ease-in-out;
 }
 
 .formButton:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 1rem 2rem -.75rem rgba(122, 90, 201, .7);
+    box-shadow: 0 1rem 2rem -0.75rem rgba(122, 90, 201, 0.7);
 }
 
 .formButton:active:not(:disabled) {
@@ -87,32 +93,35 @@
     width: 100%;
     padding: 1rem;
     background: transparent;
-    border: 1.5px solid rgba(255, 255, 255, .16);
-    color: rgba(255, 255, 255, .85);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.85);
     font-size: 1.05rem;
-    border-radius: .85rem;
+    border-radius: 0.85rem;
     cursor: pointer;
     font-weight: 700;
-    letter-spacing: .3px;
-    transition: border-color .2s ease-in-out, color .2s ease-in-out, background .2s ease-in-out;
+    letter-spacing: 0.3px;
+    transition:
+        border-color 0.2s ease-in-out,
+        color 0.2s ease-in-out,
+        background 0.2s ease-in-out;
 }
 
 .formEditButton:hover {
-    border-color: rgba(255, 255, 255, .35);
+    border-color: rgba(255, 255, 255, 0.35);
     color: white;
-    background: rgba(255, 255, 255, .04);
+    background: rgba(255, 255, 255, 0.04);
 }
 
 .formContainer {
-    background: rgba(28, 25, 33, .75);
+    background: rgba(28, 25, 33, 0.75);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     padding: 2.5rem;
     border-radius: 1.25rem;
     max-width: 700px;
     margin: 0 auto;
-    box-shadow: 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, .6);
+    box-shadow: 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, 0.6);
     text-align: left;
 }
 
@@ -129,7 +138,7 @@
     text-align: left;
     font-size: 1.9rem;
     font-weight: 800;
-    letter-spacing: -.5px;
+    letter-spacing: -0.5px;
     margin: 0 0 1.75rem;
 }
 

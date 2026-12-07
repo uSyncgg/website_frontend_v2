@@ -21,8 +21,12 @@ export const ShareButton = ({ title, url, text, className }) => {
 
     useEffect(() => {
         if (!open) return undefined;
-        const outside = (e) => { if (!wrap.current?.contains(e.target)) setOpen(false); };
-        const escape = (e) => { if (e.key === 'Escape') setOpen(false); };
+        const outside = (e) => {
+            if (!wrap.current?.contains(e.target)) setOpen(false);
+        };
+        const escape = (e) => {
+            if (e.key === 'Escape') setOpen(false);
+        };
         document.addEventListener('mousedown', outside);
         document.addEventListener('keydown', escape);
         return () => {
@@ -52,30 +56,46 @@ export const ShareButton = ({ title, url, text, className }) => {
 
     return (
         <div className={styles.wrap} ref={wrap}>
-            <button type="button" className={className ?? styles.share} aria-haspopup="menu" aria-expanded={open}
-                onClick={() => setOpen(o => !o)}>
+            <button
+                type="button"
+                className={className ?? styles.share}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                onClick={() => setOpen((o) => !o)}
+            >
                 <FaShareAlt aria-hidden="true" /> Share
             </button>
-            {open &&
+            {open && (
                 <div className={styles.menu} role="menu">
                     <button type="button" role="menuitem" className={styles.item} onClick={copy}>
-                        {copied ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />} {copied ? 'Link copied' : 'Copy link'}
+                        {copied ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />}{' '}
+                        {copied ? 'Link copied' : 'Copy link'}
                     </button>
-                    {typeof navigator !== 'undefined' && navigator.share &&
+                    {typeof navigator !== 'undefined' && navigator.share && (
                         <button type="button" role="menuitem" className={styles.item} onClick={nativeShare}>
                             <FaShareAlt aria-hidden="true" /> Share via…
                         </button>
-                    }
-                    <a role="menuitem" className={styles.item} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}
-                        href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}&url=${encodeURIComponent(link)}`}>
+                    )}
+                    <a
+                        role="menuitem"
+                        className={styles.item}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={() => setOpen(false)}
+                        href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}&url=${encodeURIComponent(link)}`}
+                    >
                         <FaXTwitter aria-hidden="true" /> Post on X
                     </a>
-                    <a role="menuitem" className={styles.item} onClick={() => setOpen(false)}
-                        href={`mailto:?subject=${encodeURIComponent(title ?? '')}&body=${encodeURIComponent(`${message}: ${link}`)}`}>
+                    <a
+                        role="menuitem"
+                        className={styles.item}
+                        onClick={() => setOpen(false)}
+                        href={`mailto:?subject=${encodeURIComponent(title ?? '')}&body=${encodeURIComponent(`${message}: ${link}`)}`}
+                    >
                         <FaEnvelope aria-hidden="true" /> Email
                     </a>
                 </div>
-            }
+            )}
         </div>
     );
 };

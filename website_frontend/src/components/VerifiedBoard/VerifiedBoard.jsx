@@ -19,18 +19,12 @@ export const VerifiedBoard = ({ label, rows = [] }) => {
     return (
         <div className={styles.board}>
             <div className={styles.head}>
-                <img
-                    className={styles.mark}
-                    src={verifiedBadge}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                />
+                <img className={styles.mark} src={verifiedBadge} alt="" loading="lazy" decoding="async" />
                 <span className={styles.label}>{label}</span>
             </div>
 
             <ul className={styles.rows}>
-                {rows.map(row => (
+                {rows.map((row) => (
                     <li key={row.path}>
                         <Link to={row.path} className={styles.row}>
                             <span className={styles.what}>{row.name}</span>
@@ -41,4 +35,4 @@ export const VerifiedBoard = ({ label, rows = [] }) => {
             </ul>
         </div>
     );
-}
+};

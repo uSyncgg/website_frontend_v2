@@ -8,9 +8,9 @@
  */
 export const GAME_ALIASES = {
     'call-of-duty': ['cod'],
-    'warzone': ['wz'],
+    warzone: ['wz'],
     'league-of-legends': ['lol'],
     'rocket-league': ['rl'],
-    'valorant': ['val', 'valo'],
-    'cs2': ['cs', 'counter-strike', 'counter strike'],
+    valorant: ['val', 'valo'],
+    cs2: ['cs', 'counter-strike', 'counter strike'],
 };

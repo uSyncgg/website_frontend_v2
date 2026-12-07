@@ -12,12 +12,14 @@
     position: relative;
     display: block;
     flex: 0 1 calc((100% - 3rem) / 3);
-    background: rgba(255, 255, 255, .04);
-    border: 1px solid rgba(142, 106, 206, .35);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(142, 106, 206, 0.35);
     border-radius: 1rem;
     padding: 1.5rem 1.5rem 1.25rem;
     text-decoration: none;
-    transition: border-color .2s ease, transform .2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .card:hover {
@@ -26,7 +28,7 @@
 }
 
 .disabled {
-    opacity: .55;
+    opacity: 0.55;
 }
 
 .disabled:hover {
@@ -37,14 +39,14 @@
     color: white;
     font-size: 1.15rem;
     font-weight: 700;
-    margin: 0 0 .5rem;
+    margin: 0 0 0.5rem;
     text-transform: uppercase;
-    letter-spacing: .3px;
+    letter-spacing: 0.3px;
 }
 
 .blurb {
     color: rgb(170, 166, 178);
-    font-size: .9rem;
+    font-size: 0.9rem;
     margin: 0;
 }
 

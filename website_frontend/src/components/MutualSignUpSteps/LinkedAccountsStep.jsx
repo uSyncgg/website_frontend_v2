@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { useFormContext } from "react-hook-form";
-import { LinkFields } from "components/LinkFields/LinkFields";
-import { PROFILE_LABELS, linksField } from "utils/profiles";
-import styles from "./LinkedAccountsStep.module.css";
+import { useState } from 'react';
+import { useFormContext } from 'react-hook-form';
+import { LinkFields } from 'components/LinkFields/LinkFields';
+import { PROFILE_LABELS, linksField } from 'utils/profiles';
+import styles from './LinkedAccountsStep.module.css';
 
 // Sign-up and add-a-profile: the accounts each new profile will be able to link (socials, game
 // accounts, brand links - whatever its type can have). Linking isn't built yet, so every
@@ -16,9 +16,9 @@ export const LinkedAccountsStep = ({ types }) => {
 
     return (
         <div>
-            {types.length > 1 &&
+            {types.length > 1 && (
                 <div className={styles.tabs} role="tablist">
-                    {types.map(t => (
+                    {types.map((t) => (
                         <button
                             key={t}
                             type="button"
@@ -31,7 +31,7 @@ export const LinkedAccountsStep = ({ types }) => {
                         </button>
                     ))}
                 </div>
-            }
+            )}
 
             <LinkFields
                 key={type}

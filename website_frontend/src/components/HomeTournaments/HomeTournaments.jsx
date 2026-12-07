@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router";
-import axios from "axios";
-import { CodTournamentCard } from "components";
-import { pickHomepageTournaments } from "utils/pickHomepageTournaments";
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import axios from 'axios';
+import { CodTournamentCard } from 'components';
+import { pickHomepageTournaments } from 'utils/pickHomepageTournaments';
 import styles from './HomeTournaments.module.css';
 import underline from 'assets/images/misc/underline-decorative-graphic_9.6.26.webp';
 
@@ -11,9 +11,10 @@ export const HomeTournaments = () => {
     const [isLoaded, setIsLoaded] = useState(false);
 
     useEffect(() => {
-        axios.get(`${process.env.REACT_APP_API_BASE_URL}/tournaments/cod`)
-            .then(res => setTournaments(res.data))
-            .catch(err => console.log(err))
+        axios
+            .get(`${process.env.REACT_APP_API_BASE_URL}/tournaments/cod`)
+            .then((res) => setTournaments(res.data))
+            .catch((err) => console.log(err))
             .finally(() => setIsLoaded(true));
     }, []);
 
@@ -25,7 +26,8 @@ export const HomeTournaments = () => {
             <h2 className={styles.white}>Tournaments Starting Soon</h2>
             <img className="underlineImg" src={underline} alt="underline" />
             <p className={styles.subtext}>
-                A live sample of what's running on Call of Duty right now. Browse every match on the full tournaments page.
+                A live sample of what's running on Call of Duty right now. Browse every match on the full tournaments
+                page.
             </p>
 
             {!isLoaded ? (
@@ -38,7 +40,7 @@ export const HomeTournaments = () => {
                 </div>
             ) : (
                 <div className={styles.list}>
-                    {featured.map(tournament => (
+                    {featured.map((tournament) => (
                         <CodTournamentCard key={tournament.url} tournament={tournament} badge={tournament.homeBadge} />
                     ))}
                 </div>

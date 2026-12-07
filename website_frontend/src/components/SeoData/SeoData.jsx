@@ -1,10 +1,10 @@
-import React from "react";
+import React from 'react';
 import twitterOgImage from 'assets/images/misc/twitter og.webp';
 
 export const SeoData = ({ title, description, canonicalPath, image, type, publishedTime, modifiedTime, author }) => {
-    const siteName = "uSync";
+    const siteName = 'uSync';
     const fullTitle = title ? `${siteName} | ${title}` : `${siteName} | Esports LANs, Tournaments, & Leagues Hub`;
-    const baseUrl = "https://www.usync.gg";
+    const baseUrl = 'https://www.usync.gg';
     const fullUrl = `${baseUrl}${canonicalPath}`;
     const imgUrl = image ? `${image}` : `${baseUrl}${twitterOgImage}`;
 
@@ -33,5 +33,5 @@ export const SeoData = ({ title, description, canonicalPath, image, type, publis
             <meta name="twitter:description" content={description} />
             <meta name="twitter:image" content={imgUrl} />
         </React.Fragment>
-    )
-}
+    );
+};

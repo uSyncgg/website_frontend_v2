@@ -1,13 +1,13 @@
-import { useFormContext, useFieldArray } from "react-hook-form";
-import { FormTextInput } from "components/FormTextInput/FormTextInput";
-import { FormButton } from "components/FormButton/FormButton";
-import styles from "./LocationStep.module.css";
+import { useFormContext, useFieldArray } from 'react-hook-form';
+import { FormTextInput } from 'components/FormTextInput/FormTextInput';
+import { FormButton } from 'components/FormButton/FormButton';
+import styles from './LocationStep.module.css';
 
 // A venue profile needs at least one location, so every row is required (rows can only be
 // removed while there's more than one).
 export const LocationStep = () => {
     const { control } = useFormContext();
-    const { fields, append, remove } = useFieldArray({ control, name: "venues" });
+    const { fields, append, remove } = useFieldArray({ control, name: 'venues' });
 
     return (
         <div>
@@ -30,35 +30,35 @@ export const LocationStep = () => {
                     <FormTextInput
                         id={`venues.${index}.name`}
                         name={`venues.${index}.name`}
-                        label={"Venue Name"}
-                        placeholder={"uSync Arena"}
+                        label={'Venue Name'}
+                        placeholder={'uSync Arena'}
                         required={true}
                         disabled={false}
-                        inputClassName={""}
-                        errorClassName={""}
-                        labelClassName={""}
+                        inputClassName={''}
+                        errorClassName={''}
+                        labelClassName={''}
                     />
 
                     <FormTextInput
                         id={`venues.${index}.location`}
                         name={`venues.${index}.location`}
-                        label={"Venue Location"}
-                        placeholder={"123 Main St, Austin, TX"}
+                        label={'Venue Location'}
+                        placeholder={'123 Main St, Austin, TX'}
                         required={true}
                         disabled={false}
-                        inputClassName={""}
-                        errorClassName={""}
-                        labelClassName={""}
+                        inputClassName={''}
+                        errorClassName={''}
+                        labelClassName={''}
                     />
                 </div>
             ))}
 
             <FormButton
                 type="button"
-                onClick={() => append({ name: "", location: "" })}
+                onClick={() => append({ name: '', location: '' })}
                 label="+ Add another location"
                 className={styles.addBtn}
             />
         </div>
-    )
-}
+    );
+};

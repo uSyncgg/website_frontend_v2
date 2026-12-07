@@ -11,7 +11,9 @@ export const HeroCta = ({ eyebrow, body, buttonLabel, path }) => {
         <div className={styles.cta}>
             {eyebrow !== undefined && <p className={styles.eyebrow}>{eyebrow}</p>}
             {body !== undefined && <p className={styles.body}>{body}</p>}
-            <Link to={path} className={styles.button}>{buttonLabel}</Link>
+            <Link to={path} className={styles.button}>
+                {buttonLabel}
+            </Link>
         </div>
     );
-}
+};

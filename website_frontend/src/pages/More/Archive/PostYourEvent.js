@@ -1,5 +1,5 @@
-import { SeoData, HeaderImage } from "components";
-import { Link } from "react-router";
+import { SeoData, HeaderImage } from 'components';
+import { Link } from 'react-router';
 import styles from '../../Home.module.css';
 
 // ARCHIVED: the old Google Form for submitting an event, no longer routed. Hosts now post events
@@ -8,17 +8,17 @@ export const PostYourEvent = () => {
     return (
         <div className="standardContainer">
             <SeoData
-                title={"Post Your Event"}
+                title={'Post Your Event'}
                 description="Find out how you can promote your esports league, LAN, tournament, or wager site for free with uSync. Sign up today."
-                canonicalPath={"/more/eventhost"}
+                canonicalPath={'/more/eventhost'}
             />
-            <HeaderImage title={"Post Your Event"} imageClass={"gamesPage"} />
-            
+            <HeaderImage title={'Post Your Event'} imageClass={'gamesPage'} />
+
             <div className={`${styles.subscriptionContainer} ${styles.post}`}>
-                <iframe 
+                <iframe
                     src="https://docs.google.com/forms/d/e/1FAIpQLSf8UhB2bn7wDN9mHTpEfFvlLN9ZkDA47uWfUaAInWujsuez2g/viewform?embedded=true"
                     // width={"640"}
-                    height={"1950"}
+                    height={'1950'}
                     frameBorder="0"
                     marginheight="0"
                     marginwidth="0"
@@ -31,10 +31,9 @@ export const PostYourEvent = () => {
 
             <div className={styles.subscriptionContainer}>
                 <p className={`${styles.learn} ${styles.post}`}>
-                    Already Featured? Become {" "}
-                    <Link to={"/more/verification"}>Verified</Link>
+                    Already Featured? Become <Link to={'/more/verification'}>Verified</Link>
                 </p>
             </div>
         </div>
     );
-}
+};

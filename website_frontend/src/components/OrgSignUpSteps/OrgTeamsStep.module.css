@@ -1,21 +1,21 @@
 .empty {
-    opacity: .65;
+    opacity: 0.65;
     margin-bottom: 1rem;
 }
 
 .label {
     display: block;
-    font-size: .8rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    margin: .5rem 0 .35rem;
+    margin: 0.5rem 0 0.35rem;
 }
 
 .input {
     width: 100%;
-    padding: .65rem .8rem;
-    border-radius: .6rem;
-    border: 1.5px solid rgba(255, 255, 255, .15);
-    background: rgba(255, 255, 255, .04);
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.6rem;
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.04);
     color: inherit;
     font: inherit;
 }
