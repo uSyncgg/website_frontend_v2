@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
@@ -34,6 +34,7 @@ function PassPayment() {
     const [total, setTotal] = useState(null);
     const [intentError, setIntentError] = useState(null);
     const [expired, setExpired] = useState(false);
+    const [alreadyPaying, setAlreadyPaying] = useState(false);
 
     const { data: receipt } = useEventReceipt(registrationId);
 
@@ -41,6 +42,7 @@ function PassPayment() {
         let cancelled = false;
         setIntentError(null);
         setExpired(false);
+        setAlreadyPaying(false);
 
         createPaymentIntent({ registration_id: registrationId })
             .then((data) => {
@@ -52,6 +54,8 @@ function PassPayment() {
                 if (cancelled) return;
                 // 410: the unpaid reservation passed its hold window and the slot was released.
                 if (err?.response?.status === 410) setExpired(true);
+                // 409: the order is paid, or Stripe is still processing its payment.
+                else if (err?.response?.status === 409) setAlreadyPaying(true);
                 else setIntentError(getApiErrorMessage(err));
             });
 
@@ -60,9 +64,13 @@ function PassPayment() {
         };
     }, [registrationId]);
 
-    const returnUrl = `${window.location.origin}/passes/registration/${registrationId}/receipt`;
+    const receiptPath = `/passes/registration/${registrationId}/receipt`;
+    const returnUrl = `${window.location.origin}${receiptPath}`;
     const pass = receipt ? receipt.price_snapshot_cents / 100 : undefined;
     const fee = receipt ? receipt.fee_snapshot_cents / 100 : undefined;
+
+    // Replaces this page, so Back doesn't return here and redirect again.
+    if (alreadyPaying) return <Navigate to={receiptPath} replace />;
 
     return (
         <div className="standardContainer">

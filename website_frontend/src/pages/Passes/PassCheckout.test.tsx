@@ -228,6 +228,13 @@ describe('Paying for a pass', () => {
         expect(screen.queryByTestId('stripe')).toBeNull();
     });
 
+    it("sends a buyer who's already paying to their receipt", async () => {
+        mockPosts({ [INTENT]: { failure: { response: { status: 409 } } } });
+        visit(PAYMENT_PAGE);
+        expect(await screen.findByText('Payment Processing')).toBeInTheDocument();
+        expect(screen.queryByTestId('stripe')).toBeNull();
+    });
+
     it('says the hold ran out when it does so while the card form is open', async () => {
         rejectPayment({ type: 'invalid_request_error', payment_intent: { status: 'canceled' } });
         await payOnPaymentPage();
