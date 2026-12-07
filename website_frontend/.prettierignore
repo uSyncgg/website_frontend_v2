@@ -1,0 +1,8 @@
+/build/
+/coverage/
+/public/
+/plans/
+/email-templates/
+/.claude/
+package-lock.json
+*.md
