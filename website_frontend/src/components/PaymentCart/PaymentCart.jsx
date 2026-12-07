@@ -1,6 +1,6 @@
 import styles from './PaymentCart.module.css';
 import React from 'react';
-import { FaLock, FaShieldAlt } from 'react-icons/fa';
+import { FaLock } from 'react-icons/fa';
 
 export const PaymentCart = ({ pass, fee, eventName }) => {
     return (

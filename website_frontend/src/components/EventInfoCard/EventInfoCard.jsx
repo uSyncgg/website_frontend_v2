@@ -1,6 +1,6 @@
 import styles from './EventInfoCard.module.css';
 import React from 'react';
-import { FaCalendarAlt, FaMapMarkerAlt, FaInfoCircle, FaWallet, FaTag, FaGlobe, FaLock } from 'react-icons/fa';
+import { FaCalendarAlt, FaMapMarkerAlt, FaInfoCircle, FaWallet, FaTag, FaGlobe } from 'react-icons/fa';
 import { useAuth } from 'hooks';
 import { Link, useLocation } from 'react-router';
 

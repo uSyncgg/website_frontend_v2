@@ -14,6 +14,7 @@ export const ReportProblem = () => {
 
             <div className={`${styles.subscriptionContainer} ${styles.post}`}>
                 <iframe
+                    title="Report a problem form"
                     src="https://docs.google.com/forms/d/e/1FAIpQLScQS0BmGcMtiv4WXLCJcfFJx_uF7Ks1K28-29o-upGAUhQAEA/viewform?embedded=true"
                     // width={"640"}
                     height={"1000"}

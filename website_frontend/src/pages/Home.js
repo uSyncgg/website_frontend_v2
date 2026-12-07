@@ -3,7 +3,7 @@ import styles from './Home.module.css';
 import '../index.css';
 import { Link } from "react-router";
 import { ChooseYourGame, SeoData, HomeTournaments, LanMap } from "components";
-import { FaMapMarkerAlt, FaLayerGroup, FaSitemap, FaTrophy } from "react-icons/fa";
+import { FaMapMarkerAlt, FaSitemap, FaTrophy } from "react-icons/fa";
 import { useAllLanEvents } from "hooks";
 import { toLanMarkers } from 'data/lanMarkers';
 import underline from 'assets/images/misc/underline-decorative-graphic_9.6.26.webp';

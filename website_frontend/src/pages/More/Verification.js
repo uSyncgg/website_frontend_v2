@@ -1,4 +1,4 @@
-import { SeoData, HeaderImage, MoreInfoButton } from "components";
+import { SeoData, HeaderImage } from "components";
 import { Link } from "react-router";
 import styles from '../Home.module.css';
 import underline from 'assets/images/misc/underline-decorative-graphic_9.6.26.webp';

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import styles from '../GeneralPaymentForm/GeneralPaymentForm.module.css';
 import { PaymentForm , Receipt } from "components";
 import { CheckoutSteps } from 'components/CheckoutSteps/CheckoutSteps';

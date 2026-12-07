@@ -9,7 +9,7 @@ import { JoiningEsportsLeague } from 'pages/More/Articles/JoiningEsportsLeague';
 import { WhyUsyncIsUnique } from 'pages/More/Articles/WhyUsyncIsUnique';
 import { BlackOps7Settings } from 'pages/More/Articles/BlackOps7Settings';
 import { ValorantDPI } from 'pages/More/Articles/ValorantDPI';
-import { PS5_120Hz } from 'pages/More/Articles/PS5_120Hz';
+import { PS5At120Hz } from 'pages/More/Articles/PS5At120Hz';
 import { EsportsTournamentsNearMe } from 'pages/More/Articles/EsportsTournamentsNearMe';
 import { JoinOnlineTournament } from 'pages/More/Articles/JoinOnlineTournament';
 
@@ -24,7 +24,7 @@ const ArticleRoutes = () => (
         <Route path='why-usync-is-unique' element={<WhyUsyncIsUnique />} />
         <Route path='black-ops-7-best-controller-settings' element={<BlackOps7Settings />} />
         <Route path='best-dpi-valorant-sensitivity' element={<ValorantDPI />} />
-        <Route path='how-to-enable-120hz-ps5' element={<PS5_120Hz />} />
+        <Route path='how-to-enable-120hz-ps5' element={<PS5At120Hz />} />
         <Route path='esports-tournaments-near-me' element={<EsportsTournamentsNearMe />} />
         <Route path='how-to-join-online-gaming-tournaments' element={<JoinOnlineTournament />} />
     </Routes>
