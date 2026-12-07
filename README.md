@@ -24,6 +24,8 @@ npm run check:conversion  # shows whether a JS-to-TS conversion changed more tha
 npm run format   # Prettier; `npm run format:check` only reports
 ```
 
+Both `check:` commands compare your commits with `origin/staging`. To use another branch: `npm run check:new-js -- origin/main`.
+
 ### Environment variables
 
 Copy the required keys into `website_frontend/.env` (not committed):
