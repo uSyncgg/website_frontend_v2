@@ -16,17 +16,17 @@ import { JoinOnlineTournament } from 'pages/More/Articles/JoinOnlineTournament';
 const ArticleRoutes = () => (
     <Routes>
         <Route index element={<Articles />} />
-        <Route path='The-Problem-With-Esports' element={<ProblemWithEsports />} />
-        <Route path='How-Esports-Can-Be-Better' element={<HowEsportsCanBeBetter />} />
-        <Route path='How-We-Fix-It' element={<HowWeFixIt />} />
-        <Route path='What-We-Provide' element={<WhatWeProvide />} />
-        <Route path='How-to-Join-an-Esports-League' element={<JoiningEsportsLeague />} />
-        <Route path='why-usync-is-unique' element={<WhyUsyncIsUnique />} />
-        <Route path='black-ops-7-best-controller-settings' element={<BlackOps7Settings />} />
-        <Route path='best-dpi-valorant-sensitivity' element={<ValorantDPI />} />
-        <Route path='how-to-enable-120hz-ps5' element={<PS5At120Hz />} />
-        <Route path='esports-tournaments-near-me' element={<EsportsTournamentsNearMe />} />
-        <Route path='how-to-join-online-gaming-tournaments' element={<JoinOnlineTournament />} />
+        <Route path="The-Problem-With-Esports" element={<ProblemWithEsports />} />
+        <Route path="How-Esports-Can-Be-Better" element={<HowEsportsCanBeBetter />} />
+        <Route path="How-We-Fix-It" element={<HowWeFixIt />} />
+        <Route path="What-We-Provide" element={<WhatWeProvide />} />
+        <Route path="How-to-Join-an-Esports-League" element={<JoiningEsportsLeague />} />
+        <Route path="why-usync-is-unique" element={<WhyUsyncIsUnique />} />
+        <Route path="black-ops-7-best-controller-settings" element={<BlackOps7Settings />} />
+        <Route path="best-dpi-valorant-sensitivity" element={<ValorantDPI />} />
+        <Route path="how-to-enable-120hz-ps5" element={<PS5At120Hz />} />
+        <Route path="esports-tournaments-near-me" element={<EsportsTournamentsNearMe />} />
+        <Route path="how-to-join-online-gaming-tournaments" element={<JoinOnlineTournament />} />
     </Routes>
 );
 

@@ -29,51 +29,66 @@ export const useCatalogFilter = (catalog) => {
     const activeFacets = useMemo(() => searchParams.getAll(facetKey), [searchParams, facetKey]);
 
     // Replace rather than push so filtering doesn't stack up history entries.
-    const commit = useCallback((mutate) => {
-        setSearchParams(prev => {
-            const next = new URLSearchParams(prev);
-            mutate(next);
-            return next;
-        }, { replace: true });
-    }, [setSearchParams]);
+    const commit = useCallback(
+        (mutate) => {
+            setSearchParams(
+                (prev) => {
+                    const next = new URLSearchParams(prev);
+                    mutate(next);
+                    return next;
+                },
+                { replace: true },
+            );
+        },
+        [setSearchParams],
+    );
 
     // Store the raw value (not trimmed) so a trailing space mid-typing isn't
     // silently stripped out from under the user when it round-trips back
     // through the URL into the input. Matching already trims its own copy
     // (see `needle` below), so this doesn't affect what matches.
-    const setQuery = useCallback(value => commit(next => {
-        if (value.trim()) {
-            next.set(searchKey, value);
-        } else {
-            next.delete(searchKey);
-        }
-    }), [commit, searchKey]);
+    const setQuery = useCallback(
+        (value) =>
+            commit((next) => {
+                if (value.trim()) {
+                    next.set(searchKey, value);
+                } else {
+                    next.delete(searchKey);
+                }
+            }),
+        [commit, searchKey],
+    );
 
-    const toggleFacet = useCallback(value => commit(next => {
-        const current = next.getAll(facetKey);
-        const updated = current.includes(value)
-            ? current.filter(v => v !== value)
-            : [...current, value];
+    const toggleFacet = useCallback(
+        (value) =>
+            commit((next) => {
+                const current = next.getAll(facetKey);
+                const updated = current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
 
-        next.delete(facetKey);
-        updated.forEach(v => next.append(facetKey, v));
-    }), [commit, facetKey]);
+                next.delete(facetKey);
+                updated.forEach((v) => next.append(facetKey, v));
+            }),
+        [commit, facetKey],
+    );
 
-    const clearFacets = useCallback(() => commit(next => next.delete(facetKey)), [commit, facetKey]);
+    const clearFacets = useCallback(() => commit((next) => next.delete(facetKey)), [commit, facetKey]);
 
-    const clear = useCallback(() => commit(next => {
-        next.delete(searchKey);
-        next.delete(facetKey);
-    }), [commit, searchKey, facetKey]);
+    const clear = useCallback(
+        () =>
+            commit((next) => {
+                next.delete(searchKey);
+                next.delete(facetKey);
+            }),
+        [commit, searchKey, facetKey],
+    );
 
     const entries = useMemo(() => {
         const needle = query.trim().toLowerCase();
 
-        return catalog.entries.filter(entry => {
+        return catalog.entries.filter((entry) => {
             const aliases = GAME_ALIASES[entry.slug] ?? [];
-            const matchesQuery = !needle
-                || entry.name.toLowerCase().includes(needle)
-                || aliases.some(alias => needle.includes(alias));
+            const matchesQuery =
+                !needle || entry.name.toLowerCase().includes(needle) || aliases.some((alias) => needle.includes(alias));
             const matchesFacet = activeFacets.length === 0 || activeFacets.includes(entry[facetField]);
             return matchesQuery && matchesFacet;
         });
@@ -82,7 +97,7 @@ export const useCatalogFilter = (catalog) => {
     // Chip options: the distinct values present, in the order entries declare them.
     const facetOptions = useMemo(() => {
         const seen = [];
-        catalog.entries.forEach(entry => {
+        catalog.entries.forEach((entry) => {
             const value = entry[facetField];
             if (value && !seen.includes(value)) seen.push(value);
         });
@@ -91,17 +106,25 @@ export const useCatalogFilter = (catalog) => {
 
     // Only list a section on a card if at least one entry has it.
     const sections = useMemo(
-        () => catalog.sections.filter(section =>
-            catalog.entries.some(entry => Boolean(entry.sections?.[section.key]))
-        ),
-        [catalog.sections, catalog.entries]
+        () =>
+            catalog.sections.filter((section) =>
+                catalog.entries.some((entry) => Boolean(entry.sections?.[section.key])),
+            ),
+        [catalog.sections, catalog.entries],
     );
 
     const isFiltered = Boolean(query || activeFacets.length > 0);
 
     return {
-        query, setQuery,
-        activeFacets, toggleFacet, clearFacets,
-        clear, entries, sections, facetOptions, isFiltered,
+        query,
+        setQuery,
+        activeFacets,
+        toggleFacet,
+        clearFacets,
+        clear,
+        entries,
+        sections,
+        facetOptions,
+        isFiltered,
     };
 };

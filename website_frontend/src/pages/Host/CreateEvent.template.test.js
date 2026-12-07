@@ -15,7 +15,15 @@ jest.mock('hooks', () => ({
 
 const META = {
     games: [{ key: 'cs2', name: 'CS2', modes: [], titles: [] }],
-    formats: [{ key: 'single_elim', label: 'Single Elimination', description: 'Lose once and you are out.', hasFinal: true, minEntrants: 2 }],
+    formats: [
+        {
+            key: 'single_elim',
+            label: 'Single Elimination',
+            description: 'Lose once and you are out.',
+            hasFinal: true,
+            minEntrants: 2,
+        },
+    ],
 };
 
 const TEMPLATE = {
@@ -27,7 +35,13 @@ const TEMPLATE = {
     bestOf: 3,
     maxEntrants: 16,
     startsAt: '2026-12-01T20:00:00Z',
-    money: { entryFeeCents: 550, prizeFunding: 'guaranteed', guaranteeCents: 4000, hostCutBps: null, payoutStructure: [7000, 3000] },
+    money: {
+        entryFeeCents: 550,
+        prizeFunding: 'guaranteed',
+        guaranteeCents: 4000,
+        hostCutBps: null,
+        payoutStructure: [7000, 3000],
+    },
 };
 
 jest.mock('services/brackets', () => ({
@@ -46,13 +60,19 @@ it('loads the entry fee and guaranteed prize as saved, and sends them back uncha
     render(
         <MemoryRouter initialEntries={['/host/events/new?profile=hostpub&from=old']}>
             <CreateEvent />
-        </MemoryRouter>
+        </MemoryRouter>,
     );
     expect(screen.getByLabelText('Entry fee per player')).toHaveValue('5.50');
     expect(screen.getByLabelText('Guaranteed prize pool')).toHaveValue('40');
     fireEvent.click(screen.getByRole('button', { name: 'Create event' }));
-    expect(createEvent).toHaveBeenCalledWith(expect.objectContaining({
-        entryFeeCents: 550, prizeFunding: 'guaranteed', guaranteeCents: 4000, payoutStructure: [7000, 3000], entryFee: '$5.50',
-    }));
+    expect(createEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+            entryFeeCents: 550,
+            prizeFunding: 'guaranteed',
+            guaranteeCents: 4000,
+            payoutStructure: [7000, 3000],
+            entryFee: '$5.50',
+        }),
+    );
     await settle();
 });

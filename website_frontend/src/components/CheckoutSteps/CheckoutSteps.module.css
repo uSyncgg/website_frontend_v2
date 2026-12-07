@@ -21,40 +21,43 @@
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
-    font-size: .85rem;
+    font-size: 0.85rem;
     font-weight: 700;
     flex-shrink: 0;
-    transition: background .3s ease-in-out, color .3s ease-in-out, border-color .3s ease-in-out;
+    transition:
+        background 0.3s ease-in-out,
+        color 0.3s ease-in-out,
+        border-color 0.3s ease-in-out;
 }
 
 .bubble.upcoming {
-    background: rgba(255, 255, 255, .04);
-    border: 1.5px solid rgba(255, 255, 255, .16);
-    color: rgba(255, 255, 255, .45);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.45);
 }
 
 .bubble.active {
     background: linear-gradient(135deg, #9b6fe0, #7a5ac9);
     color: white;
-    box-shadow: 0 0 0 4px rgba(142, 106, 206, .18);
+    box-shadow: 0 0 0 4px rgba(142, 106, 206, 0.18);
 }
 
 .bubble.done {
-    background: rgba(142, 106, 206, .16);
+    background: rgba(142, 106, 206, 0.16);
     border: 1.5px solid #8e6ace;
     color: #b18af0;
 }
 
 .label {
-    margin: 0 .6rem;
-    font-size: .8rem;
+    margin: 0 0.6rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    letter-spacing: .2px;
+    letter-spacing: 0.2px;
     white-space: nowrap;
 }
 
 .label.upcoming {
-    color: rgba(255, 255, 255, .4);
+    color: rgba(255, 255, 255, 0.4);
 }
 
 .label.active {
@@ -62,14 +65,14 @@
 }
 
 .label.done {
-    color: rgba(255, 255, 255, .7);
+    color: rgba(255, 255, 255, 0.7);
 }
 
 .connector {
     width: 2.25rem;
     height: 1.5px;
-    background: rgba(255, 255, 255, .14);
-    margin-right: .6rem;
+    background: rgba(255, 255, 255, 0.14);
+    margin-right: 0.6rem;
 }
 
 .connectorDone {

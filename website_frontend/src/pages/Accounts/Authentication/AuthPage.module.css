@@ -24,7 +24,7 @@
     width: 30rem;
     height: 30rem;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(142, 106, 206, .22), transparent 65%);
+    background: radial-gradient(circle, rgba(142, 106, 206, 0.22), transparent 65%);
     filter: blur(40px);
     pointer-events: none;
 }
@@ -39,10 +39,10 @@
 .mark {
     display: inline-flex;
     align-items: center;
-    gap: .6rem;
+    gap: 0.6rem;
     font-size: 1.3rem;
     font-weight: 800;
-    letter-spacing: -.3px;
+    letter-spacing: -0.3px;
 }
 
 .mark svg {
@@ -77,13 +77,13 @@
 
 .hl li {
     display: flex;
-    gap: .9rem;
+    gap: 0.9rem;
     align-items: flex-start;
 }
 
 .hl strong {
     display: block;
-    font-size: .95rem;
+    font-size: 0.95rem;
 }
 
 .hlIcon {
@@ -92,17 +92,17 @@
     flex-shrink: 0;
     width: 2.4rem;
     height: 2.4rem;
-    border-radius: .75rem;
-    background: rgba(142, 106, 206, .16);
-    border: 1px solid rgba(142, 106, 206, .3);
+    border-radius: 0.75rem;
+    background: rgba(142, 106, 206, 0.16);
+    border: 1px solid rgba(142, 106, 206, 0.3);
     color: var(--violet-bright);
-    font-size: .95rem;
+    font-size: 0.95rem;
 }
 
 .hlText {
     display: block;
-    color: rgba(255, 255, 255, .5);
-    font-size: .85rem;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.85rem;
 }
 
 /* ---------- Card ---------- */
@@ -110,60 +110,60 @@
     position: relative;
     flex: 0 1 27rem;
     width: 100%;
-    background: rgba(28, 25, 33, .78);
+    background: rgba(28, 25, 33, 0.78);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--line);
     border-radius: 1.25rem;
     padding: 2.25rem;
-    box-shadow: 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, .6);
+    box-shadow: 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, 0.6);
 }
 
 .tabs {
     display: flex;
-    gap: .3rem;
-    padding: .3rem;
+    gap: 0.3rem;
+    padding: 0.3rem;
     margin-bottom: 1.75rem;
-    background: rgba(255, 255, 255, .04);
+    background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--line);
-    border-radius: .85rem;
+    border-radius: 0.85rem;
 }
 
 .tabs button {
     flex: 1;
-    padding: .6rem;
+    padding: 0.6rem;
     border: 0;
-    border-radius: .6rem;
+    border-radius: 0.6rem;
     background: none;
-    color: rgba(255, 255, 255, .55);
-    font-size: .9rem;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
-    transition: color .2s;
+    transition: color 0.2s;
 }
 
 .tabs button:hover {
     color: var(--ink);
 }
 
-.tabs button[aria-selected="true"] {
+.tabs button[aria-selected='true'] {
     background: linear-gradient(135deg, var(--violet), var(--violet-deep));
     color: #fff;
-    box-shadow: 0 .5rem 1rem -.5rem rgba(122, 90, 201, .8);
+    box-shadow: 0 0.5rem 1rem -0.5rem rgba(122, 90, 201, 0.8);
 }
 
 .stepTitle {
     color: var(--ink);
     font-size: 1.6rem;
     font-weight: 800;
-    letter-spacing: -.5px;
-    margin: 0 0 .5rem;
+    letter-spacing: -0.5px;
+    margin: 0 0 0.5rem;
     text-wrap: balance;
 }
 
 .stepSub {
-    color: rgba(255, 255, 255, .55);
-    font-size: .9rem;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.9rem;
     line-height: 1.55;
     margin: 0;
 }
@@ -171,19 +171,19 @@
 .divider {
     display: flex;
     align-items: center;
-    gap: .75rem;
+    gap: 0.75rem;
     margin: 1.6rem 0 1.25rem;
 }
 
 .divider i {
     flex: 1;
     height: 1px;
-    background: rgba(255, 255, 255, .1);
+    background: rgba(255, 255, 255, 0.1);
 }
 
 .divider span {
     color: var(--ink-3);
-    font-size: .78rem;
+    font-size: 0.78rem;
     font-weight: 600;
 }
 
@@ -199,23 +199,26 @@
 
 .label {
     display: block;
-    color: rgba(255, 255, 255, .85);
+    color: rgba(255, 255, 255, 0.85);
     font-weight: 600;
-    font-size: .85rem;
-    margin-bottom: .45rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.45rem;
 }
 
 .input {
     width: 100%;
-    padding: .8rem 1rem;
+    padding: 0.8rem 1rem;
     font: inherit;
     font-size: 1rem;
-    border-radius: .65rem;
-    border: 1px solid rgba(255, 255, 255, .12);
-    background: rgba(255, 255, 255, .04);
+    border-radius: 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
     color: var(--ink);
     outline: none;
-    transition: border-color .2s, box-shadow .2s, background .2s;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s,
+        background 0.2s;
 }
 
 .input::placeholder {
@@ -224,27 +227,27 @@
 
 .input:focus {
     border-color: #8e6ace;
-    background: rgba(142, 106, 206, .08);
-    box-shadow: 0 0 0 3px rgba(142, 106, 206, .18);
+    background: rgba(142, 106, 206, 0.08);
+    box-shadow: 0 0 0 3px rgba(142, 106, 206, 0.18);
 }
 
 .fieldError {
     color: var(--loss);
-    font-size: .78rem;
-    margin-top: .4rem;
+    font-size: 0.78rem;
+    margin-top: 0.4rem;
 }
 
 .optRow {
     display: flex;
     justify-content: flex-end;
-    margin: .9rem 0 0;
+    margin: 0.9rem 0 0;
 }
 
 .linkish {
     background: none;
     border: 0;
     color: var(--violet-bright);
-    font-size: .82rem;
+    font-size: 0.82rem;
     font-weight: 700;
     cursor: pointer;
     padding: 0;
@@ -262,26 +265,29 @@
     border: none;
     color: #fff;
     font-size: 1.02rem;
-    border-radius: .85rem;
+    border-radius: 0.85rem;
     cursor: pointer;
     font-weight: 700;
-    letter-spacing: .3px;
-    transition: transform .25s cubic-bezier(.16, 1, .3, 1), box-shadow .25s, opacity .2s;
+    letter-spacing: 0.3px;
+    transition:
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.25s,
+        opacity 0.2s;
 }
 
 .btnPrimary:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 1rem 2rem -.75rem rgba(122, 90, 201, .7);
+    box-shadow: 0 1rem 2rem -0.75rem rgba(122, 90, 201, 0.7);
 }
 
 .btnPrimary:disabled {
-    opacity: .6;
+    opacity: 0.6;
     cursor: not-allowed;
 }
 
 .msgError,
 .msgSuccess {
-    font-size: .85rem;
+    font-size: 0.85rem;
     text-align: center;
     margin: 1rem 0 0;
 }
@@ -296,7 +302,7 @@
 
 .legal {
     color: var(--ink-4);
-    font-size: .75rem;
+    font-size: 0.75rem;
     line-height: 1.5;
     text-align: center;
     margin: 1.25rem 0 0;
@@ -311,7 +317,7 @@
 .footnote {
     text-align: center;
     color: var(--ink-3);
-    font-size: .82rem;
+    font-size: 0.82rem;
     margin: 1.5rem 0 0;
 }
 

@@ -1,13 +1,13 @@
-import { Link } from "react-router";
-import { useEffect, useRef, useState } from "react";
-import { FaCheck, FaChevronDown, FaUserCircle } from "react-icons/fa";
-import { useCurrentUser } from "hooks";
-import { PROFILE_LABELS, profileUrl } from "utils/profiles";
-import { EVENT_DASHBOARD_PATH } from "utils/hostEvents";
-import { getApiErrorMessage } from "utils/apiError";
-import { NotificationBell } from "components/NotificationBell/NotificationBell";
-import { ChatButton } from "components/Chat/ChatButton";
-import { WalletMenuBalances } from "components/Wallet/WalletMenuBalances";
+import { Link } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { FaCheck, FaChevronDown, FaUserCircle } from 'react-icons/fa';
+import { useCurrentUser } from 'hooks';
+import { PROFILE_LABELS, profileUrl } from 'utils/profiles';
+import { EVENT_DASHBOARD_PATH } from 'utils/hostEvents';
+import { getApiErrorMessage } from 'utils/apiError';
+import { NotificationBell } from 'components/NotificationBell/NotificationBell';
+import { ChatButton } from 'components/Chat/ChatButton';
+import { WalletMenuBalances } from 'components/Wallet/WalletMenuBalances';
 import styles from '../Navbar/Navbar.module.css';
 
 // react-snap prerenders with no session; render the neutral placeholder so the
@@ -53,7 +53,7 @@ const ViewSwitch = ({ itemClass, onNavigate }) => {
     return (
         <div className={styles.viewSwitch} role="group" aria-label="Viewing as">
             <span className={styles.viewHeading}>Viewing as</span>
-            {profiles.map(profile => {
+            {profiles.map((profile) => {
                 const active = profile.type === defaultProfile.type;
                 return (
                     <button
@@ -66,11 +66,19 @@ const ViewSwitch = ({ itemClass, onNavigate }) => {
                         disabled={switching !== null}
                     >
                         <span>{PROFILE_LABELS[profile.type]}</span>
-                        {switching === profile.type ? <span className={styles.viewHint}>…</span> : active && <FaCheck aria-hidden="true" />}
+                        {switching === profile.type ? (
+                            <span className={styles.viewHint}>…</span>
+                        ) : (
+                            active && <FaCheck aria-hidden="true" />
+                        )}
                     </button>
                 );
             })}
-            {error && <span className={styles.viewError} role="alert">{error}</span>}
+            {error && (
+                <span className={styles.viewError} role="alert">
+                    {error}
+                </span>
+            )}
         </div>
     );
 };
@@ -84,15 +92,20 @@ const AccountLinks = ({ itemClass, buttonClass, onNavigate }) => {
 
     return (
         <>
-            <Link to={defaultProfile ? profileUrl(defaultProfile) : '/profile'} className={itemClass} role="menuitem" onClick={onNavigate}>
+            <Link
+                to={defaultProfile ? profileUrl(defaultProfile) : '/profile'}
+                className={itemClass}
+                role="menuitem"
+                onClick={onNavigate}
+            >
                 Profile
             </Link>
             {/* Events you've entered, and (viewing as a host) the ones you run. Needs a finished sign-up. */}
-            {defaultProfile &&
+            {defaultProfile && (
                 <Link to={EVENT_DASHBOARD_PATH} className={itemClass} role="menuitem" onClick={onNavigate}>
                     Event Dashboard
                 </Link>
-            }
+            )}
             {/* Goes straight to the profile's settings when there's only one, otherwise asks which. */}
             <Link to="/settings/profile" className={itemClass} role="menuitem" onClick={onNavigate}>
                 Settings
@@ -133,7 +146,7 @@ const ProfileMenu = () => {
         };
     }, [open]);
 
-    const toggle = (menu) => setOpen(current => (current === menu ? null : menu));
+    const toggle = (menu) => setOpen((current) => (current === menu ? null : menu));
     const viewLabel = defaultProfile && PROFILE_LABELS[defaultProfile.type];
 
     return (
@@ -151,8 +164,8 @@ const ProfileMenu = () => {
                         <Avatar key={defaultProfile?.profile_picture} src={defaultProfile?.profile_picture} />
                     </span>
                 </button>
-                {viewLabel && (canSwitch
-                    ? (
+                {viewLabel &&
+                    (canSwitch ? (
                         <button
                             type="button"
                             className={`${styles.accountTrigger} ${styles.viewTrigger}`}
@@ -166,12 +179,14 @@ const ProfileMenu = () => {
                                 <FaChevronDown aria-hidden="true" />
                             </span>
                         </button>
-                    )
-                    : <span className={styles.viewLabel} aria-label={`Viewing as ${viewLabel}`}>{viewLabel}</span>
-                )}
+                    ) : (
+                        <span className={styles.viewLabel} aria-label={`Viewing as ${viewLabel}`}>
+                            {viewLabel}
+                        </span>
+                    ))}
             </div>
 
-            {open === 'account' &&
+            {open === 'account' && (
                 <div className={styles.accountDropdown} role="menu">
                     <WalletMenuBalances onNavigate={() => setOpen(null)} />
                     <AccountLinks
@@ -180,12 +195,12 @@ const ProfileMenu = () => {
                         onNavigate={() => setOpen(null)}
                     />
                 </div>
-            }
-            {open === 'view' &&
+            )}
+            {open === 'view' && (
                 <div className={styles.accountDropdown} role="menu">
                     <ViewSwitch itemClass={styles.dropdownItem} onNavigate={() => setOpen(null)} />
                 </div>
-            }
+            )}
         </div>
     );
 };
@@ -202,8 +217,12 @@ export const AccountNavItem = ({ closeMenu, variant = 'header' }) => {
     if (status === 'anonymous') {
         return (
             <div className={variant === 'header' ? styles.accountButtons : styles.mobileAccount}>
-                <Link to="/login" className={styles.secondaryButton} onClick={closeMenu}>Log In</Link>
-                <Link to="/signup" className={styles.primaryButton} onClick={closeMenu}>Sign Up</Link>
+                <Link to="/login" className={styles.secondaryButton} onClick={closeMenu}>
+                    Log In
+                </Link>
+                <Link to="/signup" className={styles.primaryButton} onClick={closeMenu}>
+                    Sign Up
+                </Link>
             </div>
         );
     }
@@ -211,7 +230,13 @@ export const AccountNavItem = ({ closeMenu, variant = 'header' }) => {
     // 'complete', 'incomplete' (sign-up not finished - same menu, Profile and Settings lead to
     // the form), or 'error' (logged in but the lookup failed - still offer Logout).
     if (variant === 'header') {
-        return <div className={styles.accountCluster}><ChatButton /><NotificationBell /><ProfileMenu /></div>;
+        return (
+            <div className={styles.accountCluster}>
+                <ChatButton />
+                <NotificationBell />
+                <ProfileMenu />
+            </div>
+        );
     }
 
     return (

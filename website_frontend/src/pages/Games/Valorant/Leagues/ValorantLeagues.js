@@ -1,14 +1,21 @@
-import { useMemo, useState } from "react";
-import { SeoData, HostBanner, HeaderImage, EventListFilters, NoEvents, AddYourEventButton, HostedEvents } from "components";
-import { useLeagueEvents } from "hooks";
+import { useMemo, useState } from 'react';
+import {
+    SeoData,
+    HostBanner,
+    HeaderImage,
+    EventListFilters,
+    NoEvents,
+    AddYourEventButton,
+    HostedEvents,
+} from 'components';
+import { useLeagueEvents } from 'hooks';
 import { buildEventPath } from 'utils/eventPaths';
 import '../../EventBanners.css';
-import { getLoadErrorMessage } from "utils/apiError";
+import { getLoadErrorMessage } from 'utils/apiError';
 
 const CATEGORY_LABEL = { collegiate: 'Collegiate', highschool: 'High School' };
 const CATEGORY_OPTIONS = ['Collegiate', 'High School'];
-const CATEGORY_KEY_BY_LABEL = { 'Collegiate': 'collegiate', 'High School': 'highschool' };
-
+const CATEGORY_KEY_BY_LABEL = { Collegiate: 'collegiate', 'High School': 'highschool' };
 
 const normalizeHost = (host) => {
     const grouped = Array.isArray(host.leagues) && host.leagues.length > 0;
@@ -32,10 +39,11 @@ const isVisible = (league, selectedCategories) => {
 };
 
 const applyFiltersAndSort = (list, { selectedRegions, selectedCategories, verifiedOnly, sort }) => {
-    let result = list.filter(l =>
-        isVisible(l, selectedCategories) &&
-        (selectedRegions.length === 0 || selectedRegions.includes(l.region)) &&
-        (!verifiedOnly || l.verified)
+    let result = list.filter(
+        (l) =>
+            isVisible(l, selectedCategories) &&
+            (selectedRegions.length === 0 || selectedRegions.includes(l.region)) &&
+            (!verifiedOnly || l.verified),
     );
 
     if (sort === 'az') {
@@ -50,18 +58,15 @@ const applyFiltersAndSort = (list, { selectedRegions, selectedCategories, verifi
 };
 
 const LeagueBanner = ({ league }) => {
-    const regionText = league.category === 'open'
-        ? league.region
-        : `${league.region} | ${CATEGORY_LABEL[league.category]}`;
+    const regionText =
+        league.category === 'open' ? league.region : `${league.region} | ${CATEGORY_LABEL[league.category]}`;
 
     return (
         <HostBanner path={league.path}>
-            <HostBanner.Title path={league.path} verified={league.verified}>{league.name}</HostBanner.Title>
-            <HostBanner.Image
-                path={league.path}
-                imgUrl={league.imgUrl}
-                alt={league.alt}
-            />
+            <HostBanner.Title path={league.path} verified={league.verified}>
+                {league.name}
+            </HostBanner.Title>
+            <HostBanner.Image path={league.path} imgUrl={league.imgUrl} alt={league.alt} />
             <HostBanner.Region>{regionText}</HostBanner.Region>
             <HostBanner.Button title={league.buttonTitle} path={league.path} />
         </HostBanner>
@@ -69,30 +74,24 @@ const LeagueBanner = ({ league }) => {
 };
 
 export const ValorantLeagues = () => {
-    const { data, loading, error } = useLeagueEvents("Valorant");
+    const { data, loading, error } = useLeagueEvents('Valorant');
 
     const [sort, setSort] = useState('featured');
     const [selectedRegions, setSelectedRegions] = useState([]);
     const [selectedCategoryLabels, setSelectedCategoryLabels] = useState([]);
     const [verifiedOnly, setVerifiedOnly] = useState(false);
 
-    const allLeagues = useMemo(
-        () => (data || []).map(normalizeHost),
-        [data]
-    );
+    const allLeagues = useMemo(() => (data || []).map(normalizeHost), [data]);
 
-    const regionOptions = useMemo(
-        () => Array.from(new Set(allLeagues.map(l => l.region))),
-        [allLeagues]
-    );
+    const regionOptions = useMemo(() => Array.from(new Set(allLeagues.map((l) => l.region))), [allLeagues]);
 
-    const selectedCategories = selectedCategoryLabels.map(label => CATEGORY_KEY_BY_LABEL[label]);
+    const selectedCategories = selectedCategoryLabels.map((label) => CATEGORY_KEY_BY_LABEL[label]);
     const filters = { selectedRegions, selectedCategories, verifiedOnly, sort };
 
     const filteredLeagues = useMemo(
         () => applyFiltersAndSort(allLeagues, filters),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [allLeagues, sort, selectedRegions, selectedCategoryLabels, verifiedOnly]
+        [allLeagues, sort, selectedRegions, selectedCategoryLabels, verifiedOnly],
     );
 
     const clearFilters = () => {
@@ -104,11 +103,11 @@ export const ValorantLeagues = () => {
     return (
         <div className="standardContainer minorBottomSpace">
             <SeoData
-                title={"Valorant Leagues"}
+                title={'Valorant Leagues'}
                 description="Find Valorant leagues for all skill levels. Browse corporate, collegiate, and high school Valorant leagues including NECC, CECC, College Valorant League, and more."
-                canonicalPath={"/games/Valorant/leagues"}
+                canonicalPath={'/games/Valorant/leagues'}
             />
-            <HeaderImage title={"Valorant Leagues"} imageClass={"valLeaguePage"} />
+            <HeaderImage title={'Valorant Leagues'} imageClass={'valLeaguePage'} />
 
             <HostedEvents />
 
@@ -130,22 +129,28 @@ export const ValorantLeagues = () => {
             <AddYourEventButton />
 
             {loading ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>Loading leagues...</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    Loading leagues...
+                </h2>
             ) : error ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>{getLoadErrorMessage(error, "Unable to load leagues right now.")}</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    {getLoadErrorMessage(error, 'Unable to load leagues right now.')}
+                </h2>
             ) : allLeagues.length === 0 ? (
                 <div className="eventBannerContainer">
-                    <NoEvents pageType={"Leagues"} />
+                    <NoEvents pageType={'Leagues'} />
                 </div>
             ) : filteredLeagues.length === 0 ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>No leagues match your filters.</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    No leagues match your filters.
+                </h2>
             ) : (
                 <div className="eventBannerContainer">
-                    {filteredLeagues.map(league => (
+                    {filteredLeagues.map((league) => (
                         <LeagueBanner key={league.path} league={league} />
                     ))}
                 </div>
             )}
         </div>
     );
-}
+};

@@ -21,8 +21,8 @@ const getPageNumbers = (currentPage, totalPages) => {
 export const TournamentPagination = ({ totalFilteredPages, currentPage, onPageChange }) => {
     const totalPages = Math.max(1, totalFilteredPages || 1);
 
-    const nextPage = () => onPageChange(prev => (prev < totalPages ? prev + 1 : prev));
-    const prevPage = () => onPageChange(prev => (prev > 1 ? prev - 1 : prev));
+    const nextPage = () => onPageChange((prev) => (prev < totalPages ? prev + 1 : prev));
+    const prevPage = () => onPageChange((prev) => (prev > 1 ? prev - 1 : prev));
 
     return (
         <div className={styles.pagination}>
@@ -36,10 +36,13 @@ export const TournamentPagination = ({ totalFilteredPages, currentPage, onPageCh
                 &larr;
             </button>
 
-            {getPageNumbers(currentPage, totalPages).map((page, index) => (
-                page === '…'
-                    ? <span key={`ellipsis-${index}`} className={styles.ellipsis}>…</span>
-                    : <button
+            {getPageNumbers(currentPage, totalPages).map((page, index) =>
+                page === '…' ? (
+                    <span key={`ellipsis-${index}`} className={styles.ellipsis}>
+                        …
+                    </span>
+                ) : (
+                    <button
                         key={page}
                         type="button"
                         className={`${styles.pageButton} ${page === currentPage ? styles.activePage : ''}`}
@@ -47,7 +50,8 @@ export const TournamentPagination = ({ totalFilteredPages, currentPage, onPageCh
                     >
                         {page}
                     </button>
-            ))}
+                ),
+            )}
 
             <button
                 type="button"
@@ -59,5 +63,5 @@ export const TournamentPagination = ({ totalFilteredPages, currentPage, onPageCh
                 &rarr;
             </button>
         </div>
-    )
-}
+    );
+};

@@ -18,7 +18,12 @@ export const CatalogHero = ({ eyebrow, headline, accent, lede, aside, action }) 
 
                     <h1 className={styles.headline}>
                         <span className={styles.white}>{headline}</span>
-                        {accent !== undefined && <><br /><span className={styles.accent}>{accent}</span></>}
+                        {accent !== undefined && (
+                            <>
+                                <br />
+                                <span className={styles.accent}>{accent}</span>
+                            </>
+                        )}
                     </h1>
 
                     <hr className={styles.slant} />
@@ -32,4 +37,4 @@ export const CatalogHero = ({ eyebrow, headline, accent, lede, aside, action }) 
             </div>
         </section>
     );
-}
+};

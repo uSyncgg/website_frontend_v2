@@ -1,4 +1,4 @@
-import apiClient from "./apiClient";
+import apiClient from './apiClient';
 
 // Teams (the backend's /teams routes). A team is owned by one of an account's profiles (an
 // org's teams, or a player's own team). A team looks like:

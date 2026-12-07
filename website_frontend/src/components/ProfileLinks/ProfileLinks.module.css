@@ -32,12 +32,15 @@
     font: inherit;
     cursor: pointer;
     text-decoration: none;
-    transition: border-color .15s, background .15s, transform .15s;
+    transition:
+        border-color 0.15s,
+        background 0.15s,
+        transform 0.15s;
 }
 
 .chip:hover,
 .chip:focus-visible {
-    border-color: rgba(155, 111, 224, .5);
+    border-color: rgba(155, 111, 224, 0.5);
     background: var(--violet-dim);
     color: var(--ink);
     transform: translateY(-1px);
@@ -82,12 +85,12 @@
     height: 34px;
     padding: 0 12px;
     border-radius: 10px;
-    border: 1px dashed rgba(155, 111, 224, .5);
+    border: 1px dashed rgba(155, 111, 224, 0.5);
     background: transparent;
     color: var(--violet-bright);
     font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
     font-size: 11px;
-    letter-spacing: .08em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     cursor: pointer;
 }

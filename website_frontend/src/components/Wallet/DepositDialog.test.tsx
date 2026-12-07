@@ -13,7 +13,14 @@ const get = apiClient.get as jest.Mock;
 const post = apiClient.post as jest.Mock;
 
 // $20.00 is over $15, so the Deposit Fee is 5%.
-const deposit = { depositId: 'd1', clientSecret: 'cs_1', amountCents: 2000, feeCents: 100, totalCents: 2100, status: 'pending' };
+const deposit = {
+    depositId: 'd1',
+    clientSecret: 'cs_1',
+    amountCents: 2000,
+    feeCents: 100,
+    totalCents: 2100,
+    status: 'pending',
+};
 
 const openDepositDialog = () => {
     const onClose = jest.fn();
@@ -21,7 +28,8 @@ const openDepositDialog = () => {
     render(<DepositDialog walletTotal={500} onClose={onClose} onDeposited={onDeposited} start={startDeposit} />);
     return { onClose, onDeposited };
 };
-const enterAmount = (value: string) => fireEvent.change(screen.getByLabelText(/Amount to deposit/), { target: { value } });
+const enterAmount = (value: string) =>
+    fireEvent.change(screen.getByLabelText(/Amount to deposit/), { target: { value } });
 const agreeToTerms = () => fireEvent.click(screen.getByRole('checkbox', { name: /can't be withdrawn/ }));
 const continueButton = () => screen.getByRole('button', { name: 'Continue to payment' });
 const submitAmount = (value: string) => {
@@ -47,7 +55,10 @@ describe('Deposit', () => {
 
         await reachPayStep();
         expect(post).toHaveBeenCalledTimes(1);
-        expect(post).toHaveBeenCalledWith('/wallet/deposits', { amountCents: 2000, idempotencyKey: expect.any(String) });
+        expect(post).toHaveBeenCalledWith('/wallet/deposits', {
+            amountCents: 2000,
+            idempotencyKey: expect.any(String),
+        });
         expect(screen.getByTestId('stripe')).toHaveAttribute('data-client-secret', 'cs_1');
         expect(confirmPayment).not.toHaveBeenCalled();
     });
@@ -143,11 +154,15 @@ describe('Deposit, once paid', () => {
         fireEvent.click(pay);
         expect(confirmPayment).toHaveBeenCalledTimes(1);
         expect(confirmPayment).toHaveBeenCalledWith({
-            elements: fakeElements, redirect: 'if_required', confirmParams: { return_url: 'http://localhost/?deposit=returned#wallet' },
+            elements: fakeElements,
+            redirect: 'if_required',
+            confirmParams: { return_url: 'http://localhost/?deposit=returned#wallet' },
         });
         expect(await screen.findByText(/Payment received/)).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Processing…' })).toBeDisabled();
-        expect(await screen.findByText('$20.00 was added to your Deposited Funds.', {}, { timeout: 10000 })).toBeInTheDocument();
+        expect(
+            await screen.findByText('$20.00 was added to your Deposited Funds.', {}, { timeout: 10000 }),
+        ).toBeInTheDocument();
         expect(get).toHaveBeenCalledTimes(2);
         expect(onDeposited).toHaveBeenCalledTimes(1);
     });
@@ -158,7 +173,9 @@ describe('Deposit, once paid', () => {
         acceptPayment();
         get.mockResolvedValue({ data: { totalCents: 500 } });
         fireEvent.click(pay);
-        expect(await screen.findByText(/Your payment went through\. It can take a minute/, {}, { timeout: 30000 })).toBeInTheDocument();
+        expect(
+            await screen.findByText(/Your payment went through\. It can take a minute/, {}, { timeout: 30000 }),
+        ).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /^Pay/ })).toBeNull();
         expect(onDeposited).toHaveBeenCalledTimes(1);
     });

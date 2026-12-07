@@ -17,7 +17,15 @@ jest.mock('services/brackets', () => ({
     createEvent: jest.fn().mockResolvedValue(null),
     useBracketMeta: () => ({
         games: [{ key: 'cs2', name: 'CS2', modes: [], titles: [] }],
-        formats: [{ key: 'single_elim', label: 'Single Elimination', description: 'Lose once.', hasFinal: true, minEntrants: 2 }],
+        formats: [
+            {
+                key: 'single_elim',
+                label: 'Single Elimination',
+                description: 'Lose once.',
+                hasFinal: true,
+                minEntrants: 2,
+            },
+        ],
     }),
 }));
 
@@ -30,14 +38,14 @@ const renderWithEntryFee = (fee) => {
     render(
         <MemoryRouter initialEntries={['/host/events/new?profile=hostpub&type=league&game=CS2']}>
             <CreateEvent />
-        </MemoryRouter>
+        </MemoryRouter>,
     );
     fireEvent.click(screen.getByRole('radio', { name: 'Entry fee (uSync wallets)' }));
     fireEvent.change(screen.getByLabelText('Entry fee per player'), { target: { value: fee } });
 };
 
 // 16 players x $5: Event Pool $80.00, Platform Fee $4.00 (5%).
-it('labels uSync\'s share of a guaranteed event as the Platform Fee', () => {
+it("labels uSync's share of a guaranteed event as the Platform Fee", () => {
     renderWithEntryFee('5');
     fireEvent.click(screen.getByRole('radio', { name: 'Guaranteed by me' }));
     fireEvent.change(screen.getByLabelText('Guaranteed prize pool'), { target: { value: '100' } });
@@ -45,11 +53,13 @@ it('labels uSync\'s share of a guaranteed event as the Platform Fee', () => {
     expect(screen.queryByText(/uSync \$/)).not.toBeInTheDocument();
 });
 
-it('labels uSync\'s share of an entry-funded event as the Platform Fee', () => {
+it("labels uSync's share of an entry-funded event as the Platform Fee", () => {
     renderWithEntryFee('5');
     fireEvent.click(screen.getByRole('radio', { name: 'From entry fees' }));
     // host cut 10% of $76.00 = $7.60, prize pool $68.40
-    expect(screen.getByText(/\$80\.00 paid in, Platform Fee \$4\.00, you \$7\.60, prize pool \$68\.40\./)).toBeInTheDocument();
+    expect(
+        screen.getByText(/\$80\.00 paid in, Platform Fee \$4\.00, you \$7\.60, prize pool \$68\.40\./),
+    ).toBeInTheDocument();
     expect(screen.getByText('$34.20')).toBeInTheDocument(); // 1st: 50% of $68.40
 });
 

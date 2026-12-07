@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import { FaChevronDown } from "react-icons/fa";
+import React, { useState } from 'react';
+import { FaChevronDown } from 'react-icons/fa';
 import styles from './TournamentFilter.module.css';
-import TournamentFilterChips from "components/TournamentFilterChips/TournamentFilterChips";
+import TournamentFilterChips from 'components/TournamentFilterChips/TournamentFilterChips';
 
 export const TournamentFilter = ({ children, onClear }) => {
     const [expanded, setExpanded] = useState(false);
@@ -11,14 +11,14 @@ export const TournamentFilter = ({ children, onClear }) => {
             <div className={styles.filterContainer}>
                 <div
                     className={styles.filterHeader}
-                    onClick={() => setExpanded(prev => !prev)}
+                    onClick={() => setExpanded((prev) => !prev)}
                     role="button"
                     aria-expanded={expanded}
                     tabIndex={0}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
-                            setExpanded(prev => !prev);
+                            setExpanded((prev) => !prev);
                         }
                     }}
                 >
@@ -44,7 +44,7 @@ export const TournamentFilter = ({ children, onClear }) => {
                 {expanded && <div className={styles.filterBody}>{children}</div>}
             </div>
         </div>
-    )
-}
+    );
+};
 
 TournamentFilter.Chips = TournamentFilterChips;

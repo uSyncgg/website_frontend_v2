@@ -22,16 +22,24 @@ export const fakeElements = { name: 'fake Stripe elements' };
 const stripe = { confirmPayment };
 
 // Unless told `if_required`, Stripe leaves for return_url on success, so its promise never resolves.
-export const acceptPayment = () => confirmPayment.mockImplementation(({ redirect }) =>
-    (redirect === 'if_required' ? Promise.resolve({}) : new Promise<PaymentResult>(() => {})));
+export const acceptPayment = () =>
+    confirmPayment.mockImplementation(({ redirect }) =>
+        redirect === 'if_required' ? Promise.resolve({}) : new Promise<PaymentResult>(() => {}),
+    );
 export const rejectPayment = (error: PaymentError) => confirmPayment.mockResolvedValue({ error });
 
 let isLoaded = true;
-export const keepStripeLoading = () => { isLoaded = false; };
-beforeEach(() => { isLoaded = true; });
+export const keepStripeLoading = () => {
+    isLoaded = false;
+};
+beforeEach(() => {
+    isLoaded = true;
+});
 
 export const Elements = ({ options, children }: { options: { clientSecret: string }; children: ReactNode }) => (
-    <div data-testid="stripe" data-client-secret={options.clientSecret}>{children}</div>
+    <div data-testid="stripe" data-client-secret={options.clientSecret}>
+        {children}
+    </div>
 );
 export const PaymentElement = () => <div>Card form</div>;
 // Like the real hooks, both are null until Stripe's script has loaded.

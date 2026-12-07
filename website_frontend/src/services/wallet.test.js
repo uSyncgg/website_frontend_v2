@@ -25,14 +25,14 @@ describe('starting a deposit', () => {
     beforeEach(() => apiClient.post.mockReset());
 
     it('retries a lost request with the same idempotency key, so the backend makes one deposit', async () => {
-        apiClient.post
-            .mockRejectedValueOnce(new Error('Network Error'))
-            .mockResolvedValueOnce({ data: { depositId: 'd1', clientSecret: 's', amountCents: 1000, feeCents: 50, totalCents: 1050 } });
+        apiClient.post.mockRejectedValueOnce(new Error('Network Error')).mockResolvedValueOnce({
+            data: { depositId: 'd1', clientSecret: 's', amountCents: 1000, feeCents: 50, totalCents: 1050 },
+        });
         const key = newIdempotencyKey();
         const deposit = await startDeposit(1000, key);
         expect(deposit.depositId).toBe('d1');
         expect(apiClient.post).toHaveBeenCalledTimes(2);
-        expect(apiClient.post.mock.calls.map(c => c[1].idempotencyKey)).toEqual([key, key]);
+        expect(apiClient.post.mock.calls.map((c) => c[1].idempotencyKey)).toEqual([key, key]);
     });
 
     it("doesn't retry an answer like 'over your daily limit'", async () => {
@@ -49,7 +49,7 @@ describe('requesting a withdrawal', () => {
         apiClient.post.mockResolvedValue({ data: { pendingWithdrawalCents: 500 } });
         await requestWithdrawal({ amountCents: 500 }, 'key-1');
         await requestWithdrawal({ all: true }, 'key-2');
-        expect(apiClient.post.mock.calls.map(c => c[1])).toEqual([
+        expect(apiClient.post.mock.calls.map((c) => c[1])).toEqual([
             { amountCents: 500, idempotencyKey: 'key-1' },
             { all: true, idempotencyKey: 'key-2' },
         ]);
@@ -62,7 +62,7 @@ describe('requesting a withdrawal', () => {
             .mockResolvedValueOnce({ data: { pendingWithdrawalCents: 500 } });
         const wallet = await requestWithdrawal({ amountCents: 500 }, 'key-3');
         expect(wallet.pendingWithdrawalCents).toBe(500);
-        expect(apiClient.post.mock.calls.map(c => c[1].idempotencyKey)).toEqual(['key-3', 'key-3']);
+        expect(apiClient.post.mock.calls.map((c) => c[1].idempotencyKey)).toEqual(['key-3', 'key-3']);
     });
 
     it("doesn't retry 'you already have a pending withdrawal'", async () => {

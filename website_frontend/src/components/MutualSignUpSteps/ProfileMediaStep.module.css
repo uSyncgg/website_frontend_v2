@@ -1,9 +1,9 @@
 .option {
     display: flex;
     align-items: center;
-    gap: .6rem;
-    margin: -.25rem 0 1.25rem;
-    font-size: .85rem;
+    gap: 0.6rem;
+    margin: -0.25rem 0 1.25rem;
+    font-size: 0.85rem;
     cursor: pointer;
 }
 
@@ -28,15 +28,15 @@
 
 .profileHeading {
     margin: 0 0 1rem;
-    font-size: .95rem;
+    font-size: 0.95rem;
     font-weight: 700;
 }
 
 .badge {
-    margin-left: .5rem;
-    font-size: .7rem;
+    margin-left: 0.5rem;
+    font-size: 0.7rem;
     font-weight: 600;
-    letter-spacing: .06em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: #b89cf0;
 }
@@ -44,17 +44,17 @@
 /* The default's bio, shown read-only in place of the textarea while it's being reused. */
 .reused {
     margin: 0;
-    padding: .75rem 1rem;
-    border-radius: .6rem;
-    border: 1px dashed rgba(255, 255, 255, .15);
-    font-size: .9rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.6rem;
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    font-size: 0.9rem;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    color: var(--muted, rgba(255, 255, 255, .6));
+    color: var(--muted, rgba(255, 255, 255, 0.6));
 }
 
 .optionBelow {
-    margin: .75rem 0 0;
+    margin: 0.75rem 0 0;
 }
 
 .option input:disabled {
@@ -63,21 +63,21 @@
 
 .option:has(input:disabled) {
     cursor: not-allowed;
-    opacity: .6;
+    opacity: 0.6;
 }
 
 .hint {
-    font-size: .8rem;
-    color: var(--muted, rgba(255, 255, 255, .6));
+    font-size: 0.8rem;
+    color: var(--muted, rgba(255, 255, 255, 0.6));
 }
 
 .reusedBio {
     display: flex;
     flex-direction: column;
-    gap: .4rem;
+    gap: 0.4rem;
 }
 
 .reusedLabel {
-    font-size: .85rem;
+    font-size: 0.85rem;
     font-weight: 600;
 }

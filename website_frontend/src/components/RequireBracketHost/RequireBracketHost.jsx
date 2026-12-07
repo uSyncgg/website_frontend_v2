@@ -1,6 +1,6 @@
-import { Navigate, Outlet, useLocation } from "react-router";
-import { useCurrentUser } from "hooks";
-import { canHostBrackets, profileUrl } from "utils/profiles";
+import { Navigate, Outlet, useLocation } from 'react-router';
+import { useCurrentUser } from 'hooks';
+import { canHostBrackets, profileUrl } from 'utils/profiles';
 
 // Creating events: only while viewing as a host or venue profile with bracket hosting on (the
 // view picked in the navbar's "Viewing as" menu). Switching to another view sends you back to

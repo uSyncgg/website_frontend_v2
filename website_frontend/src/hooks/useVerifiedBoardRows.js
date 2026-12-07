@@ -47,8 +47,8 @@ export const useVerifiedBoardRows = (cacheKey, sections, entries) => {
     const [rows, setRows] = useState(() => (enabled ? readCache(storageKey) : null));
 
     const games = useMemo(
-        () => (!enabled || rows) ? NO_GAMES : entries.filter(e => e.apiGame).map(e => e.apiGame),
-        [enabled, rows, entries]
+        () => (!enabled || rows ? NO_GAMES : entries.filter((e) => e.apiGame).map((e) => e.apiGame)),
+        [enabled, rows, entries],
     );
     const { data: eventsByGame } = useVerifiedEventsByGame(games);
 
@@ -84,8 +84,8 @@ export const useVerifiedBoardRowsByType = (cacheKey, eventType, entries, section
 
     const needsFetch = enabled && !rows;
     const { data: events } = useAsync(
-        () => needsFetch ? getVerifiedEventsByType({ event_type: eventType }) : Promise.resolve(null),
-        [needsFetch, eventType]
+        () => (needsFetch ? getVerifiedEventsByType({ event_type: eventType }) : Promise.resolve(null)),
+        [needsFetch, eventType],
     );
 
     useEffect(() => {

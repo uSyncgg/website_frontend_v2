@@ -15,14 +15,22 @@ const ValorantRoutes = () => (
     <Routes>
         <Route index element={<Valorant />} />
         {/* H2H */}
-        <Route path='head-to-head' element={<ValorantHeadToHead />} />
-        <Route path='head-to-head/*' element={<PlatformDetail eventType="head-to-head" game="Valorant" sectionPath="/games/Valorant/head-to-head" />} />
+        <Route path="head-to-head" element={<ValorantHeadToHead />} />
+        <Route
+            path="head-to-head/*"
+            element={
+                <PlatformDetail eventType="head-to-head" game="Valorant" sectionPath="/games/Valorant/head-to-head" />
+            }
+        />
         {/* Leagues */}
-        <Route path='leagues' element={<ValorantLeagues />} />
-        <Route path='leagues/*' element={<LeagueDetail game="Valorant" sectionPath="/games/Valorant/leagues" />} />
+        <Route path="leagues" element={<ValorantLeagues />} />
+        <Route path="leagues/*" element={<LeagueDetail game="Valorant" sectionPath="/games/Valorant/leagues" />} />
         {/* Wagers */}
-        <Route path='wagers' element={<ValorantWagers />} />
-        <Route path='wagers/*' element={<PlatformDetail eventType="wagers" game="Valorant" sectionPath="/games/Valorant/wagers" />} />
+        <Route path="wagers" element={<ValorantWagers />} />
+        <Route
+            path="wagers/*"
+            element={<PlatformDetail eventType="wagers" game="Valorant" sectionPath="/games/Valorant/wagers" />}
+        />
     </Routes>
 );
 

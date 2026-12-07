@@ -1,4 +1,14 @@
-import { roundName, losersRoundName, matchRoundLabel, findMatch, firstRoundByes, shuffle, SEEDING_METHODS, isEntrant, BYE } from './bracket';
+import {
+    roundName,
+    losersRoundName,
+    matchRoundLabel,
+    findMatch,
+    firstRoundByes,
+    shuffle,
+    SEEDING_METHODS,
+    isEntrant,
+    BYE,
+} from './bracket';
 
 // Brackets are built by the server; these helpers only name and find things in what it sends.
 const m = (id, round, extra = {}) => ({ id, round, slot: 0, a: 'x', b: 'y', status: 'ready', ...extra });
@@ -36,8 +46,11 @@ test('finds matches anywhere in the bracket, and counts first-round byes', () =>
 });
 
 test('seeding helpers', () => {
-    const list = [{ id: 'b', registeredAt: '2030-01-02' }, { id: 'a', registeredAt: '2030-01-01' }];
-    expect(SEEDING_METHODS.registration.sort(list).map(e => e.id)).toEqual(['a', 'b']);
+    const list = [
+        { id: 'b', registeredAt: '2030-01-02' },
+        { id: 'a', registeredAt: '2030-01-01' },
+    ];
+    expect(SEEDING_METHODS.registration.sort(list).map((e) => e.id)).toEqual(['a', 'b']);
     expect(shuffle([1, 2, 3, 4], () => 0).sort()).toEqual([1, 2, 3, 4]);
     expect(isEntrant(BYE)).toBe(false);
     expect(isEntrant('e1')).toBe(true);

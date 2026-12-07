@@ -1,9 +1,9 @@
-import { Link, useLocation } from "react-router";
-import { FaPlus } from "react-icons/fa";
-import { useCurrentUser } from "hooks";
-import { eventContextFromPath, EVENT_TYPES } from "utils/hostEvents";
-import { canHostBrackets, createEventUrl } from "utils/profiles";
-import styles from "./AddYourEventButton.module.css";
+import { Link, useLocation } from 'react-router';
+import { FaPlus } from 'react-icons/fa';
+import { useCurrentUser } from 'hooks';
+import { eventContextFromPath, EVENT_TYPES } from 'utils/hostEvents';
+import { canHostBrackets, createEventUrl } from 'utils/profiles';
+import styles from './AddYourEventButton.module.css';
 
 /**
  * "Add your event", centered just above the events on the league, LAN and tournament pages.

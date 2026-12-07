@@ -2,17 +2,15 @@ const STATUS_FALLBACKS = {
     400: 'This pass is no longer available.',
     404: 'This event or pass could not be found.',
     409: 'This pass is no longer available.',
-    422: 'Some of the submitted information was invalid.'
+    422: 'Some of the submitted information was invalid.',
 };
 
-export const RATE_LIMIT_MESSAGE =
-    "You're making requests too quickly. Please wait a minute and try again.";
+export const RATE_LIMIT_MESSAGE = "You're making requests too quickly. Please wait a minute and try again.";
 
 export const isRateLimited = (err) => err?.response?.status === 429;
 
 // For "couldn't load" screens: the rate-limit message on a 429, otherwise the page's own fallback text.
-export const getLoadErrorMessage = (err, fallback) =>
-    isRateLimited(err) ? RATE_LIMIT_MESSAGE : fallback;
+export const getLoadErrorMessage = (err, fallback) => (isRateLimited(err) ? RATE_LIMIT_MESSAGE : fallback);
 
 export function getApiErrorMessage(err) {
     const status = err?.response?.status;

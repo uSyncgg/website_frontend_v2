@@ -28,10 +28,10 @@ export const Receipt = ({ totalPrice, eventTitle }) => {
                 <hr className={styles.cartDivider} />
 
                 <div className={styles.cartTotal}>
-                   <span>Price Total</span>
-                   <span className={styles.totalValue}>${totalPrice}</span>
+                    <span>Price Total</span>
+                    <span className={styles.totalValue}>${totalPrice}</span>
                 </div>
             </div>
         </div>
-    )
-}
+    );
+};

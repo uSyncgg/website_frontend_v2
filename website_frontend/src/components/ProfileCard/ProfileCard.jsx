@@ -16,4 +16,4 @@ export const ProfileCard = ({ title, action, children }) => {
             {children}
         </section>
     );
-}
+};

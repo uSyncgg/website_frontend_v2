@@ -12,8 +12,19 @@ jest.mock('@stripe/react-stripe-js', () => require('test/fakeStripe'));
 
 const get = apiClient.get as jest.Mock;
 
-const walletHolding = (cents: number) => ({ totalCents: cents, depositedCents: cents, earningsCents: 0, frozen: false });
-const depositMade = { id: 'h1', kind: 'deposit', bucket: 'deposited', amountCents: 2000, createdAt: '2030-01-01T00:00:00Z' };
+const walletHolding = (cents: number) => ({
+    totalCents: cents,
+    depositedCents: cents,
+    earningsCents: 0,
+    frozen: false,
+});
+const depositMade = {
+    id: 'h1',
+    kind: 'deposit',
+    bucket: 'deposited',
+    amountCents: 2000,
+    createdAt: '2030-01-01T00:00:00Z',
+};
 const READS_BEFORE_POLLING = 2;
 
 const walletReads = () => get.mock.calls.filter(([path]) => path === '/wallet').length;
@@ -21,10 +32,19 @@ const walletReads = () => get.mock.calls.filter(([path]) => path === '/wallet').
 const returnFromStripe = async (redirectStatus: string, readsUntilCredited: number) => {
     window.history.replaceState(null, '', `/profile?deposit=returned&redirect_status=${redirectStatus}#wallet`);
     const credited = () => walletReads() > readsUntilCredited;
-    get.mockImplementation((path: string) => Promise.resolve({
-        data: path === '/wallet' ? walletHolding(credited() ? 2500 : 500) : { items: credited() ? [depositMade] : [], nextBefore: null },
-    }));
-    render(<MemoryRouter><WalletCard /></MemoryRouter>);
+    get.mockImplementation((path: string) =>
+        Promise.resolve({
+            data:
+                path === '/wallet'
+                    ? walletHolding(credited() ? 2500 : 500)
+                    : { items: credited() ? [depositMade] : [], nextBefore: null },
+        }),
+    );
+    render(
+        <MemoryRouter>
+            <WalletCard />
+        </MemoryRouter>,
+    );
     expect(await screen.findByText('No activity yet.')).toBeInTheDocument();
     expect(screen.getByText('$5.00')).toBeInTheDocument();
 };

@@ -1,8 +1,16 @@
 // Events as the /brackets API returns them, for tests that render bracket pages.
 
 const entrant = (id, name, overrides = {}) => ({
-    id, name, captain: name, registeredAt: '2030-01-02T00:00:00Z', status: 'signed_up', teamId: null,
-    players: [], roster: [], rosterSize: 0, ...overrides,
+    id,
+    name,
+    captain: name,
+    registeredAt: '2030-01-02T00:00:00Z',
+    status: 'signed_up',
+    teamId: null,
+    players: [],
+    roster: [],
+    rosterSize: 0,
+    ...overrides,
 });
 
 // A full event (GET /brackets/:id).
@@ -56,8 +64,20 @@ export const bracketEntrant = entrant;
 
 // A match as the server's built bracket has it.
 export const builtMatch = (id, round, slot, a, b, overrides = {}) => ({
-    id, round, slot, a, b, status: a && b ? 'ready' : 'pending', winner: null, loser: null,
-    scoreA: null, scoreB: null, bestOf: 3, locked: false, ruled: false, ...overrides,
+    id,
+    round,
+    slot,
+    a,
+    b,
+    status: a && b ? 'ready' : 'pending',
+    winner: null,
+    loser: null,
+    scoreA: null,
+    scoreB: null,
+    bestOf: 3,
+    locked: false,
+    ruled: false,
+    ...overrides,
 });
 
 // A list card (GET /brackets/hosting, /entered, /profile/:id return pages of these).
@@ -92,4 +112,4 @@ export const page = (events, nextCursor = null) => ({ events, nextCursor });
 
 // Mocks apiClient.get with a map of path -> response data (anything else 404s).
 export const apiGetFrom = (routes) => (path) =>
-    (path in routes ? Promise.resolve({ data: routes[path] }) : Promise.reject({ response: { status: 404 } }));
+    path in routes ? Promise.resolve({ data: routes[path] }) : Promise.reject({ response: { status: 404 } });

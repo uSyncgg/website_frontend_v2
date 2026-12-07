@@ -1,7 +1,7 @@
 import { SeoData } from '../SeoData/SeoData';
 import styles from './LegalDocument.module.css';
 
-export const LEGAL_CONTACT_EMAIL = "contact@usync.gg";
+export const LEGAL_CONTACT_EMAIL = 'contact@usync.gg';
 
 // mailto link, optionally pre-filling the subject line the legal pages ask people to use.
 export const LegalEmail = ({ subject }) => (
@@ -17,7 +17,11 @@ const jumpTo = (id) => (e) => {
 };
 
 // In-page link to another section of the same document.
-export const SectionRef = ({ to, children }) => <a href={`#${to}`} onClick={jumpTo(to)}>{children}</a>;
+export const SectionRef = ({ to, children }) => (
+    <a href={`#${to}`} onClick={jumpTo(to)}>
+        {children}
+    </a>
+);
 
 // Highlighted callout box, such as the summary at the top of a document.
 export const LegalNotice = ({ children }) => <div className={styles.notice}>{children}</div>;
@@ -39,13 +43,19 @@ export const LegalTable = ({ columns, rows, twoColumn = false }) => (
         <table>
             <thead>
                 <tr>
-                    {columns.map((column) => <th key={column} scope="col">{column}</th>)}
+                    {columns.map((column) => (
+                        <th key={column} scope="col">
+                            {column}
+                        </th>
+                    ))}
                 </tr>
             </thead>
             <tbody>
                 {rows.map((cells) => (
                     <tr key={cells[0]}>
-                        {cells.map((cell, i) => <td key={i}>{cell}</td>)}
+                        {cells.map((cell, i) => (
+                            <td key={i}>{cell}</td>
+                        ))}
                     </tr>
                 ))}
             </tbody>

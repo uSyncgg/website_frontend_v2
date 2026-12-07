@@ -4,7 +4,12 @@ import { entryCostCents, eventMoneyProblems, eventPoolBreakdown } from './eventP
 // fee = _bps(pool, platform_fee_bps); host = _bps(pool - fee, host_cut_bps); prize = pool - fee - host,
 // with _bps(cents, bps) = (cents * bps + 5000) // 10000.
 const entryFunded = (entryFeeCents, teamSize, hostCutBps, platformFeeBps) => ({
-    prizeFunding: 'entry_funded', entryFeeCents, teamSize, hostCutBps, platformFeeBps, payoutStructure: [10000],
+    prizeFunding: 'entry_funded',
+    entryFeeCents,
+    teamSize,
+    hostCutBps,
+    platformFeeBps,
+    payoutStructure: [10000],
 });
 
 describe('eventPoolBreakdown: entry-funded event', () => {
@@ -21,10 +26,13 @@ describe('eventPoolBreakdown: entry-funded event', () => {
         [110, 1, 1, 0, 110, 6, 0, 104], // Platform Fee 5.5 -> 6
         [130, 1, 1, 1000, 130, 7, 12, 111], // Platform Fee 6.5 -> 7
         [1001, 1, 1, 500, 1001, 50, 48, 903], // host cut 47.55 -> 48
-    ])('entry fee %i x team size %i x %i entrants at %i bps host cut', (fee, teamSize, entrants, hostCutBps, eventPool, platformFee, hostCut, prizePool) => {
-        const breakdown = eventPoolBreakdown(entryFunded(fee, teamSize, hostCutBps, 500), entrants);
-        expect(breakdown).toMatchObject({ eventPool, platformFee, hostCut, prizePool });
-    });
+    ])(
+        'entry fee %i x team size %i x %i entrants at %i bps host cut',
+        (fee, teamSize, entrants, hostCutBps, eventPool, platformFee, hostCut, prizePool) => {
+            const breakdown = eventPoolBreakdown(entryFunded(fee, teamSize, hostCutBps, 500), entrants);
+            expect(breakdown).toMatchObject({ eventPool, platformFee, hostCut, prizePool });
+        },
+    );
 });
 
 describe('eventPoolBreakdown: Platform Fee rate', () => {
@@ -42,11 +50,22 @@ describe('eventPoolBreakdown: Platform Fee rate', () => {
 
 describe('eventPoolBreakdown: guaranteed event', () => {
     const guaranteed = (entryFeeCents) => ({
-        prizeFunding: 'guaranteed', guaranteeCents: 10000, entryFeeCents, teamSize: 4, hostCutBps: null, platformFeeBps: 500, payoutStructure: [10000],
+        prizeFunding: 'guaranteed',
+        guaranteeCents: 10000,
+        entryFeeCents,
+        teamSize: 4,
+        hostCutBps: null,
+        platformFeeBps: 500,
+        payoutStructure: [10000],
     });
 
     test('the prize pool is the guarantee and the host cut is the event pool after the Platform Fee', () => {
-        expect(eventPoolBreakdown(guaranteed(500), 8)).toMatchObject({ eventPool: 16000, platformFee: 800, hostCut: 15200, prizePool: 10000 });
+        expect(eventPoolBreakdown(guaranteed(500), 8)).toMatchObject({
+            eventPool: 16000,
+            platformFee: 800,
+            hostCut: 15200,
+            prizePool: 10000,
+        });
     });
 
     // Backend (payouts.py): host = pool - fee, prize = guarantee.
@@ -56,13 +75,21 @@ describe('eventPoolBreakdown: guaranteed event', () => {
         [2, 500, 8000, 400, 7600],
         [4, 1000, 16000, 1600, 14400], // the event's own Platform Fee rate
         [2, 0, 8000, 0, 8000],
-    ])('team size %i at %i bps Platform Fee, 8 entrants', (teamSize, platformFeeBps, eventPool, platformFee, hostCut) => {
-        const money = { ...guaranteed(500), teamSize, platformFeeBps };
-        expect(eventPoolBreakdown(money, 8)).toMatchObject({ eventPool, platformFee, hostCut, prizePool: 10000 });
-    });
+    ])(
+        'team size %i at %i bps Platform Fee, 8 entrants',
+        (teamSize, platformFeeBps, eventPool, platformFee, hostCut) => {
+            const money = { ...guaranteed(500), teamSize, platformFeeBps };
+            expect(eventPoolBreakdown(money, 8)).toMatchObject({ eventPool, platformFee, hostCut, prizePool: 10000 });
+        },
+    );
 
     test('with no entry fee the host cut is 0 and the prize pool is still the guarantee', () => {
-        expect(eventPoolBreakdown(guaranteed(null), 8)).toMatchObject({ eventPool: 0, platformFee: 0, hostCut: 0, prizePool: 10000 });
+        expect(eventPoolBreakdown(guaranteed(null), 8)).toMatchObject({
+            eventPool: 0,
+            platformFee: 0,
+            hostCut: 0,
+            prizePool: 10000,
+        });
     });
 });
 
@@ -79,33 +106,43 @@ describe('eventPoolBreakdown: placements', () => {
         const payoutStructure = [2500, 1500, 1000, 800, 700, 600, 500, 400, 400, 300, 300, 300, 200, 200, 200, 100];
         const { prizePool, placements } = eventPoolBreakdown({ ...entryFunded(333, 3, 2500, 500), payoutStructure }, 7);
         expect(prizePool).toBe(4982);
-        expect(placements).toEqual([
-            ['1st', 25, 1246], // 1245.5 -> 1246
-            ['2nd', 15, 747],
-            ['3rd', 10, 498],
-            ['4th', 8, 399],
-            ['5th', 7, 349],
-            ['6th', 6, 299],
-            ['7th', 5, 249],
-            ['8th', 4, 199],
-            ['9th', 4, 199],
-            ['10th', 3, 149],
-            ['11th', 3, 149],
-            ['12th', 3, 149],
-            ['13th', 2, 100],
-            ['14th', 2, 100],
-            ['15th', 2, 100],
-            ['16th', 1, 50],
-        ].map(([placement, sharePercent, cents]) => ({ placement, sharePercent, cents })));
+        expect(placements).toEqual(
+            [
+                ['1st', 25, 1246], // 1245.5 -> 1246
+                ['2nd', 15, 747],
+                ['3rd', 10, 498],
+                ['4th', 8, 399],
+                ['5th', 7, 349],
+                ['6th', 6, 299],
+                ['7th', 5, 249],
+                ['8th', 4, 199],
+                ['9th', 4, 199],
+                ['10th', 3, 149],
+                ['11th', 3, 149],
+                ['12th', 3, 149],
+                ['13th', 2, 100],
+                ['14th', 2, 100],
+                ['15th', 2, 100],
+                ['16th', 1, 50],
+            ].map(([placement, sharePercent, cents]) => ({ placement, sharePercent, cents })),
+        );
     });
 
     test('a guaranteed event splits the guarantee', () => {
-        const money = { prizeFunding: 'guaranteed', guaranteeCents: 10000, entryFeeCents: 500, teamSize: 1, payoutStructure: [7000, 3000] };
-        expect(eventPoolBreakdown(money, 4).placements.map(p => p.cents)).toEqual([7000, 3000]);
+        const money = {
+            prizeFunding: 'guaranteed',
+            guaranteeCents: 10000,
+            entryFeeCents: 500,
+            teamSize: 1,
+            payoutStructure: [7000, 3000],
+        };
+        expect(eventPoolBreakdown(money, 4).placements.map((p) => p.cents)).toEqual([7000, 3000]);
     });
 
     test('no payout structure: no placement rows', () => {
-        expect(eventPoolBreakdown({ ...entryFunded(500, 1, 1000, 500), payoutStructure: null }, 8).placements).toEqual([]);
+        expect(eventPoolBreakdown({ ...entryFunded(500, 1, 1000, 500), payoutStructure: null }, 8).placements).toEqual(
+            [],
+        );
     });
 });
 
@@ -122,7 +159,12 @@ describe('entryCostCents', () => {
 
 // Money form values as CreateEvent holds them: strings, whole percents, whole dollars.
 const moneyForm = (overrides) => ({
-    fee: '5', prize: 'entry_funded', guarantee: '', hostCut: '10', split: ['70', '30'], ...overrides,
+    fee: '5',
+    prize: 'entry_funded',
+    guarantee: '',
+    hostCut: '10',
+    split: ['70', '30'],
+    ...overrides,
 });
 
 describe('eventMoneyProblems: Entry Fee', () => {
@@ -155,7 +197,9 @@ describe('eventMoneyProblems: guarantee on a Guaranteed Event', () => {
         ['', GUARANTEE_MESSAGE],
         ['-5', GUARANTEE_MESSAGE],
     ])('guarantee %p -> %p', (guarantee, message) => {
-        expect(eventMoneyProblems(moneyForm({ prize: 'guaranteed', guarantee }), { chargesEntryFee: true }).guarantee).toBe(message);
+        expect(
+            eventMoneyProblems(moneyForm({ prize: 'guaranteed', guarantee }), { chargesEntryFee: true }).guarantee,
+        ).toBe(message);
     });
 
     test('not checked on an Entry-Funded Event', () => {
@@ -177,7 +221,11 @@ describe('eventMoneyProblems: Host Cut on an Entry-Funded Event', () => {
     });
 
     test('not checked on a Guaranteed Event', () => {
-        expect(eventMoneyProblems(moneyForm({ prize: 'guaranteed', guarantee: '100', hostCut: '99' }), { chargesEntryFee: true }).hostCut).toBeUndefined();
+        expect(
+            eventMoneyProblems(moneyForm({ prize: 'guaranteed', guarantee: '100', hostCut: '99' }), {
+                chargesEntryFee: true,
+            }).hostCut,
+        ).toBeUndefined();
     });
 });
 
@@ -186,7 +234,13 @@ describe('eventMoneyProblems: Payout Structure', () => {
         [['100'], undefined],
         [['50', '30', '20'], undefined],
         [['34', '33', '33'], undefined],
-        [Array(16).fill('').map((_, i) => (i < 4 ? '7' : '6')), undefined], // 16 placements summing to 100
+        // 16 placements summing to 100
+        [
+            Array(16)
+                .fill('')
+                .map((_, i) => (i < 4 ? '7' : '6')),
+            undefined,
+        ],
         [['99', '1'], undefined],
         [['100', '0'], 'Every paid placement gets a whole percent, at least 1%'],
         [['60.5', '39.5'], 'Every paid placement gets a whole percent, at least 1%'],
@@ -199,13 +253,15 @@ describe('eventMoneyProblems: Payout Structure', () => {
     });
 
     test('a share below 1% wins over an increase and a wrong sum', () => {
-        expect(eventMoneyProblems(moneyForm({ split: ['0', '40'] }), { chargesEntryFee: true }).split)
-            .toBe('Every paid placement gets a whole percent, at least 1%');
+        expect(eventMoneyProblems(moneyForm({ split: ['0', '40'] }), { chargesEntryFee: true }).split).toBe(
+            'Every paid placement gets a whole percent, at least 1%',
+        );
     });
 
     test('an increase wins over a wrong sum', () => {
-        expect(eventMoneyProblems(moneyForm({ split: ['10', '20'] }), { chargesEntryFee: true }).split)
-            .toBe("A placement can't be paid more than the placement above it");
+        expect(eventMoneyProblems(moneyForm({ split: ['10', '20'] }), { chargesEntryFee: true }).split).toBe(
+            "A placement can't be paid more than the placement above it",
+        );
     });
 
     test('not checked when the event has no prize', () => {

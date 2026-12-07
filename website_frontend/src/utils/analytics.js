@@ -1,4 +1,4 @@
-const PROD_HOSTNAMES = ["www.usync.gg", "usync.gg"];
+const PROD_HOSTNAMES = ['www.usync.gg', 'usync.gg'];
 
 const isTrackedEnv = () => {
     if (window.location.search.includes('ga_debug=1')) {

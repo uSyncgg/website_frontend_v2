@@ -1,11 +1,11 @@
-import { useEffect } from "react";
-import { FaTimes } from "react-icons/fa";
-import { ShareButton as SiteShareButton } from "components/ShareButton/ShareButton";
-import { PLATFORMS, gameDisplayName } from "utils/hostEvents";
-import { useBracketError, clearBracketError, STAGE_LABELS } from "services/brackets";
-import styles from "./Host.module.css";
+import { useEffect } from 'react';
+import { FaTimes } from 'react-icons/fa';
+import { ShareButton as SiteShareButton } from 'components/ShareButton/ShareButton';
+import { PLATFORMS, gameDisplayName } from 'utils/hostEvents';
+import { useBracketError, clearBracketError, STAGE_LABELS } from 'services/brackets';
+import styles from './Host.module.css';
 
-export const TEAM_SIZES = ["1v1", "2v2", "3v3", "4v4", "5v5"];
+export const TEAM_SIZES = ['1v1', '2v2', '3v3', '4v4', '5v5'];
 export const BEST_OF = [1, 3, 5, 7];
 
 // An event's (or summary's) format name, as the server sends it.
@@ -17,32 +17,48 @@ export const formatSummary = (event) =>
 
 // "Online · PC allowed" or the LAN's venue.
 export const locationLabel = (event) =>
-    (event.locationType === 'online' ? `Online${event.platform ? ` · ${PLATFORMS[event.platform]}` : ''}` : event.venue);
+    event.locationType === 'online' ? `Online${event.platform ? ` · ${PLATFORMS[event.platform]}` : ''}` : event.venue;
 
 export { gameDisplayName };
 
 // The host's custom restrictions, as a list (nothing when there are none).
-export const RestrictionList = ({ event }) => (event.restrictions?.length
-    ? <ul className={styles.restrictionList}>{event.restrictions.map((r, i) => <li key={i}>{r}</li>)}</ul>
-    : null);
+export const RestrictionList = ({ event }) =>
+    event.restrictions?.length ? (
+        <ul className={styles.restrictionList}>
+            {event.restrictions.map((r, i) => (
+                <li key={i}>{r}</li>
+            ))}
+        </ul>
+    ) : null;
 
 // The event's ruleset (GLOSSARY: Ruleset): its name and a link out to the official rules.
 // Events for games without rulesets, and older events, have none.
-export const RulesetInfo = ({ event }) => (event.ruleset
-    ? <p className={styles.preWrap}>
-        Played under <strong>{event.ruleset.name}</strong>.{' '}
-        <a href={event.ruleset.url} target="_blank" rel="noopener noreferrer" className={styles.externalLink}>View official rules ↗</a>
-    </p>
-    : <p className={styles.muted}>No ruleset picked for this event.</p>);
+export const RulesetInfo = ({ event }) =>
+    event.ruleset ? (
+        <p className={styles.preWrap}>
+            Played under <strong>{event.ruleset.name}</strong>.{' '}
+            <a href={event.ruleset.url} target="_blank" rel="noopener noreferrer" className={styles.externalLink}>
+                View official rules ↗
+            </a>
+        </p>
+    ) : (
+        <p className={styles.muted}>No ruleset picked for this event.</p>
+    );
 
-export const formatDate = (iso) => new Date(iso).toLocaleString('en-US', {
-    weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-});
+export const formatDate = (iso) =>
+    new Date(iso).toLocaleString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+    });
 
-export const entrantsById = (event) => Object.fromEntries(event.entrants.map(e => [e.id, e]));
+export const entrantsById = (event) => Object.fromEntries(event.entrants.map((e) => [e.id, e]));
 
 export const isTeamEvent = (event) => event.teamSize !== '1v1';
-export const unitLabel = (event, plural = true) => (isTeamEvent(event) ? (plural ? 'teams' : 'team') : (plural ? 'players' : 'player'));
+export const unitLabel = (event, plural = true) =>
+    isTeamEvent(event) ? (plural ? 'teams' : 'team') : plural ? 'players' : 'player';
 
 // "13 / 16" or "13 (no cap)" for uncapped events.
 // Every entrant takes a spot, including ones that still need players.
@@ -64,7 +80,9 @@ export const BracketError = () => {
     return (
         <div className={styles.mockBanner} role="alert">
             {error}
-            <button type="button" onClick={clearBracketError}>Dismiss</button>
+            <button type="button" onClick={clearBracketError}>
+                Dismiss
+            </button>
         </div>
     );
 };
@@ -73,13 +91,16 @@ export const BracketError = () => {
 export const EventLoading = ({ event, backTo, backLabel }) => (
     <div className={`standardContainer ${styles.page}`}>
         <div className={`${styles.inner} ${styles.emptyState}`}>
-            {event === undefined
-                ? <p className={styles.muted}>Loading event…</p>
-                : <>
+            {event === undefined ? (
+                <p className={styles.muted}>Loading event…</p>
+            ) : (
+                <>
                     <h1 className={styles.sectionTitle}>Event not found</h1>
-                    <a href={backTo} className={styles.secondaryBtn}>{backLabel}</a>
+                    <a href={backTo} className={styles.secondaryBtn}>
+                        {backLabel}
+                    </a>
                 </>
-            }
+            )}
         </div>
     </div>
 );
@@ -92,12 +113,19 @@ export const Modal = ({ title, onClose, children }) => {
     }, [onClose]);
 
     return (
-        <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={title}
-            onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+        <div
+            className={styles.overlay}
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
+            onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+        >
             <div className={styles.modal}>
                 <div className={styles.modalHeader}>
                     <h3 className={styles.modalTitle}>{title}</h3>
-                    <button type="button" className={styles.iconBtn} onClick={onClose} aria-label="Close"><FaTimes /></button>
+                    <button type="button" className={styles.iconBtn} onClick={onClose} aria-label="Close">
+                        <FaTimes />
+                    </button>
                 </div>
                 {children}
             </div>
@@ -108,6 +136,10 @@ export const Modal = ({ title, onClose, children }) => {
 // Share the public event page (where people can see the details and sign up), with the site's
 // one ShareButton (copy link, share sheet, X, email).
 export const ShareButton = ({ event, className }) => (
-    <SiteShareButton title={event.name} text={`Sign up for ${event.name} on uSync`} url={publicEventUrl(event)} className={className} />
+    <SiteShareButton
+        title={event.name}
+        text={`Sign up for ${event.name} on uSync`}
+        url={publicEventUrl(event)}
+        className={className}
+    />
 );
-

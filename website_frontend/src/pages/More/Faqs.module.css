@@ -64,7 +64,9 @@
     height: 100%;
     border-radius: 0.6rem;
     overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .gameLink:hover {
@@ -217,7 +219,9 @@
     display: block;
     aspect-ratio: 16 / 7;
     object-fit: cover;
-    transition: transform 0.35s ease, filter 0.35s ease;
+    transition:
+        transform 0.35s ease,
+        filter 0.35s ease;
     filter: brightness(0.82);
 }
 

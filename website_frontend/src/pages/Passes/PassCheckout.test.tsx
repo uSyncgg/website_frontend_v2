@@ -32,16 +32,39 @@ interface PassTier {
 }
 
 const teamTier: PassTier = {
-    id: 'tier-team', tier_name: 'Team Pass', price_cents: 10000, capacity: 16, sold_count: 4, is_active: true,
-    requires_team: true, team_size: 2, player_fields: [{ key: 'gamertag', label: 'Gamertag', type: 'text', required: true }], form_fields: [],
+    id: 'tier-team',
+    tier_name: 'Team Pass',
+    price_cents: 10000,
+    capacity: 16,
+    sold_count: 4,
+    is_active: true,
+    requires_team: true,
+    team_size: 2,
+    player_fields: [{ key: 'gamertag', label: 'Gamertag', type: 'text', required: true }],
+    form_fields: [],
 };
 const spectator: PassTier = {
-    id: 'tier-spec', tier_name: 'Spectator', price_cents: 2500, capacity: null, sold_count: 90, is_active: true,
-    requires_team: false, team_size: 1, player_fields: [{ key: 'name', label: 'Name', type: 'text', required: true }], form_fields: [],
+    id: 'tier-spec',
+    tier_name: 'Spectator',
+    price_cents: 2500,
+    capacity: null,
+    sold_count: 90,
+    is_active: true,
+    requires_team: false,
+    team_size: 1,
+    player_fields: [{ key: 'name', label: 'Name', type: 'text', required: true }],
+    form_fields: [],
 };
 const receipt = {
-    payment_status: 'pending', contact_email: 'ace@example.com', contact_username: 'Ace', team_name: 'Duo', player_info: [], custom_fields: {},
-    price_snapshot_cents: 10000, fee_snapshot_cents: 500, total_snapshot_cents: 10500,
+    payment_status: 'pending',
+    contact_email: 'ace@example.com',
+    contact_username: 'Ace',
+    team_name: 'Duo',
+    player_info: [],
+    custom_fields: {},
+    price_snapshot_cents: 10000,
+    fee_snapshot_cents: 500,
+    total_snapshot_cents: 10500,
 };
 const ORDER = '/event-registration/event-form-submission';
 const INTENT = '/event-registration/reg-1/payment-intent';
@@ -50,7 +73,9 @@ const PASSES = '/event-registration/event/big-lan/passes';
 const PAYMENT_PAGE = '/passes/registration/reg-1/payment';
 const RECEIPT_PAGE = '/passes/registration/reg-1/receipt';
 
-interface ApiFailure { response: { status: number; data?: { detail: string } } }
+interface ApiFailure {
+    response: { status: number; data?: { detail: string } };
+}
 type ApiResult = { data: object } | { failure: ApiFailure };
 
 const mockApi = (method: jest.Mock, resultFor: (path: string) => ApiResult | undefined) =>
@@ -62,18 +87,26 @@ const mockPosts = (results: Record<string, ApiResult>) => mockApi(post, (path) =
 const paymentIntent = { client_secret: 'cs_pass', total_snapshot_cents: 10500 };
 const orders = () => post.mock.calls.filter(([path]) => path === ORDER);
 
-const visit = (url: string, { tiers = [teamTier, spectator], readReceipt = () => ({ data: receipt }) }: {
-    tiers?: PassTier[];
-    readReceipt?: () => ApiResult;
-} = {}) => {
+const visit = (
+    url: string,
+    {
+        tiers = [teamTier, spectator],
+        readReceipt = () => ({ data: receipt }),
+    }: {
+        tiers?: PassTier[];
+        readReceipt?: () => ApiResult;
+    } = {},
+) => {
     mockApi(get, (path) => {
         if (path === RECEIPT) return readReceipt();
         return path === PASSES ? { data: tiers } : undefined;
     });
     render(
         <MemoryRouter initialEntries={[url]}>
-            <Routes><Route path="/passes/*" element={<PassesRoutes />} /></Routes>
-        </MemoryRouter>
+            <Routes>
+                <Route path="/passes/*" element={<PassesRoutes />} />
+            </Routes>
+        </MemoryRouter>,
     );
 };
 const enterText = (element: HTMLElement, value: string) => fireEvent.change(element, { target: { value } });
@@ -105,10 +138,23 @@ describe('Buying a pass', () => {
         goToPayment();
 
         const payButton = await findPayButton();
-        expect(orders()).toEqual([[ORDER, {
-            pass_tier_id: 'tier-team', team_name: 'Duo', contact_username: 'Ace', contact_email: 'ace@example.com', org_twitter: null,
-            player_info: [{ gamertag: 'Ace#1', socials: {} }, { gamertag: 'Bee#2', socials: {} }], custom_fields: {},
-        }]]);
+        expect(orders()).toEqual([
+            [
+                ORDER,
+                {
+                    pass_tier_id: 'tier-team',
+                    team_name: 'Duo',
+                    contact_username: 'Ace',
+                    contact_email: 'ace@example.com',
+                    org_twitter: null,
+                    player_info: [
+                        { gamertag: 'Ace#1', socials: {} },
+                        { gamertag: 'Bee#2', socials: {} },
+                    ],
+                    custom_fields: {},
+                },
+            ],
+        ]);
         expect(screen.getByTestId('stripe')).toHaveAttribute('data-client-secret', 'cs_pass');
 
         expect(payButton).toBeDisabled();
@@ -117,7 +163,8 @@ describe('Buying a pass', () => {
         fireEvent.click(payButton);
         expect(confirmPayment).toHaveBeenCalledTimes(1);
         expect(confirmPayment).toHaveBeenCalledWith({
-            elements: fakeElements, confirmParams: { return_url: `http://localhost${RECEIPT_PAGE}` },
+            elements: fakeElements,
+            confirmParams: { return_url: `http://localhost${RECEIPT_PAGE}` },
         });
         // A second click while Stripe is redirecting could charge the buyer twice.
         expect(payButton).toBeDisabled();
@@ -132,7 +179,9 @@ describe('Buying a pass', () => {
         expect(screen.queryByLabelText(/Team Name/)).toBeNull();
         goToPayment();
         await screen.findByRole('button', { name: /^Pay/ });
-        expect(orders()[0][1]).toEqual(expect.objectContaining({ pass_tier_id: 'tier-spec', team_name: null, contact_username: 'Fan' }));
+        expect(orders()[0][1]).toEqual(
+            expect.objectContaining({ pass_tier_id: 'tier-spec', team_name: null, contact_username: 'Fan' }),
+        );
     });
 
     it("doesn't order anything while required details are missing", async () => {
@@ -145,7 +194,9 @@ describe('Buying a pass', () => {
     });
 
     it("won't sell a tier whose shared pass capacity is used up, even with its own left", async () => {
-        visit('/passes/big-lan', { tiers: [{ ...teamTier, pool_id: 'pool', pool_capacity: 20, pool_sold_count: 20 }, spectator] });
+        visit('/passes/big-lan', {
+            tiers: [{ ...teamTier, pool_id: 'pool', pool_capacity: 20, pool_sold_count: 20 }, spectator],
+        });
         expect(await screen.findByRole('radio', { name: /Team Pass.*Sold Out/ })).toBeDisabled();
         await waitFor(() => expect(screen.getByRole('radio', { name: /Spectator/ })).toBeChecked());
     });
@@ -164,8 +215,11 @@ describe('Buying a pass', () => {
 describe('Paying for a pass', () => {
     const expired = /Your reservation expired/;
 
-    it('sends a buyer whose pass hold ran out back to that event\'s passes', async () => {
-        mockPosts({ [ORDER]: { data: { registration_id: 'reg-1' } }, [INTENT]: { failure: { response: { status: 410 } } } });
+    it("sends a buyer whose pass hold ran out back to that event's passes", async () => {
+        mockPosts({
+            [ORDER]: { data: { registration_id: 'reg-1' } },
+            [INTENT]: { failure: { response: { status: 410 } } },
+        });
         visit('/passes/big-lan');
         await fillInTeam();
         goToPayment();
@@ -206,7 +260,10 @@ describe('Pass receipt', () => {
     const receiptReads = () => get.mock.calls.filter(([path]) => path === RECEIPT).length;
 
     it('keeps checking until the payment is confirmed, then stops', async () => {
-        const readReceipt = jest.fn<ApiResult, []>().mockReturnValueOnce({ data: receipt }).mockReturnValue({ data: paidReceipt });
+        const readReceipt = jest
+            .fn<ApiResult, []>()
+            .mockReturnValueOnce({ data: receipt })
+            .mockReturnValue({ data: paidReceipt });
         visit(RECEIPT_PAGE, { readReceipt });
         expect(await screen.findByText('Payment Processing')).toBeInTheDocument();
         expect(screen.queryByText('Payment Confirmed')).toBeNull();
@@ -226,7 +283,9 @@ describe('Pass receipt', () => {
     });
 
     it("says why when the receipt can't be loaded", async () => {
-        visit(RECEIPT_PAGE, { readReceipt: () => ({ failure: { response: { status: 404, data: { detail: 'Registration not found' } } } }) });
+        visit(RECEIPT_PAGE, {
+            readReceipt: () => ({ failure: { response: { status: 404, data: { detail: 'Registration not found' } } } }),
+        });
         expect(await screen.findByText('Registration not found')).toBeInTheDocument();
         expect(screen.queryByText('Payment Confirmed')).toBeNull();
     });

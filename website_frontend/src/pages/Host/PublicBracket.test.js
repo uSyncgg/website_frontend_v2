@@ -11,17 +11,30 @@ jest.mock('hooks', () => ({ useCurrentUser: () => mockUser, useAuth: () => ({ se
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn() } }));
 
 const team = (public_id, name, owner, games = [{ key: 'call_of_duty', name: 'Call of Duty' }]) => ({
-    public_id, name, games, my_role: 'owner', owner,
-    members: [{ public_id: `${public_id}-a`, username: `${name} Ace`, role: 'captain' }, { public_id: `${public_id}-b`, username: `${name} Bee`, role: 'player' }],
+    public_id,
+    name,
+    games,
+    my_role: 'owner',
+    owner,
+    members: [
+        { public_id: `${public_id}-a`, username: `${name} Ace`, role: 'captain' },
+        { public_id: `${public_id}-b`, username: `${name} Bee`, role: 'player' },
+    ],
 });
 const event = bracketEvent({ id: 'evt-2s', teamSize: '2v2', entrants: [], viewerEntrantId: null });
-const teams = [team('t-mine', 'My Duo', player), team('t-org', 'Static Duo', org), team('t-halo', 'Halo Duo', player, [{ key: 'halo', name: 'Halo' }])];
+const teams = [
+    team('t-mine', 'My Duo', player),
+    team('t-org', 'Static Duo', org),
+    team('t-halo', 'Halo Duo', player, [{ key: 'halo', name: 'Halo' }]),
+];
 
 const open = async () => {
     render(
         <MemoryRouter initialEntries={['/brackets/evt-2s']}>
-            <Routes><Route path="/brackets/:eventId" element={<PublicBracket />} /></Routes>
-        </MemoryRouter>
+            <Routes>
+                <Route path="/brackets/:eventId" element={<PublicBracket />} />
+            </Routes>
+        </MemoryRouter>,
     );
     fireEvent.click((await screen.findAllByRole('button', { name: 'Sign up' }))[0]);
     try {
@@ -62,7 +75,7 @@ describe('PublicBracket sign-up', () => {
         fireEvent.click(screen.getByRole('radio', { name: /My Duo/ }));
         fireEvent.click(screen.getByRole('checkbox', { name: /My Duo Ace/ }));
         expect(screen.getByText('1 of 2 picked. Each player can only play once in this event.')).toBeInTheDocument();
-        fireEvent.click(screen.getAllByRole('button', { name: 'Sign up' }).find(b => b.type === 'submit'));
+        fireEvent.click(screen.getAllByRole('button', { name: 'Sign up' }).find((b) => b.type === 'submit'));
         expect(await screen.findByText(/Fill in: 2 players/)).toBeInTheDocument();
         fireEvent.click(screen.getByRole('checkbox', { name: /My Duo Bee/ }));
         expect(screen.getByText(/2 of 2 picked/)).toBeInTheDocument();
@@ -70,7 +83,10 @@ describe('PublicBracket sign-up', () => {
 
     it("says when a team's roster is too small for the event", async () => {
         mockUser = { defaultProfile: player, profiles: [player] };
-        const small = { ...team('t-solo', 'Lone Wolf', player), members: [{ public_id: 'lw-a', username: 'Wolf', role: 'captain' }] };
+        const small = {
+            ...team('t-solo', 'Lone Wolf', player),
+            members: [{ public_id: 'lw-a', username: 'Wolf', role: 'captain' }],
+        };
         apiClient.get.mockImplementation(apiGetFrom({ '/brackets/evt-2s': event, '/teams/me': [small] }));
         await open();
         expect(await screen.findByText('Not enough players on the roster (needs 2, has 1)')).toBeInTheDocument();
@@ -83,7 +99,9 @@ describe('PublicBracket solo sign-up', () => {
 
     it('enters a team and has the captain pick the one player who competes', async () => {
         mockUser = { defaultProfile: player, profiles: [player] };
-        apiClient.get.mockImplementation(apiGetFrom({ '/brackets/evt-2s': solo, '/teams/me': [team('t-mine', 'My Duo', player)] }));
+        apiClient.get.mockImplementation(
+            apiGetFrom({ '/brackets/evt-2s': solo, '/teams/me': [team('t-mine', 'My Duo', player)] }),
+        );
         await open();
         fireEvent.click(await screen.findByRole('radio', { name: /My Duo/ }));
         expect(screen.getByText(/Pick who competes/)).toBeInTheDocument();

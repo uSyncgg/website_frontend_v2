@@ -15,16 +15,24 @@ import { WzWagers } from 'pages/Games/Wz/Wagers/WzWagers';
 const WzRoutes = () => (
     <Routes>
         <Route index element={<Wz />} />
-        <Route path='lans' element={<WzLans />} />
+        <Route path="lans" element={<WzLans />} />
         {/* H2H */}
-        <Route path='head-to-head' element={<WzHeadToHead />} />
-        <Route path='head-to-head/*' element={<PlatformDetail eventType="head-to-head" game="Warzone" sectionPath="/games/warzone/head-to-head" />} />
+        <Route path="head-to-head" element={<WzHeadToHead />} />
+        <Route
+            path="head-to-head/*"
+            element={
+                <PlatformDetail eventType="head-to-head" game="Warzone" sectionPath="/games/warzone/head-to-head" />
+            }
+        />
         {/* Leagues */}
-        <Route path='leagues' element={<WzLeagues />} />
-        <Route path='leagues/*' element={<LeagueDetail game="Warzone" sectionPath="/games/warzone/leagues" />} />
+        <Route path="leagues" element={<WzLeagues />} />
+        <Route path="leagues/*" element={<LeagueDetail game="Warzone" sectionPath="/games/warzone/leagues" />} />
         {/* Wagers */}
-        <Route path='wagers' element={<WzWagers />} />
-        <Route path='wagers/*' element={<PlatformDetail eventType="wagers" game="Warzone" sectionPath="/games/warzone/wagers" />} />
+        <Route path="wagers" element={<WzWagers />} />
+        <Route
+            path="wagers/*"
+            element={<PlatformDetail eventType="wagers" game="Warzone" sectionPath="/games/warzone/wagers" />}
+        />
     </Routes>
 );
 

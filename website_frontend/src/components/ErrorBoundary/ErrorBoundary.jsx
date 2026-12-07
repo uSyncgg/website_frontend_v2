@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 import styles from './ErrorBoundary.module.css';
 
 // Catches JavaScript errors thrown while rendering the tree below it and shows a
@@ -17,7 +17,7 @@ export class ErrorBoundary extends React.Component {
 
     componentDidCatch(error, errorInfo) {
         // Log so the error still surfaces in the console / analytics for debugging.
-        console.error("ErrorBoundary caught an error:", error, errorInfo);
+        console.error('ErrorBoundary caught an error:', error, errorInfo);
     }
 
     handleReload = () => {
@@ -35,8 +35,8 @@ export class ErrorBoundary extends React.Component {
                 <div className={styles.container}>
                     <h1 className={styles.heading}>Something went wrong</h1>
                     <p className={styles.text}>
-                        This page ran into a problem while loading. Try reloading — if it
-                        keeps happening, please let us know.
+                        This page ran into a problem while loading. Try reloading — if it keeps happening, please let us
+                        know.
                     </p>
                     <button className={styles.button} onClick={this.handleReload}>
                         Reload page

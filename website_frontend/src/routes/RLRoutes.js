@@ -15,14 +15,31 @@ const RLRoutes = () => (
     <Routes>
         <Route index element={<RL />} />
         {/* H2H */}
-        <Route path='head-to-head' element={<RLHeadToHead />} />
-        <Route path='head-to-head/*' element={<PlatformDetail eventType="head-to-head" game="Rocket League" sectionPath="/games/RocketLeague/head-to-head" />} />
+        <Route path="head-to-head" element={<RLHeadToHead />} />
+        <Route
+            path="head-to-head/*"
+            element={
+                <PlatformDetail
+                    eventType="head-to-head"
+                    game="Rocket League"
+                    sectionPath="/games/RocketLeague/head-to-head"
+                />
+            }
+        />
         {/* Leagues */}
-        <Route path='leagues' element={<RLLeagues />} />
-        <Route path='leagues/*' element={<LeagueDetail game="Rocket League" sectionPath="/games/RocketLeague/leagues" />} />
+        <Route path="leagues" element={<RLLeagues />} />
+        <Route
+            path="leagues/*"
+            element={<LeagueDetail game="Rocket League" sectionPath="/games/RocketLeague/leagues" />}
+        />
         {/* Wagers */}
-        <Route path='wagers' element={<RLWagers />} />
-        <Route path='wagers/*' element={<PlatformDetail eventType="wagers" game="Rocket League" sectionPath="/games/RocketLeague/wagers" />} />
+        <Route path="wagers" element={<RLWagers />} />
+        <Route
+            path="wagers/*"
+            element={
+                <PlatformDetail eventType="wagers" game="Rocket League" sectionPath="/games/RocketLeague/wagers" />
+            }
+        />
     </Routes>
 );
 

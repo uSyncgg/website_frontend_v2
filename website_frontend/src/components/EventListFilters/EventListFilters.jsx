@@ -8,9 +8,7 @@ const DEFAULT_SORT_OPTIONS = [
 
 const ChipGroup = ({ label, options, selected, onChange }) => {
     const toggle = (option) => {
-        const next = selected.includes(option)
-            ? selected.filter(o => o !== option)
-            : [...selected, option];
+        const next = selected.includes(option) ? selected.filter((o) => o !== option) : [...selected, option];
         onChange && onChange(next);
     };
 
@@ -25,7 +23,7 @@ const ChipGroup = ({ label, options, selected, onChange }) => {
                 >
                     All
                 </button>
-                {options.map(option => (
+                {options.map((option) => (
                     <button
                         key={option}
                         type="button"
@@ -47,11 +45,11 @@ export const EventListFilters = ({
     regionOptions = [],
     selectedRegions = [],
     onRegionChange,
-    regionLabel = "Location",
+    regionLabel = 'Location',
     categoryOptions = [],
     selectedCategories = [],
     onCategoryChange,
-    categoryLabel = "League Type",
+    categoryLabel = 'League Type',
     verifiedOnly = false,
     onVerifiedChange,
     resultCount,
@@ -63,15 +61,19 @@ export const EventListFilters = ({
         <div className={styles.toolbar}>
             <div className={styles.row}>
                 <div className={styles.sortGroup}>
-                    <label htmlFor="eventSort" className={styles.groupLabel}>Sort by</label>
+                    <label htmlFor="eventSort" className={styles.groupLabel}>
+                        Sort by
+                    </label>
                     <select
                         id="eventSort"
                         className={styles.sortSelect}
                         value={sort}
                         onChange={(e) => onSortChange && onSortChange(e.target.value)}
                     >
-                        {sortOptions.map(opt => (
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        {sortOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                            </option>
                         ))}
                     </select>
                 </div>
@@ -116,7 +118,9 @@ export const EventListFilters = ({
             </div>
 
             {typeof resultCount === 'number' && (
-                <p className={styles.resultCount}>{resultCount} result{resultCount === 1 ? '' : 's'}</p>
+                <p className={styles.resultCount}>
+                    {resultCount} result{resultCount === 1 ? '' : 's'}
+                </p>
             )}
         </div>
     );

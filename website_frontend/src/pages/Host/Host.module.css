@@ -15,16 +15,16 @@
 
 .mockBanner {
     margin-bottom: 1.25rem;
-    padding: .6rem .85rem;
-    border: 1px solid rgba(224, 177, 94, .5);
+    padding: 0.6rem 0.85rem;
+    border: 1px solid rgba(224, 177, 94, 0.5);
     border-radius: 10px;
-    background: rgba(224, 177, 94, .07);
+    background: rgba(224, 177, 94, 0.07);
     color: var(--gold);
-    font-size: .8rem;
+    font-size: 0.8rem;
 }
 
 .mockBanner button {
-    margin-left: .5rem;
+    margin-left: 0.5rem;
     padding: 0;
     border: none;
     background: none;
@@ -47,11 +47,11 @@
 }
 
 .eyebrow {
-    margin: 0 0 .35rem;
+    margin: 0 0 0.35rem;
     color: var(--violet-bright);
-    font-size: .72rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: .08em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
@@ -63,24 +63,24 @@
 }
 
 .subtitle {
-    margin: .4rem 0 0;
+    margin: 0.4rem 0 0;
     color: var(--ink-3);
-    font-size: .88rem;
+    font-size: 0.88rem;
 }
 
 .metaRow {
     display: flex;
     flex-wrap: wrap;
-    gap: .4rem 1rem;
-    margin-top: .6rem;
+    gap: 0.4rem 1rem;
+    margin-top: 0.6rem;
     color: var(--ink-2);
-    font-size: .85rem;
+    font-size: 0.85rem;
 }
 
 .metaRow span {
     display: inline-flex;
     align-items: center;
-    gap: .35rem;
+    gap: 0.35rem;
 }
 
 .metaRow svg {
@@ -88,14 +88,14 @@
 }
 
 .sectionTitle {
-    margin: 0 0 .9rem;
+    margin: 0 0 0.9rem;
     font-size: 1.05rem;
     font-weight: 700;
 }
 
 .muted {
     color: var(--ink-3);
-    font-size: .85rem;
+    font-size: 0.85rem;
 }
 
 /* ---- buttons ---- */
@@ -107,16 +107,19 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: .4rem;
-    padding: .6rem 1.05rem;
+    gap: 0.4rem;
+    padding: 0.6rem 1.05rem;
     border-radius: 8px;
     font: inherit;
-    font-size: .88rem;
+    font-size: 0.88rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: filter .3s cubic-bezier(.16,1,.3,1), background .2s ease, border-color .2s ease;
+    transition:
+        filter 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        background 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .primaryBtn {
@@ -131,20 +134,20 @@
 }
 
 .primaryBtn:disabled {
-    opacity: .5;
+    opacity: 0.5;
     cursor: default;
     filter: none;
 }
 
 .secondaryBtn {
     border: 1px solid var(--violet-bright);
-    background: rgba(142, 106, 206, .14);
+    background: rgba(142, 106, 206, 0.14);
     color: white;
 }
 
 .secondaryBtn:hover {
     color: white;
-    background: rgba(142, 106, 206, .3);
+    background: rgba(142, 106, 206, 0.3);
 }
 
 .ghostBtn {
@@ -159,29 +162,29 @@
 }
 
 .ghostBtn:disabled {
-    opacity: .4;
+    opacity: 0.4;
     cursor: default;
 }
 
 .dangerBtn {
-    border: 1px solid rgba(224, 105, 138, .5);
+    border: 1px solid rgba(224, 105, 138, 0.5);
     background: transparent;
     color: var(--loss);
 }
 
 .dangerBtn:hover {
-    background: rgba(224, 105, 138, .1);
+    background: rgba(224, 105, 138, 0.1);
 }
 
 .smallBtn {
-    padding: .35rem .65rem;
-    font-size: .78rem;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.78rem;
 }
 
 .btnRow {
     display: flex;
     flex-wrap: wrap;
-    gap: .6rem;
+    gap: 0.6rem;
 }
 
 /* ---- cards & chips ---- */
@@ -189,7 +192,7 @@
 .card {
     padding: 1.25rem;
     border: 1px solid var(--line);
-    border-radius: .875rem;
+    border-radius: 0.875rem;
     background: var(--panel);
 }
 
@@ -200,29 +203,43 @@
 .chip {
     display: inline-flex;
     align-items: center;
-    gap: .35rem;
-    padding: .2rem .6rem;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
     color: var(--ink-2);
-    font-size: .72rem;
+    font-size: 0.72rem;
     font-weight: 700;
     white-space: nowrap;
 }
 
 .chip::before {
     content: '';
-    width: .45rem;
-    height: .45rem;
+    width: 0.45rem;
+    height: 0.45rem;
     border-radius: 50%;
     background: currentColor;
 }
 
-.stage_registration { color: var(--cyan); border-color: rgba(134, 234, 255, .4); }
-.stage_closed { color: var(--ink-3); }
-.stage_seeding { color: var(--gold); border-color: rgba(224, 177, 94, .45); }
-.stage_live { color: var(--win); border-color: rgba(107, 207, 143, .45); }
-.stage_complete { color: var(--violet-bright); border-color: rgba(177, 138, 240, .45); }
+.stage_registration {
+    color: var(--cyan);
+    border-color: rgba(134, 234, 255, 0.4);
+}
+.stage_closed {
+    color: var(--ink-3);
+}
+.stage_seeding {
+    color: var(--gold);
+    border-color: rgba(224, 177, 94, 0.45);
+}
+.stage_live {
+    color: var(--win);
+    border-color: rgba(107, 207, 143, 0.45);
+}
+.stage_complete {
+    color: var(--violet-bright);
+    border-color: rgba(177, 138, 240, 0.45);
+}
 
 /* ---- dashboard ---- */
 
@@ -235,14 +252,16 @@
 .eventCard {
     display: flex;
     flex-direction: column;
-    gap: .75rem;
+    gap: 0.75rem;
     padding: 1.15rem;
     border: 1px solid var(--line);
-    border-radius: .875rem;
+    border-radius: 0.875rem;
     background: var(--panel);
     color: inherit;
     text-decoration: none;
-    transition: border-color .2s ease, transform .2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .eventCard:hover {
@@ -254,7 +273,7 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: .75rem;
+    gap: 0.75rem;
 }
 
 .eventName {
@@ -264,15 +283,15 @@
 }
 
 .eventGame {
-    margin: .2rem 0 0;
+    margin: 0.2rem 0 0;
     color: var(--ink-3);
-    font-size: .8rem;
+    font-size: 0.8rem;
 }
 
 .fillBar {
     height: 6px;
     border-radius: 3px;
-    background: rgba(255, 255, 255, .06);
+    background: rgba(255, 255, 255, 0.06);
     overflow: hidden;
 }
 
@@ -287,17 +306,17 @@
     display: flex;
     justify-content: space-between;
     color: var(--ink-3);
-    font-size: .78rem;
+    font-size: 0.78rem;
 }
 
 .emptyState {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: .9rem;
+    gap: 0.9rem;
     padding: 3rem 1rem;
     border: 1px dashed var(--line-strong);
-    border-radius: .875rem;
+    border-radius: 0.875rem;
     text-align: center;
 }
 
@@ -309,7 +328,7 @@
 
 .tabs {
     display: flex;
-    gap: .25rem;
+    gap: 0.25rem;
     margin-bottom: 1.25rem;
     border-bottom: 1px solid var(--line);
     /* Scrolls sideways on narrow screens; hide the stray vertical scrollbar the
@@ -325,9 +344,9 @@
 
 .tab {
     position: relative;
-    padding: .75rem 1rem;
+    padding: 0.75rem 1rem;
     color: var(--ink-3);
-    font-size: .9rem;
+    font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
@@ -344,8 +363,8 @@
 .tabActive::after {
     content: '';
     position: absolute;
-    left: .5rem;
-    right: .5rem;
+    left: 0.5rem;
+    right: 0.5rem;
     bottom: -1px;
     height: 2px;
     border-radius: 2px;
@@ -353,35 +372,35 @@
 }
 
 .tabCount {
-    margin-left: .35rem;
+    margin-left: 0.35rem;
     color: var(--ink-4);
-    font-size: .75rem;
+    font-size: 0.75rem;
 }
 
 .statGrid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: .85rem;
+    gap: 0.85rem;
     margin-bottom: 1rem;
 }
 
 .stat {
     padding: 1rem 1.1rem;
     border: 1px solid var(--line);
-    border-radius: .875rem;
+    border-radius: 0.875rem;
     background: var(--panel);
 }
 
 .statLabel {
     display: block;
     color: var(--ink-3);
-    font-size: .78rem;
+    font-size: 0.78rem;
     font-weight: 600;
 }
 
 .statValue {
     display: block;
-    margin-top: .2rem;
+    margin-top: 0.2rem;
     font-size: 1.6rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
@@ -397,9 +416,9 @@
 .detailList {
     display: grid;
     grid-template-columns: max-content 1fr;
-    gap: .55rem 1.25rem;
+    gap: 0.55rem 1.25rem;
     margin: 0;
-    font-size: .88rem;
+    font-size: 0.88rem;
 }
 
 .detailList dt {
@@ -412,21 +431,21 @@
 }
 
 .nextStep {
-    border-color: rgba(155, 111, 224, .45);
-    background: linear-gradient(160deg, rgba(155, 111, 224, .12), rgba(28, 25, 33, .72));
+    border-color: rgba(155, 111, 224, 0.45);
+    background: linear-gradient(160deg, rgba(155, 111, 224, 0.12), rgba(28, 25, 33, 0.72));
 }
 
 .nextStep p {
     margin: 0 0 1rem;
     color: var(--ink-2);
-    font-size: .88rem;
+    font-size: 0.88rem;
     line-height: 1.5;
 }
 
 .preWrap {
     margin: 0;
     color: var(--ink-2);
-    font-size: .88rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     white-space: pre-wrap;
 }
@@ -437,7 +456,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .6rem;
+    gap: 0.6rem;
     margin-bottom: 1rem;
 }
 
@@ -450,13 +469,13 @@
 .select,
 .textarea {
     width: 100%;
-    padding: .65rem .8rem;
+    padding: 0.65rem 0.8rem;
     border: 1px solid var(--line-strong);
     border-radius: 8px;
-    background: rgba(255, 255, 255, .03);
+    background: rgba(255, 255, 255, 0.03);
     color: var(--ink);
     font: inherit;
-    font-size: .9rem;
+    font-size: 0.9rem;
 }
 
 .input:focus,
@@ -485,13 +504,13 @@
 }
 
 .segment {
-    padding: .4rem .75rem;
+    padding: 0.4rem 0.75rem;
     border: none;
     border-radius: 7px;
     background: transparent;
     color: var(--ink-2);
     font: inherit;
-    font-size: .8rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
 }
@@ -505,7 +524,7 @@
 .tableWrap {
     overflow-x: auto;
     border: 1px solid var(--line);
-    border-radius: .875rem;
+    border-radius: 0.875rem;
     background: var(--panel);
 }
 
@@ -513,14 +532,14 @@
     width: 100%;
     min-width: 40rem;
     border-collapse: collapse;
-    font-size: .88rem;
+    font-size: 0.88rem;
 }
 
 .table th {
-    padding: .7rem .9rem;
+    padding: 0.7rem 0.9rem;
     border-bottom: 1px solid var(--line-strong);
     color: var(--ink-3);
-    font-size: .72rem;
+    font-size: 0.72rem;
     font-weight: 700;
     text-align: left;
     text-transform: uppercase;
@@ -528,7 +547,7 @@
 }
 
 .table td {
-    padding: .65rem .9rem;
+    padding: 0.65rem 0.9rem;
     border-bottom: 1px solid var(--line);
     color: var(--ink-2);
     white-space: nowrap;
@@ -553,21 +572,21 @@
     height: 1.4rem;
     border: none;
     border-radius: 999px;
-    background: rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, 0.14);
     cursor: pointer;
-    transition: background .2s ease;
+    transition: background 0.2s ease;
 }
 
 .toggle::after {
     content: '';
     position: absolute;
-    top: .2rem;
-    left: .2rem;
+    top: 0.2rem;
+    left: 0.2rem;
     width: 1rem;
     height: 1rem;
     border-radius: 50%;
     background: white;
-    transition: transform .2s ease;
+    transition: transform 0.2s ease;
 }
 
 .toggleOn {
@@ -596,7 +615,7 @@
 }
 
 .iconBtn:disabled {
-    opacity: .3;
+    opacity: 0.3;
     cursor: default;
 }
 
@@ -616,7 +635,7 @@
 .seedList {
     display: flex;
     flex-direction: column;
-    gap: .35rem;
+    gap: 0.35rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -626,17 +645,17 @@
     display: grid;
     grid-template-columns: 1.8rem 1rem 1fr auto auto;
     align-items: center;
-    gap: .5rem;
-    padding: .4rem .5rem;
+    gap: 0.5rem;
+    padding: 0.4rem 0.5rem;
     border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--panel-solid);
-    font-size: .88rem;
+    font-size: 0.88rem;
     cursor: grab;
 }
 
 .seedItemDragging {
-    opacity: .4;
+    opacity: 0.4;
 }
 
 .seedItemOver {
@@ -662,7 +681,7 @@
 
 .seedRating {
     color: var(--ink-4);
-    font-size: .75rem;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -681,18 +700,18 @@
 
 .optionLabel {
     display: block;
-    margin-bottom: .45rem;
+    margin-bottom: 0.45rem;
     color: var(--ink-2);
-    font-size: .78rem;
+    font-size: 0.78rem;
     font-weight: 700;
 }
 
 .checkRow {
     display: flex;
     align-items: center;
-    gap: .55rem;
+    gap: 0.55rem;
     color: var(--ink-2);
-    font-size: .85rem;
+    font-size: 0.85rem;
     cursor: pointer;
 }
 
@@ -705,9 +724,9 @@
 .progress {
     display: flex;
     align-items: center;
-    gap: .75rem;
+    gap: 0.75rem;
     color: var(--ink-3);
-    font-size: .8rem;
+    font-size: 0.8rem;
 }
 
 .progress .fillBar {
@@ -720,7 +739,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: .75rem;
+    gap: 0.75rem;
     margin-bottom: 1.1rem;
 }
 
@@ -739,22 +758,22 @@
 .field label,
 .fieldLabel {
     display: block;
-    margin-bottom: .4rem;
-    color: rgba(255, 255, 255, .85);
-    font-size: .85rem;
+    margin-bottom: 0.4rem;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.85rem;
     font-weight: 600;
 }
 
 .fieldHint {
-    margin: .35rem 0 0;
+    margin: 0.35rem 0 0;
     color: var(--ink-4);
-    font-size: .75rem;
+    font-size: 0.75rem;
 }
 
 .fieldError {
-    margin: .35rem 0 0;
+    margin: 0.35rem 0 0;
     color: var(--loss);
-    font-size: .78rem;
+    font-size: 0.78rem;
     font-weight: 600;
 }
 
@@ -767,12 +786,12 @@
 .formatGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .6rem;
+    gap: 0.6rem;
 }
 
 .formatCard {
     position: relative;
-    padding: .85rem;
+    padding: 0.85rem;
     border: 1px solid var(--line-strong);
     border-radius: 10px;
     background: transparent;
@@ -784,14 +803,14 @@
 
 .formatCard strong {
     display: block;
-    font-size: .88rem;
+    font-size: 0.88rem;
 }
 
 .formatCard span {
     display: block;
-    margin-top: .25rem;
+    margin-top: 0.25rem;
     color: var(--ink-3);
-    font-size: .75rem;
+    font-size: 0.75rem;
     line-height: 1.35;
 }
 
@@ -801,16 +820,16 @@
 }
 
 .formatCard:disabled {
-    opacity: .5;
+    opacity: 0.5;
     cursor: default;
 }
 
 .soon {
     position: absolute;
-    top: .5rem;
-    right: .5rem;
+    top: 0.5rem;
+    right: 0.5rem;
     color: var(--gold) !important;
-    font-size: .65rem !important;
+    font-size: 0.65rem !important;
     font-weight: 700;
     margin: 0 !important;
 }
@@ -818,8 +837,8 @@
 .formActions {
     display: flex;
     justify-content: flex-end;
-    gap: .6rem;
-    padding-top: .5rem;
+    gap: 0.6rem;
+    padding-top: 0.5rem;
 }
 
 @media (max-width: 860px) {
@@ -848,31 +867,31 @@
 .blurb {
     margin: 0 0 1rem;
     color: var(--ink-2);
-    font-size: .88rem;
+    font-size: 0.88rem;
     line-height: 1.5;
 }
 
 .statValueSmall {
-    margin-top: .55rem;
+    margin-top: 0.55rem;
     font-size: 1.1rem;
 }
 
 .delayedTag {
-    margin-left: .45rem;
-    padding: .05rem .4rem;
+    margin-left: 0.45rem;
+    padding: 0.05rem 0.4rem;
     border-radius: 4px;
-    background: rgba(224, 177, 94, .15);
+    background: rgba(224, 177, 94, 0.15);
     color: var(--gold);
-    font-size: .68rem;
+    font-size: 0.68rem;
     font-weight: 800;
     text-transform: uppercase;
 }
 
 .delayList {
-    margin: -.4rem 0 1rem;
+    margin: -0.4rem 0 1rem;
     padding-left: 1.1rem;
     color: var(--ink-3);
-    font-size: .8rem;
+    font-size: 0.8rem;
     line-height: 1.5;
 }
 
@@ -881,20 +900,24 @@
 }
 
 .fullBtn + .fullBtn {
-    margin-top: .5rem;
+    margin-top: 0.5rem;
 }
 
 .tagDisputed,
 .tagNoShow {
     display: inline-block;
-    margin: 0 0 .75rem;
-    font-size: .75rem;
+    margin: 0 0 0.75rem;
+    font-size: 0.75rem;
     font-weight: 800;
-    letter-spacing: .04em;
+    letter-spacing: 0.04em;
 }
 
-.tagDisputed { color: var(--loss); }
-.tagNoShow { color: var(--gold); }
+.tagDisputed {
+    color: var(--loss);
+}
+.tagNoShow {
+    color: var(--gold);
+}
 
 /* ---- modal ---- */
 
@@ -905,7 +928,7 @@
     display: grid;
     place-items: center;
     padding: 1rem;
-    background: rgba(10, 9, 14, .78);
+    background: rgba(10, 9, 14, 0.78);
     backdrop-filter: blur(4px);
 }
 
@@ -917,7 +940,7 @@
     border: 1px solid var(--line-strong);
     border-radius: 1rem;
     background: var(--panel-solid);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
     color: var(--ink);
 }
 
@@ -925,7 +948,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: .75rem;
+    margin-bottom: 0.75rem;
 }
 
 .modalTitle {
@@ -936,33 +959,33 @@
 
 .shareRow {
     display: flex;
-    gap: .5rem;
+    gap: 0.5rem;
 }
 
 /* ---- host bracket ---- */
 
 .alertCard {
     margin-bottom: 1rem;
-    border-color: rgba(224, 105, 138, .45);
+    border-color: rgba(224, 105, 138, 0.45);
 }
 
 .alertList {
     display: flex;
     flex-direction: column;
-    gap: .5rem;
+    gap: 0.5rem;
 }
 
 .alertItem {
     display: flex;
     align-items: center;
-    gap: .9rem;
-    padding: .65rem .8rem;
+    gap: 0.9rem;
+    padding: 0.65rem 0.8rem;
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--panel-solid);
     color: var(--ink);
     font: inherit;
-    font-size: .88rem;
+    font-size: 0.88rem;
     text-align: left;
     cursor: pointer;
 }
@@ -996,7 +1019,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: .65rem 0;
+    padding: 0.65rem 0;
     border-bottom: 1px solid var(--line);
 }
 
@@ -1007,14 +1030,14 @@
 .logMatch {
     display: block;
     color: var(--ink);
-    font-size: .88rem;
+    font-size: 0.88rem;
     font-weight: 600;
 }
 
 .logDetail {
     display: block;
     color: var(--ink-3);
-    font-size: .78rem;
+    font-size: 0.78rem;
 }
 
 .logReverted .logMatch,
@@ -1030,9 +1053,9 @@
     flex-direction: column;
     gap: 1.1rem;
     padding: 1rem;
-    border: 1px solid rgba(155, 111, 224, .35);
+    border: 1px solid rgba(155, 111, 224, 0.35);
     border-radius: 12px;
-    background: rgba(155, 111, 224, .05);
+    background: rgba(155, 111, 224, 0.05);
 }
 
 .paymentPortal .blurb {
@@ -1044,8 +1067,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
     align-items: center;
-    gap: .5rem;
-    margin-bottom: .6rem;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
 }
 
 .questionRow {
@@ -1059,31 +1082,31 @@
 .money {
     display: flex;
     align-items: center;
-    gap: .35rem;
+    gap: 0.35rem;
     color: var(--ink-3);
 }
 
 .tierTotal {
     grid-column: 1 / -1;
-    margin-top: -.25rem;
+    margin-top: -0.25rem;
     color: var(--ink-3);
-    font-size: .75rem;
+    font-size: 0.75rem;
 }
 
 .pillGrid {
     display: flex;
     flex-wrap: wrap;
-    gap: .4rem;
+    gap: 0.4rem;
 }
 
 .pill {
-    padding: .35rem .7rem;
+    padding: 0.35rem 0.7rem;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
     background: transparent;
     color: var(--ink-2);
     font: inherit;
-    font-size: .78rem;
+    font-size: 0.78rem;
     cursor: pointer;
 }
 
@@ -1095,7 +1118,7 @@
 
 .pillLocked {
     cursor: default;
-    opacity: .75;
+    opacity: 0.75;
 }
 
 /* ---- public page ---- */
@@ -1104,32 +1127,32 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .6rem;
+    gap: 0.6rem;
     margin-bottom: 1rem;
-    padding: .55rem .8rem;
-    border: 1px dashed rgba(134, 234, 255, .4);
+    padding: 0.55rem 0.8rem;
+    border: 1px dashed rgba(134, 234, 255, 0.4);
     border-radius: 10px;
     color: var(--cyan);
-    font-size: .8rem;
+    font-size: 0.8rem;
 }
 
 .viewerBar .select {
     width: auto;
     min-width: 14rem;
-    padding: .4rem .6rem;
-    font-size: .82rem;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.82rem;
 }
 
 .delayBanner {
     display: flex;
     align-items: center;
-    gap: .6rem;
+    gap: 0.6rem;
     margin-bottom: 1.25rem;
-    padding: .75rem 1rem;
+    padding: 0.75rem 1rem;
     border-radius: 10px;
-    background: rgba(224, 177, 94, .12);
+    background: rgba(224, 177, 94, 0.12);
     color: var(--gold);
-    font-size: .88rem;
+    font-size: 0.88rem;
 }
 
 .delayBanner strong {
@@ -1152,10 +1175,10 @@
 .registeredNote {
     display: flex;
     align-items: center;
-    gap: .45rem;
+    gap: 0.45rem;
     margin: 0 0 1rem;
     color: var(--win);
-    font-size: .88rem;
+    font-size: 0.88rem;
 }
 
 .registeredNote strong {
@@ -1163,19 +1186,19 @@
 }
 
 .myMatch {
-    border-color: rgba(155, 111, 224, .5);
+    border-color: rgba(155, 111, 224, 0.5);
 }
 
 .stackBtns {
     display: flex;
     flex-direction: column;
-    gap: .5rem;
+    gap: 0.5rem;
 }
 
 .chipWrap {
     display: flex;
     flex-wrap: wrap;
-    gap: .4rem;
+    gap: 0.4rem;
 }
 
 .nameChip {
@@ -1194,17 +1217,17 @@
 .passList {
     display: flex;
     flex-direction: column;
-    gap: .4rem;
+    gap: 0.4rem;
 }
 
 .passOption {
     display: flex;
     align-items: center;
-    gap: .6rem;
-    padding: .6rem .8rem;
+    gap: 0.6rem;
+    padding: 0.6rem 0.8rem;
     border: 1px solid var(--line-strong);
     border-radius: 10px;
-    font-size: .88rem;
+    font-size: 0.88rem;
     cursor: pointer;
 }
 
@@ -1290,7 +1313,7 @@
 .eventCardLink {
     display: flex;
     flex-direction: column;
-    gap: .75rem;
+    gap: 0.75rem;
     color: inherit;
     text-decoration: none;
 }
@@ -1306,8 +1329,8 @@
 .eventCardActions {
     display: flex;
     flex-wrap: wrap;
-    gap: .45rem;
-    padding-top: .75rem;
+    gap: 0.45rem;
+    padding-top: 0.75rem;
     border-top: 1px solid var(--line);
 }
 
@@ -1315,16 +1338,16 @@
     border: none;
     background: none;
     font: inherit;
-    font-size: .9rem;
+    font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
 }
 
 .tabDot {
     display: inline-block;
-    width: .45rem;
-    height: .45rem;
-    margin-left: .4rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-left: 0.4rem;
     border-radius: 50%;
     background: var(--violet-bright);
     vertical-align: middle;
@@ -1337,25 +1360,25 @@
 .restrictionRow {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: .5rem;
+    gap: 0.5rem;
     align-items: center;
-    margin-bottom: .5rem;
+    margin-bottom: 0.5rem;
 }
 
 .adminList {
     list-style: none;
-    margin: 0 0 .75rem;
+    margin: 0 0 0.75rem;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: .4rem;
+    gap: 0.4rem;
 }
 
 .adminRow {
     display: flex;
     align-items: center;
-    gap: .6rem;
-    padding: .45rem .6rem;
+    gap: 0.6rem;
+    padding: 0.45rem 0.6rem;
     border: 1px solid var(--line);
     border-radius: 8px;
 }
@@ -1365,7 +1388,7 @@
 }
 
 .restrictionList {
-    margin: .25rem 0 0;
+    margin: 0.25rem 0 0;
     padding-left: 1.1rem;
 }
 
@@ -1380,8 +1403,8 @@
 .versusTag {
     align-self: center;
     font-weight: 800;
-    font-size: .85rem;
-    letter-spacing: .08em;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-3);
 }
@@ -1390,7 +1413,7 @@
     padding: 1rem;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: rgba(255, 255, 255, .02);
+    background: rgba(255, 255, 255, 0.02);
 }
 
 .matchSideYou {
@@ -1406,15 +1429,15 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: .75rem;
+    gap: 0.75rem;
 }
 
 .matchSideName {
-    margin: 0 0 .35rem;
+    margin: 0 0 0.35rem;
     font-size: 1.15rem;
     display: flex;
     align-items: center;
-    gap: .5rem;
+    gap: 0.5rem;
     flex-wrap: wrap;
 }
 
@@ -1427,18 +1450,18 @@
 
 .rosterList {
     list-style: none;
-    margin: .5rem 0 0;
+    margin: 0.5rem 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: .35rem;
+    gap: 0.35rem;
 }
 
 .rosterList li {
-    padding: .2rem .55rem;
+    padding: 0.2rem 0.55rem;
     border: 1px solid var(--line);
     border-radius: 999px;
-    font-size: .8rem;
+    font-size: 0.8rem;
     color: var(--ink-2);
 }
 
@@ -1458,15 +1481,15 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: .75rem;
+    gap: 0.75rem;
     margin-bottom: 1rem;
 }
 
 .archiveSort {
     display: flex;
     align-items: center;
-    gap: .5rem;
-    font-size: .85rem;
+    gap: 0.5rem;
+    font-size: 0.85rem;
     color: var(--ink-2);
 }
 
@@ -1474,18 +1497,21 @@
     width: auto;
 }
 
-.stage_cancelled { color: var(--loss); border-color: rgba(224, 105, 138, .45); }
+.stage_cancelled {
+    color: var(--loss);
+    border-color: rgba(224, 105, 138, 0.45);
+}
 
 .cancelBanner {
     display: flex;
     align-items: center;
-    gap: .6rem;
+    gap: 0.6rem;
     margin-bottom: 1.25rem;
-    padding: .75rem 1rem;
+    padding: 0.75rem 1rem;
     border-radius: 10px;
-    background: rgba(224, 105, 138, .12);
+    background: rgba(224, 105, 138, 0.12);
     color: var(--loss);
-    font-size: .88rem;
+    font-size: 0.88rem;
 }
 
 .cancelBanner strong {
@@ -1494,7 +1520,7 @@
 
 /* Money: the entry fee box in the sign-up dialog and the payout split. */
 .feeBox {
-    padding: .85rem 1rem;
+    padding: 0.85rem 1rem;
     border-radius: 10px;
     border: 1px solid var(--line);
 }
@@ -1502,7 +1528,7 @@
 .payoutList {
     display: flex;
     flex-wrap: wrap;
-    gap: .35rem .9rem;
+    gap: 0.35rem 0.9rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1511,20 +1537,20 @@
 .payoutRow {
     display: grid;
     grid-template-columns: 4rem minmax(0, 8rem) auto auto;
-    gap: .6rem;
+    gap: 0.6rem;
     align-items: center;
-    margin-bottom: .4rem;
+    margin-bottom: 0.4rem;
 }
 
 /* Payout status on a finished event with money */
 .payoutBanner {
     display: flex;
     align-items: center;
-    gap: .6rem;
+    gap: 0.6rem;
     margin-bottom: 1.25rem;
-    padding: .75rem 1rem;
+    padding: 0.75rem 1rem;
     border-radius: 10px;
-    background: rgba(94, 200, 140, .12);
+    background: rgba(94, 200, 140, 0.12);
     color: var(--win, #5ec88c);
 }
 
@@ -1542,10 +1568,10 @@
 .standingsList li {
     display: grid;
     grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-    gap: .75rem;
+    gap: 0.75rem;
     align-items: center;
-    padding: .5rem .25rem;
-    border-bottom: 1px solid var(--line, rgba(255, 255, 255, .08));
+    padding: 0.5rem 0.25rem;
+    border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.08));
 }
 
 .standingsList li:last-child {
@@ -1553,7 +1579,7 @@
 }
 
 .standingsMine {
-    background: rgba(255, 255, 255, .04);
+    background: rgba(255, 255, 255, 0.04);
     border-radius: 6px;
 }
 

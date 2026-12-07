@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
-import { SeoData, HostBanner, HeaderImage, EventListFilters } from "components";
-import { useXpEvents } from "hooks";
+import { useMemo, useState } from 'react';
+import { SeoData, HostBanner, HeaderImage, EventListFilters } from 'components';
+import { useXpEvents } from 'hooks';
 import { buildEventPath } from 'utils/eventPaths';
 import '../../EventBanners.css';
-import { getLoadErrorMessage } from "utils/apiError";
+import { getLoadErrorMessage } from 'utils/apiError';
 
 const normalizeEntry = (host) => ({
     name: host.name,
@@ -11,11 +11,11 @@ const normalizeEntry = (host) => ({
     imgUrl: host.banner_img,
     alt: host.name,
     verified: !!host.verified,
-    buttonTitle: "More Info",
+    buttonTitle: 'More Info',
 });
 
 const applyFiltersAndSort = (list, { verifiedOnly, sort }) => {
-    let result = list.filter(h => !verifiedOnly || h.verified);
+    let result = list.filter((h) => !verifiedOnly || h.verified);
 
     if (sort === 'az') {
         result = result.slice().sort((a, b) => a.name.localeCompare(b.name));
@@ -30,18 +30,16 @@ const applyFiltersAndSort = (list, { verifiedOnly, sort }) => {
 
 const HeadToHeadBanner = ({ entry }) => (
     <HostBanner path={entry.path}>
-        <HostBanner.Title path={entry.path} verified={entry.verified}>{entry.name}</HostBanner.Title>
-        <HostBanner.Image
-            path={entry.path}
-            imgUrl={entry.imgUrl}
-            alt={entry.alt}
-        />
+        <HostBanner.Title path={entry.path} verified={entry.verified}>
+            {entry.name}
+        </HostBanner.Title>
+        <HostBanner.Image path={entry.path} imgUrl={entry.imgUrl} alt={entry.alt} />
         <HostBanner.Button title={entry.buttonTitle} path={entry.path} />
     </HostBanner>
 );
 
 export const CSHeadToHead = () => {
-    const { data, loading, error } = useXpEvents("CS2");
+    const { data, loading, error } = useXpEvents('CS2');
 
     const [sort, setSort] = useState('featured');
     const [verifiedOnly, setVerifiedOnly] = useState(false);
@@ -50,7 +48,7 @@ export const CSHeadToHead = () => {
 
     const filteredEntries = useMemo(
         () => applyFiltersAndSort(allEntries, { verifiedOnly, sort }),
-        [allEntries, sort, verifiedOnly]
+        [allEntries, sort, verifiedOnly],
     );
 
     const clearFilters = () => {
@@ -60,11 +58,11 @@ export const CSHeadToHead = () => {
     return (
         <div className="standardContainer minorBottomSpace">
             <SeoData
-                title={"Counter-Strike Head-to-Head"}
+                title={'Counter-Strike Head-to-Head'}
                 description="Counter-Strike 2 XP matches. Find every provider across the globe to choose the best competition for your playstyle."
-                canonicalPath={"/games/CS2/head-to-head"}
+                canonicalPath={'/games/CS2/head-to-head'}
             />
-            <HeaderImage title={"Head-to-Head"} imageClass={"cs2h2hPage"} />
+            <HeaderImage title={'Head-to-Head'} imageClass={'cs2h2hPage'} />
 
             <EventListFilters
                 sort={sort}
@@ -76,18 +74,24 @@ export const CSHeadToHead = () => {
             />
 
             {loading ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>Loading head-to-head platforms...</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    Loading head-to-head platforms...
+                </h2>
             ) : error ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>{getLoadErrorMessage(error, "Unable to load head-to-head platforms right now.")}</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    {getLoadErrorMessage(error, 'Unable to load head-to-head platforms right now.')}
+                </h2>
             ) : filteredEntries.length === 0 ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>No results match your filters.</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    No results match your filters.
+                </h2>
             ) : (
                 <div className="eventBannerContainer">
-                    {filteredEntries.map(entry => (
+                    {filteredEntries.map((entry) => (
                         <HeadToHeadBanner key={entry.path} entry={entry} />
                     ))}
                 </div>
             )}
         </div>
     );
-}
+};

@@ -12,4 +12,4 @@ export const EmptyState = ({ title, body, action }) => {
             {action !== undefined && <div className={styles.action}>{action}</div>}
         </div>
     );
-}
+};

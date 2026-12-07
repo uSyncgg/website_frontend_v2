@@ -1,10 +1,10 @@
-import React, { useMemo } from "react";
+import React, { useMemo } from 'react';
 import styles from './Home.module.css';
 import '../index.css';
-import { Link } from "react-router";
-import { ChooseYourGame, SeoData, HomeTournaments, LanMap } from "components";
-import { FaMapMarkerAlt, FaSitemap, FaTrophy } from "react-icons/fa";
-import { useAllLanEvents } from "hooks";
+import { Link } from 'react-router';
+import { ChooseYourGame, SeoData, HomeTournaments, LanMap } from 'components';
+import { FaMapMarkerAlt, FaSitemap, FaTrophy } from 'react-icons/fa';
+import { useAllLanEvents } from 'hooks';
 import { toLanMarkers } from 'data/lanMarkers';
 import underline from 'assets/images/misc/underline-decorative-graphic_9.6.26.webp';
 
@@ -16,7 +16,7 @@ export const Home = () => {
         <div className={`standardContainer ${styles.homeDark}`}>
             <SeoData
                 description="uSync is the world's largest selection of esports LANs, Leagues, and Tournaments. Find your next event today."
-                canonicalPath={"/"}
+                canonicalPath={'/'}
             />
 
             <div className={styles.sectionOne}>
@@ -34,13 +34,14 @@ export const Home = () => {
                         The All-In-One Platform Built for Players and Hosts.
                     </h2>
                     <div className={styles.heroButtons}>
-                        <Link to="/games" className={styles.start}>Browse Events</Link>
+                        <Link to="/games" className={styles.start}>
+                            Browse Events
+                        </Link>
                     </div>
                 </div>
             </div>
 
             <div className={styles.sectionTwo}>
-
                 <div className={styles.statsRow}>
                     <div className={styles.statCard}>
                         <p className={styles.statValue}>100+</p>
@@ -58,26 +59,30 @@ export const Home = () => {
 
                 <p className={styles.eyebrow}>Built for the Community</p>
                 <h2 className={styles.white}>Everything in One Hub</h2>
-                <img className={"underlineImg"} src={underline} alt="underline" />
-                <p className={styles.subtext}>
-                    Whether you play, host, or just watch, uSync has a role for you.
-                </p>
+                <img className={'underlineImg'} src={underline} alt="underline" />
+                <p className={styles.subtext}>Whether you play, host, or just watch, uSync has a role for you.</p>
 
                 <div className={styles.featureCards}>
                     <Link to="/lans" className={styles.featureCard}>
-                        <div className={styles.featureIcon}><FaMapMarkerAlt /></div>
+                        <div className={styles.featureIcon}>
+                            <FaMapMarkerAlt />
+                        </div>
                         <h3>LANs</h3>
                         <p>Discover LAN events happening worldwide, from local meetups to major conventions.</p>
                         <span className={styles.explorePill}>Explore</span>
                     </Link>
                     <Link to="/leagues" className={styles.featureCard}>
-                        <div className={styles.featureIcon}><FaSitemap /></div>
+                        <div className={styles.featureIcon}>
+                            <FaSitemap />
+                        </div>
                         <h3>Leagues</h3>
                         <p>Join a league in your favorite game and compete across structured seasons and playoffs.</p>
                         <span className={styles.explorePill}>Explore</span>
                     </Link>
                     <Link to="/tournaments" className={styles.featureCard}>
-                        <div className={styles.featureIcon}><FaTrophy /></div>
+                        <div className={styles.featureIcon}>
+                            <FaTrophy />
+                        </div>
                         <h3>Tournaments</h3>
                         <p>Enter tournaments across every title we support, sorted by game, prize pool, and format.</p>
                         <span className={styles.explorePill}>Explore</span>
@@ -92,16 +97,15 @@ export const Home = () => {
 
                 <p className={styles.eyebrow}>LAN Map</p>
                 <h2 className={styles.white}>Find Events Near You</h2>
-                <img className={"underlineImg"} src={underline} alt="underline" />
+                <img className={'underlineImg'} src={underline} alt="underline" />
                 <p className={styles.subtext}>Browse LAN events happening worldwide.</p>
-                
+
                 <div className={styles.mapContainer}>
                     <LanMap markers={lanMarkers} className={styles.map} showAllGames={true} />
                 </div>
 
                 <h3 className={styles.learn}>
-                    Learn how to post your LAN to the map {" "}
-                    <Link to="/more/eventhost">here</Link>
+                    Learn how to post your LAN to the map <Link to="/more/eventhost">here</Link>
                 </h3>
 
                 <div className="hr" />
@@ -112,11 +116,11 @@ export const Home = () => {
                     <div className={styles.ctaGlow} />
                     <h2 className={styles.white}>We Sync, So uSync.</h2>
                     <p className={styles.ctaSubtext}>Find Your Next Event Today.</p>
-                    <Link to="/games" className={styles.ctaButton}>Browse Events</Link>
+                    <Link to="/games" className={styles.ctaButton}>
+                        Browse Events
+                    </Link>
                 </div>
-
             </div>
-
         </div>
     );
-}
+};

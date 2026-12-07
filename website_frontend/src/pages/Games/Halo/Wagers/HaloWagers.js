@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
-import { SeoData, HostBanner, HeaderImage, EventListFilters } from "components";
-import { useWagerEvents } from "hooks";
+import { useMemo, useState } from 'react';
+import { SeoData, HostBanner, HeaderImage, EventListFilters } from 'components';
+import { useWagerEvents } from 'hooks';
 import { buildEventPath } from 'utils/eventPaths';
 import '../../EventBanners.css';
-import { getLoadErrorMessage } from "utils/apiError";
+import { getLoadErrorMessage } from 'utils/apiError';
 
 const normalizeWager = (host) => ({
     name: host.name,
@@ -11,11 +11,11 @@ const normalizeWager = (host) => ({
     imgUrl: host.banner_img,
     alt: host.name,
     verified: !!host.verified,
-    buttonTitle: "More Info",
+    buttonTitle: 'More Info',
 });
 
 const applyFiltersAndSort = (list, { verifiedOnly, sort }) => {
-    let result = list.filter(w => !verifiedOnly || w.verified);
+    let result = list.filter((w) => !verifiedOnly || w.verified);
 
     if (sort === 'az') {
         result = result.slice().sort((a, b) => a.name.localeCompare(b.name));
@@ -30,18 +30,16 @@ const applyFiltersAndSort = (list, { verifiedOnly, sort }) => {
 
 const WagerBanner = ({ wager }) => (
     <HostBanner path={wager.path}>
-        <HostBanner.Title path={wager.path} verified={wager.verified}>{wager.name}</HostBanner.Title>
-        <HostBanner.Image
-            path={wager.path}
-            imgUrl={wager.imgUrl}
-            alt={wager.alt}
-        />
+        <HostBanner.Title path={wager.path} verified={wager.verified}>
+            {wager.name}
+        </HostBanner.Title>
+        <HostBanner.Image path={wager.path} imgUrl={wager.imgUrl} alt={wager.alt} />
         <HostBanner.Button title={wager.buttonTitle} path={wager.path} />
     </HostBanner>
 );
 
 export const HaloWagers = () => {
-    const { data, loading, error } = useWagerEvents("Halo");
+    const { data, loading, error } = useWagerEvents('Halo');
 
     const [sort, setSort] = useState('featured');
     const [verifiedOnly, setVerifiedOnly] = useState(false);
@@ -50,7 +48,7 @@ export const HaloWagers = () => {
 
     const filteredWagers = useMemo(
         () => applyFiltersAndSort(allWagers, { verifiedOnly, sort }),
-        [allWagers, sort, verifiedOnly]
+        [allWagers, sort, verifiedOnly],
     );
 
     const clearFilters = () => {
@@ -60,11 +58,11 @@ export const HaloWagers = () => {
     return (
         <div className="standardContainer minorBottomSpace">
             <SeoData
-                title={"Halo Wagers"}
+                title={'Halo Wagers'}
                 description="Halo wager matches. Join today and play Halo for money and make a living while gaming."
-                canonicalPath={"/games/halo/wagers"}
+                canonicalPath={'/games/halo/wagers'}
             />
-            <HeaderImage title={"Halo Wagers"} imageClass={"haloWagerPage"} />
+            <HeaderImage title={'Halo Wagers'} imageClass={'haloWagerPage'} />
 
             <EventListFilters
                 sort={sort}
@@ -76,18 +74,24 @@ export const HaloWagers = () => {
             />
 
             {loading ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>Loading wagers...</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    Loading wagers...
+                </h2>
             ) : error ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>{getLoadErrorMessage(error, "Unable to load wagers right now.")}</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    {getLoadErrorMessage(error, 'Unable to load wagers right now.')}
+                </h2>
             ) : filteredWagers.length === 0 ? (
-                <h2 className="eventSeparationTitle" style={{ fontSize: "2rem" }}>No results match your filters.</h2>
+                <h2 className="eventSeparationTitle" style={{ fontSize: '2rem' }}>
+                    No results match your filters.
+                </h2>
             ) : (
                 <div className="eventBannerContainer">
-                    {filteredWagers.map(wager => (
+                    {filteredWagers.map((wager) => (
                         <WagerBanner key={wager.path} wager={wager} />
                     ))}
                 </div>
             )}
         </div>
     );
-}
+};

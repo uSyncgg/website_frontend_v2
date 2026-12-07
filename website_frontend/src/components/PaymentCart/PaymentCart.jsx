@@ -24,14 +24,16 @@ export const PaymentCart = ({ pass, fee, eventName }) => {
                 <hr className={styles.cartDivider} />
 
                 <div className={styles.cartTotal}>
-                   <span>Total Due</span>
-                   <span className={styles.totalValue}>${(pass + fee).toFixed(2)}</span>
+                    <span>Total Due</span>
+                    <span className={styles.totalValue}>${(pass + fee).toFixed(2)}</span>
                 </div>
 
                 <div className={styles.trustRow}>
-                    <span className={styles.trustItem}><FaLock /> Secure Stripe checkout</span>
+                    <span className={styles.trustItem}>
+                        <FaLock /> Secure Stripe checkout
+                    </span>
                 </div>
             </div>
         </div>
-    )
-}
+    );
+};

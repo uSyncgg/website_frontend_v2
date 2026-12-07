@@ -6,10 +6,10 @@
 
 /* Soft violet glow behind the avatar, as in the mockup. */
 .phead::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: -60% 40% 30% -20%;
-    background: radial-gradient(circle at 30% 45%, rgba(155, 111, 224, .18), transparent 62%);
+    background: radial-gradient(circle at 30% 45%, rgba(155, 111, 224, 0.18), transparent 62%);
     pointer-events: none;
 }
 
@@ -28,11 +28,11 @@
     display: grid;
     place-items: center;
     border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     background: linear-gradient(150deg, var(--violet) 0%, #5b4a8a 100%);
     font-size: 38px;
     font-weight: 900;
-    letter-spacing: -.03em;
+    letter-spacing: -0.03em;
     overflow: hidden;
 }
 
@@ -49,9 +49,9 @@
     inset: 0;
     display: grid;
     place-items: center;
-    background: rgba(10, 9, 14, .55);
+    background: rgba(10, 9, 14, 0.55);
     opacity: 0;
-    transition: opacity .16s;
+    transition: opacity 0.16s;
 }
 
 .avatarOverlay svg {
@@ -111,8 +111,8 @@
     margin: 0;
     font-size: clamp(30px, 4.4vw, 46px);
     font-weight: 900;
-    line-height: .96;
-    letter-spacing: -.01em;
+    line-height: 0.96;
+    letter-spacing: -0.01em;
     overflow-wrap: anywhere;
 }
 
@@ -122,12 +122,12 @@
     gap: 6px;
     padding: 3px 9px 3px 5px;
     border-radius: 999px;
-    border: 1px solid rgba(155, 111, 224, .42);
+    border: 1px solid rgba(155, 111, 224, 0.42);
     background: var(--violet-dim);
     color: var(--violet-bright);
     font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
     font-size: 11px;
-    letter-spacing: .08em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
@@ -162,7 +162,7 @@
 .sep {
     margin-right: 8px;
     color: var(--violet);
-    opacity: .65;
+    opacity: 0.65;
 }
 
 .acts {

@@ -29,7 +29,7 @@
 }
 
 .sidebar {
-    background: rgba(28, 25, 33, .55);
+    background: rgba(28, 25, 33, 0.55);
     border: 1px solid var(--line);
     border-radius: 1.25rem;
     padding: 1.5rem 1.25rem;
@@ -38,28 +38,28 @@
 .sidebar h3 {
     font-size: 1.1rem;
     font-weight: 800;
-    margin: 0 0 .35rem;
+    margin: 0 0 0.35rem;
     color: var(--ink);
 }
 
 .progress {
-    height: .25rem;
+    height: 0.25rem;
     border-radius: 1rem;
-    background: rgba(255, 255, 255, .08);
+    background: rgba(255, 255, 255, 0.08);
     overflow: hidden;
-    margin: .75rem 0 .4rem;
+    margin: 0.75rem 0 0.4rem;
 }
 
 .progressBar {
     display: block;
     height: 100%;
     background: linear-gradient(90deg, var(--violet-deep), var(--violet-bright));
-    transition: width .3s ease;
+    transition: width 0.3s ease;
 }
 
 .progressLabel {
     color: var(--ink-3);
-    font-size: .72rem;
+    font-size: 0.72rem;
     font-weight: 700;
 }
 
@@ -75,7 +75,7 @@
 .stepButton {
     display: flex;
     align-items: center;
-    gap: .75rem;
+    gap: 0.75rem;
     width: 100%;
     background: none;
     border: 0;
@@ -91,38 +91,38 @@
     width: 1.75rem;
     height: 1.75rem;
     border-radius: 50%;
-    font-size: .75rem;
+    font-size: 0.75rem;
     font-weight: 700;
     flex-shrink: 0;
-    background: rgba(255, 255, 255, .04);
-    border: 1.5px solid rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
     color: var(--ink-3);
 }
 
 .stepLabel {
-    font-size: .85rem;
+    font-size: 0.85rem;
     font-weight: 600;
     color: var(--ink-3);
 }
 
-.stepItem[data-state="done"] .bubble {
+.stepItem[data-state='done'] .bubble {
     background: var(--violet-dim);
     border-color: #8e6ace;
     color: var(--violet-bright);
 }
 
-.stepItem[data-state="done"] .stepLabel {
+.stepItem[data-state='done'] .stepLabel {
     color: var(--ink-2);
 }
 
-.stepItem[data-state="active"] .bubble {
+.stepItem[data-state='active'] .bubble {
     background: linear-gradient(135deg, var(--violet), var(--violet-deep));
     border-color: transparent;
     color: #fff;
     box-shadow: 0 0 0 4px var(--violet-dim);
 }
 
-.stepItem[data-state="active"] .stepLabel {
+.stepItem[data-state='active'] .stepLabel {
     color: #fff;
     font-weight: 700;
 }
@@ -134,27 +134,30 @@
 .sidebarSubmit {
     width: 100%;
     margin-top: 1.5rem;
-    padding: .85rem;
+    padding: 0.85rem;
     background: linear-gradient(135deg, var(--violet), var(--violet-deep));
     border: none;
     color: #fff;
-    font-size: .9rem;
-    border-radius: .7rem;
+    font-size: 0.9rem;
+    border-radius: 0.7rem;
     cursor: pointer;
     font-weight: 700;
-    letter-spacing: .2px;
-    transition: transform .25s cubic-bezier(.16, 1, .3, 1), box-shadow .25s, opacity .2s;
+    letter-spacing: 0.2px;
+    transition:
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.25s,
+        opacity 0.2s;
 }
 
 .sidebarSubmit:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 1rem 2rem -.75rem rgba(122, 90, 201, .7);
+    box-shadow: 0 1rem 2rem -0.75rem rgba(122, 90, 201, 0.7);
 }
 
 .sidebarSubmit:disabled {
-    opacity: .35;
+    opacity: 0.35;
     cursor: not-allowed;
-    background: rgba(255, 255, 255, .08);
+    background: rgba(255, 255, 255, 0.08);
 }
 
 .card {
@@ -164,30 +167,30 @@
     border: 1px solid var(--line);
     padding: 2.5rem;
     border-radius: 1.25rem;
-    box-shadow: 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, .6);
+    box-shadow: 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, 0.6);
 }
 
 .eyebrow {
     color: var(--violet-bright);
-    font-size: .78rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: .6px;
+    letter-spacing: 0.6px;
     text-transform: uppercase;
-    margin: 0 0 .4rem;
+    margin: 0 0 0.4rem;
 }
 
 .stepTitle {
     color: var(--ink);
     font-size: 1.6rem;
     font-weight: 800;
-    letter-spacing: -.5px;
-    margin: 0 0 .5rem;
+    letter-spacing: -0.5px;
+    margin: 0 0 0.5rem;
     text-wrap: balance;
 }
 
 .stepSub {
-    color: rgba(255, 255, 255, .55);
-    font-size: .9rem;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.9rem;
     line-height: 1.55;
     margin: 0 0 1.75rem;
 }
@@ -196,13 +199,13 @@
     display: block;
     margin-bottom: 1rem;
     color: var(--loss);
-    font-size: .85rem;
+    font-size: 0.85rem;
     font-weight: 600;
 }
 
 .stepFooter {
     display: flex;
-    gap: .85rem;
+    gap: 0.85rem;
     margin-top: 1.75rem;
 }
 
@@ -214,20 +217,22 @@
     border: none;
     color: #fff;
     font-size: 1.02rem;
-    border-radius: .85rem;
+    border-radius: 0.85rem;
     cursor: pointer;
     font-weight: 700;
-    letter-spacing: .3px;
-    transition: transform .25s cubic-bezier(.16, 1, .3, 1), box-shadow .25s;
+    letter-spacing: 0.3px;
+    transition:
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.25s;
 }
 
 .btnPrimary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 1rem 2rem -.75rem rgba(122, 90, 201, .7);
+    box-shadow: 0 1rem 2rem -0.75rem rgba(122, 90, 201, 0.7);
 }
 
 .btnPrimary:disabled {
-    opacity: .6;
+    opacity: 0.6;
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
@@ -235,17 +240,17 @@
 
 .btnSecondary {
     padding: 1rem 1.5rem;
-    background: rgba(255, 255, 255, .05);
-    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     color: var(--ink);
-    border-radius: .85rem;
+    border-radius: 0.85rem;
     cursor: pointer;
     font-weight: 700;
 }
 
 .btnSecondary:hover {
     border-color: var(--line-strong);
-    background: rgba(255, 255, 255, .09);
+    background: rgba(255, 255, 255, 0.09);
 }
 
 @media (max-width: 850px) {
@@ -272,7 +277,7 @@
     .steps {
         flex-direction: row;
         flex-wrap: wrap;
-        gap: .75rem 1.25rem;
+        gap: 0.75rem 1.25rem;
     }
 
     .stepLabel {
@@ -281,15 +286,15 @@
 }
 
 .submitHint {
-    margin: .75rem 0 0;
+    margin: 0.75rem 0 0;
     text-align: right;
-    font-size: .8rem;
-    color: var(--ink-3, rgba(255, 255, 255, .6));
+    font-size: 0.8rem;
+    color: var(--ink-3, rgba(255, 255, 255, 0.6));
 }
 
 @media (max-width: 600px) {
     .shell {
-        padding: 1.25rem .75rem 2.5rem;
+        padding: 1.25rem 0.75rem 2.5rem;
     }
 
     .card {
@@ -301,9 +306,9 @@
 .tosCheck {
     display: flex;
     align-items: flex-start;
-    gap: .6rem;
+    gap: 0.6rem;
     margin: 1.5rem 0 0;
-    font-size: .9rem;
+    font-size: 0.9rem;
     line-height: 1.4;
     cursor: pointer;
 }
@@ -311,7 +316,7 @@
 .tosCheck input {
     width: 1.1rem;
     height: 1.1rem;
-    margin-top: .1rem;
+    margin-top: 0.1rem;
     flex-shrink: 0;
     accent-color: var(--violet);
 }

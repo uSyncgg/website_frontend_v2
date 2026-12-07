@@ -1,31 +1,32 @@
-import { get, useFormContext } from "react-hook-form";
-import styles from "./FormTextInput.module.css";
+import { get, useFormContext } from 'react-hook-form';
+import styles from './FormTextInput.module.css';
 
-export const FormTextInput = (
-    {
-        id,
-        required,
-        name,
-        placeholder,
-        label,
-        type='',
-        min,
-        max,
-        disabled,
-        taken="",
-        image="",
-        initials="",
-        inputClassName,
-        errorClassName,
-        labelClassName,
-        imageClassName="",
-        onFieldBlur,
-        rules // extra react-hook-form rules (minLength, validate, ...)
-    }
-) => {
-    const { register, formState: { errors } } = useFormContext();
+export const FormTextInput = ({
+    id,
+    required,
+    name,
+    placeholder,
+    label,
+    type = '',
+    min,
+    max,
+    disabled,
+    taken = '',
+    image = '',
+    initials = '',
+    inputClassName,
+    errorClassName,
+    labelClassName,
+    imageClassName = '',
+    onFieldBlur,
+    rules, // extra react-hook-form rules (minLength, validate, ...)
+}) => {
+    const {
+        register,
+        formState: { errors },
+    } = useFormContext();
     const { onBlur: rhfOnBlur, ...fieldProps } = register(name, {
-        required: required ? "This field is required" : false,
+        required: required ? 'This field is required' : false,
         ...rules,
     });
     const isRow = !!(image || initials);
@@ -34,9 +35,17 @@ export const FormTextInput = (
 
     return (
         <div className={`${styles.field} ${isRow ? styles.linkRow : ''}`}>
-            {image && <img src={image} title={name} alt="" className={`${styles.linkGlyph} ${imageClassName}`}/>}
-            {!image && initials && <span title={name} className={`${styles.linkGlyph} ${styles.linkGlyphText} ${imageClassName}`}>{initials}</span>}
-            {label && <label htmlFor={id} className={`${isRow ? styles.linkLabel : styles.label} ${labelClassName}`}>{label}</label>}
+            {image && <img src={image} title={name} alt="" className={`${styles.linkGlyph} ${imageClassName}`} />}
+            {!image && initials && (
+                <span title={name} className={`${styles.linkGlyph} ${styles.linkGlyphText} ${imageClassName}`}>
+                    {initials}
+                </span>
+            )}
+            {label && (
+                <label htmlFor={id} className={`${isRow ? styles.linkLabel : styles.label} ${labelClassName}`}>
+                    {label}
+                </label>
+            )}
             <input
                 id={id}
                 {...fieldProps}
@@ -53,13 +62,9 @@ export const FormTextInput = (
                 readOnly={disabled}
             />
 
-            {error && (
-                <span className={`${styles.error} ${errorClassName}`}>{error.message}</span>
-            )}
+            {error && <span className={`${styles.error} ${errorClassName}`}>{error.message}</span>}
 
-            {taken !== "" && (
-                <span className={`${styles.error} ${errorClassName}`}>{taken} is already taken.</span>
-            )}
+            {taken !== '' && <span className={`${styles.error} ${errorClassName}`}>{taken} is already taken.</span>}
         </div>
-    )
-}
+    );
+};

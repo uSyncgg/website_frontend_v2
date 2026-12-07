@@ -16,10 +16,16 @@ const get = apiClient.get as jest.Mock;
 const post = apiClient.post as jest.Mock;
 
 type BracketEvent = ReturnType<typeof bracketEvent>;
-interface Wallet { totalCents: number; frozen: boolean }
+interface Wallet {
+    totalCents: number;
+    frozen: boolean;
+}
 
 const team = {
-    public_id: 't-duo', name: 'Duo', my_role: 'captain', owner: mockProfile,
+    public_id: 't-duo',
+    name: 'Duo',
+    my_role: 'captain',
+    owner: mockProfile,
     games: [{ key: 'call_of_duty', name: 'Call of Duty' }],
     members: [
         { public_id: 'p-ace', username: 'Ace', role: 'captain' },
@@ -28,19 +34,33 @@ const team = {
     ],
 };
 // $5.00 a player in a 2v2, so a team's entry costs $10.00.
-const feeEvent = bracketEvent({ id: 'evt', name: 'Duos Cup', teamSize: '2v2', entrants: [], viewerEntrantId: null, money: { entryFeeCents: 500 } });
+const feeEvent = bracketEvent({
+    id: 'evt',
+    name: 'Duos Cup',
+    teamSize: '2v2',
+    entrants: [],
+    viewerEntrantId: null,
+    money: { entryFeeCents: 500 },
+});
 const freeEvent = bracketEvent({ id: 'evt', name: 'Duos Cup', teamSize: '2v2', entrants: [], viewerEntrantId: null });
 const entered = (event: BracketEvent) => ({
-    ...event, viewerEntrantId: 'e-duo',
+    ...event,
+    viewerEntrantId: 'e-duo',
     entrants: [bracketEntrant('e-duo', 'Duo', { teamId: 't-duo', players: team.members.slice(0, 2) })],
 });
 
-const openDialog = async (event: BracketEvent, wallet: Wallet = { totalCents: 5000, frozen: false }, myTeam: typeof team = team) => {
+const openDialog = async (
+    event: BracketEvent,
+    wallet: Wallet = { totalCents: 5000, frozen: false },
+    myTeam: typeof team = team,
+) => {
     get.mockImplementation(apiGetFrom({ '/brackets/evt': event, '/teams/me': [myTeam], '/wallet': wallet }));
     render(
         <MemoryRouter initialEntries={['/brackets/evt']}>
-            <Routes><Route path="/brackets/:eventId" element={<PublicBracket />} /></Routes>
-        </MemoryRouter>
+            <Routes>
+                <Route path="/brackets/:eventId" element={<PublicBracket />} />
+            </Routes>
+        </MemoryRouter>,
     );
     fireEvent.click((await screen.findAllByRole('button', { name: /^Sign up/ }))[0]);
     const dialog = within(await screen.findByRole('dialog', { name: 'Sign up for Duos Cup' }));
@@ -69,11 +89,16 @@ describe('Registration', () => {
         expect(screen.queryByRole('dialog')).toBeNull();
         expect(post).toHaveBeenCalledTimes(1);
         expect(post).toHaveBeenCalledWith('/brackets/evt/registration', {
-            teamId: 't-duo', players: ['p-ace', 'p-bee'], email: 'ace@example.com', answers: {}, pass: null, payMode: null,
+            teamId: 't-duo',
+            players: ['p-ace', 'p-bee'],
+            email: 'ace@example.com',
+            answers: {},
+            pass: null,
+            payMode: null,
         });
     });
 
-    it('pays the whole team\'s entry fee from the captain\'s wallet, then refreshes it', async () => {
+    it("pays the whole team's entry fee from the captain's wallet, then refreshes it", async () => {
         const dialog = await openDialog(feeEvent);
         post.mockResolvedValue({ data: entered(feeEvent) });
         fillIn(dialog);
@@ -84,7 +109,10 @@ describe('Registration', () => {
         fireEvent.click(dialog.getByRole('button', { name: 'Sign up & pay $10.00' }));
 
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-        expect(post).toHaveBeenCalledWith('/brackets/evt/registration', expect.objectContaining({ players: ['p-ace', 'p-bee'], payMode: 'team' }));
+        expect(post).toHaveBeenCalledWith(
+            '/brackets/evt/registration',
+            expect.objectContaining({ players: ['p-ace', 'p-bee'], payMode: 'team' }),
+        );
         expect(walletReads()).toBe(before + 1);
     });
 
@@ -116,12 +144,17 @@ describe('Registration', () => {
     });
 
     const questionEvent = bracketEvent({
-        ...freeEvent, signupForm: { playerFields: [], questions: [{ label: 'Discord', type: 'text', required: true, options: '' }] },
+        ...freeEvent,
+        signupForm: { playerFields: [], questions: [{ label: 'Discord', type: 'text', required: true, options: '' }] },
     });
     it.each<[string, BracketEvent, (dialog: Dialog) => void]>([
         ['2 players', freeEvent, (dialog) => fireEvent.click(dialog.getByRole('checkbox', { name: /Bee/ }))],
         // The browser's own email check lets this one through.
-        ['email', freeEvent, (dialog) => fireEvent.change(dialog.getByLabelText('Contact email'), { target: { value: 'ace@example' } })],
+        [
+            'email',
+            freeEvent,
+            (dialog) => fireEvent.change(dialog.getByLabelText('Contact email'), { target: { value: 'ace@example' } }),
+        ],
         ['Discord', questionEvent, () => {}],
     ])('registers nothing when only %s is missing', async (missing, event, spoil) => {
         const dialog = await openDialog(event);
@@ -155,6 +188,9 @@ describe('Registration', () => {
         fireEvent.click(dialog.getByRole('button', { name: 'Ask my teammates to turn on Auto-Pay' }));
         expect(await dialog.findByText(/^Asked\./)).toBeInTheDocument();
         // Only the teammate is asked: the captain is already agreeing by signing up.
-        expect(post).toHaveBeenLastCalledWith('/brackets/evt/auto-pay-requests', { teamId: 't-duo', players: ['p-bee'] });
+        expect(post).toHaveBeenLastCalledWith('/brackets/evt/auto-pay-requests', {
+            teamId: 't-duo',
+            players: ['p-bee'],
+        });
     });
 });

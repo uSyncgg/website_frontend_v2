@@ -2,8 +2,17 @@
 // { type, username, picture, bio, bracket_hosting, other_roles, other_role_detail, details: {...} }.
 // Used by sign-up, adding a profile and profile settings, so all three send the same thing.
 
-import { TOS_VERSION } from "./legal";
-import { NO_BRACKET_TYPES, PROFILE_TYPES, bioField, bracketField, copyBioField, copyPictureField, pictureField, usernameField } from "./profiles";
+import { TOS_VERSION } from './legal';
+import {
+    NO_BRACKET_TYPES,
+    PROFILE_TYPES,
+    bioField,
+    bracketField,
+    copyBioField,
+    copyPictureField,
+    pictureField,
+    usernameField,
+} from './profiles';
 
 // Fields stored on the profile itself (shared by every type).
 const PROFILE_FIELDS = ['bio', 'bracket_hosting', 'other_roles', 'other_role_detail'];
@@ -11,7 +20,16 @@ const PROFILE_FIELDS = ['bio', 'bracket_hosting', 'other_roles', 'other_role_det
 // Fields stored in `details`, per type. The form's `venues` is sent as `details.locations`.
 // Game accounts (battlenet, steam, ...) will be linked by signing in to the platform, not typed in.
 const DETAIL_FIELDS = {
-    player: ['first_name', 'last_name', 'phone_number', 'gender', 'date_of_birth', 'country', 'interests', 'other_games'],
+    player: [
+        'first_name',
+        'last_name',
+        'phone_number',
+        'gender',
+        'date_of_birth',
+        'country',
+        'interests',
+        'other_games',
+    ],
     host: ['organization', 'host_country', 'hosted_games', 'other_hosted_games', 'event_types'],
     venue: ['venues'],
     // The org's name is its username, so it isn't a detail field.
@@ -23,7 +41,19 @@ const DETAIL_KEY = { venues: 'locations', org_games: 'games', other_org_games: '
 
 // Optional text columns: a cleared input is saved as null rather than "" (date_of_birth is a
 // DATE, so "" would be rejected).
-const NULLABLE_FIELDS = new Set(['bio', 'other_role_detail', 'phone_number', 'gender', 'date_of_birth', 'country', 'other_games', 'other_hosted_games', 'other_org_games', 'website', 'contact_email']);
+const NULLABLE_FIELDS = new Set([
+    'bio',
+    'other_role_detail',
+    'phone_number',
+    'gender',
+    'date_of_birth',
+    'country',
+    'other_games',
+    'other_hosted_games',
+    'other_org_games',
+    'website',
+    'contact_email',
+]);
 
 const EMPTY_VENUE = { name: '', location: '' };
 
@@ -32,14 +62,12 @@ export function toApiValue(field, value) {
     // Blank venue rows (like the default empty one) aren't real venues.
     if (field === 'venues') {
         return (value ?? [])
-            .map(v => ({ name: v.name.trim(), location: v.location.trim() }))
-            .filter(v => v.name && v.location);
+            .map((v) => ({ name: v.name.trim(), location: v.location.trim() }))
+            .filter((v) => v.name && v.location);
     }
     // Teams named at sign-up; blank rows are skipped.
     if (field === 'org_teams') {
-        return (value ?? [])
-            .map(t => ({ name: (t.name ?? '').trim(), games: t.games ?? [] }))
-            .filter(t => t.name);
+        return (value ?? []).map((t) => ({ name: (t.name ?? '').trim(), games: t.games ?? [] })).filter((t) => t.name);
     }
     if (typeof value === 'string') {
         const trimmed = value.trim();
@@ -109,13 +137,13 @@ function otherPicture(values, type, defaultHasPicture) {
 // default can reuse the default's instead (the photo as a server-side copy, the bio as text).
 // Returns { data, files }: `data` is the JSON for the `data` field, `files` maps field name -> File.
 export function buildSignUpRequest(values) {
-    const types = PROFILE_TYPES.filter(type => (values.signup_path ?? []).includes(type));
+    const types = PROFILE_TYPES.filter((type) => (values.signup_path ?? []).includes(type));
     const defaultProfile = types.includes(values.default_profile) ? values.default_profile : types[0];
     const defaultFile = pickedFile(values, defaultProfile);
     const defaultBio = values[bioField(defaultProfile)] ?? '';
     const files = {};
 
-    const profiles = types.map(type => {
+    const profiles = types.map((type) => {
         let picture;
         if (type === defaultProfile) {
             picture = defaultFile ? 'upload' : null;
@@ -189,14 +217,15 @@ export function toFormValues(settings) {
 
         // An org's details share key names with a host's, so only read them for an org.
         org_country: settings.type === 'org' ? text(details.org_country) : '',
-        org_games: settings.type === 'org' ? details.games ?? [] : [],
+        org_games: settings.type === 'org' ? (details.games ?? []) : [],
         other_org_games: settings.type === 'org' ? text(details.other_games) : '',
         website: settings.type === 'org' ? text(details.website) : '',
         contact_email: settings.type === 'org' ? text(details.contact_email) : '',
 
-        venues: details.locations?.length > 0
-            ? details.locations.map(v => ({ name: v.name, location: v.location }))
-            : [EMPTY_VENUE],
+        venues:
+            details.locations?.length > 0
+                ? details.locations.map((v) => ({ name: v.name, location: v.location }))
+                : [EMPTY_VENUE],
     };
 }
 

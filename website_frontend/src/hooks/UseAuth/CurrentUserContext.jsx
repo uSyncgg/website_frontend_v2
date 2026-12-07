@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { supabase } from "services/supabaseClient";
-import { deleteProfile, getMe, setDefaultProfile } from "services/user";
-import { byProfileType } from "utils/profiles";
-import { useAuth } from "./useAuth";
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { supabase } from 'services/supabaseClient';
+import { deleteProfile, getMe, setDefaultProfile } from 'services/user';
+import { byProfileType } from 'utils/profiles';
+import { useAuth } from './useAuth';
 
 // status is one of:
 // - 'loading'    auth session or profile lookup still in flight
@@ -51,15 +51,21 @@ export function CurrentUserProvider({ children }) {
 
     // Switches which profile the navbar shows. The response is the new /me, so no refetch.
     // Throws on failure so the caller can show the error.
-    const switchProfile = useCallback(async (type) => {
-        setMe(await setDefaultProfile(type, token));
-    }, [token]);
+    const switchProfile = useCallback(
+        async (type) => {
+            setMe(await setDefaultProfile(type, token));
+        },
+        [token],
+    );
 
     // Deletes one profile. The response is the new /me (with the oldest remaining profile as
     // the default if the deleted one was). Throws on failure so the caller can show the error.
-    const removeProfile = useCallback(async (type) => {
-        setMe(await deleteProfile(type, token));
-    }, [token]);
+    const removeProfile = useCallback(
+        async (type) => {
+            setMe(await deleteProfile(type, token));
+        },
+        [token],
+    );
 
     const logout = useCallback(async () => {
         await supabase.auth.signOut();
@@ -78,11 +84,7 @@ export function CurrentUserProvider({ children }) {
         logout,
     };
 
-    return (
-        <CurrentUserContext.Provider value={value}>
-            {children}
-        </CurrentUserContext.Provider>
-    );
+    return <CurrentUserContext.Provider value={value}>{children}</CurrentUserContext.Provider>;
 }
 
 export function useCurrentUser() {

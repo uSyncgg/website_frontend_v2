@@ -1,6 +1,6 @@
-import { useEffect, useSyncExternalStore } from "react";
-import apiClient from "./apiClient";
-import { formatMoney } from "utils/moneyFormat";
+import { useEffect, useSyncExternalStore } from 'react';
+import apiClient from './apiClient';
+import { formatMoney } from 'utils/moneyFormat';
 
 // The signed in account's wallet, backed by the backend's /wallet routes. Money is always integer
 // cents. A wallet has two balances: Deposited Funds (spendable on entry fees, never withdrawable)
@@ -22,14 +22,16 @@ export const DEPOSIT_DAILY_LIMIT_CENTS = 100_000;
 export const WITHDRAWAL_MIN_CENTS = 100;
 
 // Must match deposit_fee() in the backend: percentages rounded half up to the cent.
-export const depositFee = (amountCents) => (amountCents <= DEPOSIT_FEE_SMALL_MAX_CENTS
-    ? Math.floor((amountCents * DEPOSIT_FEE_SMALL_PERCENT + 50) / 100) + DEPOSIT_FEE_SMALL_FLAT_CENTS
-    : Math.floor((amountCents * DEPOSIT_FEE_PERCENT + 50) / 100));
+export const depositFee = (amountCents) =>
+    amountCents <= DEPOSIT_FEE_SMALL_MAX_CENTS
+        ? Math.floor((amountCents * DEPOSIT_FEE_SMALL_PERCENT + 50) / 100) + DEPOSIT_FEE_SMALL_FLAT_CENTS
+        : Math.floor((amountCents * DEPOSIT_FEE_PERCENT + 50) / 100);
 
 // The rate shown next to the fee, e.g. "3% + $0.30" or "5%".
-export const depositFeeLabel = (amountCents) => (amountCents <= DEPOSIT_FEE_SMALL_MAX_CENTS
-    ? `${DEPOSIT_FEE_SMALL_PERCENT}% + ${formatMoney(DEPOSIT_FEE_SMALL_FLAT_CENTS)}`
-    : `${DEPOSIT_FEE_PERCENT}%`);
+export const depositFeeLabel = (amountCents) =>
+    amountCents <= DEPOSIT_FEE_SMALL_MAX_CENTS
+        ? `${DEPOSIT_FEE_SMALL_PERCENT}% + ${formatMoney(DEPOSIT_FEE_SMALL_FLAT_CENTS)}`
+        : `${DEPOSIT_FEE_PERCENT}%`;
 
 // ---- shared copy ------------------------------------------------------------------
 
@@ -37,7 +39,7 @@ let state = { wallet: null, loading: false, error: '' };
 const listeners = new Set();
 const set = (change) => {
     state = { ...state, ...change };
-    listeners.forEach(fn => fn());
+    listeners.forEach((fn) => fn());
 };
 const subscribe = (fn) => {
     listeners.add(fn);
@@ -71,7 +73,7 @@ export const useWallet = (enabled = true) => {
 // Polls until the wallet total changes from `fromTotal` (the webhook landed) or time runs out.
 export const waitForDeposit = async (fromTotal, { tries = 10, everyMs = 2000 } = {}) => {
     for (let i = 0; i < tries; i++) {
-        await new Promise(resolve => setTimeout(resolve, everyMs));
+        await new Promise((resolve) => setTimeout(resolve, everyMs));
         const wallet = await refreshWallet();
         if (wallet && wallet.totalCents !== fromTotal) return true;
     }
@@ -86,7 +88,9 @@ export const waitForDeposit = async (fromTotal, { tries = 10, everyMs = 2000 } =
 // for network errors and server hiccups.
 
 export const newIdempotencyKey = () =>
-    (window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`);
+    window.crypto?.randomUUID
+        ? window.crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 
 const transient = (err) => !err?.response || err.response.status >= 500;
 
@@ -96,18 +100,18 @@ const retrying = async (call, { tries = 3, waitMs = 800 } = {}) => {
             return await call();
         } catch (err) {
             if (attempt >= tries || !transient(err)) throw err;
-            await new Promise(resolve => setTimeout(resolve, waitMs * attempt));
+            await new Promise((resolve) => setTimeout(resolve, waitMs * attempt));
         }
     }
 };
 
 // { items: [{ id, kind, bucket: 'deposited' | 'earnings' | 'pending_withdrawal', amountCents, createdAt, reason, eventId, eventName }], nextBefore }
 export const getWalletHistory = (before = null) =>
-    apiClient.get('/wallet/history', { params: before ? { before } : {} }).then(res => res.data);
+    apiClient.get('/wallet/history', { params: before ? { before } : {} }).then((res) => res.data);
 
 // { depositId, clientSecret, amountCents, feeCents, totalCents, status }. Same key -> same deposit.
 export const startDeposit = (amountCents, idempotencyKey) =>
-    retrying(() => apiClient.post('/wallet/deposits', { amountCents, idempotencyKey })).then(res => res.data);
+    retrying(() => apiClient.post('/wallet/deposits', { amountCents, idempotencyKey })).then((res) => res.data);
 
 // Asks to withdraw `amountCents` of Earnings, or every cent of them with { all: true }. Resolves
 // to the updated wallet. One key per withdraw dialog: a retry or double click asks once.
@@ -156,29 +160,34 @@ export const setAutoPay = async (days) => {
 
 // Cancels an event and refunds everyone (audit logged). Safe to repeat.
 export const adminCancelEvent = (eventId, reason) =>
-    retrying(() => apiClient.post(`/admin/events/${encodeURIComponent(eventId)}/cancel`, { reason })).then(res => res.data);
+    retrying(() => apiClient.post(`/admin/events/${encodeURIComponent(eventId)}/cancel`, { reason })).then(
+        (res) => res.data,
+    );
 
 // Every account's wallet with totals over all wallets (Finance and Accounts tabs). 403 for
 // admins without can_manage_money.
-export const adminWalletSummary = () => apiClient.get('/admin/wallets/summary').then(res => res.data);
+export const adminWalletSummary = () => apiClient.get('/admin/wallets/summary').then((res) => res.data);
 
-export const adminGetWallet = (email) => apiClient.get('/admin/wallets', { params: { email } }).then(res => res.data);
+export const adminGetWallet = (email) => apiClient.get('/admin/wallets', { params: { email } }).then((res) => res.data);
 
 // { email, direction: 'credit' | 'debit', amountCents, reason, reference, idempotencyKey }
-export const adminAdjustWallet = (fields) => retrying(() => apiClient.post('/admin/wallets/adjustments', fields)).then(res => res.data);
+export const adminAdjustWallet = (fields) =>
+    retrying(() => apiClient.post('/admin/wallets/adjustments', fields)).then((res) => res.data);
 
 // Safe to repeat: a deposit is only ever refunded once, whatever happens.
 export const adminRefundDeposit = (depositId, reason) =>
-    retrying(() => apiClient.post(`/admin/deposits/${depositId}/refund`, { reason })).then(res => res.data);
+    retrying(() => apiClient.post(`/admin/deposits/${depositId}/refund`, { reason })).then((res) => res.data);
 
 // { items: [{ id, accountId, email, usernames, amountCents, status, requestedAt, decidedAt,
 // returnReason, externalReference, walletFrozen, earningsCents }] }, oldest first.
 export const adminListWithdrawals = (status = 'pending') =>
-    apiClient.get('/admin/withdrawals', { params: { status } }).then(res => res.data);
+    apiClient.get('/admin/withdrawals', { params: { status } }).then((res) => res.data);
 
 // Both safe to repeat: the backend completes or returns a withdrawal once, whatever happens.
 export const adminCompleteWithdrawal = (withdrawalId, externalReference) =>
-    retrying(() => apiClient.post(`/admin/withdrawals/${withdrawalId}/complete`, { externalReference: externalReference || null })).then(res => res.data);
+    retrying(() =>
+        apiClient.post(`/admin/withdrawals/${withdrawalId}/complete`, { externalReference: externalReference || null }),
+    ).then((res) => res.data);
 
 export const adminReturnWithdrawal = (withdrawalId, reason) =>
-    retrying(() => apiClient.post(`/admin/withdrawals/${withdrawalId}/return`, { reason })).then(res => res.data);
+    retrying(() => apiClient.post(`/admin/withdrawals/${withdrawalId}/return`, { reason })).then((res) => res.data);

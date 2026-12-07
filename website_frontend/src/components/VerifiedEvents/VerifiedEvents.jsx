@@ -5,10 +5,10 @@ import styles from './VerifiedEvents.module.css';
 // banner's secondary line shows the event type rather than a region — regions
 // vary per format and mixing the two reads as inconsistent.
 const SECTION_LABELS = {
-    Leagues: "Leagues",
-    Lans: "LANs",
-    Wagers: "Wagers",
-    HeadToHead: "Head to Head",
+    Leagues: 'Leagues',
+    Lans: 'LANs',
+    Wagers: 'Wagers',
+    HeadToHead: 'Head to Head',
 };
 
 export const VerifiedEvents = ({ events }) => {
@@ -22,9 +22,11 @@ export const VerifiedEvents = ({ events }) => {
 
     return (
         <div className={`eventBannerContainer ${styles.list}`}>
-            {events.map(event => (
+            {events.map((event) => (
                 <HostBanner key={`${event.section}-${event.path}`} path={event.path}>
-                    <HostBanner.Title path={event.path} verified={true}>{event.name}</HostBanner.Title>
+                    <HostBanner.Title path={event.path} verified={true}>
+                        {event.name}
+                    </HostBanner.Title>
                     <HostBanner.Image path={event.path} imgUrl={event.imgUrl} alt={event.alt} verified={true} />
                     <HostBanner.Region>{SECTION_LABELS[event.section]}</HostBanner.Region>
                     <HostBanner.Button title={event.buttonTitle} path={event.path} />
@@ -32,4 +34,4 @@ export const VerifiedEvents = ({ events }) => {
             ))}
         </div>
     );
-}
+};

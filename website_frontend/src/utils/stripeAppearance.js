@@ -13,34 +13,34 @@ export const stripeAppearance = {
         colorDanger: '#f28ba8',
         tabIconColor: 'rgb(170, 166, 178)',
         tabIconSelectedColor: '#8e6ace',
-        logoColor: 'light'
+        logoColor: 'light',
     },
     rules: {
         '.Input': {
             backgroundColor: 'rgba(255, 255, 255, 0.04)',
             border: '1px solid rgba(255, 255, 255, 0.12)',
-            boxShadow: 'none'
+            boxShadow: 'none',
         },
         '.Input:focus': {
             border: '1px solid #8e6ace',
-            boxShadow: '0 0 0 3px rgba(142, 106, 206, 0.18)'
+            boxShadow: '0 0 0 3px rgba(142, 106, 206, 0.18)',
         },
         '.Tab': {
             backgroundColor: 'rgba(255, 255, 255, 0.04)',
-            border: '1px solid rgba(255, 255, 255, 0.1)'
+            border: '1px solid rgba(255, 255, 255, 0.1)',
         },
         '.Tab:hover': {
-            border: '1px solid rgba(255, 255, 255, 0.25)'
+            border: '1px solid rgba(255, 255, 255, 0.25)',
         },
         '.Tab--selected': {
             backgroundColor: 'rgba(142, 106, 206, 0.12)',
-            border: '1px solid #8e6ace'
+            border: '1px solid #8e6ace',
         },
         '.Label': {
             color: 'rgba(255, 255, 255, 0.85)',
-            fontWeight: '600'
-        }
-    }
+            fontWeight: '600',
+        },
+    },
 };
 
 // Enable the skeleton loader UI for optimal loading.
