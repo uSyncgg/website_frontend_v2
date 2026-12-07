@@ -25,6 +25,14 @@ jobs:
           # A PR checks out as a merge commit, whose first parent is the target branch.
           - name: No new JS
             command: npm run check:new-js -- HEAD^1
+          - name: Prettier
+            command: npm run format:check
+          - name: Jest
+            command: npm test
+          # Compile only: --ignore-scripts skips postbuild's react-snap, which fails too often for
+          # reasons that aren't real. Netlify still runs it on deploy.
+          - name: Build
+            command: npm run build --ignore-scripts
     defaults:
       run:
         working-directory: website_frontend
