@@ -9,7 +9,7 @@ import { JoiningEsportsLeague } from 'pages/More/Articles/JoiningEsportsLeague';
 import { WhyUsyncIsUnique } from 'pages/More/Articles/WhyUsyncIsUnique';
 import { BlackOps7Settings } from 'pages/More/Articles/BlackOps7Settings';
 import { ValorantDPI } from 'pages/More/Articles/ValorantDPI';
-import { PS5At120Hz } from 'pages/More/Articles/PS5_120Hz';
+import { PS5At120Hz } from 'pages/More/Articles/PS5At120Hz';
 import { EsportsTournamentsNearMe } from 'pages/More/Articles/EsportsTournamentsNearMe';
 import { JoinOnlineTournament } from 'pages/More/Articles/JoinOnlineTournament';
 
