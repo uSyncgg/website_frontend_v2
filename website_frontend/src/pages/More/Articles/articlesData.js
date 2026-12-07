@@ -218,7 +218,7 @@ export const articles = {
         ],
     },
 
-    ps5120Hz: {
+    ps5At120Hz: {
         slug: 'how-to-enable-120hz-ps5',
         name: 'How to Enable 120Hz on PS5',
         category: 'Guide',

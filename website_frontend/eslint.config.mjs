@@ -12,9 +12,10 @@ import tseslint from 'typescript-eslint';
 // Rules are ported from eslint-config-react-app@7. Flow rules are dropped (no Flow here), as are
 // rules about pure formatting, which Prettier owns.
 
-const unusedVariableOptions = { args: 'none', ignoreRestSiblings: true };
+const unusedVariableOptions = { args: 'none', caughtErrors: 'none', ignoreRestSiblings: true };
 const unusedExpressionOptions = { allowShortCircuit: true, allowTernary: true, allowTaggedTemplates: true };
 const useBeforeDefineOptions = { functions: false, classes: false, variables: false };
+const testFiles = ['**/__tests__/**/*.{js,jsx,ts,tsx}', '**/*.{spec,test}.{js,jsx,ts,tsx}'];
 const dynamicImportMessage = 'Please use import() instead.';
 
 const coreRules = {
@@ -237,11 +238,11 @@ export default defineConfig([
         rules: typescriptRules,
     },
     {
-        files: ['src/**/*.test.{js,jsx,ts,tsx}', 'src/test/**', 'src/setupTests.{js,ts}'],
+        files: [...testFiles, 'src/test/**', 'src/setupTests.{js,ts}'],
         languageOptions: { globals: globals.jest },
     },
     {
-        files: ['src/**/*.test.{js,jsx,ts,tsx}'],
+        files: testFiles,
         plugins: { jest, 'testing-library': testingLibrary },
         rules: testRules,
     },

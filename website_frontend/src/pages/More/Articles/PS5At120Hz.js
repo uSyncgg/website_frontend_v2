@@ -25,7 +25,7 @@ const faqs = [
 
 export const PS5At120Hz = () => {
     return (
-        <ArticleLayout article={articles.ps5120Hz} takeaways={takeaways} faqs={faqs}>
+        <ArticleLayout article={articles.ps5At120Hz} takeaways={takeaways} faqs={faqs}>
             <p>
                 Connect the PS5 directly to a 120Hz-capable display, then go to{' '}
                 <strong>Settings &gt; Screen and Video &gt; Video Output &gt; 120 Hz Output</strong> and choose{' '}

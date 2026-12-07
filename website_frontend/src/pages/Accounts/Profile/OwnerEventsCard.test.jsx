@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { settle } from 'test/settle';
 import { OwnerEventsCard } from './ProfileSections';
 import apiClient from 'services/apiClient';
 import { bracketSummary, page, apiGetFrom } from 'test/bracketFixtures';
@@ -67,8 +68,9 @@ describe('OwnerEventsCard', () => {
         );
     });
 
-    it("doesn't offer + Add event on a player profile", () => {
+    it("doesn't offer + Add event on a player profile", async () => {
         renderCard({ type: 'player', public_id: 'playpub' });
         expect(screen.queryByText('+ Add event')).toBeNull();
+        await settle();
     });
 });

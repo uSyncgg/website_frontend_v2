@@ -29,7 +29,6 @@ import { PrivacyPolicy } from 'pages/More/PrivacyPolicy';
 
 // Payment Imports
 import GeneralPaymentForm from 'pages/Payment/GeneralPaymentForm/GeneralPaymentForm';
-import Checkout from 'pages/Payment/Checkout';
 import GeneralPaymentReceipt from 'pages/Payment/Receipts/GeneralPaymentReceipt';
 // PAYMENT IS A TESTING PAGE - NOT MEANT FOR PRODUCTION
 import Payment from 'pages/Payment/PaymentCheckouts/Payment';
@@ -132,7 +131,6 @@ const app = (
                                 {/* Payment Routes */}
                                 <Route path="/paymentform" element={<GeneralPaymentForm review={false} />} />
                                 <Route path="/paymentform/review" element={<GeneralPaymentForm review={true} />} />
-                                <Route path="/checkout" element={<Checkout />} />
                                 <Route path="/paymentform/test/receipt" element={<GeneralPaymentReceipt />} />
                                 {/* PAYMENT IS A TESTING PAGE NOT MEANT FOR PRODUCTION */}
                                 <Route path="/payment" element={<Payment />} />
@@ -160,8 +158,7 @@ const app = (
                                 <Route path="/profile/:publicId/:username?" element={<Profile />} />
                                 <Route path="/profile/:publicId/:username/stats/:game?" element={<Profile stats />} />
 
-                                {/* Profile Completion — the destination RequireCompleteProfile redirects to,
-                so it must not be wrapped by that same guard (that would redirect to itself). */}
+                                {/* Profile Completion — logged-in users only; RedirectIfProfileComplete sends finished accounts on. */}
                                 <Route element={<RequireCompleteProfile />}>
                                     <Route element={<RedirectIfProfileComplete />}>
                                         <Route path="/complete-profile" element={<SignUpFormWizard />} />
