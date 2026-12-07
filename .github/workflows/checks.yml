@@ -1,0 +1,44 @@
+name: Checks
+
+# No branch or path filter: a required check that never runs blocks the PR.
+on:
+  pull_request:
+    # `edited`, so that changing a PR's target branch reruns the checks against the new one.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Type check
+            command: npm run type-check
+          - name: Lint
+            command: npm run lint
+          # A PR checks out as a merge commit, whose first parent is the target branch.
+          - name: No new JS
+            command: npm run check:new-js -- HEAD^1
+    defaults:
+      run:
+        working-directory: website_frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The new JS check needs the merge commit's parents.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website_frontend/package-lock.json
+      # Skipping install scripts avoids downloading react-snap's Chromium.
+      - run: npm ci --ignore-scripts
+      - run: ${{ matrix.command }}
