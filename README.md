@@ -18,6 +18,7 @@ Other commands (run from `website_frontend/`):
 npm run build    # production build (output: build/)
 npm test         # Jest in interactive watch mode
 npm run lint     # ESLint (not run by start or build)
+npm run format   # Prettier; `npm run format:check` only reports
 ```
 
 ### Environment variables
