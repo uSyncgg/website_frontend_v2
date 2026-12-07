@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
@@ -16,6 +16,13 @@ const STEPS = ['Registration', 'Payment', 'Confirmation'];
 // Must match REGISTRATION_HOLD_MINUTES in the backend (app/services/__init__.py).
 const HOLD_MINUTES = 30;
 const EXPIRED_MESSAGE = 'Your reservation expired, so your pass was released. Please register again.';
+const CHECKOUT_STATUS = {
+    LOADING: 'loading',
+    READY: 'ready',
+    HOLD_EXPIRED: 'holdExpired',
+    PAID_OR_PROCESSING: 'paidOrProcessing',
+    ERROR: 'error',
+};
 const messageStyle = { textAlign: 'center', color: 'white', fontSize: '1.25rem', padding: '2rem 0' };
 
 function PassPayment() {
@@ -30,29 +37,36 @@ function PassPayment() {
     const location = useLocation();
     // Set by PassSelection on navigate. Missing if the buyer opened this URL directly.
     const passesPath = location.state?.passesPath || '/lans';
+    const [checkoutStatus, setCheckoutStatus] = useState(CHECKOUT_STATUS.LOADING);
     const [clientSecret, setClientSecret] = useState('');
     const [total, setTotal] = useState(null);
-    const [intentError, setIntentError] = useState(null);
-    const [expired, setExpired] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
 
     const { data: receipt } = useEventReceipt(registrationId);
 
     useEffect(() => {
         let cancelled = false;
-        setIntentError(null);
-        setExpired(false);
+        setCheckoutStatus(CHECKOUT_STATUS.LOADING);
 
         createPaymentIntent({ registration_id: registrationId })
             .then((data) => {
                 if (cancelled) return;
                 setClientSecret(data.client_secret);
                 setTotal(data.total_snapshot_cents);
+                setCheckoutStatus(CHECKOUT_STATUS.READY);
             })
             .catch((err) => {
                 if (cancelled) return;
+                const responseStatus = err?.response?.status;
                 // 410: the unpaid reservation passed its hold window and the slot was released.
-                if (err?.response?.status === 410) setExpired(true);
-                else setIntentError(getApiErrorMessage(err));
+                if (responseStatus === 410) {
+                    setCheckoutStatus(CHECKOUT_STATUS.HOLD_EXPIRED);
+                } else if (responseStatus === 409) {
+                    setCheckoutStatus(CHECKOUT_STATUS.PAID_OR_PROCESSING);
+                } else {
+                    setErrorMessage(getApiErrorMessage(err));
+                    setCheckoutStatus(CHECKOUT_STATUS.ERROR);
+                }
             });
 
         return () => {
@@ -60,9 +74,13 @@ function PassPayment() {
         };
     }, [registrationId]);
 
-    const returnUrl = `${window.location.origin}/passes/registration/${registrationId}/receipt`;
+    const receiptPath = `/passes/registration/${registrationId}/receipt`;
+    const returnUrl = `${window.location.origin}${receiptPath}`;
     const pass = receipt ? receipt.price_snapshot_cents / 100 : undefined;
     const fee = receipt ? receipt.fee_snapshot_cents / 100 : undefined;
+
+    // Replaces this page, so Back doesn't return here and redirect again.
+    if (checkoutStatus === CHECKOUT_STATUS.PAID_OR_PROCESSING) return <Navigate to={receiptPath} replace />;
 
     return (
         <div className="standardContainer">
@@ -74,7 +92,7 @@ function PassPayment() {
 
             <div className={styles.generalFormContainer}>
                 <div className={styles.sectionOneForm}>
-                    {expired ? (
+                    {checkoutStatus === CHECKOUT_STATUS.HOLD_EXPIRED ? (
                         <div style={{ textAlign: 'center' }}>
                             <p style={messageStyle}>{EXPIRED_MESSAGE}</p>
                             <Link
@@ -85,9 +103,9 @@ function PassPayment() {
                                 {passesPath === '/lans' ? 'Back to events' : 'Register again'}
                             </Link>
                         </div>
-                    ) : intentError ? (
-                        <p style={messageStyle}>{intentError}</p>
-                    ) : !clientSecret ? (
+                    ) : checkoutStatus === CHECKOUT_STATUS.ERROR ? (
+                        <p style={messageStyle}>{errorMessage}</p>
+                    ) : checkoutStatus === CHECKOUT_STATUS.LOADING ? (
                         <LoadingWheel />
                     ) : (
                         <>
@@ -109,7 +127,7 @@ function PassPayment() {
                                 <NestedPaymentComponent
                                     price={total}
                                     returnUrl={returnUrl}
-                                    onIntentCanceled={() => setExpired(true)}
+                                    onIntentCanceled={() => setCheckoutStatus(CHECKOUT_STATUS.HOLD_EXPIRED)}
                                 />
                             </Elements>
                         </>
