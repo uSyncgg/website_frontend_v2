@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { settle } from 'test/settle';
 import { AccountNavItem } from './AccountNavItem';
 
 const host = { type: 'host', username: 'HostCo', public_id: 'hostpub', bracket_hosting: true };
@@ -18,7 +19,7 @@ describe('AccountNavItem', () => {
         mockUser = { status: 'complete', defaultProfile: host, profiles: [player, host], switchProfile: jest.fn(), logout: jest.fn() };
     });
 
-    it('opens the account menu from the avatar, without "Viewing as"', () => {
+    it('opens the account menu from the avatar, without "Viewing as"', async () => {
         renderMenu();
         fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
         expect(screen.getByRole('menuitem', { name: 'Profile' })).toBeInTheDocument();
@@ -26,6 +27,7 @@ describe('AccountNavItem', () => {
         expect(screen.getByRole('menuitem', { name: 'Event Dashboard' })).toHaveAttribute('href', '/dashboard');
         expect(screen.queryByText('Viewing as')).toBeNull();
         expect(screen.queryByText('Profile Settings')).toBeNull();
+        await settle();
     });
 
     it('opens only "Viewing as" from the view label', () => {

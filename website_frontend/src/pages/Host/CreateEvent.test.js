@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { settle } from 'test/settle';
 import { CreateEvent } from './CreateEvent';
 import { createEvent } from 'services/brackets';
 
@@ -216,7 +217,7 @@ describe('CreateEvent', () => {
         }
     });
 
-    it('sends the new options when the event is created', () => {
+    it('sends the new options when the event is created', async () => {
         renderAt('/host/events/new?profile=hostpub&type=league&game=Call%20of%20Duty');
         fillRequired();
         pick('Which Call of Duty game', 'Black Ops 7');
@@ -233,9 +234,10 @@ describe('CreateEvent', () => {
             game: 'call_of_duty', gameTitle: 'black_ops_7', gameMode: null, ruleset: 'cdl', platform: 'console_only',
             restrictions: ['No snipers'], bestOf: 3, finalBestOf: 7, minEntrants: 6, maxEntrants: 16, admins: [],
         }));
+        await settle();
     });
 
-    it('sends a wallet entry fee with a prize from the entry fees', () => {
+    it('sends a wallet entry fee with a prize from the entry fees', async () => {
         renderAt('/host/events/new?profile=hostpub&type=league&game=CS2');
         fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'Money Cup' } });
         fireEvent.click(screen.getByRole('radio', { name: 'Entry fee (uSync wallets)' }));
@@ -248,9 +250,10 @@ describe('CreateEvent', () => {
             entryFeeCents: 500, prizeFunding: 'entry_funded', hostCutBps: 1500, guaranteeCents: null,
             payoutStructure: [7000, 3000], entryFee: '$5.00', payments: { enabled: false },
         }));
+        await settle();
     });
 
-    it('lets a free event guarantee a prize, and checks the split adds up', () => {
+    it('lets a free event guarantee a prize, and checks the split adds up', async () => {
         renderAt('/host/events/new?profile=hostpub&type=league&game=CS2');
         fillRequired();
         fireEvent.click(screen.getByRole('radio', { name: 'Guaranteed by me' }));
@@ -268,6 +271,7 @@ describe('CreateEvent', () => {
         expect(createEvent).toHaveBeenCalledWith(expect.objectContaining({
             entryFeeCents: null, prizeFunding: 'guaranteed', guaranteeCents: 10000, hostCutBps: null, payoutStructure: [5000, 3000, 2000],
         }));
+        await settle();
     });
 
     it("won't take a minimum above the maximum", () => {

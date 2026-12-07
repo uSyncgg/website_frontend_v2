@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { settle } from 'test/settle';
 import { CreateEvent } from './CreateEvent';
 import { createEvent } from 'services/brackets';
 
@@ -41,7 +42,7 @@ jest.mock('services/wallet', () => ({
     useWallet: () => ({ wallet: { totalCents: 5000, frozen: false } }),
 }));
 
-it('loads the entry fee and guaranteed prize as saved, and sends them back unchanged', () => {
+it('loads the entry fee and guaranteed prize as saved, and sends them back unchanged', async () => {
     render(
         <MemoryRouter initialEntries={['/host/events/new?profile=hostpub&from=old']}>
             <CreateEvent />
@@ -53,4 +54,5 @@ it('loads the entry fee and guaranteed prize as saved, and sends them back uncha
     expect(createEvent).toHaveBeenCalledWith(expect.objectContaining({
         entryFeeCents: 550, prizeFunding: 'guaranteed', guaranteeCents: 4000, payoutStructure: [7000, 3000], entryFee: '$5.50',
     }));
+    await settle();
 });
