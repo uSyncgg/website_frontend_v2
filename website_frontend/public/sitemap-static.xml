@@ -109,7 +109,6 @@
   <!-- Payment -->
   <url><loc>https://www.usync.gg/paymentform</loc></url>
   <url><loc>https://www.usync.gg/paymentform/review</loc></url>
-  <url><loc>https://www.usync.gg/checkout</loc></url>
   <url><loc>https://www.usync.gg/paymentform/test/receipt</loc></url>
   <url><loc>https://www.usync.gg/payment</loc></url>
 

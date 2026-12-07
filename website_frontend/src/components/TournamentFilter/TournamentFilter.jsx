@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { FaChevronDown } from "react-icons/fa";
 import styles from './TournamentFilter.module.css';
-import TournamentFilterCheckboxes from "components/TournamentFilterCheckboxes/TournamentFilterCheckboxes";
 import TournamentFilterChips from "components/TournamentFilterChips/TournamentFilterChips";
 
 export const TournamentFilter = ({ children, onClear }) => {
@@ -48,5 +47,4 @@ export const TournamentFilter = ({ children, onClear }) => {
     )
 }
 
-TournamentFilter.checkbox = TournamentFilterCheckboxes;
 TournamentFilter.Chips = TournamentFilterChips;
