@@ -234,12 +234,13 @@ describe('eventMoneyProblems: Payout Structure', () => {
         [['100'], undefined],
         [['50', '30', '20'], undefined],
         [['34', '33', '33'], undefined],
+        // 16 placements summing to 100
         [
             Array(16)
                 .fill('')
                 .map((_, i) => (i < 4 ? '7' : '6')),
             undefined,
-        ], // 16 placements summing to 100
+        ],
         [['99', '1'], undefined],
         [['100', '0'], 'Every paid placement gets a whole percent, at least 1%'],
         [['60.5', '39.5'], 'Every paid placement gets a whole percent, at least 1%'],
