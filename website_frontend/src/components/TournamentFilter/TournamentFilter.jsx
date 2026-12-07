@@ -49,4 +49,4 @@ export const TournamentFilter = ({ children, onClear }) => {
 }
 
 TournamentFilter.checkbox = TournamentFilterCheckboxes;
-TournamentFilter.chips = TournamentFilterChips;
+TournamentFilter.Chips = TournamentFilterChips;

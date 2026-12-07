@@ -23,7 +23,7 @@ const faqs = [
     },
 ];
 
-export const PS5_120Hz = () => {
+export const PS5At120Hz = () => {
     return (
         <ArticleLayout article={articles.ps5120Hz} takeaways={takeaways} faqs={faqs}>
             <p>

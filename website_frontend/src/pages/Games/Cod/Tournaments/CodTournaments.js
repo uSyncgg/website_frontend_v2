@@ -60,6 +60,8 @@ export const CodTournaments = () => {
         selectedEntry.forEach(v => params.append('entry', v));
         selectedHosts.forEach(v => params.append('host', v));
         setSearchParams(params, { replace: true });
+        // searchParams is left out because this effect sets it: depending on it would loop.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedFormats, selectedRegions, selectedPlatforms, selectedSkills, selectedEntry, selectedHosts, setSearchParams]);
 
     const handleFilterChange = (setter, currentValues) => (selectedOptions) => {
@@ -121,42 +123,42 @@ export const CodTournaments = () => {
             <div className="totalTournamentContainer">
                 <div className="leftItem">
                     <TournamentFilter onClear={clearFilters}>
-                        <TournamentFilter.chips
+                        <TournamentFilter.Chips
                             title={"Team Size"}
                             options={teamOptions}
                             onChange={handleFilterChange(setSelectedFormats, selectedFormats)}
                             selectedOptions={selectedFormats}
                         />
 
-                        <TournamentFilter.chips
+                        <TournamentFilter.Chips
                             title={"Region"}
                             options={regionOptions}
                             onChange={handleFilterChange(setSelectedRegions, selectedRegions)}
                             selectedOptions={selectedRegions}
                         />
 
-                        <TournamentFilter.chips
+                        <TournamentFilter.Chips
                             title={"Platform"}
                             options={consoleOptions}
                             onChange={handleFilterChange(setSelectedPlatforms, selectedPlatforms)}
                             selectedOptions={selectedPlatforms}
                         />
 
-                        <TournamentFilter.chips
+                        <TournamentFilter.Chips
                             title={"Skill Level"}
                             options={skillOptions}
                             onChange={handleFilterChange(setSelectedSkills, selectedSkills)}
                             selectedOptions={selectedSkills}
                         />
 
-                        <TournamentFilter.chips
+                        <TournamentFilter.Chips
                             title={"Entry Fee"}
                             options={entryOptions}
                             onChange={handleFilterChange(setSelectedEntry, selectedEntry)}
                             selectedOptions={selectedEntry}
                         />
 
-                        <TournamentFilter.chips
+                        <TournamentFilter.Chips
                             title={"Host"}
                             options={hostOptions}
                             onChange={handleFilterChange(setSelectedHosts, selectedHosts)}

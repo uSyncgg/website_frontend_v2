@@ -1,6 +1,5 @@
 import { FormTextInput } from "components/FormTextInput/FormTextInput";
 import { FormSelectInput } from "components/FormSelectInput/FormSelectInput";
-import { FormDataCheck } from "components/FormDataCheck/FormDataCheck";
 import { COUNTRIES, COUNTRY_DIVIDER } from "data/countries";
 import { useState } from "react";
 
