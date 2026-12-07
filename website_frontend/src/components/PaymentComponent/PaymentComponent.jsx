@@ -35,6 +35,8 @@ export const PaymentComponent = ({ id, price }) => {
         })
             .then((res) => res.json())
             .then((data) => setClientSecret(data.clientSecret));
+        // Runs once per mount: every run creates another Stripe PaymentIntent.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (

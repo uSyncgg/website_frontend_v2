@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import styles from './GeneralPaymentForm.module.css';
-import { PaymentForm , PaymentCart, FormDataCheck, LoadingWheel } from "components";
+import { PaymentForm , PaymentCart, FormDataCheck } from "components";
 import { CheckoutSteps } from 'components/CheckoutSteps/CheckoutSteps';
 import { useLocation, useNavigate } from "react-router";
 import { FaLock, FaArrowLeft } from "react-icons/fa";
@@ -26,12 +26,10 @@ function GeneralPaymentForm(
         }
     })();
     const formData = location.state?.formData || savedFormData;
-    const takenRef = useRef([]);
 
-    const [isLoading, setIsLoading] = useState(false);
+    const [takenFields, setTakenFields] = useState([]);
     const [error, setError] = useState(false); // debating
 
-    const totalPrice = ((passPrice) * 0.05) + passPrice;
     const fee = (passPrice / 100) * 0.05;
 
     // Note: this is a testing endpoint for general review - will need specific ones for specific payments
@@ -46,8 +44,6 @@ function GeneralPaymentForm(
                 return;
             }
 
-            setIsLoading(true);
-
             const formCheck = {
                 team_name: formData.team_name
             }
@@ -56,27 +52,23 @@ function GeneralPaymentForm(
                 const result = await FormDataCheck({ endpoint: reviewEndpoint, formData: formCheck, collectionName: formType });
                 
                 if (result.success) {
-                    takenRef.current = [];
+                    setTakenFields([]);
                     setError(false);
                 } else {
-                    takenRef.current = Object.keys(result.errorData || {});
+                    setTakenFields(Object.keys(result.errorData || {}));
                     setError(true);
                 }
-
-                setIsLoading(false);
             }
             
             fetchData();
         }
 
+        // formData is re-parsed from sessionStorage every render: depending on it would loop.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [review]);
     
     return (
         <div className="standardContainer">
-            {/* {isLoading && (
-                <LoadingWheel />
-            )} */}
-
             <div className={styles.checkoutHeader}>
                 <button type="button" className={styles.backButton} onClick={() => navigate(-1)}>
                     <FaArrowLeft /> Back
@@ -108,7 +100,7 @@ function GeneralPaymentForm(
                             name={"team_name"} 
                             placeholder={"uSync"}
                             disabled={review}
-                            taken={takenRef.current.includes("team_name") ? "Team Name" : ""}
+                            taken={takenFields.includes("team_name") ? "Team Name" : ""}
                         />
                         <PaymentForm.TextInput 
                             id={"captain_activision"} 
