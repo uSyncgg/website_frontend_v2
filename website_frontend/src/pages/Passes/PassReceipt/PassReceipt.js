@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { FaCheckCircle } from 'react-icons/fa';
 import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
 import formStyles from 'components/PaymentForm/PaymentForm.module.css';
 import receiptStyles from 'components/Receipt/Receipt.module.css';
 import pageStyles from './PassReceipt.module.css';
+import { BackToPassesLink, CheckoutLink } from '../CheckoutLink';
 import { CheckoutSteps, LoadingWheel } from 'components';
 import { getEventReceipt } from 'services/event_registration';
 import { getApiErrorMessage } from 'utils/apiError';
@@ -12,12 +13,62 @@ import { humanizeKey } from 'utils/humanize';
 import { formatMoney } from 'utils/moneyFormat';
 
 const STEPS = ['Registration', 'Payment', 'Confirmation'];
-const TERMINAL_STATUSES = ['paid', 'succeeded', 'complete', 'completed'];
+const PAID_STATUSES = ['paid', 'succeeded', 'complete', 'completed'];
+const RELEASED_STATUSES = ['expired', 'canceled'];
+const FINAL_STATUSES = [...PAID_STATUSES, ...RELEASED_STATUSES, 'refunded'];
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLL_ATTEMPTS = 5;
 
+const getStatus = (receipt) => (receipt?.payment_status || '').toLowerCase();
+
+const getOutcome = ({ status, gaveUp, stripeSaysFailed }) => {
+    if (PAID_STATUSES.includes(status)) {
+        return {
+            heading: "You're All Set",
+            title: 'Payment Confirmed',
+            text: 'A confirmation has been sent to your email.',
+            showCheckIcon: true,
+        };
+    }
+    if (RELEASED_STATUSES.includes(status)) {
+        return {
+            heading: 'Pass Not Purchased',
+            title: 'Pass Hold Expired',
+            // Doesn't say "you weren't charged": a released order can be paid late, then refunded.
+            text: 'Your pass hold ran out before your payment was confirmed, so your pass was released.',
+            link: 'backToPasses',
+        };
+    }
+    if (status === 'refunded') {
+        return {
+            heading: 'Pass Refunded',
+            title: 'Pass Refunded',
+            // Doesn't say who sent the money back: chargebacks are `refunded` too.
+            text: 'This order was refunded, so the pass is no longer valid.',
+        };
+    }
+    // A buyer who was declined and then paid is still `payment_failed` until Stripe's webhook arrives.
+    if (status === 'payment_failed' && (gaveUp || stripeSaysFailed)) {
+        return {
+            heading: 'Payment Failed',
+            title: 'Payment Failed',
+            text: "Your payment didn't go through. Try again soon, before your pass hold runs out. If you've just paid, refresh this page first.",
+            link: 'tryAgain',
+        };
+    }
+    return {
+        heading: 'Finalizing Your Payment',
+        title: 'Payment Processing',
+        text: gaveUp
+            ? "This is taking a little longer than usual — we'll email your receipt as soon as it's confirmed."
+            : 'Hang tight while we confirm your payment...',
+        showCheckIcon: true,
+    };
+};
+
 function PassReceipt() {
     const { registrationId } = useParams();
+    const [searchParams] = useSearchParams();
     const [receipt, setReceipt] = useState(null);
     const [error, setError] = useState(null);
     const [gaveUp, setGaveUp] = useState(false);
@@ -46,7 +97,7 @@ function PassReceipt() {
                     if (cancelled) return;
                     hasLoaded = true;
                     setReceipt(data);
-                    if (!TERMINAL_STATUSES.includes((data.payment_status || '').toLowerCase())) checkAgainOrGiveUp();
+                    if (!FINAL_STATUSES.includes(getStatus(data))) checkAgainOrGiveUp();
                 })
                 .catch((err) => {
                     if (cancelled) return;
@@ -66,7 +117,11 @@ function PassReceipt() {
         };
     }, [registrationId]);
 
-    const isPaid = receipt && TERMINAL_STATUSES.includes((receipt.payment_status || '').toLowerCase());
+    const outcome = getOutcome({
+        status: getStatus(receipt),
+        gaveUp,
+        stripeSaysFailed: searchParams.get('redirect_status') === 'failed',
+    });
     const players = receipt?.player_info || [];
     const customFieldEntries = Object.entries(receipt?.custom_fields || {});
 
@@ -74,7 +129,7 @@ function PassReceipt() {
         <div className="standardContainer">
             <div className={styles.checkoutHeader}>
                 <p className={styles.eyebrow}>Secure Checkout</p>
-                <h1 className={styles.eventTitle}>{isPaid ? "You're All Set" : 'Finalizing Your Payment'}</h1>
+                <h1 className={styles.eventTitle}>{outcome.heading}</h1>
                 <CheckoutSteps active={3} steps={STEPS} />
             </div>
 
@@ -182,19 +237,13 @@ function PassReceipt() {
                     <div className={styles.sectionTwoForm}>
                         <div className={receiptStyles.secondContainer}>
                             <div className={receiptStyles.cartContainer}>
-                                <div className={receiptStyles.successBadge}>
-                                    <FaCheckCircle />
-                                </div>
-                                <h1 className={receiptStyles.title}>
-                                    {isPaid ? 'Payment Confirmed' : 'Payment Processing'}
-                                </h1>
-                                <p className={receiptStyles.subtitle}>
-                                    {isPaid
-                                        ? 'A confirmation has been sent to your email.'
-                                        : gaveUp
-                                          ? "This is taking a little longer than usual — we'll email your receipt as soon as it's confirmed."
-                                          : 'Hang tight while we confirm your payment...'}
-                                </p>
+                                {outcome.showCheckIcon && (
+                                    <div className={receiptStyles.successBadge} data-testid="check-icon">
+                                        <FaCheckCircle />
+                                    </div>
+                                )}
+                                <h1 className={receiptStyles.title}>{outcome.title}</h1>
+                                <p className={receiptStyles.subtitle}>{outcome.text}</p>
 
                                 <div className={receiptStyles.cartItem}>
                                     <span>Pass Price</span>
@@ -213,6 +262,18 @@ function PassReceipt() {
                                         {formatMoney(receipt.total_snapshot_cents)}
                                     </span>
                                 </div>
+
+                                {outcome.link && (
+                                    <div className={pageStyles.link}>
+                                        {outcome.link === 'tryAgain' ? (
+                                            <CheckoutLink to={`/passes/registration/${registrationId}/payment`}>
+                                                Try again
+                                            </CheckoutLink>
+                                        ) : (
+                                            <BackToPassesLink eventPath={receipt.event_path} />
+                                        )}
+                                    </div>
+                                )}
 
                                 {/* Event branding (logo/header) isn't modeled on the backend yet - add it here once it is. */}
                             </div>
