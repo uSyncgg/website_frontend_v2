@@ -62,6 +62,7 @@ const receipt = {
     team_name: 'Duo',
     player_info: [],
     custom_fields: {},
+    event_path: null,
     price_snapshot_cents: 10000,
     fee_snapshot_cents: 500,
     total_snapshot_cents: 10500,
@@ -216,15 +217,10 @@ describe('Paying for a pass', () => {
     const expired = /Your reservation expired/;
 
     it("sends a buyer whose pass hold ran out back to that event's passes", async () => {
-        mockPosts({
-            [ORDER]: { data: { registration_id: 'reg-1' } },
-            [INTENT]: { failure: { response: { status: 410 } } },
-        });
-        visit('/passes/big-lan');
-        await fillInTeam();
-        goToPayment();
+        mockPosts({ [INTENT]: { failure: { response: { status: 410 } } } });
+        visit(PAYMENT_PAGE, { readReceipt: () => ({ data: { ...receipt, event_path: '/big-lan' } }) });
         expect(await screen.findByText(expired)).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Register again' })).toHaveAttribute('href', '/passes/big-lan');
+        expect(await screen.findByRole('link', { name: 'Back to passes' })).toHaveAttribute('href', '/passes/big-lan');
         expect(screen.queryByTestId('stripe')).toBeNull();
     });
 
@@ -264,7 +260,18 @@ describe('Pass receipt', () => {
     afterEach(() => jest.useRealTimers());
 
     const paidReceipt = { ...receipt, payment_status: 'paid' };
+    const failedReceipt = { ...receipt, payment_status: 'payment_failed' };
+    const failedCheck: ApiResult = { failure: { response: { status: 500 } } };
     const receiptReads = () => get.mock.calls.filter(([path]) => path === RECEIPT).length;
+
+    const expectOutcome = ({ heading, title, text }: { heading: string; title: string; text: string }) => {
+        const headings = screen.getAllByRole('heading').map((element) => element.textContent);
+        expect(headings).toEqual([heading, 'Registration Details', title]);
+        expect(screen.getByText(text)).toBeInTheDocument();
+        expect(screen.queryByTestId('check-icon')).toBeNull();
+        expect(screen.getByDisplayValue('ace@example.com')).toBeInTheDocument();
+        expect(screen.getByText('$105.00')).toBeInTheDocument();
+    };
 
     it('keeps checking until the payment is confirmed, then stops', async () => {
         const readReceipt = jest
@@ -278,6 +285,7 @@ describe('Pass receipt', () => {
         await passSeconds(60);
         expect(screen.getByText('Payment Confirmed')).toBeInTheDocument();
         expect(screen.getByText('$105.00')).toBeInTheDocument();
+        expect(screen.getByTestId('check-icon')).toBeInTheDocument();
         expect(receiptReads()).toBe(2);
     });
 
@@ -287,6 +295,139 @@ describe('Pass receipt', () => {
         expect(screen.getByText(/taking a little longer than usual/)).toBeInTheDocument();
         expect(screen.queryByText('Payment Confirmed')).toBeNull();
         expect(receiptReads()).toBe(5);
+    });
+
+    it('keeps checking after a check fails', async () => {
+        const readReceipt = jest
+            .fn<ApiResult, []>()
+            .mockReturnValueOnce({ data: receipt })
+            .mockReturnValueOnce(failedCheck)
+            .mockReturnValue({ data: paidReceipt });
+        visit(RECEIPT_PAGE, { readReceipt });
+        await passSeconds(60);
+        expect(screen.getByText('Payment Confirmed')).toBeInTheDocument();
+        expect(receiptReads()).toBe(3);
+    });
+
+    it('counts failed checks towards the five, then promises an email', async () => {
+        const readReceipt = jest
+            .fn<ApiResult, []>()
+            .mockReturnValueOnce({ data: receipt })
+            .mockReturnValue(failedCheck);
+        visit(RECEIPT_PAGE, { readReceipt });
+        await passSeconds(60);
+        expect(screen.getByText(/taking a little longer than usual/)).toBeInTheDocument();
+        expect(receiptReads()).toBe(5);
+    });
+
+    it('says a payment failed once the checks run out, and links to try again', async () => {
+        visit(RECEIPT_PAGE, { readReceipt: () => ({ data: failedReceipt }) });
+        expect(await screen.findByText(/Hang tight/)).toBeInTheDocument();
+        expect(screen.queryByText('Payment Failed')).toBeNull();
+
+        await passSeconds(60);
+        expectOutcome({
+            heading: 'Payment Failed',
+            title: 'Payment Failed',
+            text: "Your payment didn't go through. Try again soon, before your pass hold runs out. If you've just paid, refresh this page first.",
+        });
+        expect(screen.getByRole('link', { name: 'Try again' })).toHaveAttribute('href', PAYMENT_PAGE);
+        expect(receiptReads()).toBe(5);
+    });
+
+    it('never says a payment failed if it is paid by the last check', async () => {
+        const readReceipt = jest.fn<ApiResult, []>().mockReturnValue({ data: paidReceipt });
+        for (let check = 1; check < 5; check += 1) readReceipt.mockReturnValueOnce({ data: failedReceipt });
+        visit(RECEIPT_PAGE, { readReceipt });
+        for (let second = 0; second < 10; second += 1) {
+            await passSeconds(1);
+            expect(screen.queryByText('Payment Failed')).toBeNull();
+        }
+        expect(screen.getByText('Payment Confirmed')).toBeInTheDocument();
+        expect(receiptReads()).toBe(5);
+    });
+
+    it('says a payment failed at once if Stripe says so, but still confirms it if it is then paid', async () => {
+        const readReceipt = jest
+            .fn<ApiResult, []>()
+            .mockReturnValueOnce({ data: failedReceipt })
+            .mockReturnValue({ data: paidReceipt });
+        visit(`${RECEIPT_PAGE}?redirect_status=failed`, { readReceipt });
+        expect(await screen.findAllByText('Payment Failed')).toHaveLength(2);
+        expect(receiptReads()).toBe(1);
+
+        await passSeconds(60);
+        expect(screen.getByText('Payment Confirmed')).toBeInTheDocument();
+        expect(screen.queryByText('Payment Failed')).toBeNull();
+        expect(screen.queryByRole('link', { name: 'Try again' })).toBeNull();
+    });
+
+    it('says a payment failed at once if Stripe says so before its webhook arrives, but still confirms it if it is then paid', async () => {
+        const readReceipt = jest
+            .fn<ApiResult, []>()
+            .mockReturnValueOnce({ data: receipt })
+            .mockReturnValue({ data: paidReceipt });
+        visit(`${RECEIPT_PAGE}?redirect_status=failed`, { readReceipt });
+        expect(await screen.findAllByText('Payment Failed')).toHaveLength(2);
+        expect(receiptReads()).toBe(1);
+
+        await passSeconds(60);
+        expect(screen.getByText('Payment Confirmed')).toBeInTheDocument();
+        expect(screen.queryByText('Payment Failed')).toBeNull();
+    });
+
+    it("never promises an email if Stripe says a payment failed and its webhook doesn't arrive", async () => {
+        visit(`${RECEIPT_PAGE}?redirect_status=failed`);
+        await passSeconds(60);
+        expect(screen.getAllByText('Payment Failed')).toHaveLength(2);
+        expect(screen.queryByText(/email your receipt/)).toBeNull();
+        expect(screen.queryByTestId('check-icon')).toBeNull();
+        expect(screen.getByRole('link', { name: 'Try again' })).toHaveAttribute('href', PAYMENT_PAGE);
+        expect(receiptReads()).toBe(5);
+    });
+
+    it('says a payment failed if every check after that one fails', async () => {
+        const readReceipt = jest
+            .fn<ApiResult, []>()
+            .mockReturnValueOnce({ data: failedReceipt })
+            .mockReturnValue(failedCheck);
+        visit(RECEIPT_PAGE, { readReceipt });
+        await passSeconds(60);
+        expect(screen.getAllByText('Payment Failed')).toHaveLength(2);
+        expect(receiptReads()).toBe(5);
+    });
+
+    it.each(['expired', 'canceled'])(
+        'says the pass hold ran out on an order that is %s, checking once',
+        async (status) => {
+            const releasedReceipt = { ...receipt, payment_status: status, event_path: '/big-lan' };
+            visit(RECEIPT_PAGE, { readReceipt: () => ({ data: releasedReceipt }) });
+            await passSeconds(60);
+            expectOutcome({
+                heading: 'Pass Not Purchased',
+                title: 'Pass Hold Expired',
+                text: 'Your pass hold ran out before your payment was confirmed, so your pass was released.',
+            });
+            expect(screen.getByRole('link', { name: 'Back to passes' })).toHaveAttribute('href', '/passes/big-lan');
+            expect(receiptReads()).toBe(1);
+        },
+    );
+
+    it("links an expired order back to events when its LAN's passes can't be linked", async () => {
+        visit(RECEIPT_PAGE, { readReceipt: () => ({ data: { ...receipt, payment_status: 'expired' } }) });
+        expect(await screen.findByRole('link', { name: 'Back to events' })).toHaveAttribute('href', '/lans');
+    });
+
+    it('says an order was refunded, checking once', async () => {
+        visit(RECEIPT_PAGE, { readReceipt: () => ({ data: { ...receipt, payment_status: 'refunded' } }) });
+        await passSeconds(60);
+        expectOutcome({
+            heading: 'Pass Refunded',
+            title: 'Pass Refunded',
+            text: 'This order was refunded, so the pass is no longer valid.',
+        });
+        expect(screen.queryByRole('link')).toBeNull();
+        expect(receiptReads()).toBe(1);
     });
 
     it("says why when the receipt can't be loaded", async () => {
