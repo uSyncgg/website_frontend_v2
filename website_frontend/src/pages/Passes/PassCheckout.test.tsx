@@ -217,15 +217,10 @@ describe('Paying for a pass', () => {
     const expired = /Your reservation expired/;
 
     it("sends a buyer whose pass hold ran out back to that event's passes", async () => {
-        mockPosts({
-            [ORDER]: { data: { registration_id: 'reg-1' } },
-            [INTENT]: { failure: { response: { status: 410 } } },
-        });
-        visit('/passes/big-lan');
-        await fillInTeam();
-        goToPayment();
+        mockPosts({ [INTENT]: { failure: { response: { status: 410 } } } });
+        visit(PAYMENT_PAGE, { readReceipt: () => ({ data: { ...receipt, event_path: '/big-lan' } }) });
         expect(await screen.findByText(expired)).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Register again' })).toHaveAttribute('href', '/passes/big-lan');
+        expect(await screen.findByRole('link', { name: 'Back to passes' })).toHaveAttribute('href', '/passes/big-lan');
         expect(screen.queryByTestId('stripe')).toBeNull();
     });
 
@@ -378,18 +373,21 @@ describe('Pass receipt', () => {
         expect(receiptReads()).toBe(5);
     });
 
-    it.each(['expired', 'canceled'])("says an %s order's pass hold ran out, checking once", async (status) => {
-        const releasedReceipt = { ...receipt, payment_status: status, event_path: '/big-lan' };
-        visit(RECEIPT_PAGE, { readReceipt: () => ({ data: releasedReceipt }) });
-        await passSeconds(60);
-        expectOutcome({
-            heading: 'Pass Not Purchased',
-            title: 'Pass Hold Expired',
-            text: 'Your pass hold ran out before your payment was confirmed, so your pass was released.',
-        });
-        expect(screen.getByRole('link', { name: 'Back to passes' })).toHaveAttribute('href', '/passes/big-lan');
-        expect(receiptReads()).toBe(1);
-    });
+    it.each(['expired', 'canceled'])(
+        'says the pass hold ran out on an order that is %s, checking once',
+        async (status) => {
+            const releasedReceipt = { ...receipt, payment_status: status, event_path: '/big-lan' };
+            visit(RECEIPT_PAGE, { readReceipt: () => ({ data: releasedReceipt }) });
+            await passSeconds(60);
+            expectOutcome({
+                heading: 'Pass Not Purchased',
+                title: 'Pass Hold Expired',
+                text: 'Your pass hold ran out before your payment was confirmed, so your pass was released.',
+            });
+            expect(screen.getByRole('link', { name: 'Back to passes' })).toHaveAttribute('href', '/passes/big-lan');
+            expect(receiptReads()).toBe(1);
+        },
+    );
 
     it("links an expired order back to events when its LAN's passes can't be linked", async () => {
         visit(RECEIPT_PAGE, { readReceipt: () => ({ data: { ...receipt, payment_status: 'expired' } }) });
