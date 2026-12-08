@@ -264,6 +264,7 @@ describe('Pass receipt', () => {
     afterEach(() => jest.useRealTimers());
 
     const paidReceipt = { ...receipt, payment_status: 'paid' };
+    const failedCheck: ApiResult = { failure: { response: { status: 500 } } };
     const receiptReads = () => get.mock.calls.filter(([path]) => path === RECEIPT).length;
 
     it('keeps checking until the payment is confirmed, then stops', async () => {
@@ -286,6 +287,29 @@ describe('Pass receipt', () => {
         await passSeconds(60);
         expect(screen.getByText(/taking a little longer than usual/)).toBeInTheDocument();
         expect(screen.queryByText('Payment Confirmed')).toBeNull();
+        expect(receiptReads()).toBe(5);
+    });
+
+    it('keeps checking after a check fails', async () => {
+        const readReceipt = jest
+            .fn<ApiResult, []>()
+            .mockReturnValueOnce({ data: receipt })
+            .mockReturnValueOnce(failedCheck)
+            .mockReturnValue({ data: paidReceipt });
+        visit(RECEIPT_PAGE, { readReceipt });
+        await passSeconds(60);
+        expect(screen.getByText('Payment Confirmed')).toBeInTheDocument();
+        expect(receiptReads()).toBe(3);
+    });
+
+    it('counts failed checks towards the five, then promises an email', async () => {
+        const readReceipt = jest
+            .fn<ApiResult, []>()
+            .mockReturnValueOnce({ data: receipt })
+            .mockReturnValue(failedCheck);
+        visit(RECEIPT_PAGE, { readReceipt });
+        await passSeconds(60);
+        expect(screen.getByText(/taking a little longer than usual/)).toBeInTheDocument();
         expect(receiptReads()).toBe(5);
     });
 

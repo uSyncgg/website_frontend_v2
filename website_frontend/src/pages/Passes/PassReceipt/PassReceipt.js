@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { FaCheckCircle } from 'react-icons/fa';
 import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
@@ -21,34 +21,40 @@ function PassReceipt() {
     const [receipt, setReceipt] = useState(null);
     const [error, setError] = useState(null);
     const [gaveUp, setGaveUp] = useState(false);
-    const attemptsRef = useRef(0);
 
     useEffect(() => {
         let cancelled = false;
         let timeoutId;
-        attemptsRef.current = 0;
+        let hasLoaded = false;
+        let checks = 0;
         setReceipt(null);
         setError(null);
         setGaveUp(false);
 
+        const checkAgainOrGiveUp = () => {
+            if (checks < MAX_POLL_ATTEMPTS) {
+                timeoutId = setTimeout(poll, POLL_INTERVAL_MS);
+            } else {
+                setGaveUp(true);
+            }
+        };
+
         const poll = () => {
+            checks += 1;
             getEventReceipt({ registration_id: registrationId })
                 .then((data) => {
                     if (cancelled) return;
+                    hasLoaded = true;
                     setReceipt(data);
-
-                    const isTerminal = TERMINAL_STATUSES.includes((data.payment_status || '').toLowerCase());
-                    if (!isTerminal) {
-                        attemptsRef.current += 1;
-                        if (attemptsRef.current < MAX_POLL_ATTEMPTS) {
-                            timeoutId = setTimeout(poll, POLL_INTERVAL_MS);
-                        } else {
-                            setGaveUp(true);
-                        }
-                    }
+                    if (!TERMINAL_STATUSES.includes((data.payment_status || '').toLowerCase())) checkAgainOrGiveUp();
                 })
                 .catch((err) => {
-                    if (!cancelled) setError(getApiErrorMessage(err));
+                    if (cancelled) return;
+                    if (hasLoaded) {
+                        checkAgainOrGiveUp();
+                    } else {
+                        setError(getApiErrorMessage(err));
+                    }
                 });
         };
 
