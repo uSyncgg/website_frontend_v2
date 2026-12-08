@@ -106,11 +106,7 @@ function PassSelection() {
 
         try {
             const result = await submitEventRegistration(payload);
-            // Remember where the passes page is, so the payment page can send the buyer back here
-            // if their reservation expires. Router state survives a page refresh.
-            navigate(`/passes/registration/${result.registration_id}/payment`, {
-                state: { passesPath: `/passes/${slug}` },
-            });
+            navigate(`/passes/registration/${result.registration_id}/payment`);
         } catch (err) {
             // The tier (or its shared pool) filled up while they were filling in the form. Mark it
             // sold out here instead of refetching, which would reset everything they typed.

@@ -8,6 +8,10 @@
     margin-right: auto;
 }
 
+.link {
+    margin-top: 1.5rem;
+}
+
 @media only screen and (max-width: 600px) {
     .fieldsGrid > *:last-child:nth-child(odd) {
         max-width: 100%;

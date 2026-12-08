@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation, useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
-import paymentStyles from 'components/PaymentComponent/PaymentComponent.module.css';
+import { BackToPassesLink } from '../CheckoutLink';
 import { CheckoutSteps, PaymentCart, LoadingWheel } from 'components';
 import { NestedPaymentComponent } from 'components/PaymentComponent/NestedPaymentComponent';
 import { stripeAppearance, stripeLoader } from 'utils/stripeAppearance';
@@ -34,15 +34,12 @@ function PassPayment() {
     const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_PK);
 
     const { registrationId } = useParams();
-    const location = useLocation();
-    // Set by PassSelection on navigate. Missing if the buyer opened this URL directly.
-    const passesPath = location.state?.passesPath || '/lans';
     const [checkoutStatus, setCheckoutStatus] = useState(CHECKOUT_STATUS.LOADING);
     const [clientSecret, setClientSecret] = useState('');
     const [total, setTotal] = useState(null);
     const [errorMessage, setErrorMessage] = useState('');
 
-    const { data: receipt } = useEventReceipt(registrationId);
+    const { data: receipt, loading: receiptLoading } = useEventReceipt(registrationId);
 
     useEffect(() => {
         let cancelled = false;
@@ -95,13 +92,7 @@ function PassPayment() {
                     {checkoutStatus === CHECKOUT_STATUS.HOLD_EXPIRED ? (
                         <div style={{ textAlign: 'center' }}>
                             <p style={messageStyle}>{EXPIRED_MESSAGE}</p>
-                            <Link
-                                to={passesPath}
-                                className={paymentStyles.paymentButton}
-                                style={{ display: 'inline-block', textDecoration: 'none' }}
-                            >
-                                {passesPath === '/lans' ? 'Back to events' : 'Register again'}
-                            </Link>
+                            {!receiptLoading && <BackToPassesLink eventPath={receipt?.event_path} />}
                         </div>
                     ) : checkoutStatus === CHECKOUT_STATUS.ERROR ? (
                         <p style={messageStyle}>{errorMessage}</p>
