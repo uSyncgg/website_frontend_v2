@@ -21,7 +21,7 @@ const MAX_POLL_ATTEMPTS = 5;
 
 const getStatus = (receipt) => (receipt?.payment_status || '').toLowerCase();
 
-const getOutcome = ({ status, gaveUp, stripeSaysFailed }) => {
+const getOutcome = ({ status, gaveUp, stripeSaysFailed, registrationId, eventPath }) => {
     if (PAID_STATUSES.includes(status)) {
         return {
             heading: "You're All Set",
@@ -36,7 +36,7 @@ const getOutcome = ({ status, gaveUp, stripeSaysFailed }) => {
             title: 'Pass Hold Expired',
             // Doesn't say "you weren't charged": a released order can be paid late, then refunded.
             text: 'Your pass hold ran out before your payment was confirmed, so your pass was released.',
-            link: 'backToPasses',
+            link: <BackToPassesLink eventPath={eventPath} />,
         };
     }
     if (status === 'refunded') {
@@ -53,7 +53,7 @@ const getOutcome = ({ status, gaveUp, stripeSaysFailed }) => {
             heading: 'Payment Failed',
             title: 'Payment Failed',
             text: "Your payment didn't go through. Try again soon, before your pass hold runs out. If you've just paid, refresh this page first.",
-            link: 'tryAgain',
+            link: <CheckoutLink to={`/passes/registration/${registrationId}/payment`}>Try again</CheckoutLink>,
         };
     }
     return {
@@ -121,6 +121,8 @@ function PassReceipt() {
         status: getStatus(receipt),
         gaveUp,
         stripeSaysFailed: searchParams.get('redirect_status') === 'failed',
+        registrationId,
+        eventPath: receipt?.event_path,
     });
     const players = receipt?.player_info || [];
     const customFieldEntries = Object.entries(receipt?.custom_fields || {});
@@ -263,17 +265,7 @@ function PassReceipt() {
                                     </span>
                                 </div>
 
-                                {outcome.link && (
-                                    <div className={pageStyles.link}>
-                                        {outcome.link === 'tryAgain' ? (
-                                            <CheckoutLink to={`/passes/registration/${registrationId}/payment`}>
-                                                Try again
-                                            </CheckoutLink>
-                                        ) : (
-                                            <BackToPassesLink eventPath={receipt.event_path} />
-                                        )}
-                                    </div>
-                                )}
+                                {outcome.link && <div className={pageStyles.link}>{outcome.link}</div>}
 
                                 {/* Event branding (logo/header) isn't modeled on the backend yet - add it here once it is. */}
                             </div>
