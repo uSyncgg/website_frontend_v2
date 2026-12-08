@@ -362,6 +362,30 @@ describe('Pass receipt', () => {
         expect(screen.queryByRole('link', { name: 'Try again' })).toBeNull();
     });
 
+    it('says a payment failed at once if Stripe says so before its webhook arrives, but still confirms it if it is then paid', async () => {
+        const readReceipt = jest
+            .fn<ApiResult, []>()
+            .mockReturnValueOnce({ data: receipt })
+            .mockReturnValue({ data: paidReceipt });
+        visit(`${RECEIPT_PAGE}?redirect_status=failed`, { readReceipt });
+        expect(await screen.findAllByText('Payment Failed')).toHaveLength(2);
+        expect(receiptReads()).toBe(1);
+
+        await passSeconds(60);
+        expect(screen.getByText('Payment Confirmed')).toBeInTheDocument();
+        expect(screen.queryByText('Payment Failed')).toBeNull();
+    });
+
+    it("never promises an email if Stripe says a payment failed and its webhook doesn't arrive", async () => {
+        visit(`${RECEIPT_PAGE}?redirect_status=failed`);
+        await passSeconds(60);
+        expect(screen.getAllByText('Payment Failed')).toHaveLength(2);
+        expect(screen.queryByText(/email your receipt/)).toBeNull();
+        expect(screen.queryByTestId('check-icon')).toBeNull();
+        expect(screen.getByRole('link', { name: 'Try again' })).toHaveAttribute('href', PAYMENT_PAGE);
+        expect(receiptReads()).toBe(5);
+    });
+
     it('says a payment failed if every check after that one fails', async () => {
         const readReceipt = jest
             .fn<ApiResult, []>()

@@ -47,8 +47,10 @@ const getOutcome = ({ status, gaveUp, stripeSaysFailed, registrationId, eventPat
             text: 'This order was refunded, so the pass is no longer valid.',
         };
     }
-    // A buyer who was declined and then paid is still `payment_failed` until Stripe's webhook arrives.
-    if (status === 'payment_failed' && (gaveUp || stripeSaysFailed)) {
+    // Stripe's webhook can arrive after the buyer does. Until then, a declined order can still be `pending`,
+    // and one that was declined and then paid is still `payment_failed`.
+    const isUnpaid = status === 'pending' || status === 'payment_failed';
+    if ((isUnpaid && stripeSaysFailed) || (status === 'payment_failed' && gaveUp)) {
         return {
             heading: 'Payment Failed',
             title: 'Payment Failed',
