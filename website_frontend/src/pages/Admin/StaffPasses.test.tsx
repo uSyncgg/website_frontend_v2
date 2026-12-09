@@ -134,4 +134,59 @@ describe('Pass page', () => {
             await screen.findByText("This event doesn't exist or isn't selling passes through uSync."),
         ).toBeInTheDocument();
     });
+
+    const checkedPassOrder = {
+        id: 'o1',
+        pass_tier_id: 't1',
+        pass_tier: 'Team Pass',
+        team_name: null,
+        contact_username: 'kingpin',
+        contact_email: 'kingpin@example.com',
+        org_twitter: null,
+        players: [{ gamertag: 'Ace', socials: { twitter: '@ace' } }],
+        custom_field_answers: { region: 'NA', needs_monitor: true },
+        paid_at: null,
+        price_cents: 100,
+        platform_fee_cents: 10,
+        total_cents: 110,
+        status: 'paid',
+        stripe_payment_intent_id: null,
+    };
+
+    test('shows a pass order that passes the response checks', async () => {
+        respondWith({ '/admin/passes/events/e1': { ...basaiPassPage, pass_orders: [checkedPassOrder] } });
+
+        renderStaffArea('/admin/passes/e1');
+
+        expect(await screen.findByText('kingpin@example.com')).toBeInTheDocument();
+    });
+
+    test.each([
+        ['a player whose socials are not answers', { players: [{ gamertag: 'Ace', socials: 5 }] }],
+        ['a player that is not an object', { players: ['Ace'] }],
+        ['a custom answer that is not text or yes/no', { custom_field_answers: { region: { nested: true } } }],
+        ['an unknown status', { status: 'charged_back' }],
+        ['a missing contact email', { contact_email: undefined }],
+    ])('refuses a pass page with %s rather than show unchecked buyer data', async (_, change) => {
+        respondWith({
+            '/admin/passes/events/e1': { ...basaiPassPage, pass_orders: [{ ...checkedPassOrder, ...change }] },
+        });
+
+        renderStaffArea('/admin/passes/e1');
+
+        expect(await screen.findByText('Unable to load this pass page right now.')).toBeInTheDocument();
+        expect(screen.queryByText('kingpin@example.com')).not.toBeInTheDocument();
+    });
+});
+
+describe('Passes tab response checks', () => {
+    test('refuses a pass events list that is not what the backend promises', async () => {
+        respondWith({
+            '/admin/passes/events': { generated_at: '2026-12-09T12:00:00Z', events: [{ id: 'e1', name: 5 }] },
+        });
+
+        renderStaffArea('/admin/analytics?tab=passes');
+
+        expect(await screen.findByText('Unable to load pass sales right now.')).toBeInTheDocument();
+    });
 });
