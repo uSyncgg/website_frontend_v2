@@ -7,9 +7,6 @@ import { formatPassCount } from 'utils/passCountFormat';
 import { staffPassPageUrl } from './staffPassUrls';
 import styles from './AdminAnalytics.module.css';
 
-// Passes tab of /admin/analytics: every published, non-archived listed LAN with at least one
-// Pass Tier. Each row opens that event's pass page.
-
 const PassEventRow = ({ event }: { event: StaffPassEventSummary }) => (
     <tr>
         <td>
