@@ -3,18 +3,17 @@ import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
 import { useStaffPassEvents } from 'hooks/useStaffPasses';
 import type { StaffPassEventSummary } from 'services/staffPasses';
 import { getLoadErrorMessage } from 'utils/apiError';
-import { formatPassCount } from './StaffPassTierCounts';
+import { formatPassCount } from 'utils/passCountFormat';
+import { staffPassPageUrl } from './staffPassUrls';
 import styles from './AdminAnalytics.module.css';
 
 // Passes tab of /admin/analytics: every published, non-archived listed LAN with at least one
 // Pass Tier. Each row opens that event's pass page.
 
-export const staffPassEventUrl = (eventId: string) => `/admin/passes/${encodeURIComponent(eventId)}`;
-
 const PassEventRow = ({ event }: { event: StaffPassEventSummary }) => (
     <tr>
         <td>
-            <Link className={styles.eventName} to={staffPassEventUrl(event.id)}>
+            <Link className={styles.eventName} to={staffPassPageUrl(event.id)}>
                 {event.name}
             </Link>
             {event.sold_out && <span className={styles.frozenBadge}>Sold out</span>}

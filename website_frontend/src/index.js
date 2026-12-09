@@ -77,6 +77,7 @@ import { ClaimEvent } from 'pages/Accounts/ClaimEvent/ClaimEvent';
 import { CurrentUserProvider } from 'hooks';
 import { ChatProvider } from 'components/Chat/ChatContext';
 import { ChatWindow } from 'components/Chat/ChatWindow';
+import { STAFF_PASS_PAGE_ROUTE } from 'pages/Admin/staffPassUrls';
 
 const root = document.getElementById('root');
 
@@ -215,9 +216,8 @@ const app = (
                                             </Suspense>
                                         }
                                     />
-                                    {/* One listed LAN's pass page, opened from the Passes tab. */}
                                     <Route
-                                        path="passes/:eventId"
+                                        path={STAFF_PASS_PAGE_ROUTE}
                                         element={
                                             <Suspense fallback={<LoadingWheel />}>
                                                 <StaffPassEvent />

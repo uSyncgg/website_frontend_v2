@@ -1,10 +1,9 @@
 import type { StaffPassTier, StaffSharedPassCapacity } from 'services/staffPasses';
+import { formatPassCount } from 'utils/passCountFormat';
 import styles from './AdminAnalytics.module.css';
 
 // Paid / Held / Remaining / Capacity for each pass tier and shared pass capacity on a pass page.
 // The backend counts from pass orders; this only displays them.
-
-export const formatPassCount = (count: number | null) => (count === null ? 'Unlimited' : count.toLocaleString('en-US'));
 
 const CountColumnHeaders = () => (
     <>

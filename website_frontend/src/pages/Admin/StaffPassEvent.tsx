@@ -6,12 +6,11 @@ import type { StaffPassEventHeader, PassOrderStatus } from 'services/staffPasses
 import { StaffPassTierCounts } from './StaffPassTierCounts';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { StaffPassOrders } from './StaffPassOrders';
+import { PASSES_TAB_URL } from './staffPassUrls';
 import styles from './AdminAnalytics.module.css';
 
 // /admin/passes/:eventId - one listed LAN's pass page for uSync Staff. Read-only.
 // RequireAdmin decides who reaches this page.
-
-const PASSES_TAB_URL = '/admin/analytics?tab=passes';
 
 const PassEventHeader = ({ event }: { event: StaffPassEventHeader }) => (
     <header className={styles.header}>
