@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router';
 import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
 import { useAdminPassEvent } from 'hooks/useAdminAnalytics';
 import type { AdminPassEventHeader } from 'services/adminPasses';
+import { AdminPassTierCounts } from './AdminPassTierCounts';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import styles from './AdminAnalytics.module.css';
 
@@ -34,7 +35,12 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
         return <p className={styles.error}>{getLoadErrorMessage(error, 'Unable to load this pass page right now.')}</p>;
     }
 
-    return <PassEventHeader event={data.event} />;
+    return (
+        <>
+            <PassEventHeader event={data.event} />
+            <AdminPassTierCounts passTiers={data.pass_tiers} sharedPassCapacities={data.shared_pass_capacities} />
+        </>
+    );
 };
 
 export const AdminPassEvent = () => {
