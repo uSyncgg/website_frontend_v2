@@ -1,9 +1,9 @@
 import apiClient from './apiClient';
 
 // Staff Pass View: listed LANs that sell passes through uSync's checkout. Read-only, uSync Staff only.
-// These types mirror the backend's Pydantic schemas (app/schemas/admin_passes.py), which are the contract.
+// These types mirror the backend's Pydantic schemas (app/schemas/staff_passes.py), which are the contract.
 
-export interface AdminPassEventHeader {
+export interface StaffPassEventHeader {
     id: string;
     name: string;
     // Free text as the listing stores it; listed LANs have no real date column.
@@ -12,7 +12,7 @@ export interface AdminPassEventHeader {
     path: string;
 }
 
-export interface AdminPassEventSummary extends AdminPassEventHeader {
+export interface StaffPassEventSummary extends StaffPassEventHeader {
     tier_count: number;
     // Paid pass orders on every pass tier, inactive ones included.
     total_paid: number;
@@ -22,9 +22,9 @@ export interface AdminPassEventSummary extends AdminPassEventHeader {
     sold_out: boolean;
 }
 
-export interface AdminPassEventsOut {
+export interface StaffPassEventsOut {
     generated_at: string;
-    events: AdminPassEventSummary[];
+    events: StaffPassEventSummary[];
 }
 
 // The pass order statuses the pass page filters by, mirroring the backend's RegistrationStatus.
@@ -33,13 +33,13 @@ export const PASS_ORDER_STATUSES = ['paid', 'pending', 'payment_failed', 'cancel
 export type PassOrderStatus = (typeof PASS_ORDER_STATUSES)[number];
 
 // Counted from pass orders, never from the stored sold counters (those include expired holds).
-export interface AdminPassCounts {
+export interface StaffPassCounts {
     paid: number;
     // Unpaid pass orders still inside their 30-minute pass hold.
     held: number;
 }
 
-export interface AdminPassTier extends AdminPassCounts {
+export interface StaffPassTier extends StaffPassCounts {
     id: string;
     name: string;
     price_cents: number;
@@ -54,7 +54,7 @@ export interface AdminPassTier extends AdminPassCounts {
     shared_pass_capacity_id: string | null;
 }
 
-export interface AdminSharedPassCapacity extends AdminPassCounts {
+export interface StaffSharedPassCapacity extends StaffPassCounts {
     id: string;
     name: string;
     capacity: number;
@@ -66,7 +66,7 @@ export type PassAnswers = Record<string, string | boolean>;
 // As the buyer sent it: usually "gamertag" (text) and "socials" (answers by social key), but unchecked.
 export type PassPlayer = Record<string, string | PassAnswers>;
 
-export interface AdminPassOrder {
+export interface StaffPassOrder {
     id: string;
     pass_tier_id: string;
     pass_tier: string;
@@ -86,19 +86,19 @@ export interface AdminPassOrder {
     stripe_payment_intent_id: string | null;
 }
 
-export interface AdminPassEventOut {
+export interface StaffPassEventOut {
     generated_at: string;
-    event: AdminPassEventHeader;
-    pass_tiers: AdminPassTier[];
-    shared_pass_capacities: AdminSharedPassCapacity[];
+    event: StaffPassEventHeader;
+    pass_tiers: StaffPassTier[];
+    shared_pass_capacities: StaffSharedPassCapacity[];
     // Newest paid first.
-    pass_orders: AdminPassOrder[];
+    pass_orders: StaffPassOrder[];
 }
 
-export const getAdminPassEvents = () =>
-    apiClient.get<AdminPassEventsOut>('/admin/passes/events').then((response) => response.data);
+export const getStaffPassEvents = () =>
+    apiClient.get<StaffPassEventsOut>('/admin/passes/events').then((response) => response.data);
 
-export const getAdminPassEvent = (eventId: string, status: PassOrderStatus) =>
+export const getStaffPassEvent = (eventId: string, status: PassOrderStatus) =>
     apiClient
-        .get<AdminPassEventOut>(`/admin/passes/events/${encodeURIComponent(eventId)}`, { params: { status } })
+        .get<StaffPassEventOut>(`/admin/passes/events/${encodeURIComponent(eventId)}`, { params: { status } })
         .then((response) => response.data);

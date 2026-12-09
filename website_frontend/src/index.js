@@ -82,7 +82,7 @@ const root = document.getElementById('root');
 
 // Only admins download the dashboard (see RequireAdmin).
 const AdminAnalytics = lazy(() => import('pages/Admin/AdminAnalytics').then((m) => ({ default: m.AdminAnalytics })));
-const AdminPassEvent = lazy(() => import('pages/Admin/AdminPassEvent').then((m) => ({ default: m.AdminPassEvent })));
+const StaffPassEvent = lazy(() => import('pages/Admin/StaffPassEvent').then((m) => ({ default: m.StaffPassEvent })));
 
 const app = (
     // <React.StrictMode>
@@ -220,7 +220,7 @@ const app = (
                                         path="passes/:eventId"
                                         element={
                                             <Suspense fallback={<LoadingWheel />}>
-                                                <AdminPassEvent />
+                                                <StaffPassEvent />
                                             </Suspense>
                                         }
                                     />

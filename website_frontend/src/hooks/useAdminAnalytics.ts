@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getAdminAccounts, getAdminAnalytics, getAdminEvents } from 'services/adminAnalytics';
-import { getAdminPassEvent, getAdminPassEvents, type PassOrderStatus } from 'services/adminPasses';
 import { adminWalletSummary } from 'services/wallet';
 
 // Loads one admin read when the tab opens. The API client attaches a current token to each
 // request, so a token refresh doesn't reload the dashboard. Import this file directly rather
 // than through hooks/index.js, so it stays in the admin-only download.
-function useAdminRead<T>(fetcher: () => Promise<T>) {
+export function useAdminRead<T>(fetcher: () => Promise<T>) {
     const [data, setData] = useState<T | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<unknown>(null);
@@ -42,9 +41,3 @@ export const useAdminAnalytics = () => useAdminRead(getAdminAnalytics);
 export const useAdminEvents = () => useAdminRead(getAdminEvents);
 export const useAdminAccounts = () => useAdminRead(getAdminAccounts);
 export const useAdminWalletSummary = () => useAdminRead(adminWalletSummary);
-export const useAdminPassEvents = () => useAdminRead(getAdminPassEvents);
-
-export const useAdminPassEvent = (eventId: string, status: PassOrderStatus) => {
-    const fetcher = useCallback(() => getAdminPassEvent(eventId, status), [eventId, status]);
-    return useAdminRead(fetcher);
-};

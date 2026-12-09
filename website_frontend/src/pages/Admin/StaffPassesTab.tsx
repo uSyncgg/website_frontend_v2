@@ -1,20 +1,20 @@
 import { Link } from 'react-router';
 import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
-import { useAdminPassEvents } from 'hooks/useAdminAnalytics';
-import type { AdminPassEventSummary } from 'services/adminPasses';
+import { useStaffPassEvents } from 'hooks/useStaffPasses';
+import type { StaffPassEventSummary } from 'services/staffPasses';
 import { getLoadErrorMessage } from 'utils/apiError';
-import { formatPassCount } from './AdminPassTierCounts';
+import { formatPassCount } from './StaffPassTierCounts';
 import styles from './AdminAnalytics.module.css';
 
 // Passes tab of /admin/analytics: every published, non-archived listed LAN with at least one
 // Pass Tier. Each row opens that event's pass page.
 
-export const adminPassEventUrl = (eventId: string) => `/admin/passes/${encodeURIComponent(eventId)}`;
+export const staffPassEventUrl = (eventId: string) => `/admin/passes/${encodeURIComponent(eventId)}`;
 
-const PassEventRow = ({ event }: { event: AdminPassEventSummary }) => (
+const PassEventRow = ({ event }: { event: StaffPassEventSummary }) => (
     <tr>
         <td>
-            <Link className={styles.eventName} to={adminPassEventUrl(event.id)}>
+            <Link className={styles.eventName} to={staffPassEventUrl(event.id)}>
                 {event.name}
             </Link>
             {event.sold_out && <span className={styles.frozenBadge}>Sold out</span>}
@@ -26,8 +26,8 @@ const PassEventRow = ({ event }: { event: AdminPassEventSummary }) => (
     </tr>
 );
 
-export const AdminPassesTab = () => {
-    const { data, loading, error } = useAdminPassEvents();
+export const StaffPassesTab = () => {
+    const { data, loading, error } = useStaffPassEvents();
 
     if (loading) return <LoadingWheel />;
     if (error || !data) {

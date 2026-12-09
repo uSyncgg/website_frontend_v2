@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import apiClient from 'services/apiClient';
-import type { AdminPassEventOut, AdminPassEventsOut } from 'services/adminPasses';
+import type { StaffPassEventOut, StaffPassEventsOut } from 'services/staffPasses';
 import { AdminAnalytics } from './AdminAnalytics';
-import { AdminPassEvent } from './AdminPassEvent';
+import { StaffPassEvent } from './StaffPassEvent';
 
 // The 'components' barrel pulls in LanMap, which Jest can't load.
 jest.mock('components/LanMap/LanMap', () => ({ LanMap: () => null }));
@@ -19,7 +19,7 @@ const basai = {
     path: '/basai-crown-series',
 };
 
-const passEvents: AdminPassEventsOut = {
+const passEvents: StaffPassEventsOut = {
     generated_at: '2026-12-09T12:00:00Z',
     events: [
         { ...basai, tier_count: 3, total_paid: 12, total_capacity: 40, sold_out: false },
@@ -36,7 +36,7 @@ const passEvents: AdminPassEventsOut = {
     ],
 };
 
-const basaiPassPage: AdminPassEventOut = {
+const basaiPassPage: StaffPassEventOut = {
     generated_at: '2026-12-09T12:00:00Z',
     event: basai,
     pass_tiers: [],
@@ -61,7 +61,7 @@ const renderStaffArea = (url: string) =>
         <MemoryRouter initialEntries={[url]}>
             <Routes>
                 <Route path="/admin/analytics" element={<AdminAnalytics />} />
-                <Route path="/admin/passes/:eventId" element={<AdminPassEvent />} />
+                <Route path="/admin/passes/:eventId" element={<StaffPassEvent />} />
             </Routes>
             <CurrentUrl />
         </MemoryRouter>,

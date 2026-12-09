@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
-import { useAdminPassEvent } from 'hooks/useAdminAnalytics';
-import type { AdminPassEventHeader, PassOrderStatus } from 'services/adminPasses';
-import { AdminPassTierCounts } from './AdminPassTierCounts';
+import { useStaffPassEvent } from 'hooks/useStaffPasses';
+import type { StaffPassEventHeader, PassOrderStatus } from 'services/staffPasses';
+import { StaffPassTierCounts } from './StaffPassTierCounts';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
-import { AdminPassOrders } from './AdminPassOrders';
+import { StaffPassOrders } from './StaffPassOrders';
 import styles from './AdminAnalytics.module.css';
 
 // /admin/passes/:eventId - one listed LAN's pass page for uSync Staff. Read-only.
@@ -13,7 +13,7 @@ import styles from './AdminAnalytics.module.css';
 
 const PASSES_TAB_URL = '/admin/analytics?tab=passes';
 
-const PassEventHeader = ({ event }: { event: AdminPassEventHeader }) => (
+const PassEventHeader = ({ event }: { event: StaffPassEventHeader }) => (
     <header className={styles.header}>
         <div>
             <p className={styles.eyebrow}>uSync Staff · Passes</p>
@@ -29,7 +29,7 @@ const PassEventHeader = ({ event }: { event: AdminPassEventHeader }) => (
 const PassEventDetails = ({ eventId }: { eventId: string }) => {
     // Held here, not in the orders list, because the list unmounts while the page re-requests.
     const [status, setStatus] = useState<PassOrderStatus>('paid');
-    const { data, loading, error } = useAdminPassEvent(eventId, status);
+    const { data, loading, error } = useStaffPassEvent(eventId, status);
 
     if (loading) return <LoadingWheel />;
     if (isNotFound(error)) {
@@ -42,13 +42,13 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
     return (
         <>
             <PassEventHeader event={data.event} />
-            <AdminPassTierCounts passTiers={data.pass_tiers} sharedPassCapacities={data.shared_pass_capacities} />
-            <AdminPassOrders passOrders={data.pass_orders} status={status} onStatusChange={setStatus} />
+            <StaffPassTierCounts passTiers={data.pass_tiers} sharedPassCapacities={data.shared_pass_capacities} />
+            <StaffPassOrders passOrders={data.pass_orders} status={status} onStatusChange={setStatus} />
         </>
     );
 };
 
-export const AdminPassEvent = () => {
+export const StaffPassEvent = () => {
     const { eventId } = useParams();
 
     return (

@@ -1,14 +1,14 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import apiClient from 'services/apiClient';
-import type { AdminPassEventOut, AdminPassOrder } from 'services/adminPasses';
-import { AdminPassEvent } from './AdminPassEvent';
+import type { StaffPassEventOut, StaffPassOrder } from 'services/staffPasses';
+import { StaffPassEvent } from './StaffPassEvent';
 
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn() } }));
 
 const get = apiClient.get as jest.Mock;
 
-const teamPassOrder: AdminPassOrder = {
+const teamPassOrder: StaffPassOrder = {
     id: 'o1',
     pass_tier_id: 't1',
     pass_tier: 'Team Pass',
@@ -29,7 +29,7 @@ const teamPassOrder: AdminPassOrder = {
     stripe_payment_intent_id: 'pi_crown_kings',
 };
 
-const spectatorPassOrder: AdminPassOrder = {
+const spectatorPassOrder: StaffPassOrder = {
     id: 'o2',
     pass_tier_id: 't2',
     pass_tier: 'Spectator Pass',
@@ -47,7 +47,7 @@ const spectatorPassOrder: AdminPassOrder = {
     stripe_payment_intent_id: 'pi_watcher',
 };
 
-const passPage = (passOrders: AdminPassOrder[]): AdminPassEventOut => ({
+const passPage = (passOrders: StaffPassOrder[]): StaffPassEventOut => ({
     generated_at: '2026-12-09T12:00:00Z',
     event: { id: 'e1', name: 'Basai Crown Series', date: 'Dec 12-14, 2026', path: '/basai-crown-series' },
     pass_tiers: [],
@@ -55,7 +55,7 @@ const passPage = (passOrders: AdminPassOrder[]): AdminPassEventOut => ({
     pass_orders: passOrders,
 });
 
-const renderPassPage = (page: AdminPassEventOut) => {
+const renderPassPage = (page: StaffPassEventOut) => {
     get.mockImplementation((path: string) =>
         path === '/admin/passes/events/e1'
             ? Promise.resolve({ data: page })
@@ -64,7 +64,7 @@ const renderPassPage = (page: AdminPassEventOut) => {
     render(
         <MemoryRouter initialEntries={['/admin/passes/e1']}>
             <Routes>
-                <Route path="/admin/passes/:eventId" element={<AdminPassEvent />} />
+                <Route path="/admin/passes/:eventId" element={<StaffPassEvent />} />
             </Routes>
         </MemoryRouter>,
     );
@@ -141,9 +141,9 @@ describe('Pass page pass orders', () => {
 });
 
 describe('Pass page pass order status filter', () => {
-    const refundedPassOrder: AdminPassOrder = { ...teamPassOrder, id: 'o3', status: 'refunded' };
+    const refundedPassOrder: StaffPassOrder = { ...teamPassOrder, id: 'o3', status: 'refunded' };
 
-    const renderWithPagesByStatus = (pagesByStatus: Record<string, AdminPassEventOut>) => {
+    const renderWithPagesByStatus = (pagesByStatus: Record<string, StaffPassEventOut>) => {
         get.mockImplementation((path: string, config?: { params?: { status?: string } }) => {
             const page = config?.params?.status ? pagesByStatus[config.params.status] : undefined;
             return path === '/admin/passes/events/e1' && page
@@ -153,7 +153,7 @@ describe('Pass page pass order status filter', () => {
         render(
             <MemoryRouter initialEntries={['/admin/passes/e1']}>
                 <Routes>
-                    <Route path="/admin/passes/:eventId" element={<AdminPassEvent />} />
+                    <Route path="/admin/passes/:eventId" element={<StaffPassEvent />} />
                 </Routes>
             </MemoryRouter>,
         );

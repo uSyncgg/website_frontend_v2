@@ -1,4 +1,4 @@
-import type { AdminPassTier, AdminSharedPassCapacity } from 'services/adminPasses';
+import type { StaffPassTier, StaffSharedPassCapacity } from 'services/staffPasses';
 import styles from './AdminAnalytics.module.css';
 
 // Paid / Held / Remaining / Capacity for each pass tier and shared pass capacity on a pass page.
@@ -15,7 +15,7 @@ const CountColumnHeaders = () => (
     </>
 );
 
-const PassTierRow = ({ tier, sharedName }: { tier: AdminPassTier; sharedName: string | null }) => (
+const PassTierRow = ({ tier, sharedName }: { tier: StaffPassTier; sharedName: string | null }) => (
     <tr>
         <td>
             <span className={styles.eventName}>{tier.name}</span>
@@ -32,7 +32,7 @@ const PassTierRow = ({ tier, sharedName }: { tier: AdminPassTier; sharedName: st
     </tr>
 );
 
-const SharedPassCapacityRow = ({ shared }: { shared: AdminSharedPassCapacity }) => (
+const SharedPassCapacityRow = ({ shared }: { shared: StaffSharedPassCapacity }) => (
     <tr>
         <td>
             <span className={styles.eventName}>{shared.name}</span>
@@ -44,12 +44,12 @@ const SharedPassCapacityRow = ({ shared }: { shared: AdminSharedPassCapacity }) 
     </tr>
 );
 
-interface AdminPassTierCountsProps {
-    passTiers: AdminPassTier[];
-    sharedPassCapacities: AdminSharedPassCapacity[];
+interface StaffPassTierCountsProps {
+    passTiers: StaffPassTier[];
+    sharedPassCapacities: StaffSharedPassCapacity[];
 }
 
-export const AdminPassTierCounts = ({ passTiers, sharedPassCapacities }: AdminPassTierCountsProps) => {
+export const StaffPassTierCounts = ({ passTiers, sharedPassCapacities }: StaffPassTierCountsProps) => {
     const sharedNames = new Map(sharedPassCapacities.map((shared) => [shared.id, shared.name]));
 
     return (

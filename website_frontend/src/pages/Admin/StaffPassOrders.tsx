@@ -1,9 +1,9 @@
 import { Fragment, useState } from 'react';
-import { PASS_ORDER_STATUSES } from 'services/adminPasses';
-import type { AdminPassOrder, PassAnswers, PassOrderStatus, PassPlayer } from 'services/adminPasses';
+import { PASS_ORDER_STATUSES } from 'services/staffPasses';
+import type { StaffPassOrder, PassAnswers, PassOrderStatus, PassPlayer } from 'services/staffPasses';
 import { formatMoney } from 'utils/moneyFormat';
 import styles from './AdminAnalytics.module.css';
-import orderStyles from './AdminPassOrders.module.css';
+import orderStyles from './StaffPassOrders.module.css';
 
 // The pass orders list on a listed LAN's pass page. The Stripe payment intent ID sits in an
 // expandable detail so it's there when handling a refund without cluttering the list.
@@ -103,9 +103,9 @@ const PlayerItem = ({ player }: { player: PassPlayer }) => {
 };
 
 // A pass tier without a team has no team name; the contact username stands in for it.
-const buyerName = (passOrder: AdminPassOrder) => passOrder.team_name ?? passOrder.contact_username ?? 'Unnamed buyer';
+const buyerName = (passOrder: StaffPassOrder) => passOrder.team_name ?? passOrder.contact_username ?? 'Unnamed buyer';
 
-const PassOrderRow = ({ passOrder }: { passOrder: AdminPassOrder }) => {
+const PassOrderRow = ({ passOrder }: { passOrder: StaffPassOrder }) => {
     const [expanded, setExpanded] = useState(false);
     const name = buyerName(passOrder);
     const detailId = `pass-order-${passOrder.id}-details`;
@@ -169,14 +169,14 @@ const PassOrderRow = ({ passOrder }: { passOrder: AdminPassOrder }) => {
     );
 };
 
-interface AdminPassOrdersProps {
-    passOrders: AdminPassOrder[];
+interface StaffPassOrdersProps {
+    passOrders: StaffPassOrder[];
     // The status the pass orders were requested with. Changing it re-requests the pass page.
     status: PassOrderStatus;
     onStatusChange: (status: PassOrderStatus) => void;
 }
 
-export const AdminPassOrders = ({ passOrders, status, onStatusChange }: AdminPassOrdersProps) => (
+export const StaffPassOrders = ({ passOrders, status, onStatusChange }: StaffPassOrdersProps) => (
     <section className={styles.card}>
         <div className={styles.cardHeader}>
             <div>
