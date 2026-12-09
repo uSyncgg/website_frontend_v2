@@ -43,6 +43,7 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
             <StaffPassTierCounts passTiers={data.pass_tiers} sharedPassCapacities={data.shared_pass_capacities} />
             <StaffPassOrders
                 passOrders={data.pass_orders}
+                passTiers={data.pass_tiers}
                 status={status}
                 onStatusChange={setStatus}
                 loading={loading}

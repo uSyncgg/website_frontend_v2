@@ -109,6 +109,35 @@ describe('Pass page pass orders', () => {
         expect(within(row).getByText(/Dec 8, 2026/)).toBeInTheDocument();
     });
 
+    test("shows custom answers and socials under the host's labels, or their key when unlabelled", async () => {
+        renderPassPage({
+            ...passPage([teamPassOrder]),
+            pass_tiers: [
+                {
+                    id: 't1',
+                    name: 'Team Pass',
+                    price_cents: 10000,
+                    team_size: 2,
+                    is_active: true,
+                    paid: 1,
+                    held: 0,
+                    remaining: null,
+                    capacity: null,
+                    limited_by_shared_capacity: false,
+                    shared_pass_capacity_id: null,
+                    custom_field_labels: { shirt_size: 'Shirt size' },
+                    player_field_labels: { twitter: 'Twitter / X' },
+                },
+            ],
+        });
+
+        const row = await screen.findByRole('row', { name: /Crown Kings/ });
+        expect(within(row).getByText('Shirt size: L')).toBeInTheDocument();
+        expect(within(row).getByText('needs_monitor: Yes')).toBeInTheDocument();
+        expect(within(row).getByText('Twitter / X: @ace')).toBeInTheDocument();
+        expect(within(row).queryByText('shirt_size: L')).not.toBeInTheDocument();
+    });
+
     test('a pass order on a tier without a team shows the contact username in place of a team name', async () => {
         renderPassPage(passPage([spectatorPassOrder]));
 

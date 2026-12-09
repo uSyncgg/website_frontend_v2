@@ -52,6 +52,9 @@ export interface StaffPassTier extends StaffPassCounts {
     // True when the shared pass capacity, not the tier's own capacity, sets remaining.
     limited_by_shared_capacity: boolean;
     shared_pass_capacity_id: string | null;
+    // By key, only for fields the host labelled.
+    custom_field_labels: Record<string, string>;
+    player_field_labels: Record<string, string>;
 }
 
 export interface StaffSharedPassCapacity extends StaffPassCounts {

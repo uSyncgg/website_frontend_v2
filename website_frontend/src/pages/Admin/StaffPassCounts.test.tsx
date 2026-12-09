@@ -20,6 +20,8 @@ const tier = {
     is_active: true,
     limited_by_shared_capacity: false,
     shared_pass_capacity_id: null,
+    custom_field_labels: {},
+    player_field_labels: {},
 };
 
 const basaiPassPage: StaffPassEventOut = {

@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { PASS_ORDER_STATUSES } from 'services/staffPasses';
-import type { StaffPassOrder, PassAnswers, PassOrderStatus, PassPlayer } from 'services/staffPasses';
+import type { StaffPassOrder, PassAnswers, PassOrderStatus, PassPlayer, StaffPassTier } from 'services/staffPasses';
 import { getLoadErrorMessage } from 'utils/apiError';
 import { formatMoney } from 'utils/moneyFormat';
 import styles from './AdminAnalytics.module.css';
@@ -78,14 +78,17 @@ const formatAnswer = (answer: string | boolean) => {
     return answer;
 };
 
-const AnswerList = ({ answers }: { answers: PassAnswers }) => {
+const NO_LABELS: Record<string, string> = {};
+
+// The host may not have labelled every question, so an unlabelled answer shows its key.
+const AnswerList = ({ answers, labels }: { answers: PassAnswers; labels: Record<string, string> }) => {
     const entries = Object.entries(answers);
     if (entries.length === 0) return null;
     return (
         <ul className={orderStyles.plainList}>
             {entries.map(([key, answer]) => (
                 <li key={key}>
-                    {key}: {formatAnswer(answer)}
+                    {labels[key] ?? key}: {formatAnswer(answer)}
                 </li>
             ))}
         </ul>
@@ -93,12 +96,14 @@ const AnswerList = ({ answers }: { answers: PassAnswers }) => {
 };
 
 // Players are stored as the buyer sent them, so each field is checked before it's shown.
-const PlayerItem = ({ player }: { player: PassPlayer }) => {
+const PlayerItem = ({ player, socialLabels }: { player: PassPlayer; socialLabels: Record<string, string> }) => {
     const { gamertag, socials } = player;
     return (
         <li>
             <span className={orderStyles.gamertag}>{typeof gamertag === 'string' ? gamertag : 'No gamertag'}</span>
-            {socials !== undefined && typeof socials !== 'string' && <AnswerList answers={socials} />}
+            {socials !== undefined && typeof socials !== 'string' && (
+                <AnswerList answers={socials} labels={socialLabels} />
+            )}
         </li>
     );
 };
@@ -106,7 +111,7 @@ const PlayerItem = ({ player }: { player: PassPlayer }) => {
 // A pass tier without a team has no team name; the contact username stands in for it.
 const buyerName = (passOrder: StaffPassOrder) => passOrder.team_name ?? passOrder.contact_username ?? 'Unnamed buyer';
 
-const PassOrderRow = ({ passOrder }: { passOrder: StaffPassOrder }) => {
+const PassOrderRow = ({ passOrder, tier }: { passOrder: StaffPassOrder; tier: StaffPassTier | undefined }) => {
     const [expanded, setExpanded] = useState(false);
     const name = buyerName(passOrder);
     const detailId = `pass-order-${passOrder.id}-details`;
@@ -129,12 +134,19 @@ const PassOrderRow = ({ passOrder }: { passOrder: StaffPassOrder }) => {
                     <ul className={orderStyles.plainList}>
                         {passOrder.players.map((player, index) => (
                             // Players have no ID and are never reordered.
-                            <PlayerItem key={index} player={player} />
+                            <PlayerItem
+                                key={index}
+                                player={player}
+                                socialLabels={tier?.player_field_labels ?? NO_LABELS}
+                            />
                         ))}
                     </ul>
                 </td>
                 <td>
-                    <AnswerList answers={passOrder.custom_field_answers} />
+                    <AnswerList
+                        answers={passOrder.custom_field_answers}
+                        labels={tier?.custom_field_labels ?? NO_LABELS}
+                    />
                 </td>
                 <td className={orderStyles.nowrap}>{formatPaidAt(passOrder.paid_at)}</td>
                 <td>{formatMoney(passOrder.price_cents)}</td>
@@ -174,39 +186,53 @@ interface StaffPassOrdersProps {
     // The pass orders last loaded. While another status loads, or if it failed, they're from the
     // previous status, so they're hidden rather than shown under the new one.
     passOrders: StaffPassOrder[];
+    passTiers: StaffPassTier[];
     status: PassOrderStatus;
     onStatusChange: (status: PassOrderStatus) => void;
     loading: boolean;
     loadError: unknown;
 }
 
-const PassOrderTable = ({ passOrders }: { passOrders: StaffPassOrder[] }) => (
-    <div className={styles.tableWrap}>
-        <table className={styles.table} aria-labelledby="pass-orders-title">
-            <thead>
-                <tr>
-                    <th>Team / Buyer</th>
-                    <th>Pass Tier</th>
-                    <th>Contact</th>
-                    <th>Players</th>
-                    <th>Answers</th>
-                    <th>Paid</th>
-                    <th>Price</th>
-                    <th>Platform Fee</th>
-                    <th>Total</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {passOrders.map((passOrder) => (
-                    <PassOrderRow key={passOrder.id} passOrder={passOrder} />
-                ))}
-            </tbody>
-        </table>
-    </div>
-);
+const PassOrderTable = ({ passOrders, passTiers }: { passOrders: StaffPassOrder[]; passTiers: StaffPassTier[] }) => {
+    const tiersById = new Map(passTiers.map((tier) => [tier.id, tier]));
+    return (
+        <div className={styles.tableWrap}>
+            <table className={styles.table} aria-labelledby="pass-orders-title">
+                <thead>
+                    <tr>
+                        <th>Team / Buyer</th>
+                        <th>Pass Tier</th>
+                        <th>Contact</th>
+                        <th>Players</th>
+                        <th>Answers</th>
+                        <th>Paid</th>
+                        <th>Price</th>
+                        <th>Platform Fee</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {passOrders.map((passOrder) => (
+                        <PassOrderRow
+                            key={passOrder.id}
+                            passOrder={passOrder}
+                            tier={tiersById.get(passOrder.pass_tier_id)}
+                        />
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+};
 
-const PassOrderList = ({ passOrders, status, loading, loadError }: Omit<StaffPassOrdersProps, 'onStatusChange'>) => {
+const PassOrderList = ({
+    passOrders,
+    passTiers,
+    status,
+    loading,
+    loadError,
+}: Omit<StaffPassOrdersProps, 'onStatusChange'>) => {
     const statusWord = STATUS_WORDS[status];
     if (loading) return <p className={styles.cardSubtitle}>Loading {statusWord} pass orders...</p>;
     if (loadError) {
@@ -217,11 +243,11 @@ const PassOrderList = ({ passOrders, status, loading, loadError }: Omit<StaffPas
         );
     }
     if (passOrders.length === 0) return <p className={styles.cardSubtitle}>No {statusWord} pass orders yet.</p>;
-    return <PassOrderTable passOrders={passOrders} />;
+    return <PassOrderTable passOrders={passOrders} passTiers={passTiers} />;
 };
 
 export const StaffPassOrders = (props: StaffPassOrdersProps) => {
-    const { passOrders, status, onStatusChange, loading, loadError } = props;
+    const { passOrders, passTiers, status, onStatusChange, loading, loadError } = props;
     const loaded = !loading && !loadError;
 
     return (
@@ -242,7 +268,13 @@ export const StaffPassOrders = (props: StaffPassOrdersProps) => {
 
             <StatusFilter status={status} onStatusChange={onStatusChange} />
 
-            <PassOrderList passOrders={passOrders} status={status} loading={loading} loadError={loadError} />
+            <PassOrderList
+                passOrders={passOrders}
+                passTiers={passTiers}
+                status={status}
+                loading={loading}
+                loadError={loadError}
+            />
         </section>
     );
 };
