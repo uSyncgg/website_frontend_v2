@@ -9,7 +9,18 @@ import orderStyles from './StaffPassOrders.module.css';
 // The pass orders list on a listed LAN's pass page. The Stripe payment intent ID sits in an
 // expandable detail so it's there when handling a refund without cluttering the list.
 
-const COLUMN_COUNT = 10;
+const PASS_ORDER_COLUMNS = [
+    'Team / Buyer',
+    'Pass Tier',
+    'Contact',
+    'Players',
+    'Answers',
+    'Paid',
+    'Price',
+    'Platform Fee',
+    'Total',
+    'Status',
+] as const;
 
 // Lowercase, as it reads in "3 refunded pass orders".
 const STATUS_WORDS: Record<PassOrderStatus, string> = {
@@ -165,7 +176,7 @@ const PassOrderRow = ({ passOrder, tier }: { passOrder: StaffPassOrder; tier: St
             </tr>
             {expanded && (
                 <tr id={detailId}>
-                    <td colSpan={COLUMN_COUNT}>
+                    <td colSpan={PASS_ORDER_COLUMNS.length}>
                         <dl className={orderStyles.details}>
                             <dt>Stripe payment intent ID</dt>
                             <dd>
@@ -197,16 +208,9 @@ const PassOrderTable = ({ passOrders, passTiers }: { passOrders: StaffPassOrder[
             <table className={styles.table} aria-labelledby="pass-orders-title">
                 <thead>
                     <tr>
-                        <th>Team / Buyer</th>
-                        <th>Pass Tier</th>
-                        <th>Contact</th>
-                        <th>Players</th>
-                        <th>Answers</th>
-                        <th>Paid</th>
-                        <th>Price</th>
-                        <th>Platform Fee</th>
-                        <th>Total</th>
-                        <th>Status</th>
+                        {PASS_ORDER_COLUMNS.map((column) => (
+                            <th key={column}>{column}</th>
+                        ))}
                     </tr>
                 </thead>
                 <tbody>
