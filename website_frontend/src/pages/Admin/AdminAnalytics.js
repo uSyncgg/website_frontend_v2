@@ -7,6 +7,7 @@ import { getLoadErrorMessage } from 'utils/apiError';
 import { AdminEventsTab } from './AdminEventsTab';
 import { AdminFinanceTab } from './AdminFinanceTab';
 import { AdminAccountsTab } from './AdminAccountsTab';
+import { StaffPassesTab } from './StaffPassesTab';
 import styles from './AdminAnalytics.module.css';
 
 // /admin/analytics - read-only dashboard for site admins: accounts, events and (soon) finance.
@@ -297,6 +298,7 @@ const TABS = [
     { key: 'accounts', label: 'Accounts', Component: AdminAccountsTab },
     { key: 'events', label: 'Events', Component: AdminEventsTab },
     { key: 'finance', label: 'Finance', Component: AdminFinanceTab },
+    { key: 'passes', label: 'Passes', Component: StaffPassesTab },
 ];
 
 export const AdminAnalytics = () => {

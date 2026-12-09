@@ -77,11 +77,13 @@ import { ClaimEvent } from 'pages/Accounts/ClaimEvent/ClaimEvent';
 import { CurrentUserProvider } from 'hooks';
 import { ChatProvider } from 'components/Chat/ChatContext';
 import { ChatWindow } from 'components/Chat/ChatWindow';
+import { STAFF_PASS_PAGE_ROUTE } from 'pages/Admin/staffPassUrls';
 
 const root = document.getElementById('root');
 
 // Only admins download the dashboard (see RequireAdmin).
 const AdminAnalytics = lazy(() => import('pages/Admin/AdminAnalytics').then((m) => ({ default: m.AdminAnalytics })));
+const StaffPassEvent = lazy(() => import('pages/Admin/StaffPassEvent').then((m) => ({ default: m.StaffPassEvent })));
 
 const app = (
     // <React.StrictMode>
@@ -211,6 +213,14 @@ const app = (
                                         element={
                                             <Suspense fallback={<LoadingWheel />}>
                                                 <AdminAnalytics />
+                                            </Suspense>
+                                        }
+                                    />
+                                    <Route
+                                        path={STAFF_PASS_PAGE_ROUTE}
+                                        element={
+                                            <Suspense fallback={<LoadingWheel />}>
+                                                <StaffPassEvent />
                                             </Suspense>
                                         }
                                     />
