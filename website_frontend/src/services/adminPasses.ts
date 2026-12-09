@@ -21,9 +21,36 @@ export interface AdminPassEventsOut {
     events: AdminPassEventSummary[];
 }
 
+// By question key. A checkbox's answer is a boolean.
+export type PassAnswers = Record<string, string | boolean>;
+// As the buyer sent it: usually "gamertag" (text) and "socials" (answers by social key), but unchecked.
+export type PassPlayer = Record<string, string | PassAnswers>;
+
+export interface AdminPassOrder {
+    id: string;
+    pass_tier_id: string;
+    pass_tier: string;
+    // Null when the pass tier doesn't need a team; show contact_username instead.
+    team_name: string | null;
+    contact_username: string | null;
+    contact_email: string;
+    org_twitter: string | null;
+    players: PassPlayer[];
+    custom_field_answers: PassAnswers;
+    // Null until paid. Refunded pass orders keep theirs.
+    paid_at: string | null;
+    price_cents: number;
+    platform_fee_cents: number;
+    total_cents: number;
+    status: string;
+    stripe_payment_intent_id: string | null;
+}
+
 export interface AdminPassEventOut {
     generated_at: string;
     event: AdminPassEventHeader;
+    // Newest paid first.
+    pass_orders: AdminPassOrder[];
 }
 
 export const getAdminPassEvents = () =>

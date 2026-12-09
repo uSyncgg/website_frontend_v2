@@ -27,7 +27,7 @@ const passEvents: AdminPassEventsOut = {
     ],
 };
 
-const basaiPassPage: AdminPassEventOut = { generated_at: '2026-12-09T12:00:00Z', event: basai };
+const basaiPassPage: AdminPassEventOut = { generated_at: '2026-12-09T12:00:00Z', event: basai, pass_orders: [] };
 
 const respondWith = (responses: Record<string, unknown>) =>
     get.mockImplementation((path: string) =>
