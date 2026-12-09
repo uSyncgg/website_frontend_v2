@@ -5,10 +5,10 @@ import { adminWalletSummary } from 'services/wallet';
 // Loads one admin read when the tab opens. The API client attaches a current token to each
 // request, so a token refresh doesn't reload the dashboard. Import this file directly rather
 // than through hooks/index.js, so it stays in the admin-only download.
-function useAdminRead(fetcher) {
-    const [data, setData] = useState(null);
+function useAdminRead<T>(fetcher: () => Promise<T>) {
+    const [data, setData] = useState<T | null>(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<unknown>(null);
     // Bumped by reload() to fetch again, e.g. after a money action changed a balance.
     const [version, setVersion] = useState(0);
     const reload = useCallback(() => setVersion((v) => v + 1), []);
