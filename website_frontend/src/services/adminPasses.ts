@@ -21,6 +21,11 @@ export interface AdminPassEventsOut {
     events: AdminPassEventSummary[];
 }
 
+// The pass order statuses the pass page filters by, mirroring the backend's RegistrationStatus.
+// Charged-back pass orders are stored as refunded.
+export const PASS_ORDER_STATUSES = ['paid', 'pending', 'payment_failed', 'canceled', 'expired', 'refunded'] as const;
+export type PassOrderStatus = (typeof PASS_ORDER_STATUSES)[number];
+
 // By question key. A checkbox's answer is a boolean.
 export type PassAnswers = Record<string, string | boolean>;
 // As the buyer sent it: usually "gamertag" (text) and "socials" (answers by social key), but unchecked.
@@ -56,7 +61,7 @@ export interface AdminPassEventOut {
 export const getAdminPassEvents = () =>
     apiClient.get<AdminPassEventsOut>('/admin/passes/events').then((response) => response.data);
 
-export const getAdminPassEvent = (eventId: string) =>
+export const getAdminPassEvent = (eventId: string, status: PassOrderStatus) =>
     apiClient
-        .get<AdminPassEventOut>(`/admin/passes/events/${encodeURIComponent(eventId)}`)
+        .get<AdminPassEventOut>(`/admin/passes/events/${encodeURIComponent(eventId)}`, { params: { status } })
         .then((response) => response.data);

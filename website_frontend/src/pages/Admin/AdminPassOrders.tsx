@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
-import type { AdminPassOrder, PassAnswers, PassPlayer } from 'services/adminPasses';
+import { PASS_ORDER_STATUSES } from 'services/adminPasses';
+import type { AdminPassOrder, PassAnswers, PassOrderStatus, PassPlayer } from 'services/adminPasses';
 import { formatMoney } from 'utils/moneyFormat';
 import styles from './AdminAnalytics.module.css';
 import orderStyles from './AdminPassOrders.module.css';
@@ -8,6 +9,57 @@ import orderStyles from './AdminPassOrders.module.css';
 // expandable detail so it's there when handling a refund without cluttering the list.
 
 const COLUMN_COUNT = 10;
+
+// Lowercase, as it reads in "3 refunded pass orders".
+const STATUS_WORDS: Record<PassOrderStatus, string> = {
+    paid: 'paid',
+    pending: 'pending',
+    payment_failed: 'payment failed',
+    canceled: 'canceled',
+    expired: 'expired',
+    refunded: 'refunded',
+};
+
+const STATUS_OPTION_LABELS: Record<PassOrderStatus, string> = {
+    paid: 'Paid',
+    pending: 'Pending',
+    payment_failed: 'Payment failed',
+    canceled: 'Canceled',
+    expired: 'Expired',
+    // The backend stores a charged-back pass order as refunded.
+    refunded: 'Refunded (incl. chargebacks)',
+};
+
+const toPassOrderStatus = (value: string) => PASS_ORDER_STATUSES.find((status) => status === value);
+
+const StatusFilter = ({
+    status,
+    onStatusChange,
+}: {
+    status: PassOrderStatus;
+    onStatusChange: (status: PassOrderStatus) => void;
+}) => (
+    <div className={styles.filterRow}>
+        <label className={styles.filterLabel} htmlFor="pass-order-status">
+            Status
+        </label>
+        <select
+            id="pass-order-status"
+            className={styles.select}
+            value={status}
+            onChange={(event) => {
+                const chosen = toPassOrderStatus(event.target.value);
+                if (chosen) onStatusChange(chosen);
+            }}
+        >
+            {PASS_ORDER_STATUSES.map((option) => (
+                <option key={option} value={option}>
+                    {STATUS_OPTION_LABELS[option]}
+                </option>
+            ))}
+        </select>
+    </div>
+);
 
 const formatPaidAt = (iso: string | null) =>
     iso
@@ -117,7 +169,14 @@ const PassOrderRow = ({ passOrder }: { passOrder: AdminPassOrder }) => {
     );
 };
 
-export const AdminPassOrders = ({ passOrders }: { passOrders: AdminPassOrder[] }) => (
+interface AdminPassOrdersProps {
+    passOrders: AdminPassOrder[];
+    // The status the pass orders were requested with. Changing it re-requests the pass page.
+    status: PassOrderStatus;
+    onStatusChange: (status: PassOrderStatus) => void;
+}
+
+export const AdminPassOrders = ({ passOrders, status, onStatusChange }: AdminPassOrdersProps) => (
     <section className={styles.card}>
         <div className={styles.cardHeader}>
             <div>
@@ -125,14 +184,16 @@ export const AdminPassOrders = ({ passOrders }: { passOrders: AdminPassOrder[] }
                     Pass orders
                 </h2>
                 <p className={styles.cardSubtitle}>
-                    {passOrders.length.toLocaleString('en-US')} paid{' '}
+                    {passOrders.length.toLocaleString('en-US')} {STATUS_WORDS[status]}{' '}
                     {passOrders.length === 1 ? 'pass order' : 'pass orders'}
                 </p>
             </div>
         </div>
 
+        <StatusFilter status={status} onStatusChange={onStatusChange} />
+
         {passOrders.length === 0 ? (
-            <p className={styles.cardSubtitle}>No paid pass orders yet.</p>
+            <p className={styles.cardSubtitle}>No {STATUS_WORDS[status]} pass orders yet.</p>
         ) : (
             <div className={styles.tableWrap}>
                 <table className={styles.table} aria-labelledby="pass-orders-title">

@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
 import { useAdminPassEvent } from 'hooks/useAdminAnalytics';
-import type { AdminPassEventHeader } from 'services/adminPasses';
+import type { AdminPassEventHeader, PassOrderStatus } from 'services/adminPasses';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { AdminPassOrders } from './AdminPassOrders';
 import styles from './AdminAnalytics.module.css';
@@ -25,7 +26,9 @@ const PassEventHeader = ({ event }: { event: AdminPassEventHeader }) => (
 );
 
 const PassEventDetails = ({ eventId }: { eventId: string }) => {
-    const { data, loading, error } = useAdminPassEvent(eventId);
+    // Held here, not in the orders list, because the list unmounts while the page re-requests.
+    const [status, setStatus] = useState<PassOrderStatus>('paid');
+    const { data, loading, error } = useAdminPassEvent(eventId, status);
 
     if (loading) return <LoadingWheel />;
     if (isNotFound(error)) {
@@ -38,7 +41,7 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
     return (
         <>
             <PassEventHeader event={data.event} />
-            <AdminPassOrders passOrders={data.pass_orders} />
+            <AdminPassOrders passOrders={data.pass_orders} status={status} onStatusChange={setStatus} />
         </>
     );
 };

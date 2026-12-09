@@ -137,3 +137,72 @@ describe('Pass page pass orders', () => {
         expect(screen.queryByRole('table', { name: 'Pass orders' })).not.toBeInTheDocument();
     });
 });
+
+describe('Pass page pass order status filter', () => {
+    const refundedPassOrder: AdminPassOrder = { ...teamPassOrder, id: 'o3', status: 'refunded' };
+
+    const renderWithPagesByStatus = (pagesByStatus: Record<string, AdminPassEventOut>) => {
+        get.mockImplementation((path: string, config?: { params?: { status?: string } }) => {
+            const page = config?.params?.status ? pagesByStatus[config.params.status] : undefined;
+            return path === '/admin/passes/events/e1' && page
+                ? Promise.resolve({ data: page })
+                : Promise.reject(new Error(`unexpected ${path} ${JSON.stringify(config)}`));
+        });
+        render(
+            <MemoryRouter initialEntries={['/admin/passes/e1']}>
+                <Routes>
+                    <Route path="/admin/passes/:eventId" element={<AdminPassEvent />} />
+                </Routes>
+            </MemoryRouter>,
+        );
+    };
+
+    test('shows paid pass orders by default', async () => {
+        renderWithPagesByStatus({ paid: passPage([spectatorPassOrder]) });
+
+        expect(await screen.findByRole('combobox', { name: 'Status' })).toHaveValue('paid');
+        expect(get).toHaveBeenCalledTimes(1);
+        expect(get).toHaveBeenCalledWith('/admin/passes/events/e1', { params: { status: 'paid' } });
+        expect(screen.getByText('1 paid pass order')).toBeInTheDocument();
+    });
+
+    test('choosing a status re-requests the pass page with that status and lists what comes back', async () => {
+        renderWithPagesByStatus({
+            paid: passPage([spectatorPassOrder]),
+            refunded: passPage([refundedPassOrder]),
+        });
+
+        fireEvent.change(await screen.findByRole('combobox', { name: 'Status' }), {
+            target: { value: 'refunded' },
+        });
+
+        expect(await screen.findByText('1 refunded pass order')).toBeInTheDocument();
+        expect(get).toHaveBeenLastCalledWith('/admin/passes/events/e1', { params: { status: 'refunded' } });
+        expect(screen.getByRole('combobox', { name: 'Status' })).toHaveValue('refunded');
+        expect(screen.getByRole('row', { name: /Crown Kings/ })).toBeInTheDocument();
+        expect(screen.queryByRole('row', { name: /Spectator Pass/ })).not.toBeInTheDocument();
+    });
+
+    test('the refunded option says it includes chargebacks', async () => {
+        renderWithPagesByStatus({ paid: passPage([]) });
+
+        const filter = await screen.findByRole('combobox', { name: 'Status' });
+        expect(within(filter).getByRole('option', { name: 'Refunded (incl. chargebacks)' })).toHaveValue('refunded');
+        expect(
+            within(filter)
+                .getAllByRole('option')
+                .map((option) => option.getAttribute('value')),
+        ).toEqual(['paid', 'pending', 'payment_failed', 'canceled', 'expired', 'refunded']);
+    });
+
+    test('the empty state names the chosen status', async () => {
+        renderWithPagesByStatus({ paid: passPage([spectatorPassOrder]), expired: passPage([]) });
+
+        fireEvent.change(await screen.findByRole('combobox', { name: 'Status' }), {
+            target: { value: 'expired' },
+        });
+
+        expect(await screen.findByText('No expired pass orders yet.')).toBeInTheDocument();
+        expect(screen.getByText('0 expired pass orders')).toBeInTheDocument();
+    });
+});
