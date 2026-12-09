@@ -110,10 +110,7 @@ describe('Pass page', () => {
 
         expect(await screen.findByRole('heading', { level: 1, name: 'Basai Crown Series' })).toBeInTheDocument();
         expect(screen.getByText('Dec 12-14, 2026')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Public pass page' })).toHaveAttribute(
-            'href',
-            '/passes/basai-crown-series',
-        );
+        expect(screen.queryByRole('link', { name: 'Public pass page' })).not.toBeInTheDocument();
         expect(screen.getByRole('status', { name: 'Current URL' })).toHaveTextContent('/admin/passes/e1');
     });
 

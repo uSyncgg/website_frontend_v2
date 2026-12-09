@@ -18,9 +18,6 @@ const PassEventHeader = ({ event }: { event: StaffPassEventHeader }) => (
             <p className={styles.eyebrow}>uSync Staff · Passes</p>
             <h1 className={styles.title}>{event.name}</h1>
             <p className={styles.subtitle}>{event.date}</p>
-            <p className={styles.subtitle}>
-                <Link to={`/passes${event.path}`}>Public pass page</Link>
-            </p>
         </div>
     </header>
 );
