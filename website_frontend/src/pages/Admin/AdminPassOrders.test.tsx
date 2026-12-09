@@ -50,6 +50,8 @@ const spectatorPassOrder: AdminPassOrder = {
 const passPage = (passOrders: AdminPassOrder[]): AdminPassEventOut => ({
     generated_at: '2026-12-09T12:00:00Z',
     event: { id: 'e1', name: 'Basai Crown Series', date: 'Dec 12-14, 2026', path: '/basai-crown-series' },
+    pass_tiers: [],
+    shared_pass_capacities: [],
     pass_orders: passOrders,
 });
 

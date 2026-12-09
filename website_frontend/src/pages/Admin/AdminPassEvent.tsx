@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
 import { useAdminPassEvent } from 'hooks/useAdminAnalytics';
 import type { AdminPassEventHeader, PassOrderStatus } from 'services/adminPasses';
+import { AdminPassTierCounts } from './AdminPassTierCounts';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { AdminPassOrders } from './AdminPassOrders';
 import styles from './AdminAnalytics.module.css';
@@ -41,6 +42,7 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
     return (
         <>
             <PassEventHeader event={data.event} />
+            <AdminPassTierCounts passTiers={data.pass_tiers} sharedPassCapacities={data.shared_pass_capacities} />
             <AdminPassOrders passOrders={data.pass_orders} status={status} onStatusChange={setStatus} />
         </>
     );

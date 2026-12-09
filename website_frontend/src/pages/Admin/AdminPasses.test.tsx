@@ -22,12 +22,27 @@ const basai = {
 const passEvents: AdminPassEventsOut = {
     generated_at: '2026-12-09T12:00:00Z',
     events: [
-        { ...basai, tier_count: 3 },
-        { id: 'e2', name: 'Frostbite Open', date: 'January 2027', path: '/frostbite-open', tier_count: 1 },
+        { ...basai, tier_count: 3, total_paid: 12, total_capacity: 40, sold_out: false },
+        {
+            id: 'e2',
+            name: 'Frostbite Open',
+            date: 'January 2027',
+            path: '/frostbite-open',
+            tier_count: 1,
+            total_paid: 0,
+            total_capacity: 16,
+            sold_out: false,
+        },
     ],
 };
 
-const basaiPassPage: AdminPassEventOut = { generated_at: '2026-12-09T12:00:00Z', event: basai, pass_orders: [] };
+const basaiPassPage: AdminPassEventOut = {
+    generated_at: '2026-12-09T12:00:00Z',
+    event: basai,
+    pass_tiers: [],
+    shared_pass_capacities: [],
+    pass_orders: [],
+};
 
 const respondWith = (responses: Record<string, unknown>) =>
     get.mockImplementation((path: string) =>

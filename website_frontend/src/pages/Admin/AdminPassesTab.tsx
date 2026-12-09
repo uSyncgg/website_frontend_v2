@@ -3,6 +3,7 @@ import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
 import { useAdminPassEvents } from 'hooks/useAdminAnalytics';
 import type { AdminPassEventSummary } from 'services/adminPasses';
 import { getLoadErrorMessage } from 'utils/apiError';
+import { formatPassCount } from './AdminPassTierCounts';
 import styles from './AdminAnalytics.module.css';
 
 // Passes tab of /admin/analytics: every published, non-archived listed LAN with at least one
@@ -16,9 +17,12 @@ const PassEventRow = ({ event }: { event: AdminPassEventSummary }) => (
             <Link className={styles.eventName} to={adminPassEventUrl(event.id)}>
                 {event.name}
             </Link>
+            {event.sold_out && <span className={styles.frozenBadge}>Sold out</span>}
         </td>
         <td>{event.date}</td>
         <td>{event.tier_count.toLocaleString('en-US')}</td>
+        <td className={styles.money}>{formatPassCount(event.total_paid)}</td>
+        <td className={styles.money}>{formatPassCount(event.total_capacity)}</td>
     </tr>
 );
 
@@ -53,6 +57,8 @@ export const AdminPassesTab = () => {
                                 <th>Event</th>
                                 <th>Date</th>
                                 <th>Pass Tiers</th>
+                                <th className={styles.money}>Paid</th>
+                                <th className={styles.money}>Capacity</th>
                             </tr>
                         </thead>
                         <tbody>
