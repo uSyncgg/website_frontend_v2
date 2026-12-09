@@ -1,0 +1,60 @@
+/* The pass orders list on a listed LAN's pass page. Shared table styles are in AdminAnalytics.module.css. */
+
+/* The team or buyer name heads each row: readable text, not the uppercase column label style. */
+.rowHeader {
+    color: var(--ink) !important;
+    font-size: 0.85rem !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+    white-space: normal !important;
+    vertical-align: top;
+}
+
+.plainList {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plainList .plainList {
+    padding-left: 0.75rem;
+    color: var(--ink-3);
+    font-size: 0.78rem;
+}
+
+.gamertag {
+    color: var(--ink);
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.expandButton {
+    display: block;
+    margin-top: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+    margin: 0;
+}
+
+.details dt {
+    color: var(--ink-3);
+}
+
+.details dd {
+    margin: 0;
+}

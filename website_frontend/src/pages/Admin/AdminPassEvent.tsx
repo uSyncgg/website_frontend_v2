@@ -3,6 +3,7 @@ import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
 import { useAdminPassEvent } from 'hooks/useAdminAnalytics';
 import type { AdminPassEventHeader } from 'services/adminPasses';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
+import { AdminPassOrders } from './AdminPassOrders';
 import styles from './AdminAnalytics.module.css';
 
 // /admin/passes/:eventId - one listed LAN's pass page for uSync Staff. Read-only.
@@ -34,7 +35,12 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
         return <p className={styles.error}>{getLoadErrorMessage(error, 'Unable to load this pass page right now.')}</p>;
     }
 
-    return <PassEventHeader event={data.event} />;
+    return (
+        <>
+            <PassEventHeader event={data.event} />
+            <AdminPassOrders passOrders={data.pass_orders} />
+        </>
+    );
 };
 
 export const AdminPassEvent = () => {
