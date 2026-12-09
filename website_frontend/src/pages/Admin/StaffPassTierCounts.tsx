@@ -1,9 +1,9 @@
-import type { StaffPassTier, StaffSharedPassCapacity } from 'services/staffPasses';
+import type { ReactNode } from 'react';
+import type { StaffPassCounts, StaffPassTier, StaffSharedPassCapacity } from 'services/staffPasses';
 import { formatMoney } from 'utils/moneyFormat';
 import { formatPassCount } from 'utils/passCountFormat';
 import styles from './AdminAnalytics.module.css';
 
-// Paid / Held / Remaining / Capacity for each pass tier and shared pass capacity on a pass page.
 // The backend counts from pass orders; this only displays them.
 
 const CountColumnHeaders = () => (
@@ -15,34 +15,53 @@ const CountColumnHeaders = () => (
     </>
 );
 
-const PassTierRow = ({ tier, sharedName }: { tier: StaffPassTier; sharedName: string | null }) => (
+interface CountCellsProps {
+    counts: StaffPassCounts & { remaining: number | null; capacity: number | null };
+    remainingHint?: ReactNode;
+}
+
+const CountCells = ({ counts, remainingHint }: CountCellsProps) => (
+    <>
+        <td className={styles.money}>{formatPassCount(counts.paid)}</td>
+        <td className={styles.money}>{formatPassCount(counts.held)}</td>
+        <td className={styles.money}>
+            {formatPassCount(counts.remaining)}
+            {remainingHint}
+        </td>
+        <td className={styles.money}>{formatPassCount(counts.capacity)}</td>
+    </>
+);
+
+const PassTierRow = ({
+    tier,
+    sharedPassCapacityName,
+}: {
+    tier: StaffPassTier;
+    sharedPassCapacityName: string | null;
+}) => (
     <tr>
         <td>
             <span className={styles.eventName}>{tier.name}</span>
             {!tier.is_active && <span className={styles.frozenBadge}>Inactive</span>}
         </td>
-        <td>{sharedName ?? '—'}</td>
+        <td>{sharedPassCapacityName ?? '—'}</td>
         <td className={styles.money}>{formatMoney(tier.price_cents)}</td>
         <td className={styles.money}>{tier.team_size.toLocaleString('en-US')}</td>
-        <td className={styles.money}>{formatPassCount(tier.paid)}</td>
-        <td className={styles.money}>{formatPassCount(tier.held)}</td>
-        <td className={styles.money}>
-            {formatPassCount(tier.remaining)}
-            {tier.limited_by_shared_capacity && <span className={styles.updatedAgo}>Limited by shared capacity</span>}
-        </td>
-        <td className={styles.money}>{formatPassCount(tier.capacity)}</td>
+        <CountCells
+            counts={tier}
+            remainingHint={
+                tier.limited_by_shared_capacity && <span className={styles.updatedAgo}>Limited by shared capacity</span>
+            }
+        />
     </tr>
 );
 
-const SharedPassCapacityRow = ({ shared }: { shared: StaffSharedPassCapacity }) => (
+const SharedPassCapacityRow = ({ sharedPassCapacity }: { sharedPassCapacity: StaffSharedPassCapacity }) => (
     <tr>
         <td>
-            <span className={styles.eventName}>{shared.name}</span>
+            <span className={styles.eventName}>{sharedPassCapacity.name}</span>
         </td>
-        <td className={styles.money}>{formatPassCount(shared.paid)}</td>
-        <td className={styles.money}>{formatPassCount(shared.held)}</td>
-        <td className={styles.money}>{formatPassCount(shared.remaining)}</td>
-        <td className={styles.money}>{formatPassCount(shared.capacity)}</td>
+        <CountCells counts={sharedPassCapacity} />
     </tr>
 );
 
@@ -52,7 +71,9 @@ interface StaffPassTierCountsProps {
 }
 
 export const StaffPassTierCounts = ({ passTiers, sharedPassCapacities }: StaffPassTierCountsProps) => {
-    const sharedNames = new Map(sharedPassCapacities.map((shared) => [shared.id, shared.name]));
+    const sharedPassCapacityNames = new Map(
+        sharedPassCapacities.map((sharedPassCapacity) => [sharedPassCapacity.id, sharedPassCapacity.name]),
+    );
 
     return (
         <>
@@ -81,10 +102,10 @@ export const StaffPassTierCounts = ({ passTiers, sharedPassCapacities }: StaffPa
                                 <PassTierRow
                                     key={tier.id}
                                     tier={tier}
-                                    sharedName={
+                                    sharedPassCapacityName={
                                         tier.shared_pass_capacity_id === null
                                             ? null
-                                            : (sharedNames.get(tier.shared_pass_capacity_id) ?? null)
+                                            : (sharedPassCapacityNames.get(tier.shared_pass_capacity_id) ?? null)
                                     }
                                 />
                             ))}
@@ -110,8 +131,11 @@ export const StaffPassTierCounts = ({ passTiers, sharedPassCapacities }: StaffPa
                                 </tr>
                             </thead>
                             <tbody>
-                                {sharedPassCapacities.map((shared) => (
-                                    <SharedPassCapacityRow key={shared.id} shared={shared} />
+                                {sharedPassCapacities.map((sharedPassCapacity) => (
+                                    <SharedPassCapacityRow
+                                        key={sharedPassCapacity.id}
+                                        sharedPassCapacity={sharedPassCapacity}
+                                    />
                                 ))}
                             </tbody>
                         </table>
