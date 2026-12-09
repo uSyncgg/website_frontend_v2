@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getAdminAccounts, getAdminAnalytics, getAdminEvents } from 'services/adminAnalytics';
+import { getAdminPassEvent, getAdminPassEvents } from 'services/adminPasses';
 import { adminWalletSummary } from 'services/wallet';
 
 // Loads one admin read when the tab opens. The API client attaches a current token to each
@@ -41,3 +42,9 @@ export const useAdminAnalytics = () => useAdminRead(getAdminAnalytics);
 export const useAdminEvents = () => useAdminRead(getAdminEvents);
 export const useAdminAccounts = () => useAdminRead(getAdminAccounts);
 export const useAdminWalletSummary = () => useAdminRead(adminWalletSummary);
+export const useAdminPassEvents = () => useAdminRead(getAdminPassEvents);
+
+export const useAdminPassEvent = (eventId: string) => {
+    const fetcher = useCallback(() => getAdminPassEvent(eventId), [eventId]);
+    return useAdminRead(fetcher);
+};

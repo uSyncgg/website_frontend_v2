@@ -1,0 +1,35 @@
+import apiClient from './apiClient';
+
+// Staff Pass View: listed LANs that sell passes through uSync's checkout. Read-only, uSync Staff only.
+// These types mirror the backend's Pydantic schemas (app/schemas/admin_passes.py), which are the contract.
+
+export interface AdminPassEventHeader {
+    id: string;
+    name: string;
+    // Free text as the listing stores it; listed LANs have no real date column.
+    date: string;
+    // With its leading slash, e.g. "/basai-crown-series". The public pass page is /passes{path}.
+    path: string;
+}
+
+export interface AdminPassEventSummary extends AdminPassEventHeader {
+    tier_count: number;
+}
+
+export interface AdminPassEventsOut {
+    generated_at: string;
+    events: AdminPassEventSummary[];
+}
+
+export interface AdminPassEventOut {
+    generated_at: string;
+    event: AdminPassEventHeader;
+}
+
+export const getAdminPassEvents = () =>
+    apiClient.get<AdminPassEventsOut>('/admin/passes/events').then((response) => response.data);
+
+export const getAdminPassEvent = (eventId: string) =>
+    apiClient
+        .get<AdminPassEventOut>(`/admin/passes/events/${encodeURIComponent(eventId)}`)
+        .then((response) => response.data);
