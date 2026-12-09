@@ -42,6 +42,7 @@ const basaiPassPage: AdminPassEventOut = {
         },
     ],
     shared_pass_capacities: [{ id: 's1', name: 'Venue Floor', paid: 35, held: 1, remaining: 4, capacity: 40 }],
+    pass_orders: [],
 };
 
 const passEvents: AdminPassEventsOut = {

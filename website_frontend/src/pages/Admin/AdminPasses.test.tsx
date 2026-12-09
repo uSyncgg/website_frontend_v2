@@ -41,6 +41,7 @@ const basaiPassPage: AdminPassEventOut = {
     event: basai,
     pass_tiers: [],
     shared_pass_capacities: [],
+    pass_orders: [],
 };
 
 const respondWith = (responses: Record<string, unknown>) =>

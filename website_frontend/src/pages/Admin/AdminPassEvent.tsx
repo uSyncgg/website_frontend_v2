@@ -4,6 +4,7 @@ import { useAdminPassEvent } from 'hooks/useAdminAnalytics';
 import type { AdminPassEventHeader } from 'services/adminPasses';
 import { AdminPassTierCounts } from './AdminPassTierCounts';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
+import { AdminPassOrders } from './AdminPassOrders';
 import styles from './AdminAnalytics.module.css';
 
 // /admin/passes/:eventId - one listed LAN's pass page for uSync Staff. Read-only.
@@ -39,6 +40,7 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
         <>
             <PassEventHeader event={data.event} />
             <AdminPassTierCounts passTiers={data.pass_tiers} sharedPassCapacities={data.shared_pass_capacities} />
+            <AdminPassOrders passOrders={data.pass_orders} />
         </>
     );
 };
