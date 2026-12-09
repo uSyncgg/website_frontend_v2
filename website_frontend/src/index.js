@@ -82,6 +82,7 @@ const root = document.getElementById('root');
 
 // Only admins download the dashboard (see RequireAdmin).
 const AdminAnalytics = lazy(() => import('pages/Admin/AdminAnalytics').then((m) => ({ default: m.AdminAnalytics })));
+const AdminPassEvent = lazy(() => import('pages/Admin/AdminPassEvent').then((m) => ({ default: m.AdminPassEvent })));
 
 const app = (
     // <React.StrictMode>
@@ -211,6 +212,15 @@ const app = (
                                         element={
                                             <Suspense fallback={<LoadingWheel />}>
                                                 <AdminAnalytics />
+                                            </Suspense>
+                                        }
+                                    />
+                                    {/* One listed LAN's pass page, opened from the Passes tab. */}
+                                    <Route
+                                        path="passes/:eventId"
+                                        element={
+                                            <Suspense fallback={<LoadingWheel />}>
+                                                <AdminPassEvent />
                                             </Suspense>
                                         }
                                     />
