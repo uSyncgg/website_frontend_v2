@@ -21,14 +21,11 @@ const STATUS_WORDS: Record<PassOrderStatus, string> = {
     refunded: 'refunded',
 };
 
-const STATUS_OPTION_LABELS: Record<PassOrderStatus, string> = {
-    paid: 'Paid',
-    pending: 'Pending',
-    payment_failed: 'Payment failed',
-    canceled: 'Canceled',
-    expired: 'Expired',
-    // The backend stores a charged-back pass order as refunded.
-    refunded: 'Refunded (incl. chargebacks)',
+// The backend stores a charged-back pass order as refunded, so the filter says where to find them.
+const statusOptionLabel = (status: PassOrderStatus) => {
+    const word = STATUS_WORDS[status];
+    const label = word.charAt(0).toUpperCase() + word.slice(1);
+    return status === 'refunded' ? `${label} (including chargebacks)` : label;
 };
 
 const toPassOrderStatus = (value: string) => PASS_ORDER_STATUSES.find((status) => status === value);
@@ -55,7 +52,7 @@ const StatusFilter = ({
         >
             {PASS_ORDER_STATUSES.map((option) => (
                 <option key={option} value={option}>
-                    {STATUS_OPTION_LABELS[option]}
+                    {statusOptionLabel(option)}
                 </option>
             ))}
         </select>

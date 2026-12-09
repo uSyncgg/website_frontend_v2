@@ -218,7 +218,9 @@ describe('Pass page pass order status filter', () => {
         renderWithPagesByStatus({ paid: passPage([]) });
 
         const filter = await screen.findByRole('combobox', { name: 'Status' });
-        expect(within(filter).getByRole('option', { name: 'Refunded (incl. chargebacks)' })).toHaveValue('refunded');
+        expect(within(filter).getByRole('option', { name: 'Refunded (including chargebacks)' })).toHaveValue(
+            'refunded',
+        );
         expect(
             within(filter)
                 .getAllByRole('option')
