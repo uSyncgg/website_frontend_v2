@@ -117,6 +117,16 @@ describe('Pass page counts', () => {
         expect(teamPass.Capacity).toHaveTextContent(/^32$/);
     });
 
+    test("shows each pass tier's price and team size", async () => {
+        const table = await openPassTiers();
+
+        const teamPass = cellsByColumn(table, within(table).getByRole('row', { name: /Team Pass/ }));
+        expect(teamPass.Price).toHaveTextContent(/^\$50\.00$/);
+        expect(teamPass['Team Size']).toHaveTextContent(/^4$/);
+        const spectator = cellsByColumn(table, within(table).getByRole('row', { name: /Spectator/ }));
+        expect(spectator['Team Size']).toHaveTextContent(/^1$/);
+    });
+
     test('shows Unlimited for a pass tier with no capacity', async () => {
         const table = await openPassTiers();
 

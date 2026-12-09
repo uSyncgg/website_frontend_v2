@@ -1,4 +1,5 @@
 import type { StaffPassTier, StaffSharedPassCapacity } from 'services/staffPasses';
+import { formatMoney } from 'utils/moneyFormat';
 import { formatPassCount } from 'utils/passCountFormat';
 import styles from './AdminAnalytics.module.css';
 
@@ -21,6 +22,8 @@ const PassTierRow = ({ tier, sharedName }: { tier: StaffPassTier; sharedName: st
             {!tier.is_active && <span className={styles.frozenBadge}>Inactive</span>}
         </td>
         <td>{sharedName ?? '—'}</td>
+        <td className={styles.money}>{formatMoney(tier.price_cents)}</td>
+        <td className={styles.money}>{tier.team_size.toLocaleString('en-US')}</td>
         <td className={styles.money}>{formatPassCount(tier.paid)}</td>
         <td className={styles.money}>{formatPassCount(tier.held)}</td>
         <td className={styles.money}>
@@ -68,6 +71,8 @@ export const StaffPassTierCounts = ({ passTiers, sharedPassCapacities }: StaffPa
                             <tr>
                                 <th>Pass Tier</th>
                                 <th>Shared Pass Capacity</th>
+                                <th className={styles.money}>Price</th>
+                                <th className={styles.money}>Team Size</th>
                                 <CountColumnHeaders />
                             </tr>
                         </thead>
