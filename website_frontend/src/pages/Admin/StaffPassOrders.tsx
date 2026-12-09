@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { PASS_ORDER_STATUSES } from 'services/staffPasses';
 import type { StaffPassOrder, PassAnswers, PassOrderStatus, PassPlayer } from 'services/staffPasses';
+import { getLoadErrorMessage } from 'utils/apiError';
 import { formatMoney } from 'utils/moneyFormat';
 import styles from './AdminAnalytics.module.css';
 import orderStyles from './StaffPassOrders.module.css';
@@ -170,54 +171,78 @@ const PassOrderRow = ({ passOrder }: { passOrder: StaffPassOrder }) => {
 };
 
 interface StaffPassOrdersProps {
+    // The pass orders last loaded. While another status loads, or if it failed, they're from the
+    // previous status, so they're hidden rather than shown under the new one.
     passOrders: StaffPassOrder[];
-    // The status the pass orders were requested with. Changing it re-requests the pass page.
     status: PassOrderStatus;
     onStatusChange: (status: PassOrderStatus) => void;
+    loading: boolean;
+    loadError: unknown;
 }
 
-export const StaffPassOrders = ({ passOrders, status, onStatusChange }: StaffPassOrdersProps) => (
-    <section className={styles.card}>
-        <div className={styles.cardHeader}>
-            <div>
-                <h2 className={styles.cardTitle} id="pass-orders-title">
-                    Pass orders
-                </h2>
-                <p className={styles.cardSubtitle}>
-                    {passOrders.length.toLocaleString('en-US')} {STATUS_WORDS[status]}{' '}
-                    {passOrders.length === 1 ? 'pass order' : 'pass orders'}
-                </p>
-            </div>
-        </div>
-
-        <StatusFilter status={status} onStatusChange={onStatusChange} />
-
-        {passOrders.length === 0 ? (
-            <p className={styles.cardSubtitle}>No {STATUS_WORDS[status]} pass orders yet.</p>
-        ) : (
-            <div className={styles.tableWrap}>
-                <table className={styles.table} aria-labelledby="pass-orders-title">
-                    <thead>
-                        <tr>
-                            <th>Team / Buyer</th>
-                            <th>Pass Tier</th>
-                            <th>Contact</th>
-                            <th>Players</th>
-                            <th>Answers</th>
-                            <th>Paid</th>
-                            <th>Price</th>
-                            <th>Platform Fee</th>
-                            <th>Total</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {passOrders.map((passOrder) => (
-                            <PassOrderRow key={passOrder.id} passOrder={passOrder} />
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-        )}
-    </section>
+const PassOrderTable = ({ passOrders }: { passOrders: StaffPassOrder[] }) => (
+    <div className={styles.tableWrap}>
+        <table className={styles.table} aria-labelledby="pass-orders-title">
+            <thead>
+                <tr>
+                    <th>Team / Buyer</th>
+                    <th>Pass Tier</th>
+                    <th>Contact</th>
+                    <th>Players</th>
+                    <th>Answers</th>
+                    <th>Paid</th>
+                    <th>Price</th>
+                    <th>Platform Fee</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {passOrders.map((passOrder) => (
+                    <PassOrderRow key={passOrder.id} passOrder={passOrder} />
+                ))}
+            </tbody>
+        </table>
+    </div>
 );
+
+const PassOrderList = ({ passOrders, status, loading, loadError }: Omit<StaffPassOrdersProps, 'onStatusChange'>) => {
+    const statusWord = STATUS_WORDS[status];
+    if (loading) return <p className={styles.cardSubtitle}>Loading {statusWord} pass orders...</p>;
+    if (loadError) {
+        return (
+            <p className={styles.error}>
+                {getLoadErrorMessage(loadError, `Unable to load ${statusWord} pass orders right now.`)}
+            </p>
+        );
+    }
+    if (passOrders.length === 0) return <p className={styles.cardSubtitle}>No {statusWord} pass orders yet.</p>;
+    return <PassOrderTable passOrders={passOrders} />;
+};
+
+export const StaffPassOrders = (props: StaffPassOrdersProps) => {
+    const { passOrders, status, onStatusChange, loading, loadError } = props;
+    const loaded = !loading && !loadError;
+
+    return (
+        <section className={styles.card}>
+            <div className={styles.cardHeader}>
+                <div>
+                    <h2 className={styles.cardTitle} id="pass-orders-title">
+                        Pass orders
+                    </h2>
+                    {loaded && (
+                        <p className={styles.cardSubtitle}>
+                            {passOrders.length.toLocaleString('en-US')} {STATUS_WORDS[status]}{' '}
+                            {passOrders.length === 1 ? 'pass order' : 'pass orders'}
+                        </p>
+                    )}
+                </div>
+            </div>
+
+            <StatusFilter status={status} onStatusChange={onStatusChange} />
+
+            <PassOrderList passOrders={passOrders} status={status} loading={loading} loadError={loadError} />
+        </section>
+    );
+};

@@ -23,15 +23,17 @@ const PassEventHeader = ({ event }: { event: StaffPassEventHeader }) => (
 );
 
 const PassEventDetails = ({ eventId }: { eventId: string }) => {
-    // Held here, not in the orders list, because the list unmounts while the page re-requests.
+    // Held here, not in the orders list, because the status is part of the pass page request.
     const [status, setStatus] = useState<PassOrderStatus>('paid');
     const { data, loading, error } = useStaffPassEvent(eventId, status);
 
-    if (loading) return <LoadingWheel />;
-    if (isNotFound(error)) {
-        return <p className={styles.error}>This event doesn't exist or isn't selling passes through uSync.</p>;
-    }
-    if (error || !data) {
+    // Only the first load replaces the page. A status change keeps the last page up and only the pass
+    // orders wait, so the header and counts don't flash away.
+    if (!data) {
+        if (loading) return <LoadingWheel />;
+        if (isNotFound(error)) {
+            return <p className={styles.error}>This event doesn't exist or isn't selling passes through uSync.</p>;
+        }
         return <p className={styles.error}>{getLoadErrorMessage(error, 'Unable to load this pass page right now.')}</p>;
     }
 
@@ -39,7 +41,13 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
         <>
             <PassEventHeader event={data.event} />
             <StaffPassTierCounts passTiers={data.pass_tiers} sharedPassCapacities={data.shared_pass_capacities} />
-            <StaffPassOrders passOrders={data.pass_orders} status={status} onStatusChange={setStatus} />
+            <StaffPassOrders
+                passOrders={data.pass_orders}
+                status={status}
+                onStatusChange={setStatus}
+                loading={loading}
+                loadError={error}
+            />
         </>
     );
 };

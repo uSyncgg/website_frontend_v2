@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import apiClient from 'services/apiClient';
 import type { StaffPassEventOut, StaffPassOrder } from 'services/staffPasses';
@@ -206,5 +206,62 @@ describe('Pass page pass order status filter', () => {
 
         expect(await screen.findByText('No expired pass orders yet.')).toBeInTheDocument();
         expect(screen.getByText('0 expired pass orders')).toBeInTheDocument();
+    });
+
+    test('the pass page stays up while the chosen status reloads, with only the pass orders waiting', async () => {
+        let sendRefundedPage: (page: StaffPassEventOut) => void = () => {};
+        get.mockImplementation((path: string, config?: { params?: { status?: string } }) =>
+            config?.params?.status === 'refunded'
+                ? new Promise((resolve) => {
+                      sendRefundedPage = (page) => resolve({ data: page });
+                  })
+                : Promise.resolve({ data: passPage([spectatorPassOrder]) }),
+        );
+        render(
+            <MemoryRouter initialEntries={['/admin/passes/e1']}>
+                <Routes>
+                    <Route path="/admin/passes/:eventId" element={<StaffPassEvent />} />
+                </Routes>
+            </MemoryRouter>,
+        );
+
+        fireEvent.change(await screen.findByRole('combobox', { name: 'Status' }), {
+            target: { value: 'refunded' },
+        });
+
+        expect(await screen.findByText('Loading refunded pass orders...')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1, name: 'Basai Crown Series' })).toBeInTheDocument();
+        expect(screen.getByRole('table', { name: 'Pass Tiers' })).toBeInTheDocument();
+        expect(screen.getByRole('combobox', { name: 'Status' })).toHaveValue('refunded');
+        expect(screen.queryByRole('row', { name: /Spectator Pass/ })).not.toBeInTheDocument();
+
+        act(() => sendRefundedPage(passPage([refundedPassOrder])));
+
+        expect(await screen.findByText('1 refunded pass order')).toBeInTheDocument();
+        expect(screen.queryByText('Loading refunded pass orders...')).not.toBeInTheDocument();
+    });
+
+    test('if the chosen status fails to load, the pass page stays up and says so where the pass orders go', async () => {
+        get.mockImplementation((path: string, config?: { params?: { status?: string } }) =>
+            config?.params?.status === 'expired'
+                ? Promise.reject({ response: { status: 500 } })
+                : Promise.resolve({ data: passPage([spectatorPassOrder]) }),
+        );
+        render(
+            <MemoryRouter initialEntries={['/admin/passes/e1']}>
+                <Routes>
+                    <Route path="/admin/passes/:eventId" element={<StaffPassEvent />} />
+                </Routes>
+            </MemoryRouter>,
+        );
+
+        fireEvent.change(await screen.findByRole('combobox', { name: 'Status' }), {
+            target: { value: 'expired' },
+        });
+
+        expect(await screen.findByText('Unable to load expired pass orders right now.')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1, name: 'Basai Crown Series' })).toBeInTheDocument();
+        expect(screen.getByRole('combobox', { name: 'Status' })).toHaveValue('expired');
+        expect(screen.queryByRole('row', { name: /Spectator Pass/ })).not.toBeInTheDocument();
     });
 });
