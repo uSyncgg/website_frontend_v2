@@ -14,6 +14,12 @@ export interface AdminPassEventHeader {
 
 export interface AdminPassEventSummary extends AdminPassEventHeader {
     tier_count: number;
+    // Paid pass orders on every pass tier, inactive ones included.
+    total_paid: number;
+    // Each shared pass capacity once, plus each active pass tier outside one. Null if any of those is unlimited.
+    total_capacity: number | null;
+    // Every active pass tier has nothing remaining, counting its shared pass capacity.
+    sold_out: boolean;
 }
 
 export interface AdminPassEventsOut {
@@ -21,9 +27,40 @@ export interface AdminPassEventsOut {
     events: AdminPassEventSummary[];
 }
 
+// Counted from pass orders, never from the stored sold counters (those include expired holds).
+export interface AdminPassCounts {
+    paid: number;
+    // Unpaid pass orders still inside their 30-minute pass hold.
+    held: number;
+}
+
+export interface AdminPassTier extends AdminPassCounts {
+    id: string;
+    name: string;
+    price_cents: number;
+    team_size: number;
+    is_active: boolean;
+    // Null means unlimited.
+    capacity: number | null;
+    // The lower of capacity - paid - held and its shared pass capacity's remaining. Null means unlimited.
+    remaining: number | null;
+    // True when the shared pass capacity, not the tier's own capacity, sets remaining.
+    limited_by_shared_capacity: boolean;
+    shared_pass_capacity_id: string | null;
+}
+
+export interface AdminSharedPassCapacity extends AdminPassCounts {
+    id: string;
+    name: string;
+    capacity: number;
+    remaining: number;
+}
+
 export interface AdminPassEventOut {
     generated_at: string;
     event: AdminPassEventHeader;
+    pass_tiers: AdminPassTier[];
+    shared_pass_capacities: AdminSharedPassCapacity[];
 }
 
 export const getAdminPassEvents = () =>
