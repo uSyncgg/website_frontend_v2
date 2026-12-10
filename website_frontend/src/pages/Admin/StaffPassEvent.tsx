@@ -47,9 +47,10 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
                 eventId={eventId}
                 lanDate={data.event.date}
                 bracket={data.bracket ?? null}
-                onCreated={reload}
+                onChanged={reload}
             />
-            {data.bracket && <StaffPassEntrants eventId={eventId} />}
+            {/* Keyed by status so unpublishing reloads the entrants, unlocked again. */}
+            {data.bracket && <StaffPassEntrants key={data.bracket.status} eventId={eventId} />}
             <StaffPassTierCounts passTiers={data.pass_tiers} sharedPassCapacities={data.shared_pass_capacities} />
             <StaffPassOrders
                 passOrders={data.pass_orders}

@@ -4,6 +4,8 @@ import { BEST_OF } from 'pages/Host/hostShared';
 import {
     createStaffPassBracket,
     getBracketFormats,
+    staffPassBracketHasResults,
+    unpublishStaffPassBracket,
     type BracketFormatOption,
     type StaffPassBracket,
 } from 'services/staffPasses';
@@ -11,7 +13,7 @@ import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
 import styles from './AdminAnalytics.module.css';
 
 // The bracket of a listed LAN's main event, on its staff pass page: a form to create it, then a
-// link to seed it or, once published, to its public page.
+// link to seed it or, once published, to its public page, with Unpublish until a match has a result.
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
@@ -183,16 +185,80 @@ const CreateBracketForm = ({
     );
 };
 
+type ResultCheck = 'checking' | 'none' | 'some' | 'unknown';
+
+const UnpublishButton = ({ bracket, onUnpublished }: { bracket: StaffPassBracket; onUnpublished: () => void }) => {
+    const complete = bracket.status === 'complete';
+    const [results, setResults] = useState<ResultCheck>(complete ? 'some' : 'checking');
+    const [working, setWorking] = useState(false);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (complete) return undefined;
+        let cancelled = false;
+        staffPassBracketHasResults(bracket.public_id)
+            .then((hasResults) => {
+                if (!cancelled) setResults(hasResults ? 'some' : 'none');
+            })
+            // The backend refuses an unpublish after a result anyway, so a failed check leaves the button on.
+            .catch(() => {
+                if (!cancelled) setResults('unknown');
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [bracket.public_id, complete]);
+
+    const unpublish = () => {
+        if (!window.confirm('Unpublish this bracket and go back to seeding? Its matches are thrown away.')) return;
+        setError('');
+        setWorking(true);
+        unpublishStaffPassBracket(bracket.public_id)
+            .then(onUnpublished)
+            .catch((err: unknown) => {
+                setError(getApiErrorMessage(err));
+                setWorking(false);
+            });
+    };
+
+    return (
+        <div>
+            <button
+                type="button"
+                className={styles.ghostButton}
+                disabled={working || results === 'checking' || results === 'some'}
+                onClick={unpublish}
+            >
+                Unpublish
+            </button>
+            {results === 'some' && (
+                <p className={styles.cardSubtitle}>A match already has a result, so it can't be unpublished.</p>
+            )}
+            {results === 'none' && (
+                <p className={styles.cardSubtitle}>
+                    Unpublish puts the bracket back to seeding until the first result.
+                </p>
+            )}
+            {error && (
+                <p role="alert" className={styles.error}>
+                    {error}
+                </p>
+            )}
+        </div>
+    );
+};
+
 export const StaffPassBracketSection = ({
     eventId,
     lanDate,
     bracket,
-    onCreated,
+    onChanged,
 }: {
     eventId: string;
     lanDate: string;
     bracket: StaffPassBracket | null;
-    onCreated: () => void;
+    // After staff create or unpublish the bracket: the pass page reloads.
+    onChanged: () => void;
 }) => {
     const [creating, setCreating] = useState(false);
 
@@ -213,13 +279,16 @@ export const StaffPassBracketSection = ({
                     ) : (
                         <Link to={`/brackets/${bracket.public_id}`}>View bracket</Link>
                     ))}
+                {bracket && bracket.status !== 'draft' && (
+                    <UnpublishButton bracket={bracket} onUnpublished={onChanged} />
+                )}
                 {!bracket && !creating && (
                     <button type="button" className={styles.ghostButton} onClick={() => setCreating(true)}>
                         Create bracket
                     </button>
                 )}
             </div>
-            {!bracket && creating && <CreateBracketForm eventId={eventId} lanDate={lanDate} onCreated={onCreated} />}
+            {!bracket && creating && <CreateBracketForm eventId={eventId} lanDate={lanDate} onCreated={onChanged} />}
         </section>
     );
 };
