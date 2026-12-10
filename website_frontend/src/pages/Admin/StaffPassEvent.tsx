@@ -46,7 +46,7 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
             <StaffPassBracketSection
                 eventId={eventId}
                 lanDate={data.event.date}
-                bracket={data.bracket ?? null}
+                bracket={data.bracket}
                 onChanged={reload}
             />
             {/* Keyed by status so unpublishing reloads the entrants, unlocked again. */}

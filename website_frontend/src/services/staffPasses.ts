@@ -149,9 +149,8 @@ export interface StaffPassEventOut {
     pass_tiers: StaffPassTier[];
     shared_pass_capacities: StaffSharedPassCapacity[];
     pass_orders: StaffPassOrder[];
-    // Null until staff create one. The backend always sends it; optional only because the staff pass tests
-    // from before the bracket (StaffPassOrders, StaffPassCounts, StaffPasses) leave it out of their fixtures.
-    bracket?: StaffPassBracket | null;
+    // Null until staff create one.
+    bracket: StaffPassBracket | null;
 }
 
 type Guard<T> = (value: unknown) => value is T;
@@ -250,7 +249,7 @@ const isPassEventOut = (value: unknown): value is StaffPassEventOut =>
     isArrayOf(isPassTier)(value.pass_tiers) &&
     isArrayOf(isSharedPassCapacity)(value.shared_pass_capacities) &&
     isArrayOf(isPassOrder)(value.pass_orders) &&
-    (value.bracket === undefined || value.bracket === null || isPassBracket(value.bracket));
+    (value.bracket === null || isPassBracket(value.bracket));
 
 const isEntrantSource = (value: unknown): value is EntrantSource => ENTRANT_SOURCES.some((source) => source === value);
 
