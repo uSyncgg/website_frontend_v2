@@ -6,10 +6,12 @@ import type { StaffPassEventHeader, PassOrderStatus } from 'services/staffPasses
 import { StaffPassTierCounts } from './StaffPassTierCounts';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { StaffPassOrders } from './StaffPassOrders';
+import { StaffPassBracketSection } from './StaffPassBracket';
 import { PASSES_TAB_URL } from './staffPassUrls';
 import styles from './AdminAnalytics.module.css';
 
-// /admin/passes/:eventId - one listed LAN's pass page for uSync Staff. Read-only.
+// /admin/passes/:eventId - one listed LAN's pass page for uSync Staff. Read-only, apart from
+// creating the main event's bracket.
 // RequireAdmin decides who reaches this page.
 
 const PassEventHeader = ({ event }: { event: StaffPassEventHeader }) => (
@@ -25,7 +27,7 @@ const PassEventHeader = ({ event }: { event: StaffPassEventHeader }) => (
 const PassEventDetails = ({ eventId }: { eventId: string }) => {
     // Held here, not in the orders list, because the status is part of the pass page request.
     const [status, setStatus] = useState<PassOrderStatus>('paid');
-    const { data, loading, error } = useStaffPassEvent(eventId, status);
+    const { data, loading, error, reload } = useStaffPassEvent(eventId, status);
 
     // Only the first load replaces the page. A status change keeps the last page up and only the pass
     // orders wait, so the header and counts don't flash away.
@@ -40,6 +42,12 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
     return (
         <>
             <PassEventHeader event={data.event} />
+            <StaffPassBracketSection
+                eventId={eventId}
+                lanDate={data.event.date}
+                bracket={data.bracket ?? null}
+                onCreated={reload}
+            />
             <StaffPassTierCounts passTiers={data.pass_tiers} sharedPassCapacities={data.shared_pass_capacities} />
             <StaffPassOrders
                 passOrders={data.pass_orders}

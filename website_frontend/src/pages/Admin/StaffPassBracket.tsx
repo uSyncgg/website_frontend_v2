@@ -1,0 +1,225 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
+import { BEST_OF } from 'pages/Host/hostShared';
+import {
+    createStaffPassBracket,
+    getBracketFormats,
+    type BracketFormatOption,
+    type StaffPassBracket,
+} from 'services/staffPasses';
+import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
+import styles from './AdminAnalytics.module.css';
+
+// The bracket of a listed LAN's main event, on its staff pass page: a form to create it, then a
+// link to seed it or, once published, to its public page.
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+const isoDate = (year: number, month: number, day: number): string | null => {
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+};
+
+// Listed LANs store their date as free text ("Dec 12-14, 2026", "01/01/2030"). Its first day as
+// yyyy-mm-dd, or null when it can't be read.
+export const listedLanStartDate = (text: string): string | null => {
+    const iso = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})/.exec(text);
+    if (iso) return isoDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+    const numeric = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(text);
+    if (numeric) return isoDate(Number(numeric[3]), Number(numeric[1]), Number(numeric[2]));
+    const named = /^\s*([a-z]{3,})\.?\s+(\d{1,2})\b.*?\b(\d{4})\b/i.exec(text);
+    if (!named) return null;
+    const month = MONTHS.findIndex((name) => named[1].toLowerCase().startsWith(name)) + 1;
+    return month ? isoDate(Number(named[3]), month, Number(named[2])) : null;
+};
+
+const CreateBracketForm = ({
+    eventId,
+    lanDate,
+    onCreated,
+}: {
+    eventId: string;
+    lanDate: string;
+    onCreated: () => void;
+}) => {
+    const [formats, setFormats] = useState<BracketFormatOption[] | null>(null);
+    const [formatsError, setFormatsError] = useState<unknown>(null);
+    const [format, setFormat] = useState('');
+    const [bestOf, setBestOf] = useState(3);
+    const [differentFinals, setDifferentFinals] = useState(false);
+    const [finalBestOf, setFinalBestOf] = useState(5);
+    const [startDate, setStartDate] = useState(() => listedLanStartDate(lanDate) ?? '');
+    const [startTime, setStartTime] = useState('');
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        let cancelled = false;
+        getBracketFormats()
+            .then((options) => {
+                if (cancelled) return;
+                setFormats(options);
+                setFormat((current) => current || (options[0]?.key ?? ''));
+            })
+            .catch((err: unknown) => {
+                if (!cancelled) setFormatsError(err);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    if (!formats) {
+        return formatsError ? (
+            <p className={styles.error}>
+                {getLoadErrorMessage(formatsError, 'Unable to load the bracket formats right now.')}
+            </p>
+        ) : (
+            <p>Loading bracket formats...</p>
+        );
+    }
+
+    const hasFinal = formats.find((option) => option.key === format)?.hasFinal ?? false;
+
+    const submit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!startDate || !startTime) {
+            setError('Pick a start date and time.');
+            return;
+        }
+        if (hasFinal && differentFinals && finalBestOf === bestOf) {
+            setError('Pick a different best of for the finals, or untick it.');
+            return;
+        }
+        setError('');
+        setSubmitting(true);
+        createStaffPassBracket(eventId, {
+            format,
+            best_of: bestOf,
+            final_best_of: hasFinal && differentFinals ? finalBestOf : null,
+            starts_at: new Date(`${startDate}T${startTime}`).toISOString(),
+        })
+            .then(onCreated)
+            .catch((err: unknown) => {
+                setError(getApiErrorMessage(err));
+                setSubmitting(false);
+            });
+    };
+
+    return (
+        <form aria-label="Create bracket" onSubmit={submit} className={styles.filterRow}>
+            <label className={styles.filterLabel}>
+                Format{' '}
+                <select className={styles.select} value={format} onChange={(e) => setFormat(e.target.value)}>
+                    {formats.map((option) => (
+                        <option key={option.key} value={option.key}>
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
+            </label>
+            <label className={styles.filterLabel}>
+                Best of{' '}
+                <select className={styles.select} value={bestOf} onChange={(e) => setBestOf(Number(e.target.value))}>
+                    {BEST_OF.map((count) => (
+                        <option key={count} value={count}>
+                            Best of {count}
+                        </option>
+                    ))}
+                </select>
+            </label>
+            {hasFinal && (
+                <label className={styles.filterLabel}>
+                    <input
+                        type="checkbox"
+                        checked={differentFinals}
+                        onChange={(e) => setDifferentFinals(e.target.checked)}
+                    />{' '}
+                    Finals are a different best of
+                </label>
+            )}
+            {hasFinal && differentFinals && (
+                <select
+                    className={styles.select}
+                    aria-label="Finals best of"
+                    value={finalBestOf}
+                    onChange={(e) => setFinalBestOf(Number(e.target.value))}
+                >
+                    {BEST_OF.map((count) => (
+                        <option key={count} value={count}>
+                            Best of {count}
+                        </option>
+                    ))}
+                </select>
+            )}
+            <label className={styles.filterLabel}>
+                Start date{' '}
+                <input
+                    className={styles.select}
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                />
+            </label>
+            <label className={styles.filterLabel}>
+                Start time{' '}
+                <input
+                    className={styles.select}
+                    type="time"
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
+                />
+            </label>
+            <button type="submit" className={styles.ghostButton} disabled={submitting}>
+                Create bracket
+            </button>
+            {error && (
+                <p role="alert" className={styles.error}>
+                    {error}
+                </p>
+            )}
+        </form>
+    );
+};
+
+export const StaffPassBracketSection = ({
+    eventId,
+    lanDate,
+    bracket,
+    onCreated,
+}: {
+    eventId: string;
+    lanDate: string;
+    bracket: StaffPassBracket | null;
+    onCreated: () => void;
+}) => {
+    const [creating, setCreating] = useState(false);
+
+    return (
+        <section className={styles.card} aria-label="Bracket">
+            <div className={styles.cardHeader}>
+                <div>
+                    <h2 className={styles.cardTitle}>Bracket</h2>
+                    <p className={styles.cardSubtitle}>
+                        {bracket
+                            ? `The main event's bracket is ${bracket.status === 'draft' ? 'not published yet' : bracket.status}.`
+                            : 'The main event has no bracket yet.'}
+                    </p>
+                </div>
+                {bracket &&
+                    (bracket.status === 'draft' ? (
+                        <Link to={`/host/events/${bracket.public_id}/seeding`}>Seed bracket</Link>
+                    ) : (
+                        <Link to={`/brackets/${bracket.public_id}`}>View bracket</Link>
+                    ))}
+                {!bracket && !creating && (
+                    <button type="button" className={styles.ghostButton} onClick={() => setCreating(true)}>
+                        Create bracket
+                    </button>
+                )}
+            </div>
+            {!bracket && creating && <CreateBracketForm eventId={eventId} lanDate={lanDate} onCreated={onCreated} />}
+        </section>
+    );
+};
