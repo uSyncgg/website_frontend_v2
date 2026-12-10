@@ -134,7 +134,14 @@ describe("A listed LAN bracket's play", () => {
                     seeds: ['e1', 'e2'],
                     built: {
                         rounds: [
-                            [builtMatch('r0m0', 0, 0, 'e1', 'e2', { status: 'complete', winner: 'e1', scoreA: 2, scoreB: 0 })],
+                            [
+                                builtMatch('r0m0', 0, 0, 'e1', 'e2', {
+                                    status: 'complete',
+                                    winner: 'e1',
+                                    scoreA: 2,
+                                    scoreB: 0,
+                                }),
+                            ],
                         ],
                         champion: null,
                         placements: null,

@@ -31,6 +31,8 @@ export const EventBracket = () => {
     const event = useManagedEvent();
     const [selectedId, setSelectedId] = useState(null);
     const [decisions, setDecisions] = useState([]);
+    // Why the last ruling failed; shown in the match dialog, next to the action the host took.
+    const [ruleError, setRuleError] = useState('');
     const live = event.bracket && event.bracket.status !== 'draft';
     const progressKey = event.bracket?.built?.progress?.done;
 
@@ -67,9 +69,15 @@ export const EventBracket = () => {
         if (window.confirm('Discard this bracket and go back to seeding?')) resetBracket(event.id);
     };
 
-    const close = () => setSelectedId(null);
+    const close = () => {
+        setRuleError('');
+        setSelectedId(null);
+    };
     const rule = async (ruling) => {
-        if (await ruleOnMatch(event.id, selected.id, ruling)) close();
+        setRuleError('');
+        const { error } = await ruleOnMatch(event.id, selected.id, ruling);
+        if (error) setRuleError(error);
+        else close();
     };
 
     const result = (r) =>
@@ -216,6 +224,8 @@ export const EventBracket = () => {
                     mode="host"
                     reports={view.reports ?? {}}
                     issues={view.issues ?? []}
+                    error={ruleError}
+                    onDismissError={() => setRuleError('')}
                     onClose={close}
                     onSave={(a, b) => rule({ action: 'award', scoreA: a, scoreB: b })}
                     onClear={() => rule({ action: 'clear' })}
