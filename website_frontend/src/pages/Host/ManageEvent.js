@@ -377,8 +377,10 @@ export const EventOverview = () => {
 
             <div className={styles.twoCol}>
                 <div>
-                    <section className={styles.card}>
-                        <h2 className={styles.sectionTitle}>Details</h2>
+                    <section className={styles.card} aria-labelledby="event-details-title">
+                        <h2 id="event-details-title" className={styles.sectionTitle}>
+                            Details
+                        </h2>
                         <dl className={styles.detailList}>
                             <dt>Type</dt>
                             <dd>{EVENT_TYPES[event.eventType] ?? '-'}</dd>
@@ -388,42 +390,51 @@ export const EventOverview = () => {
                             <dd>{formatSummary(event)}</dd>
                             <dt>Team size</dt>
                             <dd>{event.teamSize}</dd>
-                            <dt>Max {unit}</dt>
-                            <dd>{event.maxEntrants ?? 'No cap'}</dd>
-                            <dt>Min {unit}</dt>
-                            <dd>{event.minEntrants ?? 'None'}</dd>
+                            {!event.listedLan && (
+                                <>
+                                    <dt>Max {unit}</dt>
+                                    <dd>{event.maxEntrants ?? 'No cap'}</dd>
+                                    <dt>Min {unit}</dt>
+                                    <dd>{event.minEntrants ?? 'None'}</dd>
+                                </>
+                            )}
                             <dt>Starts</dt>
                             <dd>{formatDate(event.startsAt)}</dd>
                             <dt>Location</dt>
                             <dd>{locationLabel(event)}</dd>
-                            <dt>Restrictions</dt>
-                            <dd>{event.restrictions?.length ? <RestrictionList event={event} /> : 'None'}</dd>
-                            <dt>Entry fee</dt>
-                            <dd>
-                                {hasEntryFee(event)
-                                    ? `${formatMoney(event.money.entryFeeCents)} per player, from wallets`
-                                    : event.payments?.enabled
-                                      ? `${event.entryFee} via uSync payments`
-                                      : event.entryFee || 'Free'}
-                            </dd>
-                            <dt>Prize</dt>
-                            <dd>{prizeText(event)}</dd>
-                            {payout && (
+                            {/* Restrictions, money, the no-show timer and team limits only apply to hosted events. */}
+                            {!event.listedLan && (
                                 <>
-                                    <dt>Payout</dt>
+                                    <dt>Restrictions</dt>
+                                    <dd>{event.restrictions?.length ? <RestrictionList event={event} /> : 'None'}</dd>
+                                    <dt>Entry fee</dt>
                                     <dd>
-                                        {payout.state === 'paid'
-                                            ? `Paid out ${formatDate(payout.at)}`
-                                            : `Due ${formatDate(payout.at)} if nothing is open in your queue (a corrected result restarts the 24 hours)`}
+                                        {hasEntryFee(event)
+                                            ? `${formatMoney(event.money.entryFeeCents)} per player, from wallets`
+                                            : event.payments?.enabled
+                                              ? `${event.entryFee} via uSync payments`
+                                              : event.entryFee || 'Free'}
+                                    </dd>
+                                    <dt>Prize</dt>
+                                    <dd>{prizeText(event)}</dd>
+                                    {payout && (
+                                        <>
+                                            <dt>Payout</dt>
+                                            <dd>
+                                                {payout.state === 'paid'
+                                                    ? `Paid out ${formatDate(payout.at)}`
+                                                    : `Due ${formatDate(payout.at)} if nothing is open in your queue (a corrected result restarts the 24 hours)`}
+                                            </dd>
+                                        </>
+                                    )}
+                                    <dt>No-show timer</dt>
+                                    <dd>
+                                        {event.noShowMinutes == null
+                                            ? 'Off'
+                                            : `${event.noShowMinutes} min after each match starts`}
                                     </dd>
                                 </>
                             )}
-                            <dt>No-show timer</dt>
-                            <dd>
-                                {event.noShowMinutes == null
-                                    ? 'Off'
-                                    : `${event.noShowMinutes} min after each match starts`}
-                            </dd>
                         </dl>
                     </section>
                     <section className={styles.card}>

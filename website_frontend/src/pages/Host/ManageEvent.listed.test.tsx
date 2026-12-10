@@ -190,6 +190,40 @@ describe("Managing a listed LAN's bracket", () => {
         expect(screen.queryByRole('link', { name: 'Review entrants' })).toBeNull();
     });
 
+    const detailTerms = async () => {
+        const details = await screen.findByRole('region', { name: 'Details' });
+        return within(details)
+            .getAllByRole('term')
+            .map((term) => term.textContent);
+    };
+
+    it('shows staff only the details that apply to a listed LAN', async () => {
+        serve(listedEvent({ restrictions: ['PC only'], minEntrants: 4, maxEntrants: 16, noShowMinutes: 10 }));
+
+        renderAt('/host/events/evt-lan');
+
+        expect(await detailTerms()).toEqual(['Type', 'Game', 'Format', 'Team size', 'Starts', 'Location']);
+    });
+
+    it("still shows a hosted event's restrictions, entry fee, prize, no-show timer and team limits", async () => {
+        serve(listedEvent({ listedLan: false, isHost: true, stage: 'closed', bracket: null }));
+
+        renderAt('/host/events/evt-lan');
+
+        expect(await detailTerms()).toEqual(
+            expect.arrayContaining([
+                'Format',
+                'Starts',
+                'Restrictions',
+                'Entry fee',
+                'Prize',
+                'No-show timer',
+                'Max teams',
+                'Min teams',
+            ]),
+        );
+    });
+
     it('still offers a hosted event its host everything', async () => {
         serve(listedEvent({ listedLan: false, isHost: true, stage: 'closed', bracket: null }));
 
