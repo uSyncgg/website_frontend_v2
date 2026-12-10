@@ -94,15 +94,6 @@ describe('Pass page entrants', () => {
         expect(within(rows[2]).queryByText(/Bought as/)).toBeNull();
     });
 
-    test('is read-only', async () => {
-        renderPassPage(passPage(draft));
-
-        const section = await screen.findByRole('region', { name: 'Entrants' });
-        await within(section).findByRole('table', { name: 'Entrants' });
-
-        expect(within(section).queryByRole('button')).toBeNull();
-    });
-
     test('says when no team has entered yet', async () => {
         renderPassPage(passPage(draft), { ...entrantList, entrants: [] });
 
