@@ -114,12 +114,33 @@ export interface StaffPassEntrant {
     excluded: boolean;
 }
 
+// A pass order entrant bought under a name another entrant already had, so it entered numbered
+// ("Alpha (2)"). Staff check whether it's the same team as duplicate_of.
+export interface StaffPassPossibleDuplicate {
+    entrant_id: string;
+    duplicate_of: string;
+}
+
 // The entrant list, reconciled with the paid pass orders by the backend on each load while the
-// bracket is a draft.
+// bracket is a draft. possible_duplicates is optional only so older fixtures still type-check.
 export interface StaffPassEntrantsOut {
     bracket: StaffPassBracket;
     team_size: number;
     entrants: StaffPassEntrant[];
+    possible_duplicates?: StaffPassPossibleDuplicate[];
+}
+
+// A team staff add by hand. Blank gamertags are dropped by the backend.
+export interface StaffPassEntrantAdd {
+    name: string;
+    gamertags: string[];
+}
+
+// An edit to an entrant: only the fields sent change. excluded is for pass order entrants only.
+export interface StaffPassEntrantChange {
+    name?: string;
+    gamertags?: string[];
+    excluded?: boolean;
 }
 
 export interface StaffPassEventOut {
@@ -242,11 +263,15 @@ const isPassEntrant = (value: unknown): value is StaffPassEntrant =>
     isArrayOf(isString)(value.gamertags) &&
     isBoolean(value.excluded);
 
+const isPossibleDuplicate = (value: unknown): value is StaffPassPossibleDuplicate =>
+    isObject(value) && isString(value.entrant_id) && isString(value.duplicate_of);
+
 const isPassEntrantsOut = (value: unknown): value is StaffPassEntrantsOut =>
     isObject(value) &&
     isPassBracket(value.bracket) &&
     isNumber(value.team_size) &&
-    isArrayOf(isPassEntrant)(value.entrants);
+    isArrayOf(isPassEntrant)(value.entrants) &&
+    (value.possible_duplicates === undefined || isArrayOf(isPossibleDuplicate)(value.possible_duplicates));
 
 const isBracketFormatOption = (value: unknown): value is BracketFormatOption =>
     isObject(value) && isString(value.key) && isString(value.label) && isBoolean(value.hasFinal);
@@ -277,6 +302,23 @@ export const createStaffPassBracket = (eventId: string, settings: StaffPassBrack
 export const getStaffPassEntrants = (eventId: string) =>
     apiClient
         .get<unknown>(`/admin/passes/events/${encodeURIComponent(eventId)}/bracket/entrants`)
+        .then((response) => checked(isPassEntrantsOut, 'the entrants', response.data));
+
+const entrantsUrl = (eventId: string) => `/admin/passes/events/${encodeURIComponent(eventId)}/bracket/entrants`;
+
+export const addStaffPassEntrant = (eventId: string, entrant: StaffPassEntrantAdd) =>
+    apiClient
+        .post<unknown>(entrantsUrl(eventId), entrant)
+        .then((response) => checked(isPassEntrantsOut, 'the entrants', response.data));
+
+export const changeStaffPassEntrant = (eventId: string, entrantId: string, change: StaffPassEntrantChange) =>
+    apiClient
+        .patch<unknown>(`${entrantsUrl(eventId)}/${encodeURIComponent(entrantId)}`, change)
+        .then((response) => checked(isPassEntrantsOut, 'the entrants', response.data));
+
+export const removeStaffPassEntrant = (eventId: string, entrantId: string) =>
+    apiClient
+        .delete<unknown>(`${entrantsUrl(eventId)}/${encodeURIComponent(entrantId)}`)
         .then((response) => checked(isPassEntrantsOut, 'the entrants', response.data));
 
 export const getBracketFormats = () =>
