@@ -16,6 +16,7 @@ import {
 } from 'services/brackets';
 import { findMatch, isEntrant, matchRoundLabel } from 'utils/bracket';
 import { profileUrl } from 'utils/profiles';
+import { isListedLan } from 'utils/hostEvents';
 import {
     BracketError,
     EventLoading,
@@ -221,7 +222,7 @@ export const MatchPage = () => {
                                 </button>
                             )}
                             {/* A listed LAN's bracket has no issue queue: uSync staff enter its results in person. */}
-                            {event.canManage && !event.listedLan && (
+                            {event.canManage && !isListedLan(event) && (
                                 <Link to={`/host/events/${event.id}/queue`} className={styles.ghostBtn}>
                                     <FaUserShield /> Queue
                                 </Link>

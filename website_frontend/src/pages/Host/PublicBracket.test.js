@@ -1,8 +1,9 @@
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { PublicBracket } from './PublicBracket';
 import apiClient from 'services/apiClient';
 import { bracketEvent, apiGetFrom } from 'test/bracketFixtures';
+import { findDetailTerms } from 'test/eventDetails';
 
 const player = { type: 'player', username: 'Plays', public_id: 'playpub' };
 const org = { type: 'org', username: 'Static Gaming', public_id: 'orgpub' };
@@ -126,11 +127,7 @@ describe("A hosted event's public page", () => {
             </MemoryRouter>,
         );
 
-        const details = await screen.findByRole('region', { name: 'Details' });
-        const terms = within(details)
-            .getAllByRole('term')
-            .map((term) => term.textContent);
-        expect(terms).toEqual(
+        expect(await findDetailTerms()).toEqual(
             expect.arrayContaining(['Format', 'Starts', 'Restrictions', 'Entry', 'Prize', 'Spots', 'Minimum']),
         );
     });

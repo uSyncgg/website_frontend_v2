@@ -4,6 +4,7 @@ import { PublicBracket } from './PublicBracket';
 import { MatchPage } from './MatchPage';
 import apiClient from 'services/apiClient';
 import { bracketEvent, bracketEntrant, builtMatch, apiGetFrom } from 'test/bracketFixtures';
+import { findDetailsCard, findDetailTerms } from 'test/eventDetails';
 
 // Logged out: the public bracket of a listed LAN needs no account.
 jest.mock('hooks', () => ({
@@ -130,12 +131,29 @@ describe("A listed LAN's public bracket", () => {
         renderAt('/brackets/evt-lan');
         fireEvent.click(await screen.findByRole('button', { name: 'Event info' }));
 
-        const details = screen.getByRole('region', { name: 'Details' });
-        const terms = within(details)
-            .getAllByRole('term')
-            .map((term) => term.textContent);
-        expect(terms).toEqual(['Type', 'Game', 'Format', 'Team size', 'Starts', 'Location']);
-        expect(within(details).getByText('Single Elimination, best of 3 (finals best of 5)')).toBeInTheDocument();
+        expect(await findDetailTerms()).toEqual(['Type', 'Game', 'Format', 'Team size', 'Starts', 'Location']);
+        expect(
+            within(await findDetailsCard()).getByText('Single Elimination, best of 3 (finals best of 5)'),
+        ).toBeInTheDocument();
+    });
+
+    it('shows the prize a listed LAN states', async () => {
+        get.mockImplementation(apiGetFrom({ '/brackets/evt-lan': bracketEvent({ ...listedEvent, prize: '$5,000' }) }));
+        renderAt('/brackets/evt-lan');
+        fireEvent.click(await screen.findByRole('button', { name: 'Event info' }));
+
+        expect(await findDetailTerms()).toEqual(['Type', 'Game', 'Format', 'Team size', 'Starts', 'Location', 'Prize']);
+        expect(within(await findDetailsCard()).getByText('$5,000')).toBeInTheDocument();
+        expect(screen.getAllByText('$5,000')).toHaveLength(2);
+    });
+
+    it('hides a zero prize on a listed LAN', async () => {
+        get.mockImplementation(apiGetFrom({ '/brackets/evt-lan': bracketEvent({ ...listedEvent, prize: '$0' }) }));
+        renderAt('/brackets/evt-lan');
+        fireEvent.click(await screen.findByRole('button', { name: 'Event info' }));
+
+        expect(await findDetailTerms()).not.toContain('Prize');
+        expect(screen.queryByText('$0')).toBeNull();
     });
 
     it("shows a match's gamertags without a captain, reporting or chat", async () => {

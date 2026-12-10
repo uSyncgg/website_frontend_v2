@@ -4,6 +4,7 @@ import { ManageEvent, EventOverview } from './ManageEvent';
 import { EventSeeding } from './EventSeeding';
 import apiClient from 'services/apiClient';
 import { bracketEvent, bracketEntrant, builtMatch, apiGetFrom } from 'test/bracketFixtures';
+import { findDetailTerms } from 'test/eventDetails';
 
 // uSync staff seed a listed LAN's bracket on the hosted manage pages, which offer them only what such a
 // bracket uses: seeding, the bracket and the start time (#148).
@@ -190,19 +191,12 @@ describe("Managing a listed LAN's bracket", () => {
         expect(screen.queryByRole('link', { name: 'Review entrants' })).toBeNull();
     });
 
-    const detailTerms = async () => {
-        const details = await screen.findByRole('region', { name: 'Details' });
-        return within(details)
-            .getAllByRole('term')
-            .map((term) => term.textContent);
-    };
-
     it('shows staff only the details that apply to a listed LAN', async () => {
         serve(listedEvent({ restrictions: ['PC only'], minEntrants: 4, maxEntrants: 16, noShowMinutes: 10 }));
 
         renderAt('/host/events/evt-lan');
 
-        expect(await detailTerms()).toEqual(['Type', 'Game', 'Format', 'Team size', 'Starts', 'Location']);
+        expect(await findDetailTerms()).toEqual(['Type', 'Game', 'Format', 'Team size', 'Starts', 'Location']);
     });
 
     it("still shows a hosted event's restrictions, entry fee, prize, no-show timer and team limits", async () => {
@@ -210,7 +204,7 @@ describe("Managing a listed LAN's bracket", () => {
 
         renderAt('/host/events/evt-lan');
 
-        expect(await detailTerms()).toEqual(
+        expect(await findDetailTerms()).toEqual(
             expect.arrayContaining([
                 'Format',
                 'Starts',
