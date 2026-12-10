@@ -168,7 +168,7 @@ describe("A listed LAN bracket's play", () => {
             expect(screen.getAllByRole('alert')).toHaveLength(1);
         });
 
-        it('clears the error when staff dismiss it', async () => {
+        it('clears the error when uSync Staff dismiss it', async () => {
             const dialog = await tryToClear();
             const alert = await within(dialog).findByRole('alert');
 
@@ -177,7 +177,7 @@ describe("A listed LAN bracket's play", () => {
             expect(screen.queryByRole('alert')).toBeNull();
         });
 
-        it('clears the error when staff take another action on the match', async () => {
+        it('clears the error when uSync Staff take another action on the match', async () => {
             const dialog = await tryToClear();
             await within(dialog).findByRole('alert');
             post.mockReturnValue(new Promise(() => {}));

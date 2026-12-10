@@ -501,8 +501,8 @@ const ISSUE_LABELS = {
 // Score entry for one match.
 // mode 'host': a host or admin ruling - final. Shows the players' reports and open queue items,
 // and offers award (or forfeit to either side), clear and, after a post-advancement dispute,
-// uphold the result. error: why the last ruling failed, shown by the actions until onDismissError
-// or the next ruling.
+// uphold the result. error is shown by the actions, not left to the page-top banner, because the
+// dialog covers that banner; the caller clears it on onDismissError or the next ruling.
 // mode 'player': the viewer reports their own match; if the other side names the same winner, it's final.
 export const ReportMatchDialog = ({
     match,

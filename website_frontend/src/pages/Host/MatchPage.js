@@ -97,7 +97,8 @@ export const MatchPage = () => {
     const [now, setNow] = useState(() => Date.now());
     const { chatForMatch, openChat, showChat } = useChats();
     const [chatError, setChatError] = useState('');
-    // Why the last ruling failed; shown in the match dialog, next to the action staff took.
+    // Held here, not in the shared bracket error store, because the match dialog covers the page-top
+    // banner: a failed ruling has to show where uSync Staff are looking.
     const [ruleError, setRuleError] = useState('');
 
     useEffect(() => {
