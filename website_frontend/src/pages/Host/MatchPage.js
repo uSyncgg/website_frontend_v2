@@ -74,6 +74,13 @@ const Side = ({ id, entrant, match, isYou, team }) => {
                     ))}
                 </ul>
             )}
+            {entrant?.gamertags?.length > 0 && (
+                <ul className={styles.rosterList} aria-label={`${entrant.name} gamertags`}>
+                    {entrant.gamertags.map((gamertag) => (
+                        <li key={gamertag}>{gamertag}</li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 };
