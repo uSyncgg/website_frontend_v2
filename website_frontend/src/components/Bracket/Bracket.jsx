@@ -501,7 +501,8 @@ const ISSUE_LABELS = {
 // Score entry for one match.
 // mode 'host': a host or admin ruling - final. Shows the players' reports and open queue items,
 // and offers award (or forfeit to either side), clear and, after a post-advancement dispute,
-// uphold the result.
+// uphold the result. error: why the last ruling failed, shown by the actions until onDismissError
+// or the next ruling.
 // mode 'player': the viewer reports their own match; if the other side names the same winner, it's final.
 export const ReportMatchDialog = ({
     match,
@@ -516,6 +517,8 @@ export const ReportMatchDialog = ({
     onForfeit,
     onUphold,
     onClose,
+    error,
+    onDismissError,
 }) => {
     const mine = mode === 'player' ? reports[viewerId] : null;
     const start =
@@ -631,6 +634,17 @@ export const ReportMatchDialog = ({
                         `The winner needs ${maxScore}, the loser fewer.`
                     )}
                 </p>
+
+                {error && (
+                    <div className={`${styles.notice} ${styles.noticeDisputed}`} role="alert">
+                        <p>{error}</p>
+                        <div className={styles.noticeActions}>
+                            <button type="button" className={styles.ghostBtn} onClick={onDismissError}>
+                                Dismiss
+                            </button>
+                        </div>
+                    </div>
+                )}
 
                 <div className={styles.dialogActions}>
                     {mode === 'host' && (match.status === 'complete' || reportList.length > 0) && (

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { PublicBracket } from './PublicBracket';
 import { MatchPage } from './MatchPage';
@@ -11,9 +11,10 @@ jest.mock('hooks', () => ({
     useCurrentUser: () => ({ defaultProfile: null, profiles: [] }),
     useAuth: () => ({ session: null }),
 }));
-jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn() } }));
+jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
 
 const get = apiClient.get as jest.Mock;
+const post = apiClient.post as jest.Mock;
 
 // jsdom has no ResizeObserver, which the drawn bracket uses to size itself.
 class NoResizeObserver {
@@ -120,5 +121,63 @@ describe("A listed LAN bracket's play", () => {
                 .map((item) => item.textContent)
                 .filter((text) => /^\d/.test(text ?? '')),
         ).toEqual(['1stBravo', '2ndAlpha']);
+    });
+
+    describe('when clearing a result fails because the next match has been played', () => {
+        const CLEAR_ERROR = 'The match this one fed has been played. Clear that match first.';
+        const decided = () =>
+            listedEvent({
+                canManage: true,
+                bracket: {
+                    status: 'published',
+                    format: 'single_elim',
+                    seeds: ['e1', 'e2'],
+                    built: {
+                        rounds: [
+                            [builtMatch('r0m0', 0, 0, 'e1', 'e2', { status: 'complete', winner: 'e1', scoreA: 2, scoreB: 0 })],
+                        ],
+                        champion: null,
+                        placements: null,
+                        progress: { done: 1, total: 1 },
+                    },
+                    matches: { r0m0: { ...readyMatch, state: 'complete' } },
+                },
+            });
+
+        const tryToClear = async () => {
+            get.mockImplementation(apiGetFrom({ '/brackets/evt-lan': decided() }));
+            post.mockRejectedValue({ response: { status: 409, data: { detail: CLEAR_ERROR } } });
+            renderAt('/brackets/evt-lan/matches/r0m0');
+            fireEvent.click(await screen.findByRole('button', { name: 'Decide this match' }));
+            const dialog = screen.getByRole('dialog');
+            fireEvent.click(within(dialog).getByRole('button', { name: "Clear so it's replayed" }));
+            return dialog;
+        };
+
+        it('shows the error in the match dialog, not at the top of the page', async () => {
+            const dialog = await tryToClear();
+
+            expect(await within(dialog).findByRole('alert')).toHaveTextContent(CLEAR_ERROR);
+            expect(screen.getAllByRole('alert')).toHaveLength(1);
+        });
+
+        it('clears the error when staff dismiss it', async () => {
+            const dialog = await tryToClear();
+            const alert = await within(dialog).findByRole('alert');
+
+            fireEvent.click(within(alert).getByRole('button', { name: 'Dismiss' }));
+
+            expect(screen.queryByRole('alert')).toBeNull();
+        });
+
+        it('clears the error when staff take another action on the match', async () => {
+            const dialog = await tryToClear();
+            await within(dialog).findByRole('alert');
+            post.mockReturnValue(new Promise(() => {}));
+
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Save decision' }));
+
+            expect(screen.queryByRole('alert')).toBeNull();
+        });
     });
 });

@@ -337,7 +337,18 @@ export const reportNoShow = (id, code) => eventCall(apiClient.post(matchUrlOf(id
 export const disputeResult = (id, code) => eventCall(apiClient.post(matchUrlOf(id, code, '/dispute')));
 
 // Host / admin: { action: 'award' | 'clear' | 'uphold', scoreA?, scoreB?, forfeit? }. Final.
-export const ruleOnMatch = (id, code, ruling) => eventCall(apiClient.post(matchUrlOf(id, code, '/ruling'), ruling));
+// Resolves to { event } or { error }. A failed ruling belongs to its match, so the error is
+// returned for the match dialog to show and isn't kept in the store for <BracketError />.
+export const ruleOnMatch = async (id, code, ruling) => {
+    try {
+        const res = await apiClient.post(matchUrlOf(id, code, '/ruling'), ruling);
+        put(res.data);
+        refreshPages();
+        return { event: res.data };
+    } catch (err) {
+        return { error: getApiErrorMessage(err) };
+    }
+};
 
 export const getDecisions = (id) => apiClient.get(url(id, '/decisions')).then((res) => res.data);
 
