@@ -26,8 +26,8 @@ const isoDate = (year: number, month: number, day: number): string | null => {
 // Listed LANs store their date as free text ("Dec 12-14, 2026", "01/01/2030"). Its first day as
 // yyyy-mm-dd, or null when it can't be read.
 export const listedLanStartDate = (text: string): string | null => {
-    const iso = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})/.exec(text);
-    if (iso) return isoDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+    const isoFormat = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})/.exec(text);
+    if (isoFormat) return isoDate(Number(isoFormat[1]), Number(isoFormat[2]), Number(isoFormat[3]));
     const numeric = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(text);
     if (numeric) return isoDate(Number(numeric[3]), Number(numeric[1]), Number(numeric[2]));
     const named = /^\s*([a-z]{3,})\.?\s+(\d{1,2})\b.*?\b(\d{4})\b/i.exec(text);
@@ -64,8 +64,8 @@ const CreateBracketForm = ({
                 setFormats(options);
                 setFormat((current) => current || (options[0]?.key ?? ''));
             })
-            .catch((err: unknown) => {
-                if (!cancelled) setFormatsError(err);
+            .catch((loadError: unknown) => {
+                if (!cancelled) setFormatsError(loadError);
             });
         return () => {
             cancelled = true;
@@ -91,7 +91,7 @@ const CreateBracketForm = ({
             return;
         }
         if (hasFinal && differentFinals && finalBestOf === bestOf) {
-            setError('Pick a different best of for the finals, or untick it.');
+            setError('Pick a different best of for the finals, or untick the box');
             return;
         }
         setError('');
@@ -103,8 +103,8 @@ const CreateBracketForm = ({
             starts_at: new Date(`${startDate}T${startTime}`).toISOString(),
         })
             .then(onCreated)
-            .catch((err: unknown) => {
-                setError(getApiErrorMessage(err));
+            .catch((requestError: unknown) => {
+                setError(getApiErrorMessage(requestError));
                 setSubmitting(false);
             });
     };
@@ -150,7 +150,7 @@ const CreateBracketForm = ({
                 >
                     {BEST_OF.map((count) => (
                         <option key={count} value={count}>
-                            Best of {count}
+                            Finals: best of {count}
                         </option>
                     ))}
                 </select>
@@ -215,8 +215,8 @@ const UnpublishButton = ({ bracket, onUnpublished }: { bracket: StaffPassBracket
         setWorking(true);
         unpublishStaffPassBracket(bracket.public_id)
             .then(onUnpublished)
-            .catch((err: unknown) => {
-                setError(getApiErrorMessage(err));
+            .catch((requestError: unknown) => {
+                setError(getApiErrorMessage(requestError));
                 setWorking(false);
             });
     };
