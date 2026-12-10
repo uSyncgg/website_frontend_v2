@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { PublicBracket } from './PublicBracket';
 import apiClient from 'services/apiClient';
@@ -107,5 +107,31 @@ describe('PublicBracket solo sign-up', () => {
         expect(screen.getByText(/Pick who competes/)).toBeInTheDocument();
         fireEvent.click(screen.getByRole('radio', { name: /My Duo Bee/ }));
         expect(screen.getByRole('radio', { name: /My Duo Bee/ })).toBeChecked();
+    });
+});
+
+describe("A hosted event's public page", () => {
+    it('shows its restrictions, entry, prize and team limits', async () => {
+        mockUser = { defaultProfile: null, profiles: [] };
+        apiClient.get.mockImplementation(
+            apiGetFrom({
+                '/brackets/evt-2s': bracketEvent({ ...event, restrictions: ['PC only'], minEntrants: 4 }),
+            }),
+        );
+        render(
+            <MemoryRouter initialEntries={['/brackets/evt-2s']}>
+                <Routes>
+                    <Route path="/brackets/:eventId" element={<PublicBracket />} />
+                </Routes>
+            </MemoryRouter>,
+        );
+
+        const details = (await screen.findByRole('heading', { name: 'Details' })).closest('section');
+        const terms = within(details)
+            .getAllByRole('term')
+            .map((term) => term.textContent);
+        expect(terms).toEqual(
+            expect.arrayContaining(['Format', 'Starts', 'Restrictions', 'Entry', 'Prize', 'Spots', 'Minimum']),
+        );
     });
 });
