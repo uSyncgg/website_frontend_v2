@@ -50,3 +50,20 @@ describe('LanBracketLink', () => {
         expect(screen.queryByRole('link', { name: 'View bracket' })).toBeNull();
     });
 });
+
+describe('LanBracketLink when the lookup fails', () => {
+    it('says the bracket link could not be loaded', async () => {
+        lanBracketIs(() => Promise.reject(new Error('Network Error')));
+        renderLink();
+
+        expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't check for this LAN's bracket.");
+    });
+
+    it('shows no error once the lookup succeeds', async () => {
+        lanBracketIs(() => Promise.resolve(null));
+        renderLink();
+        await settle();
+
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+});

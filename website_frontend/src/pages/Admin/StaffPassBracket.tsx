@@ -239,6 +239,7 @@ const UnpublishButton = ({ bracket, onUnpublished }: { bracket: StaffPassBracket
                     Unpublish puts the bracket back to seeding until the first result.
                 </p>
             )}
+            {results === 'unknown' && <p className={styles.error}>Couldn't check for results</p>}
             {error && (
                 <p role="alert" className={styles.error}>
                     {error}
