@@ -130,7 +130,7 @@ describe("A listed LAN's public bracket", () => {
         renderAt('/brackets/evt-lan');
         fireEvent.click(await screen.findByRole('button', { name: 'Event info' }));
 
-        const details = screen.getByRole('heading', { name: 'Details' }).closest('section') as HTMLElement;
+        const details = screen.getByRole('region', { name: 'Details' });
         const terms = within(details)
             .getAllByRole('term')
             .map((term) => term.textContent);

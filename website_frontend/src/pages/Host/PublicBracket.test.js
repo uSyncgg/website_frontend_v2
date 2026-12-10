@@ -126,7 +126,7 @@ describe("A hosted event's public page", () => {
             </MemoryRouter>,
         );
 
-        const details = (await screen.findByRole('heading', { name: 'Details' })).closest('section');
+        const details = await screen.findByRole('region', { name: 'Details' });
         const terms = within(details)
             .getAllByRole('term')
             .map((term) => term.textContent);

@@ -858,8 +858,10 @@ export const PublicBracket = () => {
                                 </section>
                             )}
 
-                            <section className={styles.card}>
-                                <h2 className={styles.sectionTitle}>Details</h2>
+                            <section className={styles.card} aria-labelledby="event-details-title">
+                                <h2 id="event-details-title" className={styles.sectionTitle}>
+                                    Details
+                                </h2>
                                 <dl className={styles.detailList}>
                                     <dt>Type</dt>
                                     <dd>{EVENT_TYPES[event.eventType] ?? '-'}</dd>
