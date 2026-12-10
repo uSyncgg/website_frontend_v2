@@ -125,3 +125,34 @@ describe("A listed LAN's public bracket", () => {
         expect(screen.queryByRole('button', { name: /chat/i })).toBeNull();
     });
 });
+
+describe("A listed LAN's bracket before staff publish it", () => {
+    // What GET /brackets/:id sends for a draft: no bracket, and no entrants unless the viewer is staff.
+    const draftEvent = (canManage: boolean) =>
+        bracketEvent({
+            ...listedEvent,
+            stage: 'closed',
+            canManage,
+            entrants: canManage ? listedEvent.entrants : [],
+            bracket: null,
+        });
+
+    it('shows no teams to anyone but staff', async () => {
+        get.mockImplementation(apiGetFrom({ '/brackets/evt-lan': draftEvent(false) }));
+
+        renderAt('/brackets/evt-lan');
+
+        expect(await screen.findByText('The teams are shown once uSync publishes the bracket.')).toBeInTheDocument();
+        expect(screen.queryByRole('list', { name: 'Teams' })).toBeNull();
+        expect(screen.queryByText('No teams yet.')).toBeNull();
+    });
+
+    it('still lists the teams for staff', async () => {
+        get.mockImplementation(apiGetFrom({ '/brackets/evt-lan': draftEvent(true) }));
+
+        renderAt('/brackets/evt-lan');
+
+        const teams = await screen.findByRole('list', { name: 'Teams' });
+        expect(within(teams).getAllByRole('listitem')).toHaveLength(4);
+    });
+});
