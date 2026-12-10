@@ -580,6 +580,27 @@ const RegisterDialog = ({ event, onClose }) => {
 
 // /brackets/:eventId - the public event page: everything players need to know,
 // sign-up, and (once it's live) the bracket and their own match.
+// A listed LAN's teams: no uSync team or players, just a name and the gamertags staff have.
+const ListedLanTeams = ({ entrants }) => (
+    <section className={styles.card}>
+        <h2 className={styles.sectionTitle} id="listed-lan-teams">
+            Teams
+        </h2>
+        {entrants.length === 0 ? (
+            <p className={styles.muted}>No teams yet.</p>
+        ) : (
+            <ul className={styles.rosterList} aria-labelledby="listed-lan-teams">
+                {entrants.map((entrant) => (
+                    <li key={entrant.id}>
+                        <strong>{entrant.name}</strong>
+                        {entrant.gamertags?.length > 0 && `: ${entrant.gamertags.join(', ')}`}
+                    </li>
+                ))}
+            </ul>
+        )}
+    </section>
+);
+
 export const PublicBracket = () => {
     const { eventId } = useParams();
     const event = useHostEvent(eventId);
@@ -619,7 +640,9 @@ export const PublicBracket = () => {
     // Before the bracket is live a full event still shows its sign-up button, disabled. In a solo
     // event a captain can keep entering teammates, so the button stays for them.
     const full = isFull(event);
-    const mayEnter = !me || solo;
+    // A listed LAN's bracket: uSync staff enter its teams and results, so nobody signs up or plays here.
+    const listedLan = !!event.listedLan;
+    const mayEnter = !listedLan && (!me || solo);
     const canRegister = mayEnter && event.registrationOpen && !published && !full;
     const showFull = mayEnter && event.registrationOpen && !published && full;
     // Live events open on the bracket; upcoming ones on the event info.
@@ -903,76 +926,84 @@ export const PublicBracket = () => {
                         </div>
 
                         <aside className={styles.publicSide}>
-                            <section className={styles.card}>
-                                <h2 className={styles.sectionTitle}>Registration</h2>
-                                <p className={styles.blurb}>
-                                    {capacityLabel(event)} {unit} signed up
-                                    {lowestPassPrice != null && (
-                                        <>
-                                            {' '}
-                                            · <FaTicketAlt /> from {formatMoney(lowestPassPrice)}
-                                        </>
-                                    )}
-                                    {hasEntryFee(event) && (
-                                        <>
-                                            {' '}
-                                            · <FaTicketAlt /> {formatMoney(event.money.entryFeeCents)} per player
-                                        </>
-                                    )}
-                                </p>
-
-                                {myMatch && (
-                                    <Link
-                                        to={matchUrl(event.id, myMatch.id)}
-                                        className={`${styles.secondaryBtn} ${styles.fullBtn}`}
-                                        style={{ marginBottom: '.75rem' }}
-                                    >
-                                        You have a match vs {opponent?.name} - view it
-                                    </Link>
-                                )}
-                                {panels.map((e) =>
-                                    entrantPanel(
-                                        e,
-                                        (event.viewerActsFor ?? []).includes(e.id) || (e.id === viewerId && canAct),
-                                    ),
-                                )}
-                                {me && !published && !canAct && !mine.length && (
-                                    <p className={styles.fieldHint}>
-                                        Your team's owner or a captain manages its sign-up.
+                            {listedLan ? (
+                                <ListedLanTeams entrants={event.entrants} />
+                            ) : (
+                                <section className={styles.card}>
+                                    <h2 className={styles.sectionTitle}>Registration</h2>
+                                    <p className={styles.blurb}>
+                                        {capacityLabel(event)} {unit} signed up
+                                        {lowestPassPrice != null && (
+                                            <>
+                                                {' '}
+                                                · <FaTicketAlt /> from {formatMoney(lowestPassPrice)}
+                                            </>
+                                        )}
+                                        {hasEntryFee(event) && (
+                                            <>
+                                                {' '}
+                                                · <FaTicketAlt /> {formatMoney(event.money.entryFeeCents)} per player
+                                            </>
+                                        )}
                                     </p>
-                                )}
-                                {panels.length > 0 && !canRegister && !showFull ? null : canRegister ? (
-                                    username ? (
+
+                                    {myMatch && (
+                                        <Link
+                                            to={matchUrl(event.id, myMatch.id)}
+                                            className={`${styles.secondaryBtn} ${styles.fullBtn}`}
+                                            style={{ marginBottom: '.75rem' }}
+                                        >
+                                            You have a match vs {opponent?.name} - view it
+                                        </Link>
+                                    )}
+                                    {panels.map((e) =>
+                                        entrantPanel(
+                                            e,
+                                            (event.viewerActsFor ?? []).includes(e.id) || (e.id === viewerId && canAct),
+                                        ),
+                                    )}
+                                    {me && !published && !canAct && !mine.length && (
+                                        <p className={styles.fieldHint}>
+                                            Your team's owner or a captain manages its sign-up.
+                                        </p>
+                                    )}
+                                    {panels.length > 0 && !canRegister && !showFull ? null : canRegister ? (
+                                        username ? (
+                                            <button
+                                                type="button"
+                                                className={`${styles.primaryBtn} ${styles.fullBtn}`}
+                                                onClick={() => setRegistering(true)}
+                                            >
+                                                {panels.length
+                                                    ? 'Enter another player'
+                                                    : pay || hasEntryFee(event)
+                                                      ? 'Sign up & pay'
+                                                      : 'Sign up'}
+                                            </button>
+                                        ) : (
+                                            <Link to="/login" className={`${styles.primaryBtn} ${styles.fullBtn}`}>
+                                                Log in to sign up
+                                            </Link>
+                                        )
+                                    ) : showFull ? (
                                         <button
                                             type="button"
                                             className={`${styles.primaryBtn} ${styles.fullBtn}`}
-                                            onClick={() => setRegistering(true)}
+                                            disabled
                                         >
-                                            {panels.length
-                                                ? 'Enter another player'
-                                                : pay || hasEntryFee(event)
-                                                  ? 'Sign up & pay'
-                                                  : 'Sign up'}
+                                            Currently full
                                         </button>
                                     ) : (
-                                        <Link to="/login" className={`${styles.primaryBtn} ${styles.fullBtn}`}>
-                                            Log in to sign up
-                                        </Link>
-                                    )
-                                ) : showFull ? (
-                                    <button type="button" className={`${styles.primaryBtn} ${styles.fullBtn}`} disabled>
-                                        Currently full
-                                    </button>
-                                ) : (
-                                    <p className={styles.blurb}>
-                                        {cancelled
-                                            ? 'This event was cancelled.'
-                                            : published
-                                              ? 'The bracket is live - sign-ups are closed.'
-                                              : 'Sign-ups are closed.'}
-                                    </p>
-                                )}
-                            </section>
+                                        <p className={styles.blurb}>
+                                            {cancelled
+                                                ? 'This event was cancelled.'
+                                                : published
+                                                  ? 'The bracket is live - sign-ups are closed.'
+                                                  : 'Sign-ups are closed.'}
+                                        </p>
+                                    )}
+                                </section>
+                            )}
                         </aside>
                     </div>
                 )}
@@ -1022,7 +1053,11 @@ export const PublicBracket = () => {
                         ) : (
                             <section className={styles.card}>
                                 <h2 className={styles.sectionTitle}>Who's playing</h2>
-                                <p className={styles.blurb}>The bracket is posted once sign-ups close.</p>
+                                <p className={styles.blurb}>
+                                    {listedLan
+                                        ? 'The bracket is posted once uSync publishes it.'
+                                        : 'The bracket is posted once sign-ups close.'}
+                                </p>
                                 <div className={styles.chipWrap}>
                                     {signedUpEntrants(event).map((e) => (
                                         <span
