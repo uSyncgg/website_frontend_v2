@@ -220,7 +220,8 @@ export const MatchPage = () => {
                                     Decide this match
                                 </button>
                             )}
-                            {event.canManage && (
+                            {/* A listed LAN's bracket has no issue queue: uSync staff enter its results in person. */}
+                            {event.canManage && !event.listedLan && (
                                 <Link to={`/host/events/${event.id}/queue`} className={styles.ghostBtn}>
                                     <FaUserShield /> Queue
                                 </Link>
