@@ -325,3 +325,23 @@ export const getBracketFormats = () =>
     apiClient
         .get<unknown>('/brackets/meta')
         .then((response) => checked(isBracketMeta, 'the bracket formats', response.data).formats);
+
+const isMatchState = (value: unknown): value is { state: string } => isObject(value) && isString(value.state);
+
+// Only what the staff pass page reads of the public bracket (GET /brackets/:id): its matches' states.
+const isBracketMatches = (
+    value: unknown,
+): value is { bracket: { matches: Record<string, { state: string }> } | null } =>
+    isObject(value) &&
+    (value.bracket === null || (isObject(value.bracket) && isRecordOf(isMatchState)(value.bracket.matches)));
+
+// Whether any match of a listed LAN's bracket has a result, which stops staff unpublishing it.
+export const staffPassBracketHasResults = (publicId: string) =>
+    apiClient.get<unknown>(`/brackets/${encodeURIComponent(publicId)}`).then((response) => {
+        const { bracket } = checked(isBracketMatches, 'the bracket', response.data);
+        return bracket !== null && Object.values(bracket.matches).some((match) => match.state === 'complete');
+    });
+
+// Throws a published bracket away and puts it back to seeding. The backend refuses once a match has a result.
+export const unpublishStaffPassBracket = (publicId: string) =>
+    apiClient.delete<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket`).then(() => undefined);
