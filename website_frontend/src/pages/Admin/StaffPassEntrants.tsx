@@ -229,7 +229,7 @@ const EntrantList = ({ eventId }: { eventId: string }) => {
 
     const locked = list.bracket.status !== 'draft';
     const duplicates = new Map(
-        (list.possible_duplicates ?? []).map((duplicate) => [duplicate.entrant_id, duplicate.duplicate_of]),
+        list.possible_duplicates.map((duplicate) => [duplicate.entrant_id, duplicate.duplicate_of]),
     );
 
     return (

@@ -22,6 +22,7 @@ const passPage = (bracket: StaffPassBracket | null): StaffPassEventOut => ({
 const entrantList: StaffPassEntrantsOut = {
     bracket: draft,
     team_size: 4,
+    possible_duplicates: [],
     entrants: [
         {
             id: 'n1',
