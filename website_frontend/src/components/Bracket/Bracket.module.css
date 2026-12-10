@@ -409,6 +409,10 @@
     margin-top: 0.6rem;
 }
 
+.dialogError button {
+    margin-top: 0.6rem;
+}
+
 .ago {
     color: var(--ink-4);
     font-size: 0.75rem;

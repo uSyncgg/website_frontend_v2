@@ -177,6 +177,16 @@ describe("A listed LAN bracket's play", () => {
             expect(screen.queryByRole('alert')).toBeNull();
         });
 
+        it('clears the error when uSync Staff close the dialog', async () => {
+            const dialog = await tryToClear();
+            await within(dialog).findByRole('alert');
+
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+            fireEvent.click(screen.getByRole('button', { name: 'Decide this match' }));
+
+            expect(within(screen.getByRole('dialog')).queryByRole('alert')).toBeNull();
+        });
+
         it('clears the error when uSync Staff take another action on the match', async () => {
             const dialog = await tryToClear();
             await within(dialog).findByRole('alert');

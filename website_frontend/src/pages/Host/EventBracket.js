@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { FaUndo } from 'react-icons/fa';
 import { Bracket, ReportMatchDialog } from 'components/Bracket/Bracket';
+import { DismissibleError } from 'components/DismissibleError/DismissibleError';
 import {
     publishBracket,
     resetBracket,
@@ -34,9 +35,12 @@ export const EventBracket = () => {
     // Held here, not in the shared bracket error store, because the match dialog covers the page-top
     // banner: a failed ruling has to show where the host is looking.
     const [ruleError, setRuleError] = useState('');
-    // { decisionId, message } for the last failed revert, shown under that decision's row: the
-    // page-top banner is too far from the row for the host to tie it to the revert.
+    // Kept with its decision's id: the page-top banner is too far from the row for the host to tie
+    // the error to the revert.
     const [revertError, setRevertError] = useState(null);
+    // One request at a time: a second click would send a duplicate ruling or revert.
+    const [rulingPending, setRulingPending] = useState(false);
+    const [revertPending, setRevertPending] = useState(false);
     const live = event.bracket && event.bracket.status !== 'draft';
     const progressKey = event.bracket?.built?.progress?.done;
 
@@ -80,15 +84,19 @@ export const EventBracket = () => {
     const rule = async (ruling) => {
         setRuleError('');
         setRevertError(null);
+        setRulingPending(true);
         const { error } = await ruleOnMatch(event.id, selected.id, ruling);
+        setRulingPending(false);
         if (error) setRuleError(error);
         else close();
     };
 
     const revert = async (decisionId) => {
-        if (!window.confirm('Revert this decision? The match goes back to how it was before it.')) return;
         setRevertError(null);
+        if (!window.confirm('Revert this decision? The match goes back to how it was before it.')) return;
+        setRevertPending(true);
         const { error } = await revertDecision(event.id, decisionId);
+        setRevertPending(false);
         if (error) setRevertError({ decisionId, message: error });
     };
 
@@ -210,22 +218,19 @@ export const EventBracket = () => {
                                             <button
                                                 type="button"
                                                 className={`${styles.ghostBtn} ${styles.smallBtn}`}
+                                                disabled={revertPending}
                                                 onClick={() => revert(d.id)}
                                             >
                                                 <FaUndo /> Revert
                                             </button>
                                         )}
                                         {revertError?.decisionId === d.id && (
-                                            <div className={styles.logError} role="alert">
-                                                <p>{revertError.message}</p>
-                                                <button
-                                                    type="button"
-                                                    className={`${styles.ghostBtn} ${styles.smallBtn}`}
-                                                    onClick={() => setRevertError(null)}
-                                                >
-                                                    Dismiss
-                                                </button>
-                                            </div>
+                                            <DismissibleError
+                                                message={revertError.message}
+                                                onDismiss={() => setRevertError(null)}
+                                                className={styles.logError}
+                                                buttonClassName={`${styles.ghostBtn} ${styles.smallBtn}`}
+                                            />
                                         )}
                                     </li>
                                 );
@@ -246,6 +251,7 @@ export const EventBracket = () => {
                     issues={view.issues ?? []}
                     error={ruleError}
                     onDismissError={() => setRuleError('')}
+                    busy={rulingPending}
                     onClose={close}
                     onSave={(a, b) => rule({ action: 'award', scoreA: a, scoreB: b })}
                     onClear={() => rule({ action: 'clear' })}

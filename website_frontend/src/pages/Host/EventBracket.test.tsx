@@ -64,9 +64,7 @@ const liveEvent = bracketEvent({
     },
 });
 
-const tryToClear = async () => {
-    get.mockImplementation(apiGetFrom({ '/brackets/evt-hosted': liveEvent, '/brackets/evt-hosted/decisions': [] }));
-    post.mockRejectedValue({ response: { status: 409, data: { detail: CLEAR_ERROR } } });
+const renderBracketTab = () =>
     render(
         <MemoryRouter initialEntries={['/host/events/evt-hosted/bracket']}>
             <Routes>
@@ -76,6 +74,11 @@ const tryToClear = async () => {
             </Routes>
         </MemoryRouter>,
     );
+
+const tryToClear = async () => {
+    get.mockImplementation(apiGetFrom({ '/brackets/evt-hosted': liveEvent, '/brackets/evt-hosted/decisions': [] }));
+    post.mockRejectedValue({ response: { status: 409, data: { detail: CLEAR_ERROR } } });
+    renderBracketTab();
     fireEvent.click(await screen.findByRole('button', { name: 'Edit result: Alpha vs Delta' }));
     const dialog = screen.getByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: "Clear so it's replayed" }));
@@ -108,6 +111,47 @@ describe('Clearing a hosted match result after the next match is decided', () =>
 
         expect(screen.queryByRole('alert')).toBeNull();
     });
+
+    it('clears the error when the host closes the dialog', async () => {
+        const dialog = await tryToClear();
+        await within(dialog).findByRole('alert');
+
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Edit result: Alpha vs Delta' }));
+
+        expect(within(screen.getByRole('dialog')).queryByRole('alert')).toBeNull();
+    });
+});
+
+describe('While a hosted match ruling is in flight', () => {
+    const startRuling = async () => {
+        get.mockImplementation(apiGetFrom({ '/brackets/evt-hosted': liveEvent, '/brackets/evt-hosted/decisions': [] }));
+        post.mockReturnValue(new Promise(() => {}));
+        renderBracketTab();
+        fireEvent.click(await screen.findByRole('button', { name: 'Edit result: Alpha vs Delta' }));
+        const dialog = screen.getByRole('dialog');
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Save decision' }));
+        return dialog;
+    };
+
+    it('sends one request when the host clicks again', async () => {
+        const dialog = await startRuling();
+
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Save decision' }));
+        fireEvent.click(within(dialog).getByRole('button', { name: "Clear so it's replayed" }));
+
+        expect(post).toHaveBeenCalledTimes(1);
+    });
+
+    it("can't be closed, so its result can't land on another match", async () => {
+        const dialog = await startRuling();
+
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+        fireEvent.keyDown(document, { key: 'Escape' });
+        fireEvent.mouseDown(dialog);
+
+        expect(screen.getByRole('dialog')).toBe(dialog);
+    });
 });
 
 // Two decisions the host can revert; reverting the first fails because the final it fed has been played.
@@ -136,25 +180,25 @@ const decisions = [
     },
 ];
 
-const tryToRevert = async () => {
+const decisionRow = (matchName: string) => {
+    const row = screen.getAllByRole('listitem').find((item) => within(item).queryByText(matchName));
+    if (!row) throw new Error(`No decision row for ${matchName}`);
+    return row;
+};
+
+const showDecisions = async () => {
     get.mockImplementation(
         apiGetFrom({ '/brackets/evt-hosted': liveEvent, '/brackets/evt-hosted/decisions': decisions }),
     );
-    post.mockRejectedValue({ response: { status: 409, data: { detail: CLEAR_ERROR } } });
     jest.spyOn(window, 'confirm').mockReturnValue(true);
-    render(
-        <MemoryRouter initialEntries={['/host/events/evt-hosted/bracket']}>
-            <Routes>
-                <Route path="/host/events/:eventId" element={<ManageEvent />}>
-                    <Route path="bracket" element={<EventBracket />} />
-                </Route>
-            </Routes>
-        </MemoryRouter>,
-    );
+    renderBracketTab();
     await screen.findAllByRole('button', { name: 'Revert' });
-    const row = screen
-        .getAllByRole('listitem')
-        .find((item) => within(item).queryByText('Alpha vs Delta')) as HTMLElement;
+};
+
+const tryToRevert = async () => {
+    post.mockRejectedValue({ response: { status: 409, data: { detail: CLEAR_ERROR } } });
+    await showDecisions();
+    const row = decisionRow('Alpha vs Delta');
     fireEvent.click(within(row).getByRole('button', { name: 'Revert' }));
     return row;
 };
@@ -176,5 +220,42 @@ describe('Reverting a decision after the match it fed is played', () => {
         fireEvent.click(within(alert).getByRole('button', { name: 'Dismiss' }));
 
         expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('clears the error when the host reverts another decision', async () => {
+        const row = await tryToRevert();
+        await within(row).findByRole('alert');
+        post.mockReturnValue(new Promise(() => {}));
+
+        fireEvent.click(within(decisionRow('Bravo vs Charlie')).getByRole('button', { name: 'Revert' }));
+
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('clears the error when the host cancels another revert', async () => {
+        const row = await tryToRevert();
+        await within(row).findByRole('alert');
+        jest.spyOn(window, 'confirm').mockReturnValue(false);
+
+        fireEvent.click(within(decisionRow('Bravo vs Charlie')).getByRole('button', { name: 'Revert' }));
+
+        expect(screen.queryByRole('alert')).toBeNull();
+        expect(post).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('While a revert is in flight', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('sends one request when the host clicks Revert again', async () => {
+        post.mockReturnValue(new Promise(() => {}));
+        await showDecisions();
+        const revertButton = within(decisionRow('Alpha vs Delta')).getByRole('button', { name: 'Revert' });
+
+        fireEvent.click(revertButton);
+        fireEvent.click(revertButton);
+        fireEvent.click(within(decisionRow('Bravo vs Charlie')).getByRole('button', { name: 'Revert' }));
+
+        expect(post).toHaveBeenCalledTimes(1);
     });
 });

@@ -23,6 +23,11 @@
     font-size: 0.8rem;
 }
 
+.mockBanner p {
+    display: inline;
+    margin: 0;
+}
+
 .mockBanner button {
     margin-left: 0.5rem;
     padding: 0;
@@ -1041,7 +1046,7 @@
     font-size: 0.78rem;
 }
 
-/* A failed revert's error takes its own line under the decision it's about. */
+/* Full width, so a long server message wraps under the decision instead of squeezing its row. */
 .logError {
     display: flex;
     flex-basis: 100%;
