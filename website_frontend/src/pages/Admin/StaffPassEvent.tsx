@@ -7,11 +7,12 @@ import { StaffPassTierCounts } from './StaffPassTierCounts';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { StaffPassOrders } from './StaffPassOrders';
 import { StaffPassBracketSection } from './StaffPassBracket';
+import { StaffPassEntrants } from './StaffPassEntrants';
 import { PASSES_TAB_URL } from './staffPassUrls';
 import styles from './AdminAnalytics.module.css';
 
 // /admin/passes/:eventId - one listed LAN's pass page for uSync Staff. Read-only, apart from
-// creating the main event's bracket.
+// creating the main event's bracket. Its entrants show once the bracket exists.
 // RequireAdmin decides who reaches this page.
 
 const PassEventHeader = ({ event }: { event: StaffPassEventHeader }) => (
@@ -48,6 +49,7 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
                 bracket={data.bracket ?? null}
                 onCreated={reload}
             />
+            {data.bracket && <StaffPassEntrants eventId={eventId} />}
             <StaffPassTierCounts passTiers={data.pass_tiers} sharedPassCapacities={data.shared_pass_capacities} />
             <StaffPassOrders
                 passOrders={data.pass_orders}
