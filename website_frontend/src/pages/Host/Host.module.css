@@ -1016,6 +1016,7 @@
 
 .logItem {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
@@ -1038,6 +1039,22 @@
     display: block;
     color: var(--ink-3);
     font-size: 0.78rem;
+}
+
+/* A failed revert's error takes its own line under the decision it's about. */
+.logError {
+    display: flex;
+    flex-basis: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--loss);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.logError p {
+    margin: 0;
 }
 
 .logReverted .logMatch,

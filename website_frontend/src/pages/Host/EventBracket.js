@@ -31,8 +31,12 @@ export const EventBracket = () => {
     const event = useManagedEvent();
     const [selectedId, setSelectedId] = useState(null);
     const [decisions, setDecisions] = useState([]);
-    // Why the last ruling failed; shown in the match dialog, next to the action the host took.
+    // Held here, not in the shared bracket error store, because the match dialog covers the page-top
+    // banner: a failed ruling has to show where the host is looking.
     const [ruleError, setRuleError] = useState('');
+    // { decisionId, message } for the last failed revert, shown under that decision's row: the
+    // page-top banner is too far from the row for the host to tie it to the revert.
+    const [revertError, setRevertError] = useState(null);
     const live = event.bracket && event.bracket.status !== 'draft';
     const progressKey = event.bracket?.built?.progress?.done;
 
@@ -75,9 +79,17 @@ export const EventBracket = () => {
     };
     const rule = async (ruling) => {
         setRuleError('');
+        setRevertError(null);
         const { error } = await ruleOnMatch(event.id, selected.id, ruling);
         if (error) setRuleError(error);
         else close();
+    };
+
+    const revert = async (decisionId) => {
+        if (!window.confirm('Revert this decision? The match goes back to how it was before it.')) return;
+        setRevertError(null);
+        const { error } = await revertDecision(event.id, decisionId);
+        if (error) setRevertError({ decisionId, message: error });
     };
 
     const result = (r) =>
@@ -198,14 +210,22 @@ export const EventBracket = () => {
                                             <button
                                                 type="button"
                                                 className={`${styles.ghostBtn} ${styles.smallBtn}`}
-                                                onClick={() =>
-                                                    window.confirm(
-                                                        'Revert this decision? The match goes back to how it was before it.',
-                                                    ) && revertDecision(event.id, d.id)
-                                                }
+                                                onClick={() => revert(d.id)}
                                             >
                                                 <FaUndo /> Revert
                                             </button>
+                                        )}
+                                        {revertError?.decisionId === d.id && (
+                                            <div className={styles.logError} role="alert">
+                                                <p>{revertError.message}</p>
+                                                <button
+                                                    type="button"
+                                                    className={`${styles.ghostBtn} ${styles.smallBtn}`}
+                                                    onClick={() => setRevertError(null)}
+                                                >
+                                                    Dismiss
+                                                </button>
+                                            </div>
                                         )}
                                     </li>
                                 );

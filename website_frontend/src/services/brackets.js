@@ -34,7 +34,8 @@ import { eventPoolBreakdown } from 'utils/eventPool';
 //
 // A small shared cache keeps every page showing the same copy: reads fill it, and every write
 // puts the event the API returns back into it. Writes resolve to their result, or to null when
-// they fail - the error is kept in the store for <BracketError /> to show.
+// they fail - the error is kept in the store for <BracketError /> to show. ruleOnMatch and
+// revertDecision are the exceptions: see eventCallReturningError.
 
 // ---- cache -----------------------------------------------------------------
 
@@ -77,6 +78,20 @@ const eventCall = async (request) => {
     put(event);
     refreshPages();
     return event;
+};
+
+// A write whose failure belongs to one match or decision: resolves to { event } or { error } and
+// leaves the store's error alone. <BracketError /> sits at the top of the page, far from that
+// match's dialog or that decision's row, and a dialog covers it.
+const eventCallReturningError = async (request) => {
+    try {
+        const response = await request;
+        put(response.data);
+        refreshPages();
+        return { event: response.data };
+    } catch (error) {
+        return { error: getApiErrorMessage(error) };
+    }
 };
 
 const url = (id, rest = '') => `/brackets/${encodeURIComponent(id)}${rest}`;
@@ -337,22 +352,13 @@ export const reportNoShow = (id, code) => eventCall(apiClient.post(matchUrlOf(id
 export const disputeResult = (id, code) => eventCall(apiClient.post(matchUrlOf(id, code, '/dispute')));
 
 // Host / admin: { action: 'award' | 'clear' | 'uphold', scoreA?, scoreB?, forfeit? }. Final.
-// Resolves to { event } or { error }. A failed ruling belongs to its match, so the error is
-// returned for the match dialog to show and isn't kept in the store for <BracketError />.
-export const ruleOnMatch = async (id, code, ruling) => {
-    try {
-        const res = await apiClient.post(matchUrlOf(id, code, '/ruling'), ruling);
-        put(res.data);
-        refreshPages();
-        return { event: res.data };
-    } catch (err) {
-        return { error: getApiErrorMessage(err) };
-    }
-};
+export const ruleOnMatch = (id, code, ruling) =>
+    eventCallReturningError(apiClient.post(matchUrlOf(id, code, '/ruling'), ruling));
 
 export const getDecisions = (id) => apiClient.get(url(id, '/decisions')).then((res) => res.data);
 
-export const revertDecision = (id, decisionId) => eventCall(apiClient.post(url(id, `/decisions/${decisionId}/revert`)));
+export const revertDecision = (id, decisionId) =>
+    eventCallReturningError(apiClient.post(url(id, `/decisions/${decisionId}/revert`)));
 
 // ---- the admin queue ------------------------------------------------------------
 

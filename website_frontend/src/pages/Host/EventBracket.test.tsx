@@ -109,3 +109,72 @@ describe('Clearing a hosted match result after the next match is decided', () =>
         expect(screen.queryByRole('alert')).toBeNull();
     });
 });
+
+// Two decisions the host can revert; reverting the first fails because the final it fed has been played.
+const decisions = [
+    {
+        id: 'dec-1',
+        matchId: 'r0m0',
+        action: 'award',
+        before: { status: 'pending' },
+        after: { status: 'complete', winner: 'e1', scoreA: 2, scoreB: 0 },
+        by: 'Host',
+        at: '2026-12-05T18:00:00Z',
+        reverted: false,
+        canRevert: true,
+    },
+    {
+        id: 'dec-2',
+        matchId: 'r0m1',
+        action: 'award',
+        before: { status: 'pending' },
+        after: { status: 'complete', winner: 'e2', scoreA: 2, scoreB: 1 },
+        by: 'Host',
+        at: '2026-12-05T18:05:00Z',
+        reverted: false,
+        canRevert: true,
+    },
+];
+
+const tryToRevert = async () => {
+    get.mockImplementation(
+        apiGetFrom({ '/brackets/evt-hosted': liveEvent, '/brackets/evt-hosted/decisions': decisions }),
+    );
+    post.mockRejectedValue({ response: { status: 409, data: { detail: CLEAR_ERROR } } });
+    jest.spyOn(window, 'confirm').mockReturnValue(true);
+    render(
+        <MemoryRouter initialEntries={['/host/events/evt-hosted/bracket']}>
+            <Routes>
+                <Route path="/host/events/:eventId" element={<ManageEvent />}>
+                    <Route path="bracket" element={<EventBracket />} />
+                </Route>
+            </Routes>
+        </MemoryRouter>,
+    );
+    await screen.findAllByRole('button', { name: 'Revert' });
+    const row = screen
+        .getAllByRole('listitem')
+        .find((item) => within(item).queryByText('Alpha vs Delta')) as HTMLElement;
+    fireEvent.click(within(row).getByRole('button', { name: 'Revert' }));
+    return row;
+};
+
+describe('Reverting a decision after the match it fed is played', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it("shows the error under that decision's row, not at the top of the page", async () => {
+        const row = await tryToRevert();
+
+        expect(await within(row).findByRole('alert')).toHaveTextContent(CLEAR_ERROR);
+        expect(screen.getAllByRole('alert')).toHaveLength(1);
+    });
+
+    it('clears the error when the host dismisses it', async () => {
+        const row = await tryToRevert();
+        const alert = await within(row).findByRole('alert');
+
+        fireEvent.click(within(alert).getByRole('button', { name: 'Dismiss' }));
+
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+});
