@@ -873,48 +873,57 @@ export const PublicBracket = () => {
                                     <dd>{formatDate(event.startsAt)}</dd>
                                     <dt>Location</dt>
                                     <dd>{locationLabel(event)}</dd>
-                                    {event.restrictions?.length > 0 && (
+                                    {/* Restrictions, entry, prize money and team limits only apply to hosted events. */}
+                                    {!listedLan && (
                                         <>
-                                            <dt>Restrictions</dt>
+                                            {event.restrictions?.length > 0 && (
+                                                <>
+                                                    <dt>Restrictions</dt>
+                                                    <dd>
+                                                        <RestrictionList event={event} />
+                                                    </dd>
+                                                </>
+                                            )}
+                                            <dt>Entry</dt>
                                             <dd>
-                                                <RestrictionList event={event} />
+                                                {hasEntryFee(event)
+                                                    ? `${formatMoney(event.money.entryFeeCents)} per player, paid from your uSync wallet`
+                                                    : event.entryFee || 'Free'}
                                             </dd>
-                                        </>
-                                    )}
-                                    <dt>Entry</dt>
-                                    <dd>
-                                        {hasEntryFee(event)
-                                            ? `${formatMoney(event.money.entryFeeCents)} per player, paid from your uSync wallet`
-                                            : event.entryFee || 'Free'}
-                                    </dd>
-                                    <dt>Prize</dt>
-                                    <dd>{prize || '-'}</dd>
-                                    {event.money?.payoutStructure && (
-                                        <>
-                                            <dt>Payout</dt>
+                                            <dt>Prize</dt>
+                                            <dd>{prize || '-'}</dd>
+                                            {event.money?.payoutStructure && (
+                                                <>
+                                                    <dt>Payout</dt>
+                                                    <dd>
+                                                        <PayoutSplit placements={currentEventPool(event).placements} />
+                                                    </dd>
+                                                </>
+                                            )}
+                                            {event.money?.prizeFunding === 'entry_funded' && (
+                                                <>
+                                                    <dt>Fees</dt>
+                                                    <dd>
+                                                        uSync takes {event.money.platformFeeBps / 100}% of the entry
+                                                        fees, then the host takes {event.money.hostCutBps / 100}% of the
+                                                        rest. The remainder is the prize pool.
+                                                    </dd>
+                                                </>
+                                            )}
+                                            <dt>Spots</dt>
                                             <dd>
-                                                <PayoutSplit placements={currentEventPool(event).placements} />
+                                                {event.maxEntrants == null
+                                                    ? 'No limit'
+                                                    : `${event.maxEntrants} ${unit}`}
                                             </dd>
-                                        </>
-                                    )}
-                                    {event.money?.prizeFunding === 'entry_funded' && (
-                                        <>
-                                            <dt>Fees</dt>
-                                            <dd>
-                                                uSync takes {event.money.platformFeeBps / 100}% of the entry fees, then
-                                                the host takes {event.money.hostCutBps / 100}% of the rest. The
-                                                remainder is the prize pool.
-                                            </dd>
-                                        </>
-                                    )}
-                                    <dt>Spots</dt>
-                                    <dd>{event.maxEntrants == null ? 'No limit' : `${event.maxEntrants} ${unit}`}</dd>
-                                    {event.minEntrants != null && (
-                                        <>
-                                            <dt>Minimum</dt>
-                                            <dd>
-                                                Needs at least {event.minEntrants} {unit} to run
-                                            </dd>
+                                            {event.minEntrants != null && (
+                                                <>
+                                                    <dt>Minimum</dt>
+                                                    <dd>
+                                                        Needs at least {event.minEntrants} {unit} to run
+                                                    </dd>
+                                                </>
+                                            )}
                                         </>
                                     )}
                                 </dl>

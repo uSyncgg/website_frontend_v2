@@ -115,6 +115,29 @@ describe("A listed LAN's public bracket", () => {
         expect(screen.queryByText(/sign-ups/i)).toBeNull();
     });
 
+    it('shows only the details that apply to a listed LAN', async () => {
+        get.mockImplementation(
+            apiGetFrom({
+                '/brackets/evt-lan': bracketEvent({
+                    ...listedEvent,
+                    finalBestOf: 5,
+                    restrictions: ['PC only'],
+                    minEntrants: 4,
+                    maxEntrants: 16,
+                }),
+            }),
+        );
+        renderAt('/brackets/evt-lan');
+        fireEvent.click(await screen.findByRole('button', { name: 'Event info' }));
+
+        const details = screen.getByRole('heading', { name: 'Details' }).closest('section') as HTMLElement;
+        const terms = within(details)
+            .getAllByRole('term')
+            .map((term) => term.textContent);
+        expect(terms).toEqual(['Type', 'Game', 'Format', 'Team size', 'Starts', 'Location']);
+        expect(within(details).getByText('Single Elimination, best of 3 (finals best of 5)')).toBeInTheDocument();
+    });
+
     it("shows a match's gamertags without a captain, reporting or chat", async () => {
         renderAt('/brackets/evt-lan/matches/r0m0');
 
