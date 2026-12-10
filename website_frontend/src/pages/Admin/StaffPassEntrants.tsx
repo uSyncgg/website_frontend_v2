@@ -48,13 +48,15 @@ const TeamFields = ({
         <label className={styles.filterLabel}>
             Team name <input className={styles.input} value={name} onChange={(e) => onName(e.target.value)} />
         </label>
-        {gamertags.map((gamertag, i) => (
-            <label key={i} className={styles.filterLabel}>
-                Gamertag {i + 1}{' '}
+        {gamertags.map((gamertag, slot) => (
+            <label key={slot} className={styles.filterLabel}>
+                Gamertag {slot + 1}{' '}
                 <input
                     className={styles.input}
                     value={gamertag}
-                    onChange={(e) => onGamertags(gamertags.map((value, j) => (j === i ? e.target.value : value)))}
+                    onChange={(e) =>
+                        onGamertags(gamertags.map((value, other) => (other === slot ? e.target.value : value)))
+                    }
                 />
             </label>
         ))}
@@ -219,15 +221,15 @@ const EntrantList = ({ eventId }: { eventId: string }) => {
                 setChanged(next);
                 return true;
             })
-            .catch((err: unknown) => {
-                setChangeError(getApiErrorMessage(err));
+            .catch((requestError: unknown) => {
+                setChangeError(getApiErrorMessage(requestError));
                 return false;
             });
     };
 
     const locked = list.bracket.status !== 'draft';
     const duplicates = new Map(
-        (list.possible_duplicates ?? []).map((duplicate) => [duplicate.entrant_id, duplicate.duplicate_of]),
+        list.possible_duplicates.map((duplicate) => [duplicate.entrant_id, duplicate.duplicate_of]),
     );
 
     return (

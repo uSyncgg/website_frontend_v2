@@ -578,15 +578,16 @@ const RegisterDialog = ({ event, onClose }) => {
     );
 };
 
-// /brackets/:eventId - the public event page: everything players need to know,
-// sign-up, and (once it's live) the bracket and their own match.
-// A listed LAN's teams: no uSync team or players, just a name and the gamertags staff have.
-const ListedLanTeams = ({ entrants }) => (
+// A listed LAN's teams: no uSync team or players, just a name and the gamertags staff have. Until
+// staff publish the bracket only they see the teams (the server sends nobody else any).
+const ListedLanTeams = ({ entrants, shown }) => (
     <section className={styles.card}>
         <h2 className={styles.sectionTitle} id="listed-lan-teams">
             Teams
         </h2>
-        {entrants.length === 0 ? (
+        {!shown ? (
+            <p className={styles.muted}>The teams are shown once uSync publishes the bracket.</p>
+        ) : entrants.length === 0 ? (
             <p className={styles.muted}>No teams yet.</p>
         ) : (
             <ul className={styles.rosterList} aria-labelledby="listed-lan-teams">
@@ -601,6 +602,8 @@ const ListedLanTeams = ({ entrants }) => (
     </section>
 );
 
+// /brackets/:eventId - the public event page: everything players need to know,
+// sign-up, and (once it's live) the bracket and their own match.
 export const PublicBracket = () => {
     const { eventId } = useParams();
     const event = useHostEvent(eventId);
@@ -927,7 +930,7 @@ export const PublicBracket = () => {
 
                         <aside className={styles.publicSide}>
                             {listedLan ? (
-                                <ListedLanTeams entrants={event.entrants} />
+                                <ListedLanTeams entrants={event.entrants} shown={published || event.canManage} />
                             ) : (
                                 <section className={styles.card}>
                                     <h2 className={styles.sectionTitle}>Registration</h2>

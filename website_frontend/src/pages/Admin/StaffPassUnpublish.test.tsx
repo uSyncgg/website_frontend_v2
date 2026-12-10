@@ -147,3 +147,19 @@ describe('Unpublishing a listed LAN bracket', () => {
         expect(await within(section).findByRole('alert')).toHaveTextContent('already has a result');
     });
 });
+
+describe("Unpublishing when the results can't be checked", () => {
+    test("says so and leaves Unpublish to the backend's check", async () => {
+        renderPassPage({}, published);
+        get.mockImplementation((path: string) => {
+            if (path === '/admin/passes/events/e1') return Promise.resolve({ data: passPage(published) });
+            if (path === '/admin/passes/events/e1/bracket/entrants')
+                return Promise.resolve({ data: entrants(published) });
+            return Promise.reject(new Error('Network Error'));
+        });
+        const section = await bracketSection();
+
+        expect(await within(section).findByText("Couldn't check for results")).toBeInTheDocument();
+        expect(within(section).getByRole('button', { name: 'Unpublish' })).toBeEnabled();
+    });
+});

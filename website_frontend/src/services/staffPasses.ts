@@ -122,12 +122,12 @@ export interface StaffPassPossibleDuplicate {
 }
 
 // The entrant list, reconciled with the paid pass orders by the backend on each load while the
-// bracket is a draft. possible_duplicates is optional only so older fixtures still type-check.
+// bracket is a draft.
 export interface StaffPassEntrantsOut {
     bracket: StaffPassBracket;
     team_size: number;
     entrants: StaffPassEntrant[];
-    possible_duplicates?: StaffPassPossibleDuplicate[];
+    possible_duplicates: StaffPassPossibleDuplicate[];
 }
 
 // A team staff add by hand. Blank gamertags are dropped by the backend.
@@ -149,7 +149,8 @@ export interface StaffPassEventOut {
     pass_tiers: StaffPassTier[];
     shared_pass_capacities: StaffSharedPassCapacity[];
     pass_orders: StaffPassOrder[];
-    // Null until staff create one. Optional because older pass pages (and fixtures) leave it out.
+    // Null until staff create one. The backend always sends it; optional only because the staff pass tests
+    // from before the bracket (StaffPassOrders, StaffPassCounts, StaffPasses) leave it out of their fixtures.
     bracket?: StaffPassBracket | null;
 }
 
@@ -271,7 +272,7 @@ const isPassEntrantsOut = (value: unknown): value is StaffPassEntrantsOut =>
     isPassBracket(value.bracket) &&
     isNumber(value.team_size) &&
     isArrayOf(isPassEntrant)(value.entrants) &&
-    (value.possible_duplicates === undefined || isArrayOf(isPossibleDuplicate)(value.possible_duplicates));
+    isArrayOf(isPossibleDuplicate)(value.possible_duplicates);
 
 const isBracketFormatOption = (value: unknown): value is BracketFormatOption =>
     isObject(value) && isString(value.key) && isString(value.label) && isBoolean(value.hasFinal);
@@ -299,12 +300,12 @@ export const createStaffPassBracket = (eventId: string, settings: StaffPassBrack
         .post<unknown>(`/admin/passes/events/${encodeURIComponent(eventId)}/bracket`, settings)
         .then((response) => checked(isPassBracket, 'the new bracket', response.data));
 
+const entrantsUrl = (eventId: string) => `/admin/passes/events/${encodeURIComponent(eventId)}/bracket/entrants`;
+
 export const getStaffPassEntrants = (eventId: string) =>
     apiClient
-        .get<unknown>(`/admin/passes/events/${encodeURIComponent(eventId)}/bracket/entrants`)
+        .get<unknown>(entrantsUrl(eventId))
         .then((response) => checked(isPassEntrantsOut, 'the entrants', response.data));
-
-const entrantsUrl = (eventId: string) => `/admin/passes/events/${encodeURIComponent(eventId)}/bracket/entrants`;
 
 export const addStaffPassEntrant = (eventId: string, entrant: StaffPassEntrantAdd) =>
     apiClient

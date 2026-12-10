@@ -161,3 +161,26 @@ describe('Pass page bracket', () => {
         expect(screen.queryByRole('link', { name: 'Seed bracket' })).toBeNull();
     });
 });
+
+describe("Pass page bracket's finals best of", () => {
+    test('follows hosted event creation: a different finals best of has to differ', async () => {
+        renderPassPage(passPage(null));
+        const form = await openCreateForm();
+
+        fireEvent.click(within(form).getByRole('checkbox', { name: 'Finals are a different best of' }));
+        const finals = within(form).getByRole('combobox', { name: 'Finals best of' });
+        expect(
+            within(finals)
+                .getAllByRole('option')
+                .map((option) => option.textContent),
+        ).toEqual(['Finals: best of 1', 'Finals: best of 3', 'Finals: best of 5', 'Finals: best of 7']);
+        fireEvent.change(finals, { target: { value: '3' } });
+        fireEvent.change(within(form).getByLabelText('Start time'), { target: { value: '18:30' } });
+        fireEvent.click(within(form).getByRole('button', { name: 'Create bracket' }));
+
+        expect(within(form).getByRole('alert')).toHaveTextContent(
+            'Pick a different best of for the finals, or untick the box',
+        );
+        expect(post).not.toHaveBeenCalled();
+    });
+});
