@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { PublicBracket } from './PublicBracket';
 import apiClient from 'services/apiClient';
 import { bracketEvent, apiGetFrom } from 'test/bracketFixtures';
+import { findDetailTerms } from 'test/eventDetails';
 
 const player = { type: 'player', username: 'Plays', public_id: 'playpub' };
 const org = { type: 'org', username: 'Static Gaming', public_id: 'orgpub' };
@@ -107,5 +108,27 @@ describe('PublicBracket solo sign-up', () => {
         expect(screen.getByText(/Pick who competes/)).toBeInTheDocument();
         fireEvent.click(screen.getByRole('radio', { name: /My Duo Bee/ }));
         expect(screen.getByRole('radio', { name: /My Duo Bee/ })).toBeChecked();
+    });
+});
+
+describe("A hosted event's public page", () => {
+    it('shows its restrictions, entry, prize and team limits', async () => {
+        mockUser = { defaultProfile: null, profiles: [] };
+        apiClient.get.mockImplementation(
+            apiGetFrom({
+                '/brackets/evt-2s': bracketEvent({ ...event, restrictions: ['PC only'], minEntrants: 4 }),
+            }),
+        );
+        render(
+            <MemoryRouter initialEntries={['/brackets/evt-2s']}>
+                <Routes>
+                    <Route path="/brackets/:eventId" element={<PublicBracket />} />
+                </Routes>
+            </MemoryRouter>,
+        );
+
+        expect(await findDetailTerms()).toEqual(
+            expect.arrayContaining(['Format', 'Starts', 'Restrictions', 'Entry', 'Prize', 'Spots', 'Minimum']),
+        );
     });
 });

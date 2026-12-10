@@ -39,7 +39,7 @@ import { useWallet, refreshWallet } from 'services/wallet';
 import { formatMoney, parseMoneyInput } from 'utils/moneyFormat';
 import { getMyTeams, getTeam } from 'services/teams';
 import { getApiErrorMessage } from 'utils/apiError';
-import { EVENT_TYPES, matchUrl } from 'utils/hostEvents';
+import { EVENT_TYPES, isListedLan, matchUrl, statedPrize } from 'utils/hostEvents';
 import { ordinal } from 'utils/placement';
 import {
     BracketError,
@@ -53,11 +53,10 @@ import {
     unitLabel,
     isTeamEvent,
     EventLoading,
-    formatSummary,
     locationLabel,
-    gameDisplayName,
     RestrictionList,
     RulesetInfo,
+    EventDetailsCard,
 } from './hostShared';
 import { lowestPassPriceCents, passPricing } from 'utils/platformFee';
 import { entryCostCents } from 'utils/eventPool';
@@ -90,11 +89,63 @@ const PayoutSplit = ({ placements }) => (
 // The prize line for the details card and header: the guarantee, or the prize pool so far.
 const prizeSummary = (event) => {
     const funding = event.money?.prizeFunding;
-    if (!funding) return event.prize || '';
+    if (!funding) return statedPrize(event);
     const { prizePool } = currentEventPool(event);
     return funding === 'guaranteed'
         ? `${formatMoney(prizePool)} guaranteed`
         : `From entry fees (${formatMoney(prizePool)} prize pool so far)`;
+};
+
+// The Details card's rows for a hosted event, as players see them.
+const PublicHostedDetails = ({ event, prize }) => {
+    const unit = unitLabel(event);
+    return (
+        <>
+            {event.restrictions?.length > 0 && (
+                <>
+                    <dt>Restrictions</dt>
+                    <dd>
+                        <RestrictionList event={event} />
+                    </dd>
+                </>
+            )}
+            <dt>Entry</dt>
+            <dd>
+                {hasEntryFee(event)
+                    ? `${formatMoney(event.money.entryFeeCents)} per player, paid from your uSync wallet`
+                    : event.entryFee || 'Free'}
+            </dd>
+            <dt>Prize</dt>
+            <dd>{prize || '-'}</dd>
+            {event.money?.payoutStructure && (
+                <>
+                    <dt>Payout</dt>
+                    <dd>
+                        <PayoutSplit placements={currentEventPool(event).placements} />
+                    </dd>
+                </>
+            )}
+            {event.money?.prizeFunding === 'entry_funded' && (
+                <>
+                    <dt>Fees</dt>
+                    <dd>
+                        uSync takes {event.money.platformFeeBps / 100}% of the entry fees, then the host takes{' '}
+                        {event.money.hostCutBps / 100}% of the rest. The remainder is the prize pool.
+                    </dd>
+                </>
+            )}
+            <dt>Spots</dt>
+            <dd>{event.maxEntrants == null ? 'No limit' : `${event.maxEntrants} ${unit}`}</dd>
+            {event.minEntrants != null && (
+                <>
+                    <dt>Minimum</dt>
+                    <dd>
+                        Needs at least {event.minEntrants} {unit} to run
+                    </dd>
+                </>
+            )}
+        </>
+    );
 };
 
 // Final standings, best first: each entrant's placement (shared placements say so) and, once the
@@ -644,7 +695,7 @@ export const PublicBracket = () => {
     // event a captain can keep entering teammates, so the button stays for them.
     const full = isFull(event);
     // A listed LAN's bracket: uSync staff enter its teams and results, so nobody signs up or plays here.
-    const listedLan = !!event.listedLan;
+    const listedLan = isListedLan(event);
     const mayEnter = !listedLan && (!me || solo);
     const canRegister = mayEnter && event.registrationOpen && !published && !full;
     const showFull = mayEnter && event.registrationOpen && !published && full;
@@ -858,67 +909,10 @@ export const PublicBracket = () => {
                                 </section>
                             )}
 
-                            <section className={styles.card}>
-                                <h2 className={styles.sectionTitle}>Details</h2>
-                                <dl className={styles.detailList}>
-                                    <dt>Type</dt>
-                                    <dd>{EVENT_TYPES[event.eventType] ?? '-'}</dd>
-                                    <dt>Game</dt>
-                                    <dd>{gameDisplayName(event)}</dd>
-                                    <dt>Format</dt>
-                                    <dd>{formatSummary(event)}</dd>
-                                    <dt>Team size</dt>
-                                    <dd>{event.teamSize}</dd>
-                                    <dt>Starts</dt>
-                                    <dd>{formatDate(event.startsAt)}</dd>
-                                    <dt>Location</dt>
-                                    <dd>{locationLabel(event)}</dd>
-                                    {event.restrictions?.length > 0 && (
-                                        <>
-                                            <dt>Restrictions</dt>
-                                            <dd>
-                                                <RestrictionList event={event} />
-                                            </dd>
-                                        </>
-                                    )}
-                                    <dt>Entry</dt>
-                                    <dd>
-                                        {hasEntryFee(event)
-                                            ? `${formatMoney(event.money.entryFeeCents)} per player, paid from your uSync wallet`
-                                            : event.entryFee || 'Free'}
-                                    </dd>
-                                    <dt>Prize</dt>
-                                    <dd>{prize || '-'}</dd>
-                                    {event.money?.payoutStructure && (
-                                        <>
-                                            <dt>Payout</dt>
-                                            <dd>
-                                                <PayoutSplit placements={currentEventPool(event).placements} />
-                                            </dd>
-                                        </>
-                                    )}
-                                    {event.money?.prizeFunding === 'entry_funded' && (
-                                        <>
-                                            <dt>Fees</dt>
-                                            <dd>
-                                                uSync takes {event.money.platformFeeBps / 100}% of the entry fees, then
-                                                the host takes {event.money.hostCutBps / 100}% of the rest. The
-                                                remainder is the prize pool.
-                                            </dd>
-                                        </>
-                                    )}
-                                    <dt>Spots</dt>
-                                    <dd>{event.maxEntrants == null ? 'No limit' : `${event.maxEntrants} ${unit}`}</dd>
-                                    {event.minEntrants != null && (
-                                        <>
-                                            <dt>Minimum</dt>
-                                            <dd>
-                                                Needs at least {event.minEntrants} {unit} to run
-                                            </dd>
-                                        </>
-                                    )}
-                                </dl>
-                            </section>
+                            <EventDetailsCard
+                                event={event}
+                                hostedRows={<PublicHostedDetails event={event} prize={prize} />}
+                            />
 
                             {event.ruleset && (
                                 <section className={styles.card}>

@@ -28,15 +28,15 @@ import {
     formatLabel,
     unitLabel,
     EventLoading,
-    formatSummary,
     locationLabel,
     gameDisplayName,
     RestrictionList,
     RulesetInfo,
+    EventDetailsCard,
 } from './hostShared';
 import { SearchSelect } from './SearchSelect';
 import styles from './Host.module.css';
-import { EVENT_TYPES, HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
+import { HOSTING_DASHBOARD_PATH, isListedLan, statedPrize } from 'utils/hostEvents';
 
 export const useManagedEvent = () => useOutletContext();
 
@@ -61,10 +61,10 @@ export const ManageEvent = () => {
     // matches in person, so it has no entrant list or issue queue here.
     const tabs = [
         { to: '', label: 'Overview', end: true },
-        !event.listedLan && { to: 'entrants', label: 'Entrants', count: event.entrants.length },
+        !isListedLan(event) && { to: 'entrants', label: 'Entrants', count: event.entrants.length },
         { to: 'seeding', label: 'Seeding' },
         { to: 'bracket', label: 'Bracket' },
-        !event.listedLan && { to: 'queue', label: 'Queue', count: event.openIssues || null },
+        !isListedLan(event) && { to: 'queue', label: 'Queue', count: event.openIssues || null },
     ].filter(Boolean);
 
     return (
@@ -176,7 +176,44 @@ const prizeText = (event) => {
         return `${formatMoney(money.guaranteeCents)} guaranteed by you${money.guaranteeFunded ? ' (held)' : ''}${split}`;
     if (money.prizeFunding === 'entry_funded')
         return `From entry fees, after uSync's ${money.platformFeeBps / 100}% and your ${money.hostCutBps / 100}% cut${split}`;
-    return event.prize || '-';
+    return statedPrize(event) || '-';
+};
+
+const StaffHostedDetails = ({ event }) => {
+    const unit = unitLabel(event);
+    const payout = payoutStatus(event);
+    return (
+        <>
+            <dt>Max {unit}</dt>
+            <dd>{event.maxEntrants ?? 'No cap'}</dd>
+            <dt>Min {unit}</dt>
+            <dd>{event.minEntrants ?? 'None'}</dd>
+            <dt>Restrictions</dt>
+            <dd>{event.restrictions?.length ? <RestrictionList event={event} /> : 'None'}</dd>
+            <dt>Entry fee</dt>
+            <dd>
+                {hasEntryFee(event)
+                    ? `${formatMoney(event.money.entryFeeCents)} per player, from wallets`
+                    : event.payments?.enabled
+                      ? `${event.entryFee} via uSync payments`
+                      : event.entryFee || 'Free'}
+            </dd>
+            <dt>Prize</dt>
+            <dd>{prizeText(event)}</dd>
+            {payout && (
+                <>
+                    <dt>Payout</dt>
+                    <dd>
+                        {payout.state === 'paid'
+                            ? `Paid out ${formatDate(payout.at)}`
+                            : `Due ${formatDate(payout.at)} if nothing is open in your queue (a corrected result restarts the 24 hours)`}
+                    </dd>
+                </>
+            )}
+            <dt>No-show timer</dt>
+            <dd>{event.noShowMinutes == null ? 'Off' : `${event.noShowMinutes} min after each match starts`}</dd>
+        </>
+    );
 };
 
 const DELAY_OPTIONS = [15, 30, 60];
@@ -281,7 +318,7 @@ const RulesetSection = ({ event }) => {
     );
     // A listed LAN's bracket keeps the ruleset it was created with (the server refuses a change).
     const editable =
-        !event.listedLan && ['registration', 'closed', 'seeding'].includes(event.stage) && offered.length > 1;
+        !isListedLan(event) && ['registration', 'closed', 'seeding'].includes(event.stage) && offered.length > 1;
     const choose = (key) => {
         if (key !== event.ruleset?.key) updateEvent(event.id, { ruleset: key });
     };
@@ -377,55 +414,7 @@ export const EventOverview = () => {
 
             <div className={styles.twoCol}>
                 <div>
-                    <section className={styles.card}>
-                        <h2 className={styles.sectionTitle}>Details</h2>
-                        <dl className={styles.detailList}>
-                            <dt>Type</dt>
-                            <dd>{EVENT_TYPES[event.eventType] ?? '-'}</dd>
-                            <dt>Game</dt>
-                            <dd>{gameDisplayName(event)}</dd>
-                            <dt>Format</dt>
-                            <dd>{formatSummary(event)}</dd>
-                            <dt>Team size</dt>
-                            <dd>{event.teamSize}</dd>
-                            <dt>Max {unit}</dt>
-                            <dd>{event.maxEntrants ?? 'No cap'}</dd>
-                            <dt>Min {unit}</dt>
-                            <dd>{event.minEntrants ?? 'None'}</dd>
-                            <dt>Starts</dt>
-                            <dd>{formatDate(event.startsAt)}</dd>
-                            <dt>Location</dt>
-                            <dd>{locationLabel(event)}</dd>
-                            <dt>Restrictions</dt>
-                            <dd>{event.restrictions?.length ? <RestrictionList event={event} /> : 'None'}</dd>
-                            <dt>Entry fee</dt>
-                            <dd>
-                                {hasEntryFee(event)
-                                    ? `${formatMoney(event.money.entryFeeCents)} per player, from wallets`
-                                    : event.payments?.enabled
-                                      ? `${event.entryFee} via uSync payments`
-                                      : event.entryFee || 'Free'}
-                            </dd>
-                            <dt>Prize</dt>
-                            <dd>{prizeText(event)}</dd>
-                            {payout && (
-                                <>
-                                    <dt>Payout</dt>
-                                    <dd>
-                                        {payout.state === 'paid'
-                                            ? `Paid out ${formatDate(payout.at)}`
-                                            : `Due ${formatDate(payout.at)} if nothing is open in your queue (a corrected result restarts the 24 hours)`}
-                                    </dd>
-                                </>
-                            )}
-                            <dt>No-show timer</dt>
-                            <dd>
-                                {event.noShowMinutes == null
-                                    ? 'Off'
-                                    : `${event.noShowMinutes} min after each match starts`}
-                            </dd>
-                        </dl>
-                    </section>
+                    <EventDetailsCard event={event} hostedRows={<StaffHostedDetails event={event} />} />
                     <section className={styles.card}>
                         {event.description && (
                             <>
@@ -480,7 +469,7 @@ export const EventOverview = () => {
                     </section>
 
                     {/* A listed LAN's teams come from its passes: staff never open sign-ups or add admins. */}
-                    {!event.listedLan && (
+                    {!isListedLan(event) && (
                         <>
                             <section className={styles.card}>
                                 <h2 className={styles.sectionTitle}>Registration</h2>
