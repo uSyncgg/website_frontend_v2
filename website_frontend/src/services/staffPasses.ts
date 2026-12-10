@@ -74,12 +74,39 @@ export interface StaffPassOrder {
     stripe_payment_intent_id: string | null;
 }
 
+export const BRACKET_STATUSES = ['draft', 'published', 'complete'] as const;
+export type BracketStatus = (typeof BRACKET_STATUSES)[number];
+
+// The bracket of the listed LAN's main event, on a hidden hosted event. status is "draft" until
+// published, including before any seeding is saved.
+export interface StaffPassBracket {
+    public_id: string;
+    status: BracketStatus;
+}
+
+export interface StaffPassBracketCreate {
+    format: string;
+    best_of: number;
+    // Elimination formats only; ignored for the others.
+    final_best_of: number | null;
+    starts_at: string;
+}
+
+// A format from /brackets/meta, as hosted event creation offers it.
+export interface BracketFormatOption {
+    key: string;
+    label: string;
+    hasFinal: boolean;
+}
+
 export interface StaffPassEventOut {
     generated_at: string;
     event: StaffPassEventHeader;
     pass_tiers: StaffPassTier[];
     shared_pass_capacities: StaffSharedPassCapacity[];
     pass_orders: StaffPassOrder[];
+    // Null until staff create one. Optional because older pass pages (and fixtures) leave it out.
+    bracket?: StaffPassBracket | null;
 }
 
 type Guard<T> = (value: unknown) => value is T;
@@ -166,13 +193,25 @@ const isPassOrder = (value: unknown): value is StaffPassOrder =>
     isPassOrderStatus(value.status) &&
     isStringOrNull(value.stripe_payment_intent_id);
 
+const isBracketStatus = (value: unknown): value is BracketStatus => BRACKET_STATUSES.some((status) => status === value);
+
+const isPassBracket = (value: unknown): value is StaffPassBracket =>
+    isObject(value) && isString(value.public_id) && isBracketStatus(value.status);
+
 const isPassEventOut = (value: unknown): value is StaffPassEventOut =>
     isObject(value) &&
     isString(value.generated_at) &&
     isPassEventHeader(value.event) &&
     isArrayOf(isPassTier)(value.pass_tiers) &&
     isArrayOf(isSharedPassCapacity)(value.shared_pass_capacities) &&
-    isArrayOf(isPassOrder)(value.pass_orders);
+    isArrayOf(isPassOrder)(value.pass_orders) &&
+    (value.bracket === undefined || value.bracket === null || isPassBracket(value.bracket));
+
+const isBracketFormatOption = (value: unknown): value is BracketFormatOption =>
+    isObject(value) && isString(value.key) && isString(value.label) && isBoolean(value.hasFinal);
+
+const isBracketMeta = (value: unknown): value is { formats: BracketFormatOption[] } =>
+    isObject(value) && isArrayOf(isBracketFormatOption)(value.formats);
 
 const checked = <T>(isExpected: Guard<T>, what: string, value: unknown): T => {
     if (!isExpected(value)) throw new Error(`The backend sent ${what} in an unexpected shape.`);
@@ -188,3 +227,13 @@ export const getStaffPassEvent = (eventId: string, status: PassOrderStatus) =>
     apiClient
         .get<unknown>(`/admin/passes/events/${encodeURIComponent(eventId)}`, { params: { status } })
         .then((response) => checked(isPassEventOut, 'a pass page', response.data));
+
+export const createStaffPassBracket = (eventId: string, settings: StaffPassBracketCreate) =>
+    apiClient
+        .post<unknown>(`/admin/passes/events/${encodeURIComponent(eventId)}/bracket`, settings)
+        .then((response) => checked(isPassBracket, 'the new bracket', response.data));
+
+export const getBracketFormats = () =>
+    apiClient
+        .get<unknown>('/brackets/meta')
+        .then((response) => checked(isBracketMeta, 'the bracket formats', response.data).formats);
