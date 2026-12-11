@@ -23,6 +23,11 @@
     font-size: 0.8rem;
 }
 
+.mockBanner p {
+    display: inline;
+    margin: 0;
+}
+
 .mockBanner button {
     margin-left: 0.5rem;
     padding: 0;
@@ -1016,6 +1021,7 @@
 
 .logItem {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
@@ -1038,6 +1044,22 @@
     display: block;
     color: var(--ink-3);
     font-size: 0.78rem;
+}
+
+/* Full width, so a long server message wraps under the decision instead of squeezing its row. */
+.logError {
+    display: flex;
+    flex-basis: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--loss);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.logError p {
+    margin: 0;
 }
 
 .logReverted .logMatch,

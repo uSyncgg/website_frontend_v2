@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FaTrophy, FaSearchMinus, FaSearchPlus, FaExpand } from 'react-icons/fa';
 import { roundName, losersRoundName, isEntrant } from 'utils/bracket';
 import { timeAgo } from 'utils/humanize';
+import { DismissibleError } from 'components/DismissibleError/DismissibleError';
 import styles from './Bracket.module.css';
 
 const MIN_ZOOM = 0.3;
@@ -501,7 +502,10 @@ const ISSUE_LABELS = {
 // Score entry for one match.
 // mode 'host': a host or admin ruling - final. Shows the players' reports and open queue items,
 // and offers award (or forfeit to either side), clear and, after a post-advancement dispute,
-// uphold the result.
+// uphold the result. error is shown by the actions, not left to the page-top banner, because the
+// dialog covers that banner; the caller clears it on onDismissError or the next ruling. busy locks
+// every action and every way to close while a ruling is in flight, so its result can't land on a
+// match opened since.
 // mode 'player': the viewer reports their own match; if the other side names the same winner, it's final.
 export const ReportMatchDialog = ({
     match,
@@ -516,6 +520,9 @@ export const ReportMatchDialog = ({
     onForfeit,
     onUphold,
     onClose,
+    error,
+    onDismissError,
+    busy = false,
 }) => {
     const mine = mode === 'player' ? reports[viewerId] : null;
     const start =
@@ -525,11 +532,15 @@ export const ReportMatchDialog = ({
     const maxScore = Math.ceil(bestOf / 2);
     const name = (id) => entrants[id]?.name;
 
+    const close = () => {
+        if (!busy) onClose();
+    };
+
     useEffect(() => {
-        const onKey = (e) => e.key === 'Escape' && onClose();
+        const onKey = (e) => e.key === 'Escape' && !busy && onClose();
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
-    }, [onClose]);
+    }, [onClose, busy]);
 
     // Best of N: the winner has exactly ceil(N / 2), the loser fewer (the server checks too).
     const valid = Math.max(scoreA, scoreB) === maxScore && Math.min(scoreA, scoreB) < maxScore;
@@ -542,7 +553,7 @@ export const ReportMatchDialog = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby="report-title"
-            onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+            onMouseDown={(e) => e.target === e.currentTarget && close()}
         >
             <div className={styles.dialog}>
                 <h3 id="report-title" className={styles.dialogTitle}>
@@ -573,6 +584,7 @@ export const ReportMatchDialog = ({
                                             key={id}
                                             type="button"
                                             className={styles.ghostBtn}
+                                            disabled={busy}
                                             onClick={() => onForfeit(id)}
                                         >
                                             {name(id)} wins by forfeit
@@ -582,7 +594,12 @@ export const ReportMatchDialog = ({
                             )}
                             {type === 'post_advancement_dispute' && (
                                 <div className={styles.noticeActions}>
-                                    <button type="button" className={styles.primaryBtn} onClick={onUphold}>
+                                    <button
+                                        type="button"
+                                        className={styles.primaryBtn}
+                                        disabled={busy}
+                                        onClick={onUphold}
+                                    >
                                         The result stands
                                     </button>
                                     <span className={styles.ago}>or give the win to the other side below.</span>
@@ -632,20 +649,29 @@ export const ReportMatchDialog = ({
                     )}
                 </p>
 
+                {error && (
+                    <DismissibleError
+                        message={error}
+                        onDismiss={onDismissError}
+                        className={`${styles.notice} ${styles.noticeDisputed} ${styles.dialogError}`}
+                        buttonClassName={styles.ghostBtn}
+                    />
+                )}
+
                 <div className={styles.dialogActions}>
                     {mode === 'host' && (match.status === 'complete' || reportList.length > 0) && (
-                        <button type="button" className={styles.dangerBtn} onClick={onClear}>
+                        <button type="button" className={styles.dangerBtn} disabled={busy} onClick={onClear}>
                             Clear so it's replayed
                         </button>
                     )}
                     <span className={styles.spacer} />
-                    <button type="button" className={styles.ghostBtn} onClick={onClose}>
+                    <button type="button" className={styles.ghostBtn} disabled={busy} onClick={onClose}>
                         Cancel
                     </button>
                     <button
                         type="button"
                         className={styles.primaryBtn}
-                        disabled={!valid}
+                        disabled={!valid || busy}
                         onClick={() => onSave(scoreA, scoreB)}
                     >
                         {mode === 'player' ? 'Submit report' : 'Save decision'}

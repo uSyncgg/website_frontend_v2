@@ -2,6 +2,7 @@ import { useEffect, useId } from 'react';
 import { FaTimes } from 'react-icons/fa';
 import { ShareButton as SiteShareButton } from 'components/ShareButton/ShareButton';
 import { EVENT_TYPES, PLATFORMS, gameDisplayName, isListedLan, statedPrize } from 'utils/hostEvents';
+import { DismissibleError } from 'components/DismissibleError/DismissibleError';
 import { useBracketError, clearBracketError, STAGE_LABELS } from 'services/brackets';
 import styles from './Host.module.css';
 
@@ -77,14 +78,7 @@ export const StageChip = ({ stage }) => (
 export const BracketError = () => {
     const error = useBracketError();
     if (!error) return null;
-    return (
-        <div className={styles.mockBanner} role="alert">
-            {error}
-            <button type="button" onClick={clearBracketError}>
-                Dismiss
-            </button>
-        </div>
-    );
+    return <DismissibleError message={error} onDismiss={clearBracketError} className={styles.mockBanner} />;
 };
 
 // While an event loads (undefined) or when it doesn't exist (null).

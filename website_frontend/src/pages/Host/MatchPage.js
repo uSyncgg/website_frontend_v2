@@ -98,6 +98,9 @@ export const MatchPage = () => {
     const [now, setNow] = useState(() => Date.now());
     const { chatForMatch, openChat, showChat } = useChats();
     const [chatError, setChatError] = useState('');
+    // Held here, not in the shared bracket error store, because the match dialog covers the page-top
+    // banner: a failed ruling has to show where uSync Staff are looking.
+    const [ruleError, setRuleError] = useState('');
 
     useEffect(() => {
         const t = setInterval(() => setNow(Date.now()), 15000);
@@ -172,7 +175,10 @@ export const MatchPage = () => {
         }
     };
     const rule = async (ruling) => {
-        if (await ruleOnMatch(event.id, match.id, ruling)) setDialog(null);
+        setRuleError('');
+        const { error } = await ruleOnMatch(event.id, match.id, ruling);
+        if (error) setRuleError(error);
+        else setDialog(null);
     };
 
     return (
@@ -399,7 +405,12 @@ export const MatchPage = () => {
                     mode="host"
                     reports={view.reports ?? {}}
                     issues={view.issues ?? []}
-                    onClose={() => setDialog(null)}
+                    error={ruleError}
+                    onDismissError={() => setRuleError('')}
+                    onClose={() => {
+                        setRuleError('');
+                        setDialog(null);
+                    }}
                     onSave={(a, b) => rule({ action: 'award', scoreA: a, scoreB: b })}
                     onClear={() => rule({ action: 'clear' })}
                     onUphold={() => rule({ action: 'uphold' })}
