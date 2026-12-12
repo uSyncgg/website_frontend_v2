@@ -96,9 +96,6 @@ export interface StaffPassBracketCreate {
     starts_at: string;
 }
 
-// The format with a group stage before its double elimination bracket (listed LAN brackets only).
-export const GROUPS_DOUBLE_ELIM = 'groups_double_elim';
-
 // A format from /admin/passes/bracket-formats: hosted event creation's formats plus the listed-only ones.
 export interface BracketFormatOption {
     key: string;
@@ -206,10 +203,29 @@ export interface StaffPlayoffBuild {
     losers: string[];
 }
 
-// The event (GET /brackets/{id} shape) the build returns; only its id is checked here, the bracket pages read the rest.
-export interface BuiltPlayoffEvent {
+// GET /brackets/{id}'s EventOut, as the playoff build and reset return it: the fields the bracket pages read once it's
+// cached. The backend sends more; the built bracket and match views are its own free-form shapes (drawn as sent).
+export interface StaffPlayoffEventOut {
     id: string;
-    [key: string]: unknown;
+    name: string;
+    format: string;
+    formatLabel: string;
+    formatMinEntrants: number;
+    bestOf: number;
+    finalBestOf: number | null;
+    groupCount: number | null;
+    groupBestOf: number | null;
+    canManage: boolean;
+    listedLan: boolean;
+    entrants: { id: string; name: string }[];
+    bracket: {
+        status: BracketStatus;
+        format: string;
+        seeds: string[];
+        built: Record<string, unknown>;
+        matches: Record<string, { state: string }>;
+        playoff: { built: boolean; resettable: boolean } | null;
+    } | null;
 }
 
 type Guard<T> = (value: unknown) => value is T;
@@ -449,18 +465,48 @@ export const checkStaffPlayoff = (publicId: string, body: StaffPlayoffBuild) =>
         .post<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff/check`, body)
         .then((response) => checked(isPlayoffCheck, 'the playoff check', response.data));
 
-const isBuiltPlayoffEvent = (value: unknown): value is BuiltPlayoffEvent => isObject(value) && isString(value.id);
+const isPlayoffState = (value: unknown): value is { built: boolean; resettable: boolean } =>
+    isObject(value) && isBoolean(value.built) && isBoolean(value.resettable);
+
+const isEventBracket = (value: unknown): value is StaffPlayoffEventOut['bracket'] =>
+    value === null ||
+    (isObject(value) &&
+        isBracketStatus(value.status) &&
+        isString(value.format) &&
+        isArrayOf(isString)(value.seeds) &&
+        isObject(value.built) &&
+        isRecordOf(isMatchState)(value.matches) &&
+        (value.playoff === null || isPlayoffState(value.playoff)));
+
+const isEventEntrant = (value: unknown): value is { id: string; name: string } =>
+    isObject(value) && isString(value.id) && isString(value.name);
+
+const isPlayoffEvent = (value: unknown): value is StaffPlayoffEventOut =>
+    isObject(value) &&
+    isString(value.id) &&
+    isString(value.name) &&
+    isString(value.format) &&
+    isString(value.formatLabel) &&
+    isNumber(value.formatMinEntrants) &&
+    isNumber(value.bestOf) &&
+    isNumberOrNull(value.finalBestOf) &&
+    isNumberOrNull(value.groupCount) &&
+    isNumberOrNull(value.groupBestOf) &&
+    isBoolean(value.canManage) &&
+    isBoolean(value.listedLan) &&
+    isArrayOf(isEventEntrant)(value.entrants) &&
+    isEventBracket(value.bracket);
 
 // Builds the playoff bracket from the confirmed seeding and returns the event. The backend refuses (409) while a group
 // match has no result or once it's built, and (422) seeds that differ from its proposal outside the flagged ties.
 export const buildStaffPlayoff = (publicId: string, body: StaffPlayoffBuild) =>
     apiClient
         .post<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`, body)
-        .then((response) => checked(isBuiltPlayoffEvent, 'the event', response.data));
+        .then((response) => checked(isPlayoffEvent, 'the event', response.data));
 
 // Resets the playoff bracket (deletes its seeding and matches) so group results can change, and returns the event. The
 // backend refuses (409) once a playoff match has a result.
 export const resetStaffPlayoff = (publicId: string) =>
     apiClient
         .delete<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`)
-        .then((response) => checked(isBuiltPlayoffEvent, 'the event', response.data));
+        .then((response) => checked(isPlayoffEvent, 'the event', response.data));
