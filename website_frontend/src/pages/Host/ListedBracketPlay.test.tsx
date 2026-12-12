@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitForElementToBeRemoved, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { PublicBracket } from './PublicBracket';
 import { MatchPage } from './MatchPage';
@@ -434,17 +434,105 @@ describe("A listed LAN bracket's play", () => {
             ]);
         });
 
-        it('is read-only: staff can only close it', async () => {
+        const seedsOf = (dialog: HTMLElement, side: 'Winners' | 'Losers') =>
+            within(within(dialog).getByRole('list', { name: `${side} bracket seeds` }))
+                .getAllByRole('listitem')
+                .map((item) => item.textContent?.replace(/^\d+/, '').replace(/Tied$/, ''));
+
+        it('lets staff move a tied entrant only among the seeds its tie holds', async () => {
+            const dialog = await openPreview('evt-preview-reorder');
+            await within(dialog).findByRole('list', { name: 'Winners bracket seeds' });
+
+            // Bravo and Foxtrot aren't tied, so they can't move; Alpha has no tied entrant above it.
+            expect(within(dialog).queryByRole('button', { name: 'Move Bravo down' })).toBeNull();
+            expect(within(dialog).queryByRole('button', { name: 'Move Foxtrot up' })).toBeNull();
+            expect(within(dialog).getByRole('button', { name: 'Move Alpha up' })).toBeDisabled();
+            // The two ties share Delta, so Alpha, Charlie, Delta and Echo settle as one.
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Move Alpha down' }));
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Move Echo up' }));
+
+            expect(seedsOf(dialog, 'Winners')).toEqual(['Bravo', 'Charlie', 'Alpha', 'Echo']);
+            expect(seedsOf(dialog, 'Losers')).toEqual(['Delta', 'Foxtrot']);
+            expect(within(dialog).getByRole('button', { name: 'Move Delta down' })).toBeDisabled();
+        });
+
+        it('warns about a same-group winners round 1 match but still lets staff confirm', async () => {
+            const dialog = await openPreview('evt-preview-rematch');
+            await within(dialog).findByRole('list', { name: 'Winners bracket seeds' });
+            expect(within(dialog).queryByText(/meet in winners round 1/)).toBeNull();
+
+            // Seed 1 v 4 becomes Bravo v Charlie, both from group B.
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Move Delta up' }));
+
+            expect(
+                within(dialog).getByText('Bravo and Charlie (group B) meet in winners round 1.'),
+            ).toBeInTheDocument();
+            expect(within(dialog).getByRole('button', { name: 'Confirm seeding' })).toBeEnabled();
+        });
+
+        it('confirms the seeding as settled, then shows the double elimination bracket', async () => {
+            const id = 'evt-preview-confirm';
+            const built = groupsDone(id) as unknown as { bracket: { built: Record<string, unknown> } };
+            const withPlayoff = {
+                ...built,
+                bracket: {
+                    ...built.bracket,
+                    built: {
+                        ...built.bracket.built,
+                        rounds: [
+                            [builtMatch('r0m0', 0, 0, 'e2', 'e4'), builtMatch('r0m1', 0, 1, 'e3', 'e1')],
+                            [builtMatch('r1m0', 1, 0, null, null)],
+                        ],
+                        losersRounds: [
+                            [
+                                builtMatch('l0m0', 0, 0, null, 'e5', { bracket: 'losers' }),
+                                builtMatch('l0m1', 0, 1, null, 'e6', { bracket: 'losers' }),
+                            ],
+                            [builtMatch('l1m0', 1, 0, null, null, { bracket: 'losers' })],
+                            [builtMatch('l2m0', 2, 0, null, null, { bracket: 'losers' })],
+                        ],
+                        grandFinal: [builtMatch('gf1', 0, 0, null, null, { bracket: 'grand' })],
+                    },
+                },
+            };
+            post.mockResolvedValue({ data: withPlayoff });
+            const dialog = await openPreview(id);
+            await within(dialog).findByRole('list', { name: 'Winners bracket seeds' });
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Move Alpha down' }));
+
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm seeding' }));
+
+            await waitForElementToBeRemoved(dialog);
+            expect(post).toHaveBeenCalledWith(`/admin/events/${id}/bracket/playoff`, {
+                winners: ['e2', 'e3', 'e1', 'e4'],
+                losers: ['e5', 'e6'],
+            });
+            expect(screen.queryByRole('button', { name: 'Build playoff bracket' })).toBeNull();
+            expect(screen.getByRole('heading', { name: 'Winners bracket' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: 'Losers bracket' })).toBeInTheDocument();
+            expect(screen.getByRole('table', { name: 'Group A standings' })).toBeInTheDocument();
+        });
+
+        it("shows the backend's refusal to build in the preview", async () => {
+            const refusal = 'Seed the playoff bracket as proposed: only tied entrants can swap places.';
+            post.mockRejectedValue({ response: { status: 422, data: { detail: refusal } } });
+            const dialog = await openPreview('evt-preview-build-refused');
+            await within(dialog).findByRole('list', { name: 'Winners bracket seeds' });
+
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm seeding' }));
+
+            expect(await within(dialog).findByRole('alert')).toHaveTextContent(refusal);
+            expect(screen.getByRole('dialog', { name: 'Playoff preview' })).toBeInTheDocument();
+        });
+
+        it('lets staff close it without building', async () => {
             const dialog = await openPreview('evt-preview-close');
             await within(dialog).findByRole('list', { name: 'Winners bracket seeds' });
 
-            expect(
-                within(dialog)
-                    .getAllByRole('button')
-                    .map((button) => button.textContent),
-            ).toEqual(['', 'Done']);
-            fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
             expect(screen.queryByRole('dialog')).toBeNull();
+            expect(post).not.toHaveBeenCalled();
         });
 
         it("shows the backend's refusal in the preview", async () => {

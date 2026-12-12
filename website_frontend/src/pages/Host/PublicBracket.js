@@ -1050,7 +1050,7 @@ export const PublicBracket = () => {
                                         canSelect={(m) => m.status === 'ready' || m.status === 'complete'}
                                     />
                                 </section>
-                                {listedLan && event.canManage && built?.groups && (
+                                {listedLan && event.canManage && built?.groups && built.rounds.length === 0 && (
                                     <PlayoffPreview
                                         eventId={event.id}
                                         entrants={byId}

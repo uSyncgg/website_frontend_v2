@@ -356,4 +356,85 @@ describe("A listed LAN's Groups + Double Elimination bracket", () => {
         expect(screen.getByRole('heading', { level: 1, name: 'Group A · Round 2' })).toBeInTheDocument();
         expect(screen.getByText('Ace')).toBeInTheDocument();
     });
+
+    describe('once staff build its playoff bracket', () => {
+        const groupsBracket = groupsEvent.bracket as unknown as {
+            built: Record<string, unknown>;
+            matches: Record<string, unknown>;
+        };
+        const won = (match: ReturnType<typeof builtMatch>) => ({
+            ...match,
+            status: 'complete',
+            scoreA: 2,
+            scoreB: 0,
+            winner: match.a,
+            loser: match.b,
+        });
+        const losers = { bracket: 'losers' };
+        // Winners: Alpha, Bravo, Delta, Charlie (1 v 4, 2 v 3); losers: Foxtrot, Echo.
+        const withPlayoff = (id: string, overrides: Record<string, unknown> = {}) =>
+            bracketEvent({
+                ...groupsEvent,
+                id,
+                bracket: {
+                    ...groupsBracket,
+                    built: {
+                        ...groupsBracket.built,
+                        rounds: [
+                            [won(builtMatch('r0m0', 0, 0, 'e1', 'e3')), won(builtMatch('r0m1', 0, 1, 'e2', 'e4'))],
+                            [builtMatch('r1m0', 1, 0, 'e1', 'e2')],
+                        ],
+                        losersRounds: [
+                            [
+                                builtMatch('l0m0', 0, 0, 'e3', 'e6', losers),
+                                builtMatch('l0m1', 0, 1, 'e4', 'e5', losers),
+                            ],
+                            [builtMatch('l1m0', 1, 0, null, null, losers)],
+                            [builtMatch('l2m0', 2, 0, null, null, losers)],
+                        ],
+                        grandFinal: [builtMatch('gf1', 0, 0, null, null, { bracket: 'grand' })],
+                        ...overrides,
+                    },
+                    matches: { ...groupsBracket.matches, r1m0: readyView, l0m0: readyView, l0m1: readyView },
+                },
+            });
+
+        it('shows the double elimination bracket under the final group standings', async () => {
+            get.mockImplementation(apiGetFrom({ '/brackets/evt-groups-playoff': withPlayoff('evt-groups-playoff') }));
+
+            renderAt('/brackets/evt-groups-playoff');
+
+            const winners = await screen.findByRole('heading', { name: 'Winners bracket' });
+            const groupB = screen.getByRole('region', { name: 'Group B' });
+            expect(groupB.compareDocumentPosition(winners) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+            expect(screen.getByRole('table', { name: 'Group A standings' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: 'Losers bracket' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: 'Grand final' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: 'Losers Round 1' })).toBeInTheDocument();
+        });
+
+        it('shows the placements from the double elimination bracket once it has a champion', async () => {
+            get.mockImplementation(
+                apiGetFrom({
+                    '/brackets/evt-groups-done': withPlayoff('evt-groups-done', {
+                        champion: 'e2',
+                        placements: ['e2', 'e1', 'e4'],
+                    }),
+                }),
+            );
+
+            renderAt('/brackets/evt-groups-done');
+
+            const podium = await screen.findByLabelText('Final placings');
+            expect(podium).toHaveTextContent('1st placeBravo2nd placeAlpha3rd placeDelta');
+        });
+
+        it("names a playoff match's round on its page", async () => {
+            get.mockImplementation(apiGetFrom({ '/brackets/evt-groups-round': withPlayoff('evt-groups-round') }));
+
+            renderAt('/brackets/evt-groups-round/matches/r1m0');
+
+            expect(await screen.findByRole('heading', { level: 1, name: 'Winners Final' })).toBeInTheDocument();
+        });
+    });
 });

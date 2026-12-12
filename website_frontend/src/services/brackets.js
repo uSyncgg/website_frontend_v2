@@ -79,6 +79,9 @@ const cacheEvent = (event) => {
     return event;
 };
 
+// An event a write outside this module returned (e.g. a staff endpoint under /admin), so pages showing it refresh.
+export const showEvent = (event) => cacheEvent(event);
+
 const eventCall = async (request) => {
     const event = await run(request);
     if (!event || typeof event !== 'object') return null;

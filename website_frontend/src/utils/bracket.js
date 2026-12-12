@@ -50,7 +50,8 @@ export const matchRoundLabel = (format, built, match) => {
     if (format === 'round_robin' || format === 'swiss') return `Round ${match.round + 1}`;
     if (match.bracket === 'grand') return match.round === 0 ? 'Grand Final' : 'Grand Final Reset';
     if (match.bracket === 'losers') return losersRoundName(match.round, built.losersRounds.length);
-    return roundName(match.round, built.rounds.length, format === 'double_elim' ? 'Winners' : '');
+    const doubleElim = format === 'double_elim' || format === 'groups_double_elim';
+    return roundName(match.round, built.rounds.length, doubleElim ? 'Winners' : '');
 };
 
 // ---- finding things ------------------------------------------------------------

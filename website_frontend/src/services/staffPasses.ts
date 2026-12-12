@@ -188,6 +188,18 @@ export interface StaffPlayoffPreviewOut {
     ties: StaffPlayoffTie[];
 }
 
+// POST /admin/events/{public_id}/bracket/playoff: the preview's seeds, with tied entrants in the order staff settled.
+export interface StaffPlayoffBuild {
+    winners: string[];
+    losers: string[];
+}
+
+// The event (GET /brackets/{id} shape) the build returns; only its id is checked here, the bracket pages read the rest.
+export interface BuiltPlayoffEvent {
+    id: string;
+    [key: string]: unknown;
+}
+
 type Guard<T> = (value: unknown) => value is T;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -410,3 +422,12 @@ export const getStaffPlayoffPreview = (publicId: string) =>
     apiClient
         .get<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`)
         .then((response) => checked(isPlayoffPreview, 'the playoff preview', response.data));
+
+const isBuiltPlayoffEvent = (value: unknown): value is BuiltPlayoffEvent => isObject(value) && isString(value.id);
+
+// Builds the playoff bracket from the confirmed seeding and returns the event. The backend refuses (409) while a group
+// match has no result or once it's built, and (422) seeds that differ from its proposal outside the flagged ties.
+export const buildStaffPlayoff = (publicId: string, body: StaffPlayoffBuild) =>
+    apiClient
+        .post<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`, body)
+        .then((response) => checked(isBuiltPlayoffEvent, 'the event', response.data));
