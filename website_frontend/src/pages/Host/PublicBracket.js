@@ -14,6 +14,7 @@ import {
     FaTrophy,
 } from 'react-icons/fa';
 import { Bracket } from 'components/Bracket/Bracket';
+import { PlayoffPreview } from './PlayoffPreview';
 import {
     useHostEvent,
     isFull,
@@ -41,6 +42,7 @@ import { getMyTeams, getTeam } from 'services/teams';
 import { getApiErrorMessage } from 'utils/apiError';
 import { EVENT_TYPES, isListedLan, matchUrl, statedPrize } from 'utils/hostEvents';
 import { ordinal } from 'utils/placement';
+import { groupStageDone } from 'utils/bracket';
 import {
     BracketError,
     Modal,
@@ -1034,19 +1036,28 @@ export const PublicBracket = () => {
                             </section>
                         )}
                         {published ? (
-                            <section className={styles.card}>
-                                <h2 className={styles.sectionTitle}>Bracket</h2>
-                                <Bracket
-                                    format={event.format}
-                                    built={built}
-                                    entrants={byId}
-                                    stateOf={stateOf}
-                                    viewerId={viewerId}
-                                    view
-                                    onSelect={(m) => navigate(matchUrl(event.id, m.id))}
-                                    canSelect={(m) => m.status === 'ready' || m.status === 'complete'}
-                                />
-                            </section>
+                            <>
+                                <section className={styles.card}>
+                                    <h2 className={styles.sectionTitle}>Bracket</h2>
+                                    <Bracket
+                                        format={event.format}
+                                        built={built}
+                                        entrants={byId}
+                                        stateOf={stateOf}
+                                        viewerId={viewerId}
+                                        view
+                                        onSelect={(m) => navigate(matchUrl(event.id, m.id))}
+                                        canSelect={(m) => m.status === 'ready' || m.status === 'complete'}
+                                    />
+                                </section>
+                                {listedLan && event.canManage && built?.groups && (
+                                    <PlayoffPreview
+                                        eventId={event.id}
+                                        entrants={byId}
+                                        groupStageDone={groupStageDone(built)}
+                                    />
+                                )}
+                            </>
                         ) : (
                             <section className={styles.card}>
                                 <h2 className={styles.sectionTitle}>Who's playing</h2>

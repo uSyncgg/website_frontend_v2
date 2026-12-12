@@ -268,5 +268,197 @@ describe("A listed LAN bracket's play", () => {
 
             expect(await screen.findByRole('button', { name: 'Decide this match' })).toBeInTheDocument();
         });
+
+        it("doesn't let staff build the playoff bracket while a group match has no result", async () => {
+            get.mockImplementation(apiGetFrom({ '/brackets/evt-groups': groupsEvent }));
+
+            renderAt('/brackets/evt-groups');
+
+            expect(await screen.findByRole('button', { name: 'Build playoff bracket' })).toBeDisabled();
+            expect(screen.getByText('Every group match needs a result first.')).toBeInTheDocument();
+        });
+
+        it("doesn't offer visitors the playoff bracket", async () => {
+            get.mockImplementation(apiGetFrom({ '/brackets/evt-groups': { ...groupsEvent, canManage: false } }));
+
+            renderAt('/brackets/evt-groups');
+
+            await screen.findByRole('table', { name: 'Group A standings' });
+            expect(screen.queryByRole('button', { name: 'Build playoff bracket' })).toBeNull();
+        });
+    });
+
+    describe('once every group match has a result', () => {
+        const row = (id: string, place: number, wins: number, diff: number, tied = false) => ({
+            id,
+            place,
+            played: 2,
+            wins,
+            losses: 2 - wins,
+            diff,
+            tied,
+        });
+        const played = (id: string, round: number, group: number, a: string, b: string) =>
+            builtMatch(id, round, 0, a, b, {
+                group,
+                bestOf: 3,
+                status: 'complete',
+                scoreA: 2,
+                scoreB: 1,
+                winner: a,
+                loser: b,
+            });
+        // Group A (Alpha, Delta, Echo) beat each other in a circle; Bravo won group B.
+        const standingsA = [row('e1', 1, 1, 0, true), row('e4', 1, 1, 0, true), row('e5', 1, 1, 0, true)];
+        const standingsB = [row('e2', 1, 2, 4), row('e3', 2, 1, 0), row('e6', 3, 0, -4)];
+        const teams = [
+            lanTeam('e1', 'Alpha'),
+            lanTeam('e2', 'Bravo'),
+            lanTeam('e3', 'Charlie'),
+            lanTeam('e4', 'Delta'),
+            lanTeam('e5', 'Echo'),
+            lanTeam('e6', 'Foxtrot'),
+        ];
+        const groupsDone = (id: string) =>
+            listedEvent({
+                id,
+                canManage: true,
+                format: 'groups_double_elim',
+                formatLabel: 'Groups + Double Elimination',
+                groupCount: 2,
+                groupBestOf: 3,
+                entrants: teams,
+                bracket: {
+                    status: 'published',
+                    format: 'groups_double_elim',
+                    seeds: ['e1', 'e2', 'e3', 'e4', 'e5', 'e6'],
+                    built: {
+                        rounds: [],
+                        groups: [
+                            {
+                                name: 'A',
+                                entrants: ['e1', 'e4', 'e5'],
+                                rounds: [
+                                    [played('g0r0m1', 0, 0, 'e4', 'e5')],
+                                    [played('g0r1m0', 1, 0, 'e5', 'e1')],
+                                    [played('g0r2m0', 2, 0, 'e1', 'e4')],
+                                ],
+                                standings: standingsA,
+                            },
+                            {
+                                name: 'B',
+                                entrants: ['e2', 'e3', 'e6'],
+                                rounds: [
+                                    [played('g1r0m1', 0, 1, 'e3', 'e6')],
+                                    [played('g1r1m0', 1, 1, 'e2', 'e6')],
+                                    [played('g1r2m0', 2, 1, 'e2', 'e3')],
+                                ],
+                                standings: standingsB,
+                            },
+                        ],
+                        champion: null,
+                        placements: null,
+                        progress: { done: 6, total: 6 },
+                    },
+                    matches: Object.fromEntries(
+                        ['g0r0m1', 'g0r1m0', 'g0r2m0', 'g1r0m1', 'g1r1m0', 'g1r2m0'].map((code) => [
+                            code,
+                            { ...readyMatch, state: 'complete' },
+                        ]),
+                    ),
+                },
+            });
+        const preview = {
+            groups: [
+                { name: 'A', standings: standingsA },
+                { name: 'B', standings: standingsB },
+            ],
+            winners: ['e2', 'e1', 'e3', 'e4'],
+            losers: ['e5', 'e6'],
+            ties: [
+                { entrants: ['e1', 'e4', 'e5'], group: 'A', place: 1 },
+                { entrants: ['e3', 'e4'], group: null, place: 2 },
+            ],
+        };
+
+        const openPreview = async (id: string, playoff: unknown = preview) => {
+            get.mockImplementation(
+                apiGetFrom({ [`/brackets/${id}`]: groupsDone(id), [`/admin/events/${id}/bracket/playoff`]: playoff }),
+            );
+            renderAt(`/brackets/${id}`);
+            fireEvent.click(await screen.findByRole('button', { name: 'Build playoff bracket' }));
+            return screen.findByRole('dialog', { name: 'Playoff preview' });
+        };
+
+        it("shows staff each group's final standings in the playoff preview", async () => {
+            const dialog = await openPreview('evt-preview-groups');
+
+            const table = await within(dialog).findByRole('table', { name: 'Group B final standings' });
+            expect(
+                within(table)
+                    .getAllByRole('row')
+                    .slice(1)
+                    .map((tableRow) => tableRow.textContent),
+            ).toEqual(['1Bravo20+4', '2Charlie110', '3Foxtrot02-4']);
+            expect(within(dialog).getByRole('table', { name: 'Group A final standings' })).toBeInTheDocument();
+        });
+
+        it('shows the proposed winners and losers bracket seeds, marking tied entrants', async () => {
+            const dialog = await openPreview('evt-preview-seeds');
+
+            const winners = await within(dialog).findByRole('list', { name: 'Winners bracket seeds' });
+            expect(
+                within(winners)
+                    .getAllByRole('listitem')
+                    .map((item) => item.textContent),
+            ).toEqual(['1Bravo', '2AlphaTied', '3CharlieTied', '4DeltaTied']);
+            const losers = within(dialog).getByRole('list', { name: 'Losers bracket seeds' });
+            expect(
+                within(losers)
+                    .getAllByRole('listitem')
+                    .map((item) => item.textContent),
+            ).toEqual(['1EchoTied', '2Foxtrot']);
+        });
+
+        it('lists every tie the rules cannot break, within a group and across groups', async () => {
+            const dialog = await openPreview('evt-preview-ties');
+
+            const ties = await within(dialog).findByRole('list', { name: 'Ties to settle' });
+            expect(
+                within(ties)
+                    .getAllByRole('listitem')
+                    .map((item) => item.textContent),
+            ).toEqual([
+                'Group A: Alpha, Delta and Echo are tied for 1st.',
+                'Charlie and Delta are tied for 2nd across groups.',
+            ]);
+        });
+
+        it('is read-only: staff can only close it', async () => {
+            const dialog = await openPreview('evt-preview-close');
+            await within(dialog).findByRole('list', { name: 'Winners bracket seeds' });
+
+            expect(
+                within(dialog)
+                    .getAllByRole('button')
+                    .map((button) => button.textContent),
+            ).toEqual(['', 'Done']);
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
+            expect(screen.queryByRole('dialog')).toBeNull();
+        });
+
+        it("shows the backend's refusal in the preview", async () => {
+            const refusal = 'The playoff bracket is seeded once every group match has a result.';
+            get.mockImplementation((path: string) =>
+                path === '/brackets/evt-preview-refused'
+                    ? Promise.resolve({ data: groupsDone('evt-preview-refused') })
+                    : Promise.reject({ response: { status: 409, data: { detail: refusal } } }),
+            );
+            renderAt('/brackets/evt-preview-refused');
+            fireEvent.click(await screen.findByRole('button', { name: 'Build playoff bracket' }));
+
+            const dialog = await screen.findByRole('dialog', { name: 'Playoff preview' });
+            expect(await within(dialog).findByRole('alert')).toHaveTextContent(refusal);
+        });
     });
 });

@@ -62,6 +62,10 @@ export const allMatches = (built) => [
     ...(built?.grandFinal ?? []),
 ];
 
+// Whether every group match of a group stage has a result (none of the other formats has groups).
+export const groupStageDone = (built) =>
+    (built?.groups ?? []).every((group) => group.rounds.flat().every((m) => m.status === 'complete'));
+
 export const findMatch = (built, matchId) => allMatches(built).find((m) => m.id === matchId) ?? null;
 
 // How many first-round byes a single elimination draft has.

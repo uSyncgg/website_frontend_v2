@@ -160,6 +160,34 @@ export interface StaffPassEventOut {
     bracket: StaffPassBracket | null;
 }
 
+export interface StaffPlayoffStandingsRow {
+    id: string;
+    place: number;
+    played: number;
+    wins: number;
+    losses: number;
+    diff: number;
+    tied: boolean;
+}
+
+export interface StaffPlayoffGroup {
+    name: string;
+    standings: StaffPlayoffStandingsRow[];
+}
+
+export interface StaffPlayoffTie {
+    entrants: string[];
+    group: string | null;
+    place: number;
+}
+
+export interface StaffPlayoffPreviewOut {
+    groups: StaffPlayoffGroup[];
+    winners: string[];
+    losers: string[];
+    ties: StaffPlayoffTie[];
+}
+
 type Guard<T> = (value: unknown) => value is T;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -286,6 +314,29 @@ const isBracketFormatOption = (value: unknown): value is BracketFormatOption =>
 const isBracketFormats = (value: unknown): value is { formats: BracketFormatOption[] } =>
     isObject(value) && isArrayOf(isBracketFormatOption)(value.formats);
 
+const isPlayoffStandingsRow = (value: unknown): value is StaffPlayoffStandingsRow =>
+    isObject(value) &&
+    isString(value.id) &&
+    isNumber(value.place) &&
+    isNumber(value.played) &&
+    isNumber(value.wins) &&
+    isNumber(value.losses) &&
+    isNumber(value.diff) &&
+    isBoolean(value.tied);
+
+const isPlayoffGroup = (value: unknown): value is StaffPlayoffGroup =>
+    isObject(value) && isString(value.name) && isArrayOf(isPlayoffStandingsRow)(value.standings);
+
+const isPlayoffTie = (value: unknown): value is StaffPlayoffTie =>
+    isObject(value) && isArrayOf(isString)(value.entrants) && isStringOrNull(value.group) && isNumber(value.place);
+
+const isPlayoffPreview = (value: unknown): value is StaffPlayoffPreviewOut =>
+    isObject(value) &&
+    isArrayOf(isPlayoffGroup)(value.groups) &&
+    isArrayOf(isString)(value.winners) &&
+    isArrayOf(isString)(value.losers) &&
+    isArrayOf(isPlayoffTie)(value.ties);
+
 const checked = <T>(isExpected: Guard<T>, what: string, value: unknown): T => {
     if (!isExpected(value)) throw new Error(`The backend sent ${what} in an unexpected shape.`);
     return value;
@@ -352,3 +403,10 @@ export const staffPassBracketHasResults = (publicId: string) =>
 // Throws a published bracket away and puts it back to seeding. The backend refuses once a match has a result.
 export const unpublishStaffPassBracket = (publicId: string) =>
     apiClient.delete<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket`).then(() => undefined);
+
+// The proposed playoff seeding of a listed LAN's Groups + Double Elimination bracket, from its final group standings.
+// The backend refuses (409) while any group match has no result.
+export const getStaffPlayoffPreview = (publicId: string) =>
+    apiClient
+        .get<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`)
+        .then((response) => checked(isPlayoffPreview, 'the playoff preview', response.data));
