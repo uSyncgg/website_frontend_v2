@@ -1,3 +1,5 @@
+import { GROUPS_DOUBLE_ELIM } from 'utils/bracketFormats';
+
 // How brackets are shown. The backend builds every bracket (its Python engine is the only copy
 // of the pairing rules) and sends it as `event.bracket.built`:
 //   { rounds, losersRounds?, grandFinal?, groups?, standings?, champion?, placements, progress }
@@ -50,7 +52,7 @@ export const matchRoundLabel = (format, built, match) => {
     if (format === 'round_robin' || format === 'swiss') return `Round ${match.round + 1}`;
     if (match.bracket === 'grand') return match.round === 0 ? 'Grand Final' : 'Grand Final Reset';
     if (match.bracket === 'losers') return losersRoundName(match.round, built.losersRounds.length);
-    const doubleElim = format === 'double_elim' || format === 'groups_double_elim';
+    const doubleElim = format === 'double_elim' || format === GROUPS_DOUBLE_ELIM;
     return roundName(match.round, built.rounds.length, doubleElim ? 'Winners' : '');
 };
 
@@ -65,7 +67,7 @@ export const allMatches = (built) => [
 
 // Whether every group match of a group stage has a result (none of the other formats has groups).
 export const groupStageDone = (built) =>
-    (built?.groups ?? []).every((group) => group.rounds.flat().every((m) => m.status === 'complete'));
+    (built?.groups ?? []).every((group) => group.rounds.flat().every((match) => match.status === 'complete'));
 
 // A group match's result is locked while the group stage's playoff bracket is built (the backend refuses rulings).
 export const groupResultLocked = (event, match) =>

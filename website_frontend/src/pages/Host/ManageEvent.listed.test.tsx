@@ -268,6 +268,29 @@ describe("Previewing a Groups + Double Elimination bracket's groups", () => {
         );
     });
 
+    it('says how many teams the format needs, instead of waiting on a preview, while there are too few', async () => {
+        serve(
+            listedEvent({
+                id: 'evt-groups-few',
+                format: 'groups_double_elim',
+                formatMinEntrants: 6,
+                groupCount: 2,
+                groupBestOf: 1,
+                entrants: fieldOf(5),
+                bracket: null,
+            }),
+        );
+
+        renderAt('/host/events/evt-groups-few/seeding');
+
+        expect(await screen.findByText('Needs at least 6 entrants.')).toBeInTheDocument();
+        expect(screen.queryByText('Updating the preview…')).toBeNull();
+        expect(screen.getByRole('button', { name: 'Publish bracket' })).toBeDisabled();
+        // The server refuses a draft this small, so none is saved.
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        expect(put).not.toHaveBeenCalled();
+    });
+
     it("leaves other formats' seeding without groups or a group warning", async () => {
         serve(listedEvent({ id: 'evt-single' }));
 

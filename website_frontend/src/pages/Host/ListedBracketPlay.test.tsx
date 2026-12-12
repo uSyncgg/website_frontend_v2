@@ -385,7 +385,13 @@ describe("A listed LAN bracket's play", () => {
                 { entrants: ['e1', 'e4', 'e5'], group: 'A', place: 1 },
                 { entrants: ['e3', 'e4'], group: null, place: 2 },
             ],
+            rematches: [],
         };
+        // Answers the rematch check (POST .../playoff/check) after each move; `build` answers the build itself.
+        const servePosts = (rematches: unknown[], build: () => Promise<unknown> = () => new Promise(() => {})) =>
+            post.mockImplementation((path: string) =>
+                path.endsWith('/bracket/playoff/check') ? Promise.resolve({ data: { rematches } }) : build(),
+            );
 
         const openPreview = async (id: string, playoff: unknown = preview) => {
             get.mockImplementation(
@@ -446,6 +452,7 @@ describe("A listed LAN bracket's play", () => {
                 .map((item) => item.textContent?.replace(/^\d+/, '').replace(/Tied$/, ''));
 
         it('lets staff move a tied entrant only among the seeds its tie holds', async () => {
+            servePosts([]);
             const dialog = await openPreview('evt-preview-reorder');
             await within(dialog).findByRole('list', { name: 'Winners bracket seeds' });
 
@@ -462,8 +469,10 @@ describe("A listed LAN bracket's play", () => {
             expect(within(dialog).getByRole('button', { name: 'Move Delta down' })).toBeDisabled();
         });
 
-        it('warns about a same-group winners round 1 match but still lets staff confirm', async () => {
-            const dialog = await openPreview('evt-preview-rematch');
+        it("warns about the backend's same-group winners round 1 matches but still lets staff confirm", async () => {
+            const id = 'evt-preview-rematch';
+            servePosts([{ entrants: ['e2', 'e3'], group: 'B' }]);
+            const dialog = await openPreview(id);
             await within(dialog).findByRole('list', { name: 'Winners bracket seeds' });
             expect(within(dialog).queryByText(/meet in winners round 1/)).toBeNull();
 
@@ -471,9 +480,25 @@ describe("A listed LAN bracket's play", () => {
             fireEvent.click(within(dialog).getByRole('button', { name: 'Move Delta up' }));
 
             expect(
-                within(dialog).getByText('Bravo and Charlie (group B) meet in winners round 1.'),
+                await within(dialog).findByText('Bravo and Charlie (group B) meet in winners round 1.'),
             ).toBeInTheDocument();
+            expect(post).toHaveBeenCalledWith(`/admin/events/${id}/bracket/playoff/check`, {
+                winners: ['e2', 'e1', 'e4', 'e3'],
+                losers: ['e5', 'e6'],
+            });
             expect(within(dialog).getByRole('button', { name: 'Confirm seeding' })).toBeEnabled();
+        });
+
+        it("shows the proposal's own same-group winners round 1 matches when it opens", async () => {
+            const dialog = await openPreview('evt-preview-proposed-rematch', {
+                ...preview,
+                rematches: [{ entrants: ['e1', 'e4'], group: 'A' }],
+            });
+
+            expect(
+                await within(dialog).findByText('Alpha and Delta (group A) meet in winners round 1.'),
+            ).toBeInTheDocument();
+            expect(post).not.toHaveBeenCalled();
         });
 
         // The bracket once staff have built its playoff bracket; `resettable` until a playoff match has a result.
@@ -511,7 +536,7 @@ describe("A listed LAN bracket's play", () => {
 
         it('confirms the seeding as settled, then shows the double elimination bracket', async () => {
             const id = 'evt-preview-confirm';
-            post.mockResolvedValue({ data: withPlayoff(id) });
+            servePosts([], () => Promise.resolve({ data: withPlayoff(id) }));
             const dialog = await openPreview(id);
             await within(dialog).findByRole('list', { name: 'Winners bracket seeds' });
             fireEvent.click(within(dialog).getByRole('button', { name: 'Move Alpha down' }));

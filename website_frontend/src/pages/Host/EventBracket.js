@@ -182,7 +182,9 @@ export const EventBracket = () => {
                     entrants={byId}
                     stateOf={stateOf}
                     onSelect={live ? (m) => setSelectedId(m.id) : undefined}
-                    canSelect={(m) => ['ready', 'complete'].includes(m.status) && !groupResultLocked(event, m)}
+                    canSelect={(match) =>
+                        ['ready', 'complete'].includes(match.status) && !groupResultLocked(event, match)
+                    }
                 />
             </section>
 

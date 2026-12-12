@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FaTrophy, FaSearchMinus, FaSearchPlus, FaExpand } from 'react-icons/fa';
 import { roundName, losersRoundName, isEntrant } from 'utils/bracket';
+import { GROUPS_DOUBLE_ELIM } from 'utils/bracketFormats';
+import { GroupStandingsTable } from './GroupStandingsTable';
 import { timeAgo } from 'utils/humanize';
 import { DismissibleError } from 'components/DismissibleError/DismissibleError';
 import styles from './Bracket.module.css';
@@ -453,44 +455,6 @@ const PoolPlay = ({ built, cardProps }) => (
     </div>
 );
 
-const signed = (n) => (n > 0 ? `+${n}` : n);
-
-// A group's standings as the server ranked them. Entrants the tiebreakers can't split share a
-// place and are marked "T" for staff to settle; before any result nobody is ranked.
-const GroupStandings = ({ group, entrants }) => {
-    const started = group.standings.some((row) => row.played > 0);
-    const placeOf = (row) => (!started ? '–' : `${row.tied ? 'T' : ''}${row.place}`);
-    return (
-        <div className={styles.tableWrap}>
-            <table className={styles.standings} aria-label={`Group ${group.name} standings`}>
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Entrant</th>
-                        <th>W</th>
-                        <th>L</th>
-                        <th>+/-</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {group.standings.map((row) => (
-                        <tr key={row.id}>
-                            <td>{placeOf(row)}</td>
-                            <td>{entrants[row.id]?.name}</td>
-                            <td>{row.wins}</td>
-                            <td>{row.losses}</td>
-                            <td>{signed(row.diff)}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-            {started && group.standings.some((row) => row.tied) && (
-                <p className={styles.tieNote}>T: tied, not yet settled.</p>
-            )}
-        </div>
-    );
-};
-
 // Groups + Double Elimination's group stage: each group's standings and rounds of matches. Its double elimination
 // bracket is drawn under it once staff build it.
 const GroupStage = ({ groups, cardProps }) => (
@@ -498,11 +462,17 @@ const GroupStage = ({ groups, cardProps }) => (
         {groups.map((group) => (
             <section key={group.name} aria-label={`Group ${group.name}`}>
                 <h3 className={styles.bracketHeading}>Group {group.name}</h3>
-                {group.standings && <GroupStandings group={group} entrants={cardProps.entrants} />}
+                {group.standings && (
+                    <GroupStandingsTable
+                        label={`Group ${group.name} standings`}
+                        standings={group.standings}
+                        nameOf={(id) => cardProps.entrants[id]?.name}
+                    />
+                )}
                 <div className={styles.rrRounds}>
-                    {group.rounds.map((round, r) => (
-                        <div key={r} className={styles.rrRound}>
-                            <h4 className={styles.roundTitle}>Round {r + 1}</h4>
+                    {group.rounds.map((round, roundIndex) => (
+                        <div key={roundIndex} className={styles.rrRound}>
+                            <h4 className={styles.roundTitle}>Round {roundIndex + 1}</h4>
                             {round.map((match) => (
                                 <MatchCard key={match.id} match={match} {...cardProps} />
                             ))}
@@ -529,7 +499,7 @@ export const Bracket = ({ format, built, entrants, onSelect, canSelect, stateOf,
                 {(format === 'round_robin' || format === 'swiss') && <PoolPlay built={built} cardProps={cardProps} />}
                 {format === 'double_elim' && <DoubleElim built={built} cardProps={cardProps} />}
                 {format === 'single_elim' && <SingleElim built={built} cardProps={cardProps} />}
-                {format === 'groups_double_elim' && (
+                {format === GROUPS_DOUBLE_ELIM && (
                     <>
                         <GroupStage groups={built.groups ?? []} cardProps={cardProps} />
                         {built.rounds.length > 0 && <DoubleElim built={built} cardProps={cardProps} />}

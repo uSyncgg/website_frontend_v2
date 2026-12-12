@@ -4,6 +4,7 @@ import { FaArrowDown, FaArrowUp, FaGripVertical, FaRandom } from 'react-icons/fa
 import { Bracket } from 'components/Bracket/Bracket';
 import { saveBracketDraft, publishBracket, signedUpEntrants, entrantsNeedingPlayers } from 'services/brackets';
 import { SEEDING_METHODS, firstRoundByes } from 'utils/bracket';
+import { GROUPS_DOUBLE_ELIM } from 'utils/bracketFormats';
 import { useManagedEvent } from './ManageEvent';
 import { entrantsById, isTeamEvent } from './hostShared';
 import styles from './Host.module.css';
@@ -15,7 +16,7 @@ const MIN_PER_GROUP = 3;
 // entrants that split evenly into groups of at least 3. Which entrant lands in which group is the
 // server's (its draft preview); this only checks the counts.
 const groupSplitWarnings = (event, count) => {
-    const groups = event.format === 'groups_double_elim' ? event.groupCount : null;
+    const groups = event.format === GROUPS_DOUBLE_ELIM ? event.groupCount : null;
     if (!groups) return [];
     const warnings = [];
     if (count % groups !== 0) {
@@ -56,7 +57,9 @@ export const EventSeeding = () => {
     const poolIds = pool.map((e) => e.id);
     const seeds = [...order.filter((id) => poolIds.includes(id)), ...poolIds.filter((id) => !order.includes(id))];
     const seedKey = seeds.join(',');
-    const tooFew = seeds.length < 2;
+    // The server refuses a draft with fewer seeds than the format needs, so there's no preview to wait for.
+    const minimum = event.formatMinEntrants ?? 2;
+    const tooFew = seeds.length < minimum;
     const groupWarnings = groupSplitWarnings(event, seeds.length);
 
     // Save the draft (and so refresh the preview) once the order settles.
@@ -197,7 +200,7 @@ export const EventSeeding = () => {
                 </ol>
                 {tooFew && (
                     <p className={styles.fieldError}>
-                        You need at least 2 {isTeamEvent(event) ? 'teams' : 'players'} to build a bracket.
+                        You need at least {minimum} {isTeamEvent(event) ? 'teams' : 'players'} to build a bracket.
                     </p>
                 )}
                 {groupWarnings.map((warning) => (
@@ -218,6 +221,7 @@ export const EventSeeding = () => {
                         <h2 className={styles.sectionTitle}>Bracket preview</h2>
                         <p className={styles.muted} style={{ margin: '.25rem 0 0' }}>
                             {!preview && !tooFew && 'Updating the preview…'}
+                            {tooFew && `Needs at least ${minimum} entrants.`}
                             {preview &&
                                 event.format === 'single_elim' &&
                                 (firstRoundByes(preview)
@@ -230,7 +234,7 @@ export const EventSeeding = () => {
                                 event.format === 'swiss' &&
                                 `${preview.rounds.length} rounds. Each round after the first is paired by record once the last one is played.`}
                             {preview &&
-                                event.format === 'groups_double_elim' &&
+                                event.format === GROUPS_DOUBLE_ELIM &&
                                 `${preview.groups.length} groups, filled in snake order from the seeds. Each group plays a round robin.`}
                         </p>
                     </div>
