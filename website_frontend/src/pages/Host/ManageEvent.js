@@ -28,15 +28,15 @@ import {
     formatLabel,
     unitLabel,
     EventLoading,
-    formatSummary,
     locationLabel,
     gameDisplayName,
     RestrictionList,
     RulesetInfo,
+    EventDetailsCard,
 } from './hostShared';
 import { SearchSelect } from './SearchSelect';
 import styles from './Host.module.css';
-import { EVENT_TYPES, HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
+import { HOSTING_DASHBOARD_PATH, isListedLan, statedPrize } from 'utils/hostEvents';
 
 export const useManagedEvent = () => useOutletContext();
 
@@ -57,13 +57,15 @@ export const ManageEvent = () => {
     }
 
     const stage = event.stage;
+    // A listed LAN's bracket: uSync staff change its entrants on the staff pass page and decide its
+    // matches in person, so it has no entrant list or issue queue here.
     const tabs = [
         { to: '', label: 'Overview', end: true },
-        { to: 'entrants', label: 'Entrants', count: event.entrants.length },
+        !isListedLan(event) && { to: 'entrants', label: 'Entrants', count: event.entrants.length },
         { to: 'seeding', label: 'Seeding' },
         { to: 'bracket', label: 'Bracket' },
-        { to: 'queue', label: 'Queue', count: event.openIssues || null },
-    ];
+        !isListedLan(event) && { to: 'queue', label: 'Queue', count: event.openIssues || null },
+    ].filter(Boolean);
 
     return (
         <div className={`standardContainer ${styles.page}`}>
@@ -174,7 +176,44 @@ const prizeText = (event) => {
         return `${formatMoney(money.guaranteeCents)} guaranteed by you${money.guaranteeFunded ? ' (held)' : ''}${split}`;
     if (money.prizeFunding === 'entry_funded')
         return `From entry fees, after uSync's ${money.platformFeeBps / 100}% and your ${money.hostCutBps / 100}% cut${split}`;
-    return event.prize || '-';
+    return statedPrize(event) || '-';
+};
+
+const StaffHostedDetails = ({ event }) => {
+    const unit = unitLabel(event);
+    const payout = payoutStatus(event);
+    return (
+        <>
+            <dt>Max {unit}</dt>
+            <dd>{event.maxEntrants ?? 'No cap'}</dd>
+            <dt>Min {unit}</dt>
+            <dd>{event.minEntrants ?? 'None'}</dd>
+            <dt>Restrictions</dt>
+            <dd>{event.restrictions?.length ? <RestrictionList event={event} /> : 'None'}</dd>
+            <dt>Entry fee</dt>
+            <dd>
+                {hasEntryFee(event)
+                    ? `${formatMoney(event.money.entryFeeCents)} per player, from wallets`
+                    : event.payments?.enabled
+                      ? `${event.entryFee} via uSync payments`
+                      : event.entryFee || 'Free'}
+            </dd>
+            <dt>Prize</dt>
+            <dd>{prizeText(event)}</dd>
+            {payout && (
+                <>
+                    <dt>Payout</dt>
+                    <dd>
+                        {payout.state === 'paid'
+                            ? `Paid out ${formatDate(payout.at)}`
+                            : `Due ${formatDate(payout.at)} if nothing is open in your queue (a corrected result restarts the 24 hours)`}
+                    </dd>
+                </>
+            )}
+            <dt>No-show timer</dt>
+            <dd>{event.noShowMinutes == null ? 'Off' : `${event.noShowMinutes} min after each match starts`}</dd>
+        </>
+    );
 };
 
 const DELAY_OPTIONS = [15, 30, 60];
@@ -277,7 +316,9 @@ const RulesetSection = ({ event }) => {
         meta?.games.find((g) => g.key === event.gameKey),
         event.gameTitleKey,
     );
-    const editable = ['registration', 'closed', 'seeding'].includes(event.stage) && offered.length > 1;
+    // A listed LAN's bracket keeps the ruleset it was created with (the server refuses a change).
+    const editable =
+        !isListedLan(event) && ['registration', 'closed', 'seeding'].includes(event.stage) && offered.length > 1;
     const choose = (key) => {
         if (key !== event.ruleset?.key) updateEvent(event.id, { ruleset: key });
     };
@@ -373,55 +414,7 @@ export const EventOverview = () => {
 
             <div className={styles.twoCol}>
                 <div>
-                    <section className={styles.card}>
-                        <h2 className={styles.sectionTitle}>Details</h2>
-                        <dl className={styles.detailList}>
-                            <dt>Type</dt>
-                            <dd>{EVENT_TYPES[event.eventType] ?? '-'}</dd>
-                            <dt>Game</dt>
-                            <dd>{gameDisplayName(event)}</dd>
-                            <dt>Format</dt>
-                            <dd>{formatSummary(event)}</dd>
-                            <dt>Team size</dt>
-                            <dd>{event.teamSize}</dd>
-                            <dt>Max {unit}</dt>
-                            <dd>{event.maxEntrants ?? 'No cap'}</dd>
-                            <dt>Min {unit}</dt>
-                            <dd>{event.minEntrants ?? 'None'}</dd>
-                            <dt>Starts</dt>
-                            <dd>{formatDate(event.startsAt)}</dd>
-                            <dt>Location</dt>
-                            <dd>{locationLabel(event)}</dd>
-                            <dt>Restrictions</dt>
-                            <dd>{event.restrictions?.length ? <RestrictionList event={event} /> : 'None'}</dd>
-                            <dt>Entry fee</dt>
-                            <dd>
-                                {hasEntryFee(event)
-                                    ? `${formatMoney(event.money.entryFeeCents)} per player, from wallets`
-                                    : event.payments?.enabled
-                                      ? `${event.entryFee} via uSync payments`
-                                      : event.entryFee || 'Free'}
-                            </dd>
-                            <dt>Prize</dt>
-                            <dd>{prizeText(event)}</dd>
-                            {payout && (
-                                <>
-                                    <dt>Payout</dt>
-                                    <dd>
-                                        {payout.state === 'paid'
-                                            ? `Paid out ${formatDate(payout.at)}`
-                                            : `Due ${formatDate(payout.at)} if nothing is open in your queue (a corrected result restarts the 24 hours)`}
-                                    </dd>
-                                </>
-                            )}
-                            <dt>No-show timer</dt>
-                            <dd>
-                                {event.noShowMinutes == null
-                                    ? 'Off'
-                                    : `${event.noShowMinutes} min after each match starts`}
-                            </dd>
-                        </dl>
-                    </section>
+                    <EventDetailsCard event={event} hostedRows={<StaffHostedDetails event={event} />} />
                     <section className={styles.card}>
                         {event.description && (
                             <>
@@ -475,47 +468,52 @@ export const EventOverview = () => {
                         </button>
                     </section>
 
-                    <section className={styles.card}>
-                        <h2 className={styles.sectionTitle}>Registration</h2>
-                        <p className={styles.blurb}>
-                            {cancelled
-                                ? 'The event was cancelled.'
-                                : event.stage === 'live' || event.stage === 'complete'
-                                  ? 'Registration closed automatically when the bracket was published.'
-                                  : event.registrationOpen
-                                    ? 'Players can currently sign up.'
-                                    : 'New sign-ups are paused.'}
-                        </p>
-                        <div className={styles.btnRow}>
-                            <button
-                                type="button"
-                                className={styles.secondaryBtn}
-                                disabled={event.stage === 'live' || event.stage === 'complete' || cancelled}
-                                onClick={toggleRegistration}
-                            >
-                                {event.registrationOpen ? 'Close registration' : 'Reopen registration'}
-                            </button>
-                            <ShareButton event={event} className={styles.ghostBtn} />
-                            {event.isHost && !cancelled && stage !== 'complete' && (
-                                <button type="button" className={styles.dangerBtn} onClick={callOff}>
-                                    Cancel event
-                                </button>
-                            )}
-                            {event.isHost && !heldMoney(event) && (
-                                <button type="button" className={styles.dangerBtn} onClick={remove}>
-                                    Delete event
-                                </button>
-                            )}
-                        </div>
-                        {event.isHost && heldMoney(event) && !cancelled && (
-                            <p className={styles.fieldHint}>
-                                Money has been paid into this event, so it can be cancelled (everyone is refunded) but
-                                not deleted.
-                            </p>
-                        )}
-                    </section>
+                    {/* A listed LAN's teams come from its passes: staff never open sign-ups or add admins. */}
+                    {!isListedLan(event) && (
+                        <>
+                            <section className={styles.card}>
+                                <h2 className={styles.sectionTitle}>Registration</h2>
+                                <p className={styles.blurb}>
+                                    {cancelled
+                                        ? 'The event was cancelled.'
+                                        : event.stage === 'live' || event.stage === 'complete'
+                                          ? 'Registration closed automatically when the bracket was published.'
+                                          : event.registrationOpen
+                                            ? 'Players can currently sign up.'
+                                            : 'New sign-ups are paused.'}
+                                </p>
+                                <div className={styles.btnRow}>
+                                    <button
+                                        type="button"
+                                        className={styles.secondaryBtn}
+                                        disabled={event.stage === 'live' || event.stage === 'complete' || cancelled}
+                                        onClick={toggleRegistration}
+                                    >
+                                        {event.registrationOpen ? 'Close registration' : 'Reopen registration'}
+                                    </button>
+                                    <ShareButton event={event} className={styles.ghostBtn} />
+                                    {event.isHost && !cancelled && stage !== 'complete' && (
+                                        <button type="button" className={styles.dangerBtn} onClick={callOff}>
+                                            Cancel event
+                                        </button>
+                                    )}
+                                    {event.isHost && !heldMoney(event) && (
+                                        <button type="button" className={styles.dangerBtn} onClick={remove}>
+                                            Delete event
+                                        </button>
+                                    )}
+                                </div>
+                                {event.isHost && heldMoney(event) && !cancelled && (
+                                    <p className={styles.fieldHint}>
+                                        Money has been paid into this event, so it can be cancelled (everyone is
+                                        refunded) but not deleted.
+                                    </p>
+                                )}
+                            </section>
 
-                    <AdminsCard event={event} />
+                            <AdminsCard event={event} />
+                        </>
+                    )}
                 </div>
             </div>
 

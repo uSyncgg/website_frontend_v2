@@ -42,6 +42,7 @@ const basaiPassPage: StaffPassEventOut = {
     pass_tiers: [],
     shared_pass_capacities: [],
     pass_orders: [],
+    bracket: null,
 };
 
 const respondWith = (responses: Record<string, unknown>) =>

@@ -1,4 +1,4 @@
-import { eventContextFromPath, HOST_GAMES } from './hostEvents';
+import { eventContextFromPath, HOST_GAMES, statedPrize } from './hostEvents';
 import { createEventUrl } from './profiles';
 
 describe('eventContextFromPath', () => {
@@ -57,5 +57,18 @@ describe('createEventUrl', () => {
         expect(createEventUrl('abc', { type: 'league', game: 'Call of Duty' })).toBe(
             '/host/events/new?profile=abc&type=league&game=Call+of+Duty',
         );
+    });
+});
+
+describe('statedPrize', () => {
+    it('keeps a stated prize as written', () => {
+        expect(statedPrize({ prize: ' $5,000 ' })).toBe('$5,000');
+        expect(statedPrize({ prize: 'Gaming chairs' })).toBe('Gaming chairs');
+    });
+
+    it('drops a missing, blank or zero prize', () => {
+        for (const prize of [undefined, null, '', '  ', '0', '$0', '$0.00', '0.00', '$ 0']) {
+            expect(statedPrize({ prize })).toBe('');
+        }
     });
 });

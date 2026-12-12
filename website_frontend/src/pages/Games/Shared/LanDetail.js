@@ -15,6 +15,7 @@ import { LAN_GAME_SECTION_PATH } from 'data/lanMarkers';
 import { NotFound } from 'pages/NotFound';
 import '../EventInformation.css';
 import { getLoadErrorMessage } from 'utils/apiError';
+import { LanBracketLink } from './LanBracketLink';
 
 export const LanDetail = () => {
     const params = useParams();
@@ -77,6 +78,8 @@ export const LanDetail = () => {
                     </div>
                 </div>
             )}
+
+            {!loading && data && <LanBracketLink path={slug} />}
 
             {!loading && data && <ClaimEventPrompt eventId={data.event_id} />}
 

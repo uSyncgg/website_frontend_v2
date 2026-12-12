@@ -14,8 +14,9 @@ import {
     disputeResult,
     ruleOnMatch,
 } from 'services/brackets';
-import { findMatch, isEntrant, matchRoundLabel } from 'utils/bracket';
+import { LOCKED_GROUP_RESULT, findMatch, groupResultLocked, isEntrant, matchRoundLabel } from 'utils/bracket';
 import { profileUrl } from 'utils/profiles';
+import { isListedLan } from 'utils/hostEvents';
 import {
     BracketError,
     EventLoading,
@@ -74,6 +75,13 @@ const Side = ({ id, entrant, match, isYou, team }) => {
                     ))}
                 </ul>
             )}
+            {entrant?.gamertags?.length > 0 && (
+                <ul className={styles.rosterList} aria-label={`${entrant.name} gamertags`}>
+                    {entrant.gamertags.map((gamertag) => (
+                        <li key={gamertag}>{gamertag}</li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 };
@@ -90,6 +98,9 @@ export const MatchPage = () => {
     const [now, setNow] = useState(() => Date.now());
     const { chatForMatch, openChat, showChat } = useChats();
     const [chatError, setChatError] = useState('');
+    // Held here, not in the shared bracket error store, because the match dialog covers the page-top
+    // banner: a failed ruling has to show where uSync Staff are looking.
+    const [ruleError, setRuleError] = useState('');
 
     useEffect(() => {
         const t = setInterval(() => setNow(Date.now()), 15000);
@@ -164,7 +175,10 @@ export const MatchPage = () => {
         }
     };
     const rule = async (ruling) => {
-        if (await ruleOnMatch(event.id, match.id, ruling)) setDialog(null);
+        setRuleError('');
+        const { error } = await ruleOnMatch(event.id, match.id, ruling);
+        if (error) setRuleError(error);
+        else setDialog(null);
     };
 
     return (
@@ -209,11 +223,20 @@ export const MatchPage = () => {
                                 )
                             )}
                             {event.canManage && ['ready', 'complete'].includes(match.status) && (
-                                <button type="button" className={styles.primaryBtn} onClick={() => setDialog('host')}>
+                                <button
+                                    type="button"
+                                    className={styles.primaryBtn}
+                                    disabled={groupResultLocked(event, match)}
+                                    onClick={() => setDialog('host')}
+                                >
                                     Decide this match
                                 </button>
                             )}
-                            {event.canManage && (
+                            {event.canManage && groupResultLocked(event, match) && (
+                                <span className={styles.fieldHint}>{LOCKED_GROUP_RESULT}</span>
+                            )}
+                            {/* A listed LAN's bracket has no issue queue: uSync staff enter its results in person. */}
+                            {event.canManage && !isListedLan(event) && (
                                 <Link to={`/host/events/${event.id}/queue`} className={styles.ghostBtn}>
                                     <FaUserShield /> Queue
                                 </Link>
@@ -390,7 +413,12 @@ export const MatchPage = () => {
                     mode="host"
                     reports={view.reports ?? {}}
                     issues={view.issues ?? []}
-                    onClose={() => setDialog(null)}
+                    error={ruleError}
+                    onDismissError={() => setRuleError('')}
+                    onClose={() => {
+                        setRuleError('');
+                        setDialog(null);
+                    }}
                     onSave={(a, b) => rule({ action: 'award', scoreA: a, scoreB: b })}
                     onClear={() => rule({ action: 'clear' })}
                     onUphold={() => rule({ action: 'uphold' })}

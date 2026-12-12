@@ -4,11 +4,34 @@ import { FaArrowDown, FaArrowUp, FaGripVertical, FaRandom } from 'react-icons/fa
 import { Bracket } from 'components/Bracket/Bracket';
 import { saveBracketDraft, publishBracket, signedUpEntrants, entrantsNeedingPlayers } from 'services/brackets';
 import { SEEDING_METHODS, firstRoundByes } from 'utils/bracket';
+import { GROUPS_DOUBLE_ELIM } from 'utils/bracketFormats';
 import { useManagedEvent } from './ManageEvent';
 import { entrantsById, isTeamEvent } from './hostShared';
 import styles from './Host.module.css';
 
 const SAVE_DELAY_MS = 400;
+const MIN_PER_GROUP = 3;
+
+// Why publishing a group stage would be refused for this many entrants: the server only publishes
+// entrants that split evenly into groups of at least 3. Which entrant lands in which group is the
+// server's (its draft preview); this only checks the counts.
+const groupSplitWarnings = (event, count) => {
+    const groups = event.format === GROUPS_DOUBLE_ELIM ? event.groupCount : null;
+    if (!groups) return [];
+    const warnings = [];
+    if (count % groups !== 0) {
+        warnings.push(
+            `${count} entrants don't divide evenly into ${groups} groups. Add or remove entrants before publishing.`,
+        );
+    }
+    const perGroup = Math.floor(count / groups);
+    if (perGroup < MIN_PER_GROUP) {
+        warnings.push(
+            `Each group needs at least ${MIN_PER_GROUP} entrants: ${count} entrants only make ${perGroup} per group in ${groups} groups.`,
+        );
+    }
+    return warnings;
+};
 
 // /host/events/:eventId/seeding - order the field, preview the bracket, then publish.
 // The preview is the server's: each change to the order is saved as the draft (after a short
@@ -34,7 +57,10 @@ export const EventSeeding = () => {
     const poolIds = pool.map((e) => e.id);
     const seeds = [...order.filter((id) => poolIds.includes(id)), ...poolIds.filter((id) => !order.includes(id))];
     const seedKey = seeds.join(',');
-    const tooFew = seeds.length < 2;
+    // The server refuses a draft with fewer seeds than the format needs, so there's no preview to wait for.
+    const minimum = event.formatMinEntrants ?? 2;
+    const tooFew = seeds.length < minimum;
+    const groupWarnings = groupSplitWarnings(event, seeds.length);
 
     // Save the draft (and so refresh the preview) once the order settles.
     const saved = useRef(draft ? draft.seeds.join(',') : '');
@@ -174,9 +200,14 @@ export const EventSeeding = () => {
                 </ol>
                 {tooFew && (
                     <p className={styles.fieldError}>
-                        You need at least 2 {isTeamEvent(event) ? 'teams' : 'players'} to build a bracket.
+                        You need at least {minimum} {isTeamEvent(event) ? 'teams' : 'players'} to build a bracket.
                     </p>
                 )}
+                {groupWarnings.map((warning) => (
+                    <p key={warning} className={styles.fieldError} role="alert">
+                        {warning}
+                    </p>
+                ))}
                 {event.minEntrants != null && seeds.length < event.minEntrants && (
                     <p className={styles.fieldHint}>
                         This event needs at least {event.minEntrants} signed up before it can start.
@@ -190,6 +221,7 @@ export const EventSeeding = () => {
                         <h2 className={styles.sectionTitle}>Bracket preview</h2>
                         <p className={styles.muted} style={{ margin: '.25rem 0 0' }}>
                             {!preview && !tooFew && 'Updating the preview…'}
+                            {tooFew && `Needs at least ${minimum} entrants.`}
                             {preview &&
                                 event.format === 'single_elim' &&
                                 (firstRoundByes(preview)
@@ -201,6 +233,9 @@ export const EventSeeding = () => {
                             {preview &&
                                 event.format === 'swiss' &&
                                 `${preview.rounds.length} rounds. Each round after the first is paired by record once the last one is played.`}
+                            {preview &&
+                                event.format === GROUPS_DOUBLE_ELIM &&
+                                `${preview.groups.length} groups, filled in snake order from the seeds. Each group plays a round robin.`}
                         </p>
                     </div>
                     <div className={styles.btnRow}>

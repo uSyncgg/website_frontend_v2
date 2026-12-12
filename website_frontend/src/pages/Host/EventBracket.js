@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { FaUndo } from 'react-icons/fa';
 import { Bracket, ReportMatchDialog } from 'components/Bracket/Bracket';
+import { DismissibleError } from 'components/DismissibleError/DismissibleError';
 import {
     publishBracket,
     resetBracket,
@@ -11,7 +12,7 @@ import {
     matchState,
     matchView,
 } from 'services/brackets';
-import { allMatches } from 'utils/bracket';
+import { LOCKED_GROUP_RESULT, allMatches, groupResultLocked } from 'utils/bracket';
 import { useManagedEvent } from './ManageEvent';
 import { entrantsById } from './hostShared';
 import styles from './Host.module.css';
@@ -31,6 +32,15 @@ export const EventBracket = () => {
     const event = useManagedEvent();
     const [selectedId, setSelectedId] = useState(null);
     const [decisions, setDecisions] = useState([]);
+    // Held here, not in the shared bracket error store, because the match dialog covers the page-top
+    // banner: a failed ruling has to show where the host is looking.
+    const [ruleError, setRuleError] = useState('');
+    // Kept with its decision's id: the page-top banner is too far from the row for the host to tie
+    // the error to the revert.
+    const [revertError, setRevertError] = useState(null);
+    // One request at a time: a second click would send a duplicate ruling or revert.
+    const [rulingPending, setRulingPending] = useState(false);
+    const [revertPending, setRevertPending] = useState(false);
     const live = event.bracket && event.bracket.status !== 'draft';
     const progressKey = event.bracket?.built?.progress?.done;
 
@@ -67,9 +77,27 @@ export const EventBracket = () => {
         if (window.confirm('Discard this bracket and go back to seeding?')) resetBracket(event.id);
     };
 
-    const close = () => setSelectedId(null);
+    const close = () => {
+        setRuleError('');
+        setSelectedId(null);
+    };
     const rule = async (ruling) => {
-        if (await ruleOnMatch(event.id, selected.id, ruling)) close();
+        setRuleError('');
+        setRevertError(null);
+        setRulingPending(true);
+        const { error } = await ruleOnMatch(event.id, selected.id, ruling);
+        setRulingPending(false);
+        if (error) setRuleError(error);
+        else close();
+    };
+
+    const revert = async (decisionId) => {
+        setRevertError(null);
+        if (!window.confirm('Revert this decision? The match goes back to how it was before it.')) return;
+        setRevertPending(true);
+        const { error } = await revertDecision(event.id, decisionId);
+        setRevertPending(false);
+        if (error) setRevertError({ decisionId, message: error });
     };
 
     const result = (r) =>
@@ -146,6 +174,7 @@ export const EventBracket = () => {
                         any match to decide it yourself. Your decisions are final.
                     </p>
                 )}
+                {live && event.bracket.playoff?.built && <p className={styles.fieldHint}>{LOCKED_GROUP_RESULT}</p>}
 
                 <Bracket
                     format={event.format}
@@ -153,6 +182,9 @@ export const EventBracket = () => {
                     entrants={byId}
                     stateOf={stateOf}
                     onSelect={live ? (m) => setSelectedId(m.id) : undefined}
+                    canSelect={(match) =>
+                        ['ready', 'complete'].includes(match.status) && !groupResultLocked(event, match)
+                    }
                 />
             </section>
 
@@ -186,18 +218,23 @@ export const EventBracket = () => {
                                                 {d.reverted && ' · Reverted'}
                                             </span>
                                         </div>
-                                        {d.canRevert && (
+                                        {d.canRevert && !groupResultLocked(event, m) && (
                                             <button
                                                 type="button"
                                                 className={`${styles.ghostBtn} ${styles.smallBtn}`}
-                                                onClick={() =>
-                                                    window.confirm(
-                                                        'Revert this decision? The match goes back to how it was before it.',
-                                                    ) && revertDecision(event.id, d.id)
-                                                }
+                                                disabled={revertPending}
+                                                onClick={() => revert(d.id)}
                                             >
                                                 <FaUndo /> Revert
                                             </button>
+                                        )}
+                                        {revertError?.decisionId === d.id && (
+                                            <DismissibleError
+                                                message={revertError.message}
+                                                onDismiss={() => setRevertError(null)}
+                                                className={styles.logError}
+                                                buttonClassName={`${styles.ghostBtn} ${styles.smallBtn}`}
+                                            />
                                         )}
                                     </li>
                                 );
@@ -216,6 +253,9 @@ export const EventBracket = () => {
                     mode="host"
                     reports={view.reports ?? {}}
                     issues={view.issues ?? []}
+                    error={ruleError}
+                    onDismissError={() => setRuleError('')}
+                    busy={rulingPending}
                     onClose={close}
                     onSave={(a, b) => rule({ action: 'award', scoreA: a, scoreB: b })}
                     onClear={() => rule({ action: 'clear' })}
