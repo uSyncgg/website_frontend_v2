@@ -491,7 +491,8 @@ const GroupStandings = ({ group, entrants }) => {
     );
 };
 
-// Groups + Double Elimination's group stage: each group's standings and rounds of matches.
+// Groups + Double Elimination's group stage: each group's standings and rounds of matches. Its double elimination
+// bracket is drawn under it once staff build it.
 const GroupStage = ({ groups, cardProps }) => (
     <div className={styles.groupStage}>
         {groups.map((group) => (
@@ -528,7 +529,12 @@ export const Bracket = ({ format, built, entrants, onSelect, canSelect, stateOf,
                 {(format === 'round_robin' || format === 'swiss') && <PoolPlay built={built} cardProps={cardProps} />}
                 {format === 'double_elim' && <DoubleElim built={built} cardProps={cardProps} />}
                 {format === 'single_elim' && <SingleElim built={built} cardProps={cardProps} />}
-                {format === 'groups_double_elim' && <GroupStage groups={built.groups ?? []} cardProps={cardProps} />}
+                {format === 'groups_double_elim' && (
+                    <>
+                        <GroupStage groups={built.groups ?? []} cardProps={cardProps} />
+                        {built.rounds.length > 0 && <DoubleElim built={built} cardProps={cardProps} />}
+                    </>
+                )}
             </PanZoom>
         </>
     );
