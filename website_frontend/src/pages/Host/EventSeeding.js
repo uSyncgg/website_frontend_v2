@@ -56,7 +56,9 @@ export const EventSeeding = () => {
     const poolIds = pool.map((e) => e.id);
     const seeds = [...order.filter((id) => poolIds.includes(id)), ...poolIds.filter((id) => !order.includes(id))];
     const seedKey = seeds.join(',');
-    const tooFew = seeds.length < 2;
+    // The server refuses a draft with fewer seeds than the format needs, so there's no preview to wait for.
+    const minimum = event.formatMinEntrants ?? 2;
+    const tooFew = seeds.length < minimum;
     const groupWarnings = groupSplitWarnings(event, seeds.length);
 
     // Save the draft (and so refresh the preview) once the order settles.
@@ -197,7 +199,7 @@ export const EventSeeding = () => {
                 </ol>
                 {tooFew && (
                     <p className={styles.fieldError}>
-                        You need at least 2 {isTeamEvent(event) ? 'teams' : 'players'} to build a bracket.
+                        You need at least {minimum} {isTeamEvent(event) ? 'teams' : 'players'} to build a bracket.
                     </p>
                 )}
                 {groupWarnings.map((warning) => (
@@ -218,6 +220,7 @@ export const EventSeeding = () => {
                         <h2 className={styles.sectionTitle}>Bracket preview</h2>
                         <p className={styles.muted} style={{ margin: '.25rem 0 0' }}>
                             {!preview && !tooFew && 'Updating the preview…'}
+                            {tooFew && `Needs at least ${minimum} entrants.`}
                             {preview &&
                                 event.format === 'single_elim' &&
                                 (firstRoundByes(preview)
