@@ -11,10 +11,12 @@ jest.mock('hooks', () => ({
     useCurrentUser: () => ({ defaultProfile: null, profiles: [] }),
     useAuth: () => ({ session: null }),
 }));
-jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
+jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() } }));
+
 
 const get = apiClient.get as jest.Mock;
 const post = apiClient.post as jest.Mock;
+const del = apiClient.delete as jest.Mock;
 
 // jsdom has no ResizeObserver, which the drawn bracket uses to size itself.
 class NoResizeObserver {
@@ -244,6 +246,7 @@ describe("A listed LAN bracket's play", () => {
                     progress: { done: 1, total: 3 },
                 },
                 matches: { g0r0m1: readyMatch, g0r1m0: { ...readyMatch, state: 'complete' }, g0r2m0: readyMatch },
+                playoff: { built: false, resettable: false },
             },
         });
 
@@ -366,6 +369,7 @@ describe("A listed LAN bracket's play", () => {
                             { ...readyMatch, state: 'complete' },
                         ]),
                     ),
+                    playoff: { built: false, resettable: false },
                 },
             });
         const preview = {
@@ -470,10 +474,10 @@ describe("A listed LAN bracket's play", () => {
             expect(within(dialog).getByRole('button', { name: 'Confirm seeding' })).toBeEnabled();
         });
 
-        it('confirms the seeding as settled, then shows the double elimination bracket', async () => {
-            const id = 'evt-preview-confirm';
+        // The bracket once staff have built its playoff bracket; `resettable` until a playoff match has a result.
+        const withPlayoff = (id: string, resettable = true) => {
             const built = groupsDone(id) as unknown as { bracket: { built: Record<string, unknown> } };
-            const withPlayoff = {
+            return {
                 ...built,
                 bracket: {
                     ...built.bracket,
@@ -493,9 +497,19 @@ describe("A listed LAN bracket's play", () => {
                         ],
                         grandFinal: [builtMatch('gf1', 0, 0, null, null, { bracket: 'grand' })],
                     },
+                    matches: {
+                        ...(built.bracket as unknown as { matches: Record<string, unknown> }).matches,
+                        r0m0: resettable ? readyMatch : { ...readyMatch, state: 'complete' },
+                        r0m1: readyMatch,
+                    },
+                    playoff: { built: true, resettable },
                 },
             };
-            post.mockResolvedValue({ data: withPlayoff });
+        };
+
+        it('confirms the seeding as settled, then shows the double elimination bracket', async () => {
+            const id = 'evt-preview-confirm';
+            post.mockResolvedValue({ data: withPlayoff(id) });
             const dialog = await openPreview(id);
             await within(dialog).findByRole('list', { name: 'Winners bracket seeds' });
             fireEvent.click(within(dialog).getByRole('button', { name: 'Move Alpha down' }));
@@ -547,6 +561,80 @@ describe("A listed LAN bracket's play", () => {
 
             const dialog = await screen.findByRole('dialog', { name: 'Playoff preview' });
             expect(await within(dialog).findByRole('alert')).toHaveTextContent(refusal);
+        });
+
+        it("doesn't let staff decide a group match once the playoff bracket is built, saying why", async () => {
+            get.mockImplementation(apiGetFrom({ '/brackets/evt-locked': withPlayoff('evt-locked') }));
+
+            renderAt('/brackets/evt-locked/matches/g0r0m1');
+
+            expect(await screen.findByRole('button', { name: 'Decide this match' })).toBeDisabled();
+            expect(
+                screen.getByText('Group results are locked while the playoff bracket is built. Reset it to change one.'),
+            ).toBeInTheDocument();
+        });
+
+        it('still lets staff decide a playoff match', async () => {
+            get.mockImplementation(apiGetFrom({ '/brackets/evt-unlocked': withPlayoff('evt-unlocked') }));
+
+            renderAt('/brackets/evt-unlocked/matches/r0m0');
+
+            expect(await screen.findByRole('button', { name: 'Decide this match' })).toBeEnabled();
+        });
+
+        describe('resetting the playoff bracket', () => {
+            beforeEach(() => {
+                jest.spyOn(window, 'confirm').mockReturnValue(true);
+            });
+            afterEach(() => {
+                jest.restoreAllMocks();
+            });
+
+            it('lets staff reset it and build it again', async () => {
+                const id = 'evt-reset';
+                get.mockImplementation(apiGetFrom({ [`/brackets/${id}`]: withPlayoff(id) }));
+                del.mockResolvedValue({ data: groupsDone(id) });
+                renderAt(`/brackets/${id}`);
+                expect(screen.queryByRole('button', { name: 'Build playoff bracket' })).toBeNull();
+
+                fireEvent.click(await screen.findByRole('button', { name: 'Reset playoff bracket' }));
+
+                expect(await screen.findByRole('button', { name: 'Build playoff bracket' })).toBeEnabled();
+                expect(del).toHaveBeenCalledWith(`/admin/events/${id}/bracket/playoff`);
+                expect(screen.queryByRole('button', { name: 'Reset playoff bracket' })).toBeNull();
+                expect(screen.queryByRole('heading', { name: 'Losers bracket' })).toBeNull();
+            });
+
+            it("doesn't reset when staff cancel", async () => {
+                (window.confirm as jest.Mock).mockReturnValue(false);
+                get.mockImplementation(apiGetFrom({ '/brackets/evt-reset-cancel': withPlayoff('evt-reset-cancel') }));
+                renderAt('/brackets/evt-reset-cancel');
+
+                fireEvent.click(await screen.findByRole('button', { name: 'Reset playoff bracket' }));
+
+                expect(del).not.toHaveBeenCalled();
+            });
+
+            it("shows the backend's refusal to reset", async () => {
+                const refusal = "A playoff match already has a result, so the playoff bracket can't be reset.";
+                get.mockImplementation(apiGetFrom({ '/brackets/evt-reset-refused': withPlayoff('evt-reset-refused') }));
+                del.mockRejectedValue({ response: { status: 409, data: { detail: refusal } } });
+                renderAt('/brackets/evt-reset-refused');
+
+                fireEvent.click(await screen.findByRole('button', { name: 'Reset playoff bracket' }));
+
+                expect(await screen.findByRole('alert')).toHaveTextContent(refusal);
+            });
+
+            it("isn't offered once a playoff match has a result", async () => {
+                get.mockImplementation(apiGetFrom({ '/brackets/evt-reset-late': withPlayoff('evt-reset-late', false) }));
+
+                renderAt('/brackets/evt-reset-late');
+
+                await screen.findByRole('heading', { name: 'Losers bracket' });
+                expect(screen.queryByRole('button', { name: 'Reset playoff bracket' })).toBeNull();
+                expect(screen.queryByRole('button', { name: 'Build playoff bracket' })).toBeNull();
+            });
         });
     });
 });

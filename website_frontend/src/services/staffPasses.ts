@@ -431,3 +431,10 @@ export const buildStaffPlayoff = (publicId: string, body: StaffPlayoffBuild) =>
     apiClient
         .post<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`, body)
         .then((response) => checked(isBuiltPlayoffEvent, 'the event', response.data));
+
+// Resets the playoff bracket (deletes its seeding and matches) so group results can change, and returns the event. The
+// backend refuses (409) once a playoff match has a result.
+export const resetStaffPlayoff = (publicId: string) =>
+    apiClient
+        .delete<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`)
+        .then((response) => checked(isBuiltPlayoffEvent, 'the event', response.data));
