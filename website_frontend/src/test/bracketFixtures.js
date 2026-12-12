@@ -26,9 +26,12 @@ export const bracketEvent = (overrides = {}) => ({
     gameModeKey: null,
     format: 'single_elim',
     formatLabel: 'Single Elimination',
+    formatMinEntrants: 2,
     teamSize: '1v1',
     bestOf: 3,
     finalBestOf: null,
+    groupCount: null,
+    groupBestOf: null,
     maxEntrants: 16,
     minEntrants: null,
     platform: 'pc_allowed',
@@ -57,6 +60,7 @@ export const bracketEvent = (overrides = {}) => ({
     viewerEntrantId: 'e1',
     viewerCanAct: true,
     bracket: null,
+    listedLan: false,
     ...overrides,
 });
 

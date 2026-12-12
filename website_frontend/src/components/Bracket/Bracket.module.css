@@ -448,7 +448,14 @@
     font-weight: 800;
 }
 
-/* ---- round robin ---- */
+/* ---- round robin, and a group stage's groups ---- */
+
+.groupStage {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-width: min(100%, 40rem);
+}
 
 .rr {
     display: grid;
@@ -482,6 +489,12 @@
     border-bottom: 1px solid var(--line);
     color: var(--ink-2);
     font-variant-numeric: tabular-nums;
+}
+
+.tieNote {
+    margin: 0.4rem 0 0;
+    color: var(--ink-3);
+    font-size: 0.75rem;
 }
 
 .leader td {
@@ -712,4 +725,8 @@
     .podiumName {
         font-size: 0.8rem;
     }
+}
+
+.tiedRow {
+    background: rgba(240, 192, 64, 0.08);
 }

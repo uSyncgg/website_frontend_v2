@@ -14,7 +14,7 @@ import {
     disputeResult,
     ruleOnMatch,
 } from 'services/brackets';
-import { findMatch, isEntrant, matchRoundLabel } from 'utils/bracket';
+import { LOCKED_GROUP_RESULT, findMatch, groupResultLocked, isEntrant, matchRoundLabel } from 'utils/bracket';
 import { profileUrl } from 'utils/profiles';
 import { isListedLan } from 'utils/hostEvents';
 import {
@@ -223,9 +223,17 @@ export const MatchPage = () => {
                                 )
                             )}
                             {event.canManage && ['ready', 'complete'].includes(match.status) && (
-                                <button type="button" className={styles.primaryBtn} onClick={() => setDialog('host')}>
+                                <button
+                                    type="button"
+                                    className={styles.primaryBtn}
+                                    disabled={groupResultLocked(event, match)}
+                                    onClick={() => setDialog('host')}
+                                >
                                     Decide this match
                                 </button>
+                            )}
+                            {event.canManage && groupResultLocked(event, match) && (
+                                <span className={styles.fieldHint}>{LOCKED_GROUP_RESULT}</span>
                             )}
                             {/* A listed LAN's bracket has no issue queue: uSync staff enter its results in person. */}
                             {event.canManage && !isListedLan(event) && (

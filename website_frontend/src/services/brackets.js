@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import apiClient from './apiClient';
 import { getApiErrorMessage } from 'utils/apiError';
+import { allMatches } from 'utils/bracket';
 import { eventPoolBreakdown } from 'utils/eventPool';
 
 // Bracket hosting, backed by the backend's /brackets routes. The backend builds every bracket
@@ -77,6 +78,9 @@ const cacheEvent = (event) => {
     refreshPages();
     return event;
 };
+
+// An event a write outside this module returned (e.g. a staff endpoint under /admin), so pages showing it refresh.
+export const showEvent = (event) => cacheEvent(event);
 
 const eventCall = async (request) => {
     const event = await run(request);
@@ -280,8 +284,7 @@ export const matchState = (event, match) => matchView(event, match).state ?? mat
 export const viewerMatch = (event, built) => {
     const me = event.viewerEntrantId;
     if (!me || !built) return null;
-    const all = [...built.rounds.flat(), ...(built.losersRounds ?? []).flat(), ...(built.grandFinal ?? [])];
-    return all.find((m) => m.status === 'ready' && (m.a === me || m.b === me)) ?? null;
+    return allMatches(built).find((m) => m.status === 'ready' && (m.a === me || m.b === me)) ?? null;
 };
 
 // ---- writes ----------------------------------------------------------------

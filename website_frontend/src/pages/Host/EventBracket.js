@@ -12,7 +12,7 @@ import {
     matchState,
     matchView,
 } from 'services/brackets';
-import { allMatches } from 'utils/bracket';
+import { LOCKED_GROUP_RESULT, allMatches, groupResultLocked } from 'utils/bracket';
 import { useManagedEvent } from './ManageEvent';
 import { entrantsById } from './hostShared';
 import styles from './Host.module.css';
@@ -174,6 +174,7 @@ export const EventBracket = () => {
                         any match to decide it yourself. Your decisions are final.
                     </p>
                 )}
+                {live && event.bracket.playoff?.built && <p className={styles.fieldHint}>{LOCKED_GROUP_RESULT}</p>}
 
                 <Bracket
                     format={event.format}
@@ -181,6 +182,9 @@ export const EventBracket = () => {
                     entrants={byId}
                     stateOf={stateOf}
                     onSelect={live ? (m) => setSelectedId(m.id) : undefined}
+                    canSelect={(match) =>
+                        ['ready', 'complete'].includes(match.status) && !groupResultLocked(event, match)
+                    }
                 />
             </section>
 
@@ -214,7 +218,7 @@ export const EventBracket = () => {
                                                 {d.reverted && ' · Reverted'}
                                             </span>
                                         </div>
-                                        {d.canRevert && (
+                                        {d.canRevert && !groupResultLocked(event, m) && (
                                             <button
                                                 type="button"
                                                 className={`${styles.ghostBtn} ${styles.smallBtn}`}

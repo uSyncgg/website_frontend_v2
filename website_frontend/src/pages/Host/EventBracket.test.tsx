@@ -259,3 +259,67 @@ describe('While a revert is in flight', () => {
         expect(post).toHaveBeenCalledTimes(1);
     });
 });
+
+describe("A listed LAN's group stage once its playoff bracket is built", () => {
+    const playedGroupMatch = (id: string, round: number, a: string, b: string) =>
+        builtMatch(id, round, 0, a, b, { group: 0, status: 'complete', winner: a, scoreA: 1, scoreB: 0 });
+    const lockedEvent = bracketEvent({
+        id: 'evt-hosted',
+        stage: 'live',
+        canManage: true,
+        listedLan: true,
+        format: 'groups_double_elim',
+        groupCount: 1,
+        groupBestOf: 1,
+        entrants: [team('e1', 'Alpha'), team('e2', 'Bravo'), team('e3', 'Charlie')],
+        bracket: {
+            status: 'published',
+            format: 'groups_double_elim',
+            seeds: ['e1', 'e2', 'e3'],
+            built: {
+                rounds: [[builtMatch('r0m0', 0, 0, 'e1', 'e2')]],
+                losersRounds: [[builtMatch('l0m0', 0, 0, null, 'e3', { bracket: 'losers' })]],
+                grandFinal: [builtMatch('gf1', 0, 0, null, null, { bracket: 'grand' })],
+                groups: [
+                    {
+                        name: 'A',
+                        entrants: ['e1', 'e2', 'e3'],
+                        rounds: [
+                            [playedGroupMatch('g0r0m1', 0, 'e2', 'e3')],
+                            [playedGroupMatch('g0r1m0', 1, 'e1', 'e3')],
+                            [playedGroupMatch('g0r2m0', 2, 'e1', 'e2')],
+                        ],
+                        standings: [],
+                    },
+                ],
+                champion: null,
+                placements: null,
+                progress: { done: 3, total: 6 },
+            },
+            matches: {
+                g0r0m1: { ...quiet, state: 'complete' },
+                g0r1m0: { ...quiet, state: 'complete' },
+                g0r2m0: { ...quiet, state: 'complete' },
+                r0m0: { ...quiet, state: 'ready' },
+            },
+            playoff: { built: true, resettable: true },
+        },
+    });
+    const groupDecision = { ...decisions[0], id: 'dec-group', matchId: 'g0r2m0' };
+
+    it("doesn't open group matches for a ruling, or offer to revert their decisions, saying why", async () => {
+        get.mockImplementation(
+            apiGetFrom({ '/brackets/evt-hosted': lockedEvent, '/brackets/evt-hosted/decisions': [groupDecision] }),
+        );
+
+        renderBracketTab();
+
+        expect(await screen.findByRole('button', { name: 'Report result: Alpha vs Bravo' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Edit result: Alpha vs Bravo' })).toBeNull();
+        expect(
+            screen.getByText('Group results are locked while the playoff bracket is built. Reset it to change one.'),
+        ).toBeInTheDocument();
+        await screen.findByText(/Result awarded: /);
+        expect(screen.queryByRole('button', { name: 'Revert' })).toBeNull();
+    });
+});

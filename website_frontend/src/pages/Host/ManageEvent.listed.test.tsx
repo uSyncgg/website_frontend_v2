@@ -163,6 +163,145 @@ describe("Seeding a listed LAN's bracket", () => {
     });
 });
 
+describe("Previewing a Groups + Double Elimination bracket's groups", () => {
+    const teams = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf'];
+    const fieldOf = (count: number) => teams.slice(0, count).map((name, i) => lanTeam(`e${i + 1}`, name));
+
+    // A group as the server places it: entrants in order, everyone unranked before any result.
+    const group = (name: string, entrants: string[]) => ({
+        name,
+        entrants,
+        rounds: [],
+        standings: entrants.map((id) => ({ id, place: 1, played: 0, wins: 0, losses: 0, diff: 0, tied: true })),
+    });
+    const groupsDraft = (seeds: string[], groups: ReturnType<typeof group>[]) => ({
+        status: 'draft',
+        format: 'groups_double_elim',
+        seeds,
+        built: { rounds: [], groups, champion: null, placements: null, progress: { done: 0, total: 0 } },
+        matches: {},
+    });
+    const groupsEvent = (id: string, count: number, groupCount: number, groups: ReturnType<typeof group>[]) =>
+        listedEvent({
+            id,
+            format: 'groups_double_elim',
+            groupCount,
+            groupBestOf: 1,
+            entrants: fieldOf(count),
+            bracket: groupsDraft(
+                fieldOf(count).map((e) => e.id),
+                groups,
+            ),
+        });
+    const groupNames = (name: string) =>
+        within(screen.getByRole('table', { name: `Group ${name} standings` }))
+            .getAllByRole('row')
+            .slice(1)
+            .map((row) => within(row).getAllByRole('cell')[1].textContent);
+
+    it('shows which group each team lands in, as the server placed them', async () => {
+        serve(groupsEvent('evt-groups', 6, 2, [group('A', ['e1', 'e4', 'e5']), group('B', ['e2', 'e3', 'e6'])]));
+
+        renderAt('/host/events/evt-groups/seeding');
+
+        expect(await screen.findByRole('heading', { name: 'Group A' })).toBeInTheDocument();
+        expect(groupNames('A')).toEqual(['Alpha', 'Delta', 'Echo']);
+        expect(groupNames('B')).toEqual(['Bravo', 'Charlie', 'Foxtrot']);
+        expect(screen.getByText(/2 groups, filled in snake order from the seeds/)).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('shows the groups of the new seed order once a reshuffle is saved', async () => {
+        const event = groupsEvent('evt-groups-shuffle', 6, 2, [
+            group('A', ['e1', 'e4', 'e5']),
+            group('B', ['e2', 'e3', 'e6']),
+        ]);
+        serve(event);
+        // The server's placement of the reshuffled order Bravo, Charlie, Delta, Echo, Foxtrot, Alpha.
+        put.mockResolvedValue({
+            data: {
+                ...event,
+                bracket: groupsDraft(
+                    ['e2', 'e3', 'e4', 'e5', 'e6', 'e1'],
+                    [group('A', ['e2', 'e5', 'e6']), group('B', ['e3', 'e4', 'e1'])],
+                ),
+            },
+        });
+        jest.spyOn(Math, 'random').mockReturnValue(0);
+        renderAt('/host/events/evt-groups-shuffle/seeding');
+        await screen.findByRole('heading', { name: 'Group A' });
+
+        fireEvent.click(screen.getByRole('button', { name: /Random/ }));
+
+        await waitFor(() => expect(groupNames('A')).toEqual(['Bravo', 'Echo', 'Foxtrot']));
+        expect(groupNames('B')).toEqual(['Charlie', 'Delta', 'Alpha']);
+    });
+
+    it("warns when the teams don't divide evenly into the groups", async () => {
+        serve(
+            groupsEvent('evt-groups-uneven', 7, 2, [
+                group('A', ['e1', 'e4', 'e5']),
+                group('B', ['e2', 'e3', 'e6', 'e7']),
+            ]),
+        );
+
+        renderAt('/host/events/evt-groups-uneven/seeding');
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            "7 entrants don't divide evenly into 2 groups. Add or remove entrants before publishing.",
+        );
+    });
+
+    it('warns when the groups would have fewer than 3 teams each', async () => {
+        serve(
+            groupsEvent('evt-groups-small', 6, 3, [
+                group('A', ['e1', 'e6']),
+                group('B', ['e2', 'e5']),
+                group('C', ['e3', 'e4']),
+            ]),
+        );
+
+        renderAt('/host/events/evt-groups-small/seeding');
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Each group needs at least 3 entrants: 6 entrants only make 2 per group in 3 groups.',
+        );
+    });
+
+    it('says how many teams the format needs, instead of waiting on a preview, while there are too few', async () => {
+        serve(
+            listedEvent({
+                id: 'evt-groups-few',
+                format: 'groups_double_elim',
+                formatMinEntrants: 6,
+                groupCount: 2,
+                groupBestOf: 1,
+                entrants: fieldOf(5),
+                bracket: null,
+            }),
+        );
+
+        renderAt('/host/events/evt-groups-few/seeding');
+
+        expect(await screen.findByText('Needs at least 6 entrants.')).toBeInTheDocument();
+        expect(screen.queryByText('Updating the preview…')).toBeNull();
+        expect(screen.getByRole('button', { name: 'Publish bracket' })).toBeDisabled();
+        // The server refuses a draft this small, so none is saved.
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        expect(put).not.toHaveBeenCalled();
+    });
+
+    it("leaves other formats' seeding without groups or a group warning", async () => {
+        serve(listedEvent({ id: 'evt-single' }));
+
+        renderAt('/host/events/evt-single/seeding');
+
+        expect(await screen.findByText('No byes - the field fills the bracket.')).toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: /^Group / })).toBeNull();
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+});
+
 const tabNames = async () => {
     const tabs = await screen.findByRole('navigation', { name: 'Manage event' });
     return within(tabs)

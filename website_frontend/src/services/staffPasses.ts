@@ -89,10 +89,14 @@ export interface StaffPassBracketCreate {
     best_of: number;
     // Elimination formats only; ignored for the others.
     final_best_of: number | null;
+    // Groups + Double Elimination only, where both are required (2-26 groups, odd best of 1-9);
+    // the backend rejects them for every other format.
+    group_count?: number;
+    group_best_of?: number;
     starts_at: string;
 }
 
-// A format from /brackets/meta, as hosted event creation offers it.
+// A format from /admin/passes/bracket-formats: hosted event creation's formats plus the listed-only ones.
 export interface BracketFormatOption {
     key: string;
     label: string;
@@ -151,6 +155,77 @@ export interface StaffPassEventOut {
     pass_orders: StaffPassOrder[];
     // Null until staff create one.
     bracket: StaffPassBracket | null;
+}
+
+export interface StaffPlayoffStandingsRow {
+    id: string;
+    place: number;
+    played: number;
+    wins: number;
+    losses: number;
+    diff: number;
+    tied: boolean;
+}
+
+export interface StaffPlayoffGroup {
+    name: string;
+    standings: StaffPlayoffStandingsRow[];
+}
+
+export interface StaffPlayoffTie {
+    entrants: string[];
+    group: string | null;
+    place: number;
+}
+
+// Two entrants of the same group who meet in winners round 1, the better seed first. Staff may still build it.
+export interface StaffPlayoffRematch {
+    entrants: string[];
+    group: string;
+}
+
+export interface StaffPlayoffPreviewOut {
+    groups: StaffPlayoffGroup[];
+    winners: string[];
+    losers: string[];
+    ties: StaffPlayoffTie[];
+    rematches: StaffPlayoffRematch[];
+}
+
+// POST /admin/events/{public_id}/bracket/playoff/check: what a seeding staff are settling leads to.
+export interface StaffPlayoffCheckOut {
+    rematches: StaffPlayoffRematch[];
+}
+
+// POST /admin/events/{public_id}/bracket/playoff: the preview's seeds, with tied entrants in the order staff settled.
+export interface StaffPlayoffBuild {
+    winners: string[];
+    losers: string[];
+}
+
+// GET /brackets/{id}'s EventOut, as the playoff build and reset return it: the fields the bracket pages read once it's
+// cached. The backend sends more; the built bracket and match views are its own free-form shapes (drawn as sent).
+export interface StaffPlayoffEventOut {
+    id: string;
+    name: string;
+    format: string;
+    formatLabel: string;
+    formatMinEntrants: number;
+    bestOf: number;
+    finalBestOf: number | null;
+    groupCount: number | null;
+    groupBestOf: number | null;
+    canManage: boolean;
+    listedLan: boolean;
+    entrants: { id: string; name: string }[];
+    bracket: {
+        status: BracketStatus;
+        format: string;
+        seeds: string[];
+        built: Record<string, unknown>;
+        matches: Record<string, { state: string }>;
+        playoff: { built: boolean; resettable: boolean } | null;
+    } | null;
 }
 
 type Guard<T> = (value: unknown) => value is T;
@@ -276,8 +351,38 @@ const isPassEntrantsOut = (value: unknown): value is StaffPassEntrantsOut =>
 const isBracketFormatOption = (value: unknown): value is BracketFormatOption =>
     isObject(value) && isString(value.key) && isString(value.label) && isBoolean(value.hasFinal);
 
-const isBracketMeta = (value: unknown): value is { formats: BracketFormatOption[] } =>
+const isBracketFormats = (value: unknown): value is { formats: BracketFormatOption[] } =>
     isObject(value) && isArrayOf(isBracketFormatOption)(value.formats);
+
+const isPlayoffStandingsRow = (value: unknown): value is StaffPlayoffStandingsRow =>
+    isObject(value) &&
+    isString(value.id) &&
+    isNumber(value.place) &&
+    isNumber(value.played) &&
+    isNumber(value.wins) &&
+    isNumber(value.losses) &&
+    isNumber(value.diff) &&
+    isBoolean(value.tied);
+
+const isPlayoffGroup = (value: unknown): value is StaffPlayoffGroup =>
+    isObject(value) && isString(value.name) && isArrayOf(isPlayoffStandingsRow)(value.standings);
+
+const isPlayoffTie = (value: unknown): value is StaffPlayoffTie =>
+    isObject(value) && isArrayOf(isString)(value.entrants) && isStringOrNull(value.group) && isNumber(value.place);
+
+const isPlayoffRematch = (value: unknown): value is StaffPlayoffRematch =>
+    isObject(value) && isArrayOf(isString)(value.entrants) && isString(value.group);
+
+const isPlayoffPreview = (value: unknown): value is StaffPlayoffPreviewOut =>
+    isObject(value) &&
+    isArrayOf(isPlayoffGroup)(value.groups) &&
+    isArrayOf(isString)(value.winners) &&
+    isArrayOf(isString)(value.losers) &&
+    isArrayOf(isPlayoffTie)(value.ties) &&
+    isArrayOf(isPlayoffRematch)(value.rematches);
+
+const isPlayoffCheck = (value: unknown): value is StaffPlayoffCheckOut =>
+    isObject(value) && isArrayOf(isPlayoffRematch)(value.rematches);
 
 const checked = <T>(isExpected: Guard<T>, what: string, value: unknown): T => {
     if (!isExpected(value)) throw new Error(`The backend sent ${what} in an unexpected shape.`);
@@ -323,8 +428,8 @@ export const removeStaffPassEntrant = (eventId: string, entrantId: string) =>
 
 export const getBracketFormats = () =>
     apiClient
-        .get<unknown>('/brackets/meta')
-        .then((response) => checked(isBracketMeta, 'the bracket formats', response.data).formats);
+        .get<unknown>('/admin/passes/bracket-formats')
+        .then((response) => checked(isBracketFormats, 'the bracket formats', response.data).formats);
 
 const isMatchState = (value: unknown): value is { state: string } => isObject(value) && isString(value.state);
 
@@ -345,3 +450,63 @@ export const staffPassBracketHasResults = (publicId: string) =>
 // Throws a published bracket away and puts it back to seeding. The backend refuses once a match has a result.
 export const unpublishStaffPassBracket = (publicId: string) =>
     apiClient.delete<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket`).then(() => undefined);
+
+// The proposed playoff seeding of a listed LAN's Groups + Double Elimination bracket, from its final group standings.
+// The backend refuses (409) while any group match has no result.
+export const getStaffPlayoffPreview = (publicId: string) =>
+    apiClient
+        .get<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`)
+        .then((response) => checked(isPlayoffPreview, 'the playoff preview', response.data));
+
+// The winners round 1 group rematches a seeding staff are settling leads to, without building it. The backend refuses
+// as it does the build (409, and 422 for seeds that differ from its proposal outside the flagged ties).
+export const checkStaffPlayoff = (publicId: string, body: StaffPlayoffBuild) =>
+    apiClient
+        .post<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff/check`, body)
+        .then((response) => checked(isPlayoffCheck, 'the playoff check', response.data));
+
+const isPlayoffState = (value: unknown): value is { built: boolean; resettable: boolean } =>
+    isObject(value) && isBoolean(value.built) && isBoolean(value.resettable);
+
+const isEventBracket = (value: unknown): value is StaffPlayoffEventOut['bracket'] =>
+    value === null ||
+    (isObject(value) &&
+        isBracketStatus(value.status) &&
+        isString(value.format) &&
+        isArrayOf(isString)(value.seeds) &&
+        isObject(value.built) &&
+        isRecordOf(isMatchState)(value.matches) &&
+        (value.playoff === null || isPlayoffState(value.playoff)));
+
+const isEventEntrant = (value: unknown): value is { id: string; name: string } =>
+    isObject(value) && isString(value.id) && isString(value.name);
+
+const isPlayoffEvent = (value: unknown): value is StaffPlayoffEventOut =>
+    isObject(value) &&
+    isString(value.id) &&
+    isString(value.name) &&
+    isString(value.format) &&
+    isString(value.formatLabel) &&
+    isNumber(value.formatMinEntrants) &&
+    isNumber(value.bestOf) &&
+    isNumberOrNull(value.finalBestOf) &&
+    isNumberOrNull(value.groupCount) &&
+    isNumberOrNull(value.groupBestOf) &&
+    isBoolean(value.canManage) &&
+    isBoolean(value.listedLan) &&
+    isArrayOf(isEventEntrant)(value.entrants) &&
+    isEventBracket(value.bracket);
+
+// Builds the playoff bracket from the confirmed seeding and returns the event. The backend refuses (409) while a group
+// match has no result or once it's built, and (422) seeds that differ from its proposal outside the flagged ties.
+export const buildStaffPlayoff = (publicId: string, body: StaffPlayoffBuild) =>
+    apiClient
+        .post<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`, body)
+        .then((response) => checked(isPlayoffEvent, 'the event', response.data));
+
+// Resets the playoff bracket (deletes its seeding and matches) so group results can change, and returns the event. The
+// backend refuses (409) once a playoff match has a result.
+export const resetStaffPlayoff = (publicId: string) =>
+    apiClient
+        .delete<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`)
+        .then((response) => checked(isPlayoffEvent, 'the event', response.data));
