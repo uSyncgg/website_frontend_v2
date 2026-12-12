@@ -335,8 +335,8 @@ export const ResetPlayoff = ({ eventId }: { eventId: string }) => {
         <section className={styles.card}>
             <h2 className={styles.sectionTitle}>Playoff bracket</h2>
             <p className={styles.fieldHint}>
-                Group results are locked while the playoff bracket is built. Reset it to change one, before any
-                playoff match has a result.
+                Group results are locked while the playoff bracket is built. Reset it to change one, before any playoff
+                match has a result.
             </p>
             <button type="button" className={styles.ghostBtn} disabled={working} onClick={reset}>
                 Reset playoff bracket

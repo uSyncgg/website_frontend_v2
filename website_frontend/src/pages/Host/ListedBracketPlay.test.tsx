@@ -11,8 +11,10 @@ jest.mock('hooks', () => ({
     useCurrentUser: () => ({ defaultProfile: null, profiles: [] }),
     useAuth: () => ({ session: null }),
 }));
-jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() } }));
-
+jest.mock('services/apiClient', () => ({
+    __esModule: true,
+    default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
+}));
 
 const get = apiClient.get as jest.Mock;
 const post = apiClient.post as jest.Mock;
@@ -570,7 +572,9 @@ describe("A listed LAN bracket's play", () => {
 
             expect(await screen.findByRole('button', { name: 'Decide this match' })).toBeDisabled();
             expect(
-                screen.getByText('Group results are locked while the playoff bracket is built. Reset it to change one.'),
+                screen.getByText(
+                    'Group results are locked while the playoff bracket is built. Reset it to change one.',
+                ),
             ).toBeInTheDocument();
         });
 
@@ -627,7 +631,9 @@ describe("A listed LAN bracket's play", () => {
             });
 
             it("isn't offered once a playoff match has a result", async () => {
-                get.mockImplementation(apiGetFrom({ '/brackets/evt-reset-late': withPlayoff('evt-reset-late', false) }));
+                get.mockImplementation(
+                    apiGetFrom({ '/brackets/evt-reset-late': withPlayoff('evt-reset-late', false) }),
+                );
 
                 renderAt('/brackets/evt-reset-late');
 

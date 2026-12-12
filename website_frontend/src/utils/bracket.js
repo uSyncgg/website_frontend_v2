@@ -71,7 +71,8 @@ export const groupStageDone = (built) =>
 export const groupResultLocked = (event, match) =>
     !!event?.bracket?.playoff?.built && match?.group !== undefined && match?.group !== null;
 
-export const LOCKED_GROUP_RESULT = 'Group results are locked while the playoff bracket is built. Reset it to change one.';
+export const LOCKED_GROUP_RESULT =
+    'Group results are locked while the playoff bracket is built. Reset it to change one.';
 
 export const findMatch = (built, matchId) => allMatches(built).find((m) => m.id === matchId) ?? null;
 
