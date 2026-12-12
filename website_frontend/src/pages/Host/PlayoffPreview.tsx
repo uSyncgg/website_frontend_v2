@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FaArrowDown, FaArrowUp } from 'react-icons/fa';
+import { GroupStandingsTable } from 'components/Bracket/GroupStandingsTable';
 import { Modal } from './hostShared';
 import { showEvent } from 'services/brackets';
 import {
@@ -7,7 +8,6 @@ import {
     checkStaffPlayoff,
     getStaffPlayoffPreview,
     resetStaffPlayoff,
-    type StaffPlayoffGroup,
     type StaffPlayoffPreviewOut,
     type StaffPlayoffRematch,
     type StaffPlayoffTie,
@@ -22,8 +22,6 @@ import styles from './Host.module.css';
 
 type Names = Record<string, { name: string } | undefined>;
 
-const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
-
 const listed = (names: string[]) =>
     names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 
@@ -33,33 +31,6 @@ const tieText = (tie: StaffPlayoffTie, nameOf: (id: string) => string) => {
         ? `${who} are tied for ${ordinal(tie.place)} across groups.`
         : `Group ${tie.group}: ${who} are tied for ${ordinal(tie.place)}.`;
 };
-
-const FinalStandings = ({ group, nameOf }: { group: StaffPlayoffGroup; nameOf: (id: string) => string }) => (
-    <div className={styles.tableWrap}>
-        <table className={styles.table} aria-label={`Group ${group.name} final standings`}>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Entrant</th>
-                    <th>W</th>
-                    <th>L</th>
-                    <th>+/-</th>
-                </tr>
-            </thead>
-            <tbody>
-                {group.standings.map((row) => (
-                    <tr key={row.id} className={row.tied ? styles.tiedRow : undefined}>
-                        <td>{`${row.tied ? 'T' : ''}${row.place}`}</td>
-                        <td>{nameOf(row.id)}</td>
-                        <td>{row.wins}</td>
-                        <td>{row.losses}</td>
-                        <td>{signed(row.diff)}</td>
-                    </tr>
-                ))}
-            </tbody>
-        </table>
-    </div>
-);
 
 // Ties sharing an entrant settle as one: each entrant's set of entrants it may swap seeds with (itself if untied).
 const tiedWith = (ties: StaffPlayoffTie[]) => {
@@ -82,8 +53,8 @@ const fromList = (list: string[], winnersCount: number): Seeding => ({
 // The position of the nearest entrant before (step -1) or after (step 1) `index` in the same tie, or -1.
 const nextInTie = (list: string[], index: number, step: 1 | -1, sets: Map<string, Set<string>>) => {
     const tie = sets.get(list[index]);
-    for (let i = index + step; i >= 0 && i < list.length; i += step) {
-        if (tie?.has(list[i])) return i;
+    for (let position = index + step; position >= 0 && position < list.length; position += step) {
+        if (tie?.has(list[position])) return position;
     }
     return -1;
 };
@@ -220,7 +191,12 @@ const PreviewDialog = ({ eventId, entrants, onClose }: { eventId: string; entran
             {preview && seeding && (
                 <>
                     {preview.groups.map((group) => (
-                        <FinalStandings key={group.name} group={group} nameOf={nameOf} />
+                        <GroupStandingsTable
+                            key={group.name}
+                            label={`Group ${group.name} final standings`}
+                            standings={group.standings}
+                            nameOf={nameOf}
+                        />
                     ))}
                     <Seeds
                         label="Winners bracket"

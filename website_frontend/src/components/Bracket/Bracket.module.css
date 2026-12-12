@@ -726,3 +726,7 @@
         font-size: 0.8rem;
     }
 }
+
+.tiedRow {
+    background: rgba(240, 192, 64, 0.08);
+}
