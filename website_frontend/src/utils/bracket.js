@@ -1,6 +1,6 @@
 // How brackets are shown. The backend builds every bracket (its Python engine is the only copy
 // of the pairing rules) and sends it as `event.bracket.built`:
-//   { rounds, losersRounds?, grandFinal?, standings?, champion?, placements, progress }
+//   { rounds, losersRounds?, grandFinal?, groups?, standings?, champion?, placements, progress }
 // with each match as { id, round, slot, a, b, status, winner, loser, scoreA, scoreB, bestOf, ... }.
 // These helpers only name and find things in that structure - they never pair anyone.
 
@@ -43,8 +43,10 @@ export const roundName = (round, totalRounds, prefix = '') => {
 export const losersRoundName = (round, totalRounds) =>
     round === totalRounds - 1 ? 'Losers Final' : `Losers Round ${round + 1}`;
 
-// What a match is called on its own page: "Semifinals", "Losers Round 2", "Grand Final", "Round 3".
+// What a match is called on its own page: "Semifinals", "Losers Round 2", "Grand Final", "Round 3",
+// "Group A · Round 1".
 export const matchRoundLabel = (format, built, match) => {
+    if (Number.isInteger(match.group)) return `Group ${built.groups[match.group].name} · Round ${match.round + 1}`;
     if (format === 'round_robin' || format === 'swiss') return `Round ${match.round + 1}`;
     if (match.bracket === 'grand') return match.round === 0 ? 'Grand Final' : 'Grand Final Reset';
     if (match.bracket === 'losers') return losersRoundName(match.round, built.losersRounds.length);
@@ -54,6 +56,7 @@ export const matchRoundLabel = (format, built, match) => {
 // ---- finding things ------------------------------------------------------------
 
 export const allMatches = (built) => [
+    ...(built?.groups ?? []).flatMap((group) => group.rounds.flat()),
     ...(built?.rounds ?? []).flat(),
     ...(built?.losersRounds ?? []).flat(),
     ...(built?.grandFinal ?? []),

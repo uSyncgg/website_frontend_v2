@@ -34,7 +34,7 @@ const renderPassPage = (...pages: StaffPassEventOut[]) => {
             const page = remaining.length > 1 ? remaining.shift() : remaining[0];
             return Promise.resolve({ data: page });
         }
-        if (path === '/brackets/meta') return Promise.resolve({ data: bracketMeta });
+        if (path === '/admin/passes/bracket-formats') return Promise.resolve({ data: bracketMeta });
         return Promise.reject(new Error(`unexpected ${path}`));
     });
     render(
@@ -181,6 +181,94 @@ describe("Pass page bracket's finals best of", () => {
         expect(within(form).getByRole('alert')).toHaveTextContent(
             'Pick a different best of for the finals, or untick the box',
         );
+        expect(post).not.toHaveBeenCalled();
+    });
+});
+
+describe('Pass page Groups + Double Elimination bracket', () => {
+    const withGroups = {
+        formats: [
+            ...bracketMeta.formats,
+            {
+                key: 'groups_double_elim',
+                label: 'Groups + Double Elimination',
+                description: '',
+                hasFinal: true,
+                minEntrants: 6,
+            },
+        ],
+    };
+
+    const renderWithGroups = (...pages: StaffPassEventOut[]) => {
+        renderPassPage(...pages);
+        const passPageGet = get.getMockImplementation();
+        get.mockImplementation((path: string) =>
+            path === '/admin/passes/bracket-formats' ? Promise.resolve({ data: withGroups }) : passPageGet?.(path),
+        );
+    };
+
+    test('shows the group count and group best of only when the format is selected', async () => {
+        renderWithGroups(passPage(null));
+        const form = await openCreateForm();
+
+        expect(within(form).queryByRole('spinbutton', { name: 'Groups' })).toBeNull();
+        expect(within(form).queryByRole('combobox', { name: 'Group best of' })).toBeNull();
+
+        fireEvent.change(within(form).getByRole('combobox', { name: 'Format' }), {
+            target: { value: 'groups_double_elim' },
+        });
+        expect(within(form).getByRole('spinbutton', { name: 'Groups' })).toHaveValue(2);
+        const groupBestOf = within(form).getByRole('combobox', { name: 'Group best of' });
+        expect(
+            within(groupBestOf)
+                .getAllByRole('option')
+                .map((option) => option.textContent),
+        ).toEqual(['Groups: best of 1', 'Groups: best of 3', 'Groups: best of 5', 'Groups: best of 7']);
+
+        fireEvent.change(within(form).getByRole('combobox', { name: 'Format' }), {
+            target: { value: 'single_elim' },
+        });
+        expect(within(form).queryByRole('spinbutton', { name: 'Groups' })).toBeNull();
+        expect(within(form).queryByRole('combobox', { name: 'Group best of' })).toBeNull();
+    });
+
+    test('sends the group count and group best of with the other settings', async () => {
+        renderWithGroups(passPage(null), passPage({ public_id: 'evt-abc', status: 'draft' }));
+        post.mockResolvedValue({ data: { public_id: 'evt-abc', status: 'draft' } });
+        const form = await openCreateForm();
+
+        fireEvent.change(within(form).getByRole('combobox', { name: 'Format' }), {
+            target: { value: 'groups_double_elim' },
+        });
+        fireEvent.change(within(form).getByRole('spinbutton', { name: 'Groups' }), { target: { value: '3' } });
+        fireEvent.change(within(form).getByRole('combobox', { name: 'Group best of' }), { target: { value: '1' } });
+        fireEvent.change(within(form).getByRole('combobox', { name: 'Best of' }), { target: { value: '5' } });
+        fireEvent.change(within(form).getByLabelText('Start time'), { target: { value: '18:30' } });
+        fireEvent.click(within(form).getByRole('button', { name: 'Create bracket' }));
+
+        expect(await screen.findByRole('link', { name: 'Seed bracket' })).toBeInTheDocument();
+        expect(post).toHaveBeenCalledWith('/admin/passes/events/e1/bracket', {
+            format: 'groups_double_elim',
+            best_of: 5,
+            final_best_of: null,
+            group_count: 3,
+            group_best_of: 1,
+            starts_at: new Date('2026-12-12T18:30').toISOString(),
+        });
+    });
+
+    test('asks for at least 2 groups before creating the bracket', async () => {
+        renderWithGroups(passPage(null));
+        const form = await openCreateForm();
+
+        fireEvent.change(within(form).getByRole('combobox', { name: 'Format' }), {
+            target: { value: 'groups_double_elim' },
+        });
+        fireEvent.change(within(form).getByRole('spinbutton', { name: 'Groups' }), { target: { value: '1' } });
+        fireEvent.change(within(form).getByLabelText('Start time'), { target: { value: '18:30' } });
+        fireEvent.click(within(form).getByRole('button', { name: 'Create bracket' }));
+
+        expect(within(form).getByRole('alert')).toHaveTextContent('Pick between 2 and 26 groups.');
         expect(post).not.toHaveBeenCalled();
     });
 });
