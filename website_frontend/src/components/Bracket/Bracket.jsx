@@ -453,12 +453,51 @@ const PoolPlay = ({ built, cardProps }) => (
     </div>
 );
 
-// Groups + Double Elimination's group stage: each group's rounds of matches.
+const signed = (n) => (n > 0 ? `+${n}` : n);
+
+// A group's standings as the server ranked them. Entrants the tiebreakers can't split share a
+// place and are marked "T" for staff to settle; before any result nobody is ranked.
+const GroupStandings = ({ group, entrants }) => {
+    const started = group.standings.some((row) => row.played > 0);
+    const placeOf = (row) => (!started ? '–' : `${row.tied ? 'T' : ''}${row.place}`);
+    return (
+        <div className={styles.tableWrap}>
+            <table className={styles.standings} aria-label={`Group ${group.name} standings`}>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Entrant</th>
+                        <th>W</th>
+                        <th>L</th>
+                        <th>+/-</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {group.standings.map((row) => (
+                        <tr key={row.id}>
+                            <td>{placeOf(row)}</td>
+                            <td>{entrants[row.id]?.name}</td>
+                            <td>{row.wins}</td>
+                            <td>{row.losses}</td>
+                            <td>{signed(row.diff)}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+            {started && group.standings.some((row) => row.tied) && (
+                <p className={styles.tieNote}>T: tied, not yet settled.</p>
+            )}
+        </div>
+    );
+};
+
+// Groups + Double Elimination's group stage: each group's standings and rounds of matches.
 const GroupStage = ({ groups, cardProps }) => (
     <div className={styles.groupStage}>
         {groups.map((group) => (
             <section key={group.name} aria-label={`Group ${group.name}`}>
                 <h3 className={styles.bracketHeading}>Group {group.name}</h3>
+                {group.standings && <GroupStandings group={group} entrants={cardProps.entrants} />}
                 <div className={styles.rrRounds}>
                     {group.rounds.map((round, r) => (
                         <div key={r} className={styles.rrRound}>

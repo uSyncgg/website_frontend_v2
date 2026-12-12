@@ -491,6 +491,12 @@
     font-variant-numeric: tabular-nums;
 }
 
+.tieNote {
+    margin: 0.4rem 0 0;
+    color: var(--ink-3);
+    font-size: 0.75rem;
+}
+
 .leader td {
     color: var(--ink);
     font-weight: 700;
