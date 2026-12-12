@@ -14,7 +14,7 @@ import {
     FaTrophy,
 } from 'react-icons/fa';
 import { Bracket } from 'components/Bracket/Bracket';
-import { PlayoffPreview } from './PlayoffPreview';
+import { PlayoffPreview, ResetPlayoff } from './PlayoffPreview';
 import {
     useHostEvent,
     isFull,
@@ -683,6 +683,8 @@ export const PublicBracket = () => {
     const mine = solo ? (event.viewerActsFor ?? []).map((id) => byId[id]).filter(Boolean) : [];
     const published = !!event.bracket && event.bracket.status !== 'draft';
     const built = published ? event.bracket.built : null;
+    // Groups + Double Elimination only: whether the playoff bracket is built and can still be reset.
+    const playoff = published ? event.bracket.playoff : null;
     const stateOf = (m) => matchState(event, m);
     const unit = unitLabel(event);
     const pay = event.payments?.enabled ? event.payments : null;
@@ -1050,12 +1052,15 @@ export const PublicBracket = () => {
                                         canSelect={(m) => m.status === 'ready' || m.status === 'complete'}
                                     />
                                 </section>
-                                {listedLan && event.canManage && built?.groups && built.rounds.length === 0 && (
+                                {listedLan && event.canManage && playoff && !playoff.built && (
                                     <PlayoffPreview
                                         eventId={event.id}
                                         entrants={byId}
                                         groupStageDone={groupStageDone(built)}
                                     />
+                                )}
+                                {listedLan && event.canManage && playoff?.resettable && (
+                                    <ResetPlayoff eventId={event.id} />
                                 )}
                             </>
                         ) : (

@@ -5,6 +5,7 @@ import { showEvent } from 'services/brackets';
 import {
     buildStaffPlayoff,
     getStaffPlayoffPreview,
+    resetStaffPlayoff,
     type StaffPlayoffGroup,
     type StaffPlayoffPreviewOut,
     type StaffPlayoffTie,
@@ -308,6 +309,43 @@ export const PlayoffPreview = ({
             </button>
             {!groupStageDone && <p className={styles.fieldHint}>Every group match needs a result first.</p>}
             {open && <PreviewDialog eventId={eventId} entrants={entrants} onClose={() => setOpen(false)} />}
+        </section>
+    );
+};
+
+// Once the playoff bracket is built, group results are locked. Staff reset it (seeding and matches) to correct one, until
+// a playoff match has a result.
+export const ResetPlayoff = ({ eventId }: { eventId: string }) => {
+    const [working, setWorking] = useState(false);
+    const [error, setError] = useState('');
+
+    const reset = () => {
+        if (!window.confirm('Reset the playoff bracket? Its seeding and matches are thrown away.')) return;
+        setWorking(true);
+        setError('');
+        resetStaffPlayoff(eventId)
+            .then((event) => showEvent(event))
+            .catch((requestError: unknown) => {
+                setError(getApiErrorMessage(requestError));
+                setWorking(false);
+            });
+    };
+
+    return (
+        <section className={styles.card}>
+            <h2 className={styles.sectionTitle}>Playoff bracket</h2>
+            <p className={styles.fieldHint}>
+                Group results are locked while the playoff bracket is built. Reset it to change one, before any playoff
+                match has a result.
+            </p>
+            <button type="button" className={styles.ghostBtn} disabled={working} onClick={reset}>
+                Reset playoff bracket
+            </button>
+            {error && (
+                <p role="alert" className={styles.fieldError}>
+                    {error}
+                </p>
+            )}
         </section>
     );
 };

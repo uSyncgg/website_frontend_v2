@@ -67,6 +67,13 @@ export const allMatches = (built) => [
 export const groupStageDone = (built) =>
     (built?.groups ?? []).every((group) => group.rounds.flat().every((m) => m.status === 'complete'));
 
+// A group match's result is locked while the group stage's playoff bracket is built (the backend refuses rulings).
+export const groupResultLocked = (event, match) =>
+    !!event?.bracket?.playoff?.built && match?.group !== undefined && match?.group !== null;
+
+export const LOCKED_GROUP_RESULT =
+    'Group results are locked while the playoff bracket is built. Reset it to change one.';
+
 export const findMatch = (built, matchId) => allMatches(built).find((m) => m.id === matchId) ?? null;
 
 // How many first-round byes a single elimination draft has.
