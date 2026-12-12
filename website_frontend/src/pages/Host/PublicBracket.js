@@ -14,6 +14,7 @@ import {
     FaTrophy,
 } from 'react-icons/fa';
 import { Bracket } from 'components/Bracket/Bracket';
+import { PlayoffPreview, ResetPlayoff } from './PlayoffPreview';
 import {
     useHostEvent,
     isFull,
@@ -39,8 +40,9 @@ import { useWallet, refreshWallet } from 'services/wallet';
 import { formatMoney, parseMoneyInput } from 'utils/moneyFormat';
 import { getMyTeams, getTeam } from 'services/teams';
 import { getApiErrorMessage } from 'utils/apiError';
-import { EVENT_TYPES, matchUrl } from 'utils/hostEvents';
+import { EVENT_TYPES, isListedLan, matchUrl, statedPrize } from 'utils/hostEvents';
 import { ordinal } from 'utils/placement';
+import { groupStageDone } from 'utils/bracket';
 import {
     BracketError,
     Modal,
@@ -53,11 +55,10 @@ import {
     unitLabel,
     isTeamEvent,
     EventLoading,
-    formatSummary,
     locationLabel,
-    gameDisplayName,
     RestrictionList,
     RulesetInfo,
+    EventDetailsCard,
 } from './hostShared';
 import { lowestPassPriceCents, passPricing } from 'utils/platformFee';
 import { entryCostCents } from 'utils/eventPool';
@@ -90,11 +91,63 @@ const PayoutSplit = ({ placements }) => (
 // The prize line for the details card and header: the guarantee, or the prize pool so far.
 const prizeSummary = (event) => {
     const funding = event.money?.prizeFunding;
-    if (!funding) return event.prize || '';
+    if (!funding) return statedPrize(event);
     const { prizePool } = currentEventPool(event);
     return funding === 'guaranteed'
         ? `${formatMoney(prizePool)} guaranteed`
         : `From entry fees (${formatMoney(prizePool)} prize pool so far)`;
+};
+
+// The Details card's rows for a hosted event, as players see them.
+const PublicHostedDetails = ({ event, prize }) => {
+    const unit = unitLabel(event);
+    return (
+        <>
+            {event.restrictions?.length > 0 && (
+                <>
+                    <dt>Restrictions</dt>
+                    <dd>
+                        <RestrictionList event={event} />
+                    </dd>
+                </>
+            )}
+            <dt>Entry</dt>
+            <dd>
+                {hasEntryFee(event)
+                    ? `${formatMoney(event.money.entryFeeCents)} per player, paid from your uSync wallet`
+                    : event.entryFee || 'Free'}
+            </dd>
+            <dt>Prize</dt>
+            <dd>{prize || '-'}</dd>
+            {event.money?.payoutStructure && (
+                <>
+                    <dt>Payout</dt>
+                    <dd>
+                        <PayoutSplit placements={currentEventPool(event).placements} />
+                    </dd>
+                </>
+            )}
+            {event.money?.prizeFunding === 'entry_funded' && (
+                <>
+                    <dt>Fees</dt>
+                    <dd>
+                        uSync takes {event.money.platformFeeBps / 100}% of the entry fees, then the host takes{' '}
+                        {event.money.hostCutBps / 100}% of the rest. The remainder is the prize pool.
+                    </dd>
+                </>
+            )}
+            <dt>Spots</dt>
+            <dd>{event.maxEntrants == null ? 'No limit' : `${event.maxEntrants} ${unit}`}</dd>
+            {event.minEntrants != null && (
+                <>
+                    <dt>Minimum</dt>
+                    <dd>
+                        Needs at least {event.minEntrants} {unit} to run
+                    </dd>
+                </>
+            )}
+        </>
+    );
 };
 
 // Final standings, best first: each entrant's placement (shared placements say so) and, once the
@@ -578,6 +631,30 @@ const RegisterDialog = ({ event, onClose }) => {
     );
 };
 
+// A listed LAN's teams: no uSync team or players, just a name and the gamertags staff have. Until
+// staff publish the bracket only they see the teams (the server sends nobody else any).
+const ListedLanTeams = ({ entrants, shown }) => (
+    <section className={styles.card}>
+        <h2 className={styles.sectionTitle} id="listed-lan-teams">
+            Teams
+        </h2>
+        {!shown ? (
+            <p className={styles.muted}>The teams are shown once uSync publishes the bracket.</p>
+        ) : entrants.length === 0 ? (
+            <p className={styles.muted}>No teams yet.</p>
+        ) : (
+            <ul className={styles.rosterList} aria-labelledby="listed-lan-teams">
+                {entrants.map((entrant) => (
+                    <li key={entrant.id}>
+                        <strong>{entrant.name}</strong>
+                        {entrant.gamertags?.length > 0 && `: ${entrant.gamertags.join(', ')}`}
+                    </li>
+                ))}
+            </ul>
+        )}
+    </section>
+);
+
 // /brackets/:eventId - the public event page: everything players need to know,
 // sign-up, and (once it's live) the bracket and their own match.
 export const PublicBracket = () => {
@@ -606,6 +683,8 @@ export const PublicBracket = () => {
     const mine = solo ? (event.viewerActsFor ?? []).map((id) => byId[id]).filter(Boolean) : [];
     const published = !!event.bracket && event.bracket.status !== 'draft';
     const built = published ? event.bracket.built : null;
+    // Groups + Double Elimination only: whether the playoff bracket is built and can still be reset.
+    const playoff = published ? event.bracket.playoff : null;
     const stateOf = (m) => matchState(event, m);
     const unit = unitLabel(event);
     const pay = event.payments?.enabled ? event.payments : null;
@@ -619,7 +698,9 @@ export const PublicBracket = () => {
     // Before the bracket is live a full event still shows its sign-up button, disabled. In a solo
     // event a captain can keep entering teammates, so the button stays for them.
     const full = isFull(event);
-    const mayEnter = !me || solo;
+    // A listed LAN's bracket: uSync staff enter its teams and results, so nobody signs up or plays here.
+    const listedLan = isListedLan(event);
+    const mayEnter = !listedLan && (!me || solo);
     const canRegister = mayEnter && event.registrationOpen && !published && !full;
     const showFull = mayEnter && event.registrationOpen && !published && full;
     // Live events open on the bracket; upcoming ones on the event info.
@@ -832,67 +913,10 @@ export const PublicBracket = () => {
                                 </section>
                             )}
 
-                            <section className={styles.card}>
-                                <h2 className={styles.sectionTitle}>Details</h2>
-                                <dl className={styles.detailList}>
-                                    <dt>Type</dt>
-                                    <dd>{EVENT_TYPES[event.eventType] ?? '-'}</dd>
-                                    <dt>Game</dt>
-                                    <dd>{gameDisplayName(event)}</dd>
-                                    <dt>Format</dt>
-                                    <dd>{formatSummary(event)}</dd>
-                                    <dt>Team size</dt>
-                                    <dd>{event.teamSize}</dd>
-                                    <dt>Starts</dt>
-                                    <dd>{formatDate(event.startsAt)}</dd>
-                                    <dt>Location</dt>
-                                    <dd>{locationLabel(event)}</dd>
-                                    {event.restrictions?.length > 0 && (
-                                        <>
-                                            <dt>Restrictions</dt>
-                                            <dd>
-                                                <RestrictionList event={event} />
-                                            </dd>
-                                        </>
-                                    )}
-                                    <dt>Entry</dt>
-                                    <dd>
-                                        {hasEntryFee(event)
-                                            ? `${formatMoney(event.money.entryFeeCents)} per player, paid from your uSync wallet`
-                                            : event.entryFee || 'Free'}
-                                    </dd>
-                                    <dt>Prize</dt>
-                                    <dd>{prize || '-'}</dd>
-                                    {event.money?.payoutStructure && (
-                                        <>
-                                            <dt>Payout</dt>
-                                            <dd>
-                                                <PayoutSplit placements={currentEventPool(event).placements} />
-                                            </dd>
-                                        </>
-                                    )}
-                                    {event.money?.prizeFunding === 'entry_funded' && (
-                                        <>
-                                            <dt>Fees</dt>
-                                            <dd>
-                                                uSync takes {event.money.platformFeeBps / 100}% of the entry fees, then
-                                                the host takes {event.money.hostCutBps / 100}% of the rest. The
-                                                remainder is the prize pool.
-                                            </dd>
-                                        </>
-                                    )}
-                                    <dt>Spots</dt>
-                                    <dd>{event.maxEntrants == null ? 'No limit' : `${event.maxEntrants} ${unit}`}</dd>
-                                    {event.minEntrants != null && (
-                                        <>
-                                            <dt>Minimum</dt>
-                                            <dd>
-                                                Needs at least {event.minEntrants} {unit} to run
-                                            </dd>
-                                        </>
-                                    )}
-                                </dl>
-                            </section>
+                            <EventDetailsCard
+                                event={event}
+                                hostedRows={<PublicHostedDetails event={event} prize={prize} />}
+                            />
 
                             {event.ruleset && (
                                 <section className={styles.card}>
@@ -903,76 +927,84 @@ export const PublicBracket = () => {
                         </div>
 
                         <aside className={styles.publicSide}>
-                            <section className={styles.card}>
-                                <h2 className={styles.sectionTitle}>Registration</h2>
-                                <p className={styles.blurb}>
-                                    {capacityLabel(event)} {unit} signed up
-                                    {lowestPassPrice != null && (
-                                        <>
-                                            {' '}
-                                            · <FaTicketAlt /> from {formatMoney(lowestPassPrice)}
-                                        </>
-                                    )}
-                                    {hasEntryFee(event) && (
-                                        <>
-                                            {' '}
-                                            · <FaTicketAlt /> {formatMoney(event.money.entryFeeCents)} per player
-                                        </>
-                                    )}
-                                </p>
-
-                                {myMatch && (
-                                    <Link
-                                        to={matchUrl(event.id, myMatch.id)}
-                                        className={`${styles.secondaryBtn} ${styles.fullBtn}`}
-                                        style={{ marginBottom: '.75rem' }}
-                                    >
-                                        You have a match vs {opponent?.name} - view it
-                                    </Link>
-                                )}
-                                {panels.map((e) =>
-                                    entrantPanel(
-                                        e,
-                                        (event.viewerActsFor ?? []).includes(e.id) || (e.id === viewerId && canAct),
-                                    ),
-                                )}
-                                {me && !published && !canAct && !mine.length && (
-                                    <p className={styles.fieldHint}>
-                                        Your team's owner or a captain manages its sign-up.
+                            {listedLan ? (
+                                <ListedLanTeams entrants={event.entrants} shown={published || event.canManage} />
+                            ) : (
+                                <section className={styles.card}>
+                                    <h2 className={styles.sectionTitle}>Registration</h2>
+                                    <p className={styles.blurb}>
+                                        {capacityLabel(event)} {unit} signed up
+                                        {lowestPassPrice != null && (
+                                            <>
+                                                {' '}
+                                                · <FaTicketAlt /> from {formatMoney(lowestPassPrice)}
+                                            </>
+                                        )}
+                                        {hasEntryFee(event) && (
+                                            <>
+                                                {' '}
+                                                · <FaTicketAlt /> {formatMoney(event.money.entryFeeCents)} per player
+                                            </>
+                                        )}
                                     </p>
-                                )}
-                                {panels.length > 0 && !canRegister && !showFull ? null : canRegister ? (
-                                    username ? (
+
+                                    {myMatch && (
+                                        <Link
+                                            to={matchUrl(event.id, myMatch.id)}
+                                            className={`${styles.secondaryBtn} ${styles.fullBtn}`}
+                                            style={{ marginBottom: '.75rem' }}
+                                        >
+                                            You have a match vs {opponent?.name} - view it
+                                        </Link>
+                                    )}
+                                    {panels.map((e) =>
+                                        entrantPanel(
+                                            e,
+                                            (event.viewerActsFor ?? []).includes(e.id) || (e.id === viewerId && canAct),
+                                        ),
+                                    )}
+                                    {me && !published && !canAct && !mine.length && (
+                                        <p className={styles.fieldHint}>
+                                            Your team's owner or a captain manages its sign-up.
+                                        </p>
+                                    )}
+                                    {panels.length > 0 && !canRegister && !showFull ? null : canRegister ? (
+                                        username ? (
+                                            <button
+                                                type="button"
+                                                className={`${styles.primaryBtn} ${styles.fullBtn}`}
+                                                onClick={() => setRegistering(true)}
+                                            >
+                                                {panels.length
+                                                    ? 'Enter another player'
+                                                    : pay || hasEntryFee(event)
+                                                      ? 'Sign up & pay'
+                                                      : 'Sign up'}
+                                            </button>
+                                        ) : (
+                                            <Link to="/login" className={`${styles.primaryBtn} ${styles.fullBtn}`}>
+                                                Log in to sign up
+                                            </Link>
+                                        )
+                                    ) : showFull ? (
                                         <button
                                             type="button"
                                             className={`${styles.primaryBtn} ${styles.fullBtn}`}
-                                            onClick={() => setRegistering(true)}
+                                            disabled
                                         >
-                                            {panels.length
-                                                ? 'Enter another player'
-                                                : pay || hasEntryFee(event)
-                                                  ? 'Sign up & pay'
-                                                  : 'Sign up'}
+                                            Currently full
                                         </button>
                                     ) : (
-                                        <Link to="/login" className={`${styles.primaryBtn} ${styles.fullBtn}`}>
-                                            Log in to sign up
-                                        </Link>
-                                    )
-                                ) : showFull ? (
-                                    <button type="button" className={`${styles.primaryBtn} ${styles.fullBtn}`} disabled>
-                                        Currently full
-                                    </button>
-                                ) : (
-                                    <p className={styles.blurb}>
-                                        {cancelled
-                                            ? 'This event was cancelled.'
-                                            : published
-                                              ? 'The bracket is live - sign-ups are closed.'
-                                              : 'Sign-ups are closed.'}
-                                    </p>
-                                )}
-                            </section>
+                                        <p className={styles.blurb}>
+                                            {cancelled
+                                                ? 'This event was cancelled.'
+                                                : published
+                                                  ? 'The bracket is live - sign-ups are closed.'
+                                                  : 'Sign-ups are closed.'}
+                                        </p>
+                                    )}
+                                </section>
+                            )}
                         </aside>
                     </div>
                 )}
@@ -1006,23 +1038,39 @@ export const PublicBracket = () => {
                             </section>
                         )}
                         {published ? (
-                            <section className={styles.card}>
-                                <h2 className={styles.sectionTitle}>Bracket</h2>
-                                <Bracket
-                                    format={event.format}
-                                    built={built}
-                                    entrants={byId}
-                                    stateOf={stateOf}
-                                    viewerId={viewerId}
-                                    view
-                                    onSelect={(m) => navigate(matchUrl(event.id, m.id))}
-                                    canSelect={(m) => m.status === 'ready' || m.status === 'complete'}
-                                />
-                            </section>
+                            <>
+                                <section className={styles.card}>
+                                    <h2 className={styles.sectionTitle}>Bracket</h2>
+                                    <Bracket
+                                        format={event.format}
+                                        built={built}
+                                        entrants={byId}
+                                        stateOf={stateOf}
+                                        viewerId={viewerId}
+                                        view
+                                        onSelect={(m) => navigate(matchUrl(event.id, m.id))}
+                                        canSelect={(m) => m.status === 'ready' || m.status === 'complete'}
+                                    />
+                                </section>
+                                {listedLan && event.canManage && playoff && !playoff.built && (
+                                    <PlayoffPreview
+                                        eventId={event.id}
+                                        entrants={byId}
+                                        groupStageDone={groupStageDone(built)}
+                                    />
+                                )}
+                                {listedLan && event.canManage && playoff?.resettable && (
+                                    <ResetPlayoff eventId={event.id} />
+                                )}
+                            </>
                         ) : (
                             <section className={styles.card}>
                                 <h2 className={styles.sectionTitle}>Who's playing</h2>
-                                <p className={styles.blurb}>The bracket is posted once sign-ups close.</p>
+                                <p className={styles.blurb}>
+                                    {listedLan
+                                        ? 'The bracket is posted once uSync publishes it.'
+                                        : 'The bracket is posted once sign-ups close.'}
+                                </p>
                                 <div className={styles.chipWrap}>
                                     {signedUpEntrants(event).map((e) => (
                                         <span

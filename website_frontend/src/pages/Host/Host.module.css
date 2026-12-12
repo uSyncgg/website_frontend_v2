@@ -23,6 +23,11 @@
     font-size: 0.8rem;
 }
 
+.mockBanner p {
+    display: inline;
+    margin: 0;
+}
+
 .mockBanner button {
     margin-left: 0.5rem;
     padding: 0;
@@ -1016,6 +1021,7 @@
 
 .logItem {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
@@ -1038,6 +1044,22 @@
     display: block;
     color: var(--ink-3);
     font-size: 0.78rem;
+}
+
+/* Full width, so a long server message wraps under the decision instead of squeezing its row. */
+.logError {
+    display: flex;
+    flex-basis: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--loss);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.logError p {
+    margin: 0;
 }
 
 .logReverted .logMatch,
@@ -1597,4 +1619,32 @@
 .standingsPrize {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+}
+
+/* ---- playoff preview (Groups + Double Elimination) ---- */
+
+.seedList {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.seedList li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.4rem 0.25rem;
+    border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+}
+
+.tiedRow {
+    background: rgba(240, 192, 64, 0.08);
+}
+
+.tiedBadge {
+    margin-left: auto;
+    color: var(--gold);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
 }

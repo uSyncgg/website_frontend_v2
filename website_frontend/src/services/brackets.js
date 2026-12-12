@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import apiClient from './apiClient';
 import { getApiErrorMessage } from 'utils/apiError';
+import { allMatches } from 'utils/bracket';
 import { eventPoolBreakdown } from 'utils/eventPool';
 
 // Bracket hosting, backed by the backend's /brackets routes. The backend builds every bracket
@@ -34,7 +35,8 @@ import { eventPoolBreakdown } from 'utils/eventPool';
 //
 // A small shared cache keeps every page showing the same copy: reads fill it, and every write
 // puts the event the API returns back into it. Writes resolve to their result, or to null when
-// they fail - the error is kept in the store for <BracketError /> to show.
+// they fail - the error is kept in the store for <BracketError /> to show. ruleOnMatch and
+// revertDecision are the exceptions: see eventCallReturningError.
 
 // ---- cache -----------------------------------------------------------------
 
@@ -70,13 +72,31 @@ const run = async (request) => {
     }
 };
 
-// A write that returns the event: cache it, and refresh the lists it may have moved in.
-const eventCall = async (request) => {
-    const event = await run(request);
-    if (!event || typeof event !== 'object') return null;
+// A write can move the event between lists, so those are refreshed along with the cache.
+const cacheEvent = (event) => {
     put(event);
     refreshPages();
     return event;
+};
+
+// An event a write outside this module returned (e.g. a staff endpoint under /admin), so pages showing it refresh.
+export const showEvent = (event) => cacheEvent(event);
+
+const eventCall = async (request) => {
+    const event = await run(request);
+    if (!event || typeof event !== 'object') return null;
+    return cacheEvent(event);
+};
+
+// Returns the error instead of storing it: <BracketError /> sits at the top of the page, far from
+// the match's dialog or the decision's row the failure belongs to, and a dialog covers it.
+const eventCallReturningError = async (request) => {
+    try {
+        const response = await request;
+        return { event: cacheEvent(response.data) };
+    } catch (error) {
+        return { error: getApiErrorMessage(error) };
+    }
 };
 
 const url = (id, rest = '') => `/brackets/${encodeURIComponent(id)}${rest}`;
@@ -264,8 +284,7 @@ export const matchState = (event, match) => matchView(event, match).state ?? mat
 export const viewerMatch = (event, built) => {
     const me = event.viewerEntrantId;
     if (!me || !built) return null;
-    const all = [...built.rounds.flat(), ...(built.losersRounds ?? []).flat(), ...(built.grandFinal ?? [])];
-    return all.find((m) => m.status === 'ready' && (m.a === me || m.b === me)) ?? null;
+    return allMatches(built).find((m) => m.status === 'ready' && (m.a === me || m.b === me)) ?? null;
 };
 
 // ---- writes ----------------------------------------------------------------
@@ -337,11 +356,13 @@ export const reportNoShow = (id, code) => eventCall(apiClient.post(matchUrlOf(id
 export const disputeResult = (id, code) => eventCall(apiClient.post(matchUrlOf(id, code, '/dispute')));
 
 // Host / admin: { action: 'award' | 'clear' | 'uphold', scoreA?, scoreB?, forfeit? }. Final.
-export const ruleOnMatch = (id, code, ruling) => eventCall(apiClient.post(matchUrlOf(id, code, '/ruling'), ruling));
+export const ruleOnMatch = (id, code, ruling) =>
+    eventCallReturningError(apiClient.post(matchUrlOf(id, code, '/ruling'), ruling));
 
 export const getDecisions = (id) => apiClient.get(url(id, '/decisions')).then((res) => res.data);
 
-export const revertDecision = (id, decisionId) => eventCall(apiClient.post(url(id, `/decisions/${decisionId}/revert`)));
+export const revertDecision = (id, decisionId) =>
+    eventCallReturningError(apiClient.post(url(id, `/decisions/${decisionId}/revert`)));
 
 // ---- the admin queue ------------------------------------------------------------
 

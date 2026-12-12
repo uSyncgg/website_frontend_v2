@@ -53,6 +53,7 @@ const passPage = (passOrders: StaffPassOrder[]): StaffPassEventOut => ({
     pass_tiers: [],
     shared_pass_capacities: [],
     pass_orders: passOrders,
+    bracket: null,
 });
 
 const renderPassPage = (page: StaffPassEventOut) => {

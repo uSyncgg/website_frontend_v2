@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { FaTimes } from 'react-icons/fa';
 import { ShareButton as SiteShareButton } from 'components/ShareButton/ShareButton';
-import { PLATFORMS, gameDisplayName } from 'utils/hostEvents';
+import { EVENT_TYPES, PLATFORMS, gameDisplayName, isListedLan, statedPrize } from 'utils/hostEvents';
+import { DismissibleError } from 'components/DismissibleError/DismissibleError';
 import { useBracketError, clearBracketError, STAGE_LABELS } from 'services/brackets';
 import styles from './Host.module.css';
 
@@ -77,14 +78,7 @@ export const StageChip = ({ stage }) => (
 export const BracketError = () => {
     const error = useBracketError();
     if (!error) return null;
-    return (
-        <div className={styles.mockBanner} role="alert">
-            {error}
-            <button type="button" onClick={clearBracketError}>
-                Dismiss
-            </button>
-        </div>
-    );
+    return <DismissibleError message={error} onDismiss={clearBracketError} className={styles.mockBanner} />;
 };
 
 // While an event loads (undefined) or when it doesn't exist (null).
@@ -143,3 +137,39 @@ export const ShareButton = ({ event, className }) => (
         className={className}
     />
 );
+
+// The Details card on the staff overview and the public page. Each page passes its own hosted-only
+// rows (staff and players see them worded differently); a listed LAN shows only its stated prize instead.
+export const EventDetailsCard = ({ event, hostedRows }) => {
+    const titleId = useId();
+    const prize = statedPrize(event);
+    return (
+        <section className={styles.card} aria-labelledby={titleId}>
+            <h2 id={titleId} className={styles.sectionTitle}>
+                Details
+            </h2>
+            <dl className={styles.detailList}>
+                <dt>Type</dt>
+                <dd>{EVENT_TYPES[event.eventType] ?? '-'}</dd>
+                <dt>Game</dt>
+                <dd>{gameDisplayName(event)}</dd>
+                <dt>Format</dt>
+                <dd>{formatSummary(event)}</dd>
+                <dt>Team size</dt>
+                <dd>{event.teamSize}</dd>
+                <dt>Starts</dt>
+                <dd>{formatDate(event.startsAt)}</dd>
+                <dt>Location</dt>
+                <dd>{locationLabel(event)}</dd>
+                {!isListedLan(event)
+                    ? hostedRows
+                    : prize && (
+                          <>
+                              <dt>Prize</dt>
+                              <dd>{prize}</dd>
+                          </>
+                      )}
+            </dl>
+        </section>
+    );
+};

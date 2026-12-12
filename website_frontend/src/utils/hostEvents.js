@@ -59,6 +59,17 @@ export const gameDisplayName = (event) => {
         : `${event.game}: ${event.gameTitle}`;
 };
 
+// A listed LAN's bracket: uSync staff run it for a LAN held elsewhere, so nothing a hosted event's host
+// sets (entry, prize money, restrictions, team limits, no-show timer) applies to it.
+export const isListedLan = (event) => !!event.listedLan;
+
+// The prize as the event states it, or '' when there's none: blank, or zero however it's written ("0", "$0.00").
+export const statedPrize = (event) => {
+    const text = String(event.prize ?? '').trim();
+    const amount = text.replace(/[$,\s]/g, '');
+    return amount !== '' && Number(amount) === 0 ? '' : text;
+};
+
 export const PLATFORMS = { pc_allowed: 'PC allowed', console_only: 'Console only' };
 
 // A match's own page (who you play, rules, maps, reporting).
