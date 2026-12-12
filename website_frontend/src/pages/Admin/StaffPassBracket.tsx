@@ -4,12 +4,12 @@ import { BEST_OF } from 'pages/Host/hostShared';
 import {
     createStaffPassBracket,
     getBracketFormats,
-    GROUPS_DOUBLE_ELIM,
     staffPassBracketHasResults,
     unpublishStaffPassBracket,
     type BracketFormatOption,
     type StaffPassBracket,
 } from 'services/staffPasses';
+import { GROUPS_DOUBLE_ELIM } from 'utils/bracketFormats';
 import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
 import styles from './AdminAnalytics.module.css';
 
@@ -142,7 +142,7 @@ const CreateBracketForm = ({
                         min={MIN_GROUPS}
                         max={MAX_GROUPS}
                         value={groupCount}
-                        onChange={(e) => setGroupCount(Number(e.target.value))}
+                        onChange={(changeEvent) => setGroupCount(Number(changeEvent.target.value))}
                     />
                 </label>
             )}
@@ -151,7 +151,7 @@ const CreateBracketForm = ({
                     className={styles.select}
                     aria-label="Group best of"
                     value={groupBestOf}
-                    onChange={(e) => setGroupBestOf(Number(e.target.value))}
+                    onChange={(changeEvent) => setGroupBestOf(Number(changeEvent.target.value))}
                 >
                     {BEST_OF.map((count) => (
                         <option key={count} value={count}>

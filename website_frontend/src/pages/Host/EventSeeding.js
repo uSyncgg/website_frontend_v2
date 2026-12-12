@@ -4,6 +4,7 @@ import { FaArrowDown, FaArrowUp, FaGripVertical, FaRandom } from 'react-icons/fa
 import { Bracket } from 'components/Bracket/Bracket';
 import { saveBracketDraft, publishBracket, signedUpEntrants, entrantsNeedingPlayers } from 'services/brackets';
 import { SEEDING_METHODS, firstRoundByes } from 'utils/bracket';
+import { GROUPS_DOUBLE_ELIM } from 'utils/bracketFormats';
 import { useManagedEvent } from './ManageEvent';
 import { entrantsById, isTeamEvent } from './hostShared';
 import styles from './Host.module.css';
@@ -15,7 +16,7 @@ const MIN_PER_GROUP = 3;
 // entrants that split evenly into groups of at least 3. Which entrant lands in which group is the
 // server's (its draft preview); this only checks the counts.
 const groupSplitWarnings = (event, count) => {
-    const groups = event.format === 'groups_double_elim' ? event.groupCount : null;
+    const groups = event.format === GROUPS_DOUBLE_ELIM ? event.groupCount : null;
     if (!groups) return [];
     const warnings = [];
     if (count % groups !== 0) {
@@ -233,7 +234,7 @@ export const EventSeeding = () => {
                                 event.format === 'swiss' &&
                                 `${preview.rounds.length} rounds. Each round after the first is paired by record once the last one is played.`}
                             {preview &&
-                                event.format === 'groups_double_elim' &&
+                                event.format === GROUPS_DOUBLE_ELIM &&
                                 `${preview.groups.length} groups, filled in snake order from the seeds. Each group plays a round robin.`}
                         </p>
                     </div>
