@@ -89,10 +89,17 @@ export interface StaffPassBracketCreate {
     best_of: number;
     // Elimination formats only; ignored for the others.
     final_best_of: number | null;
+    // Groups + Double Elimination only, where both are required (2-26 groups, odd best of 1-9);
+    // the backend rejects them for every other format.
+    group_count?: number;
+    group_best_of?: number;
     starts_at: string;
 }
 
-// A format from /brackets/meta, as hosted event creation offers it.
+// The format with a group stage before its double elimination bracket (listed LAN brackets only).
+export const GROUPS_DOUBLE_ELIM = 'groups_double_elim';
+
+// A format from /admin/passes/bracket-formats: hosted event creation's formats plus the listed-only ones.
 export interface BracketFormatOption {
     key: string;
     label: string;
@@ -276,7 +283,7 @@ const isPassEntrantsOut = (value: unknown): value is StaffPassEntrantsOut =>
 const isBracketFormatOption = (value: unknown): value is BracketFormatOption =>
     isObject(value) && isString(value.key) && isString(value.label) && isBoolean(value.hasFinal);
 
-const isBracketMeta = (value: unknown): value is { formats: BracketFormatOption[] } =>
+const isBracketFormats = (value: unknown): value is { formats: BracketFormatOption[] } =>
     isObject(value) && isArrayOf(isBracketFormatOption)(value.formats);
 
 const checked = <T>(isExpected: Guard<T>, what: string, value: unknown): T => {
@@ -323,8 +330,8 @@ export const removeStaffPassEntrant = (eventId: string, entrantId: string) =>
 
 export const getBracketFormats = () =>
     apiClient
-        .get<unknown>('/brackets/meta')
-        .then((response) => checked(isBracketMeta, 'the bracket formats', response.data).formats);
+        .get<unknown>('/admin/passes/bracket-formats')
+        .then((response) => checked(isBracketFormats, 'the bracket formats', response.data).formats);
 
 const isMatchState = (value: unknown): value is { state: string } => isObject(value) && isString(value.state);
 

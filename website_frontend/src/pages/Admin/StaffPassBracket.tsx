@@ -4,6 +4,7 @@ import { BEST_OF } from 'pages/Host/hostShared';
 import {
     createStaffPassBracket,
     getBracketFormats,
+    GROUPS_DOUBLE_ELIM,
     staffPassBracketHasResults,
     unpublishStaffPassBracket,
     type BracketFormatOption,
@@ -14,6 +15,9 @@ import styles from './AdminAnalytics.module.css';
 
 // The bracket of a listed LAN's main event, on its staff pass page: a form to create it, then a
 // link to seed it or, once published, to its public page, with Unpublish until a match has a result.
+
+const MIN_GROUPS = 2;
+const MAX_GROUPS = 26;
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
@@ -51,6 +55,8 @@ const CreateBracketForm = ({
     const [bestOf, setBestOf] = useState(3);
     const [differentFinals, setDifferentFinals] = useState(false);
     const [finalBestOf, setFinalBestOf] = useState(5);
+    const [groupCount, setGroupCount] = useState(MIN_GROUPS);
+    const [groupBestOf, setGroupBestOf] = useState(3);
     const [startDate, setStartDate] = useState(() => listedLanStartDate(lanDate) ?? '');
     const [startTime, setStartTime] = useState('');
     const [submitting, setSubmitting] = useState(false);
@@ -83,6 +89,7 @@ const CreateBracketForm = ({
     }
 
     const hasFinal = formats.find((option) => option.key === format)?.hasFinal ?? false;
+    const hasGroups = format === GROUPS_DOUBLE_ELIM;
 
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -94,12 +101,17 @@ const CreateBracketForm = ({
             setError('Pick a different best of for the finals, or untick the box');
             return;
         }
+        if (hasGroups && !(Number.isInteger(groupCount) && groupCount >= MIN_GROUPS && groupCount <= MAX_GROUPS)) {
+            setError(`Pick between ${MIN_GROUPS} and ${MAX_GROUPS} groups.`);
+            return;
+        }
         setError('');
         setSubmitting(true);
         createStaffPassBracket(eventId, {
             format,
             best_of: bestOf,
             final_best_of: hasFinal && differentFinals ? finalBestOf : null,
+            ...(hasGroups && { group_count: groupCount, group_best_of: groupBestOf }),
             starts_at: new Date(`${startDate}T${startTime}`).toISOString(),
         })
             .then(onCreated)
@@ -121,6 +133,33 @@ const CreateBracketForm = ({
                     ))}
                 </select>
             </label>
+            {hasGroups && (
+                <label className={styles.filterLabel}>
+                    Groups{' '}
+                    <input
+                        className={styles.select}
+                        type="number"
+                        min={MIN_GROUPS}
+                        max={MAX_GROUPS}
+                        value={groupCount}
+                        onChange={(e) => setGroupCount(Number(e.target.value))}
+                    />
+                </label>
+            )}
+            {hasGroups && (
+                <select
+                    className={styles.select}
+                    aria-label="Group best of"
+                    value={groupBestOf}
+                    onChange={(e) => setGroupBestOf(Number(e.target.value))}
+                >
+                    {BEST_OF.map((count) => (
+                        <option key={count} value={count}>
+                            Groups: best of {count}
+                        </option>
+                    ))}
+                </select>
+            )}
             <label className={styles.filterLabel}>
                 Best of{' '}
                 <select className={styles.select} value={bestOf} onChange={(e) => setBestOf(Number(e.target.value))}>
