@@ -197,4 +197,76 @@ describe("A listed LAN bracket's play", () => {
             expect(screen.queryByRole('alert')).toBeNull();
         });
     });
+    describe('with a group stage', () => {
+        const groupMatch = (id: string, round: number, slot: number, a: string, b: string, overrides = {}) =>
+            builtMatch(id, round, slot, a, b, { group: 0, bestOf: 3, ...overrides });
+        const groupsEvent = listedEvent({
+            id: 'evt-groups',
+            canManage: true,
+            format: 'groups_double_elim',
+            formatLabel: 'Groups + Double Elimination',
+            groupCount: 1,
+            groupBestOf: 3,
+            entrants: [lanTeam('e1', 'Alpha'), lanTeam('e2', 'Bravo'), lanTeam('e3', 'Charlie')],
+            bracket: {
+                status: 'published',
+                format: 'groups_double_elim',
+                seeds: ['e1', 'e2', 'e3'],
+                built: {
+                    rounds: [],
+                    groups: [
+                        {
+                            name: 'A',
+                            entrants: ['e1', 'e2', 'e3'],
+                            rounds: [
+                                [groupMatch('g0r0m1', 0, 1, 'e2', 'e3')],
+                                [
+                                    groupMatch('g0r1m0', 1, 0, 'e1', 'e3', {
+                                        status: 'complete',
+                                        scoreA: 0,
+                                        scoreB: 2,
+                                        forfeit: true,
+                                        winner: 'e3',
+                                        loser: 'e1',
+                                    }),
+                                ],
+                                [groupMatch('g0r2m0', 2, 0, 'e1', 'e2')],
+                            ],
+                            standings: [
+                                { id: 'e3', place: 1, played: 1, wins: 1, losses: 0, diff: 2, tied: false },
+                                { id: 'e2', place: 2, played: 0, wins: 0, losses: 0, diff: 0, tied: false },
+                                { id: 'e1', place: 3, played: 1, wins: 0, losses: 1, diff: -2, tied: false },
+                            ],
+                        },
+                    ],
+                    champion: null,
+                    placements: null,
+                    progress: { done: 1, total: 3 },
+                },
+                matches: { g0r0m1: readyMatch, g0r1m0: { ...readyMatch, state: 'complete' }, g0r2m0: readyMatch },
+            },
+        });
+
+        it("shows staff each group's standings alongside its matches", async () => {
+            get.mockImplementation(apiGetFrom({ '/brackets/evt-groups': groupsEvent }));
+
+            renderAt('/brackets/evt-groups');
+
+            const table = await screen.findByRole('table', { name: 'Group A standings' });
+            expect(
+                within(table)
+                    .getAllByRole('row')
+                    .slice(1)
+                    .map((row) => row.textContent),
+            ).toEqual(['1Charlie10+2', '2Bravo000', '3Alpha01-2']);
+        });
+
+        it('lets staff decide a group match', async () => {
+            get.mockImplementation(apiGetFrom({ '/brackets/evt-groups': groupsEvent }));
+
+            renderAt('/brackets/evt-groups/matches/g0r0m1');
+
+            expect(await screen.findByRole('button', { name: 'Decide this match' })).toBeInTheDocument();
+        });
+    });
 });

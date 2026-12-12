@@ -212,6 +212,15 @@ describe("A listed LAN's Groups + Double Elimination bracket", () => {
     };
     const groupMatch = (id: string, group: number, round: number, slot: number, a: string, b: string) =>
         builtMatch(id, round, slot, a, b, { group, bestOf: 1 });
+    const standingsRow = (id: string, place: number, wins: number, losses: number, diff: number, tied = false) => ({
+        id,
+        place,
+        played: wins + losses,
+        wins,
+        losses,
+        diff,
+        tied,
+    });
 
     // 6 teams in 2 groups of 3: one team sits out each round.
     const groupsEvent = bracketEvent({
@@ -244,6 +253,12 @@ describe("A listed LAN's Groups + Double Elimination bracket", () => {
                             [groupMatch('g0r1m0', 0, 1, 0, 'e1', 'e5')],
                             [groupMatch('g0r2m0', 0, 2, 0, 'e1', 'e4')],
                         ],
+                        // Alpha has beaten Delta and Echo, who haven't played each other yet.
+                        standings: [
+                            standingsRow('e1', 1, 2, 0, 2),
+                            standingsRow('e4', 2, 0, 1, -1, true),
+                            standingsRow('e5', 2, 0, 1, -1, true),
+                        ],
                     },
                     {
                         name: 'B',
@@ -252,6 +267,12 @@ describe("A listed LAN's Groups + Double Elimination bracket", () => {
                             [groupMatch('g1r0m1', 1, 0, 1, 'e3', 'e6')],
                             [groupMatch('g1r1m0', 1, 1, 0, 'e2', 'e6')],
                             [groupMatch('g1r2m0', 1, 2, 0, 'e2', 'e3')],
+                        ],
+                        // Nothing played yet: everyone level.
+                        standings: [
+                            standingsRow('e2', 1, 0, 0, 0, true),
+                            standingsRow('e3', 1, 0, 0, 0, true),
+                            standingsRow('e6', 1, 0, 0, 0, true),
                         ],
                     },
                 ],
@@ -284,6 +305,48 @@ describe("A listed LAN's Groups + Double Elimination bracket", () => {
         ).toEqual(['View match: Delta vs Echo', 'View match: Alpha vs Echo', 'View match: Alpha vs Delta']);
         expect(within(groupB).getAllByRole('button', { name: /^View match/ })).toHaveLength(3);
         expect(within(groupB).queryByText('Alpha')).toBeNull();
+    });
+
+    // The header row's labels, then each entrant row's cells.
+    const rowsOf = (table: HTMLElement) => [
+        within(table)
+            .getAllByRole('columnheader')
+            .map((cell) => cell.textContent),
+        ...within(table)
+            .getAllByRole('row')
+            .slice(1)
+            .map((row) =>
+                within(row)
+                    .getAllByRole('cell')
+                    .map((cell) => cell.textContent),
+            ),
+    ];
+
+    it("shows each group's standings with record and map differential, flagging unresolved ties", async () => {
+        renderAt('/brackets/evt-groups');
+
+        const groupA = await screen.findByRole('region', { name: 'Group A' });
+        const table = within(groupA).getByRole('table', { name: 'Group A standings' });
+        expect(rowsOf(table)).toEqual([
+            ['#', 'Entrant', 'W', 'L', '+/-'],
+            ['1', 'Alpha', '2', '0', '+2'],
+            ['T2', 'Delta', '0', '1', '-1'],
+            ['T2', 'Echo', '0', '1', '-1'],
+        ]);
+        expect(within(groupA).getByText('T: tied, not yet settled.')).toBeInTheDocument();
+    });
+
+    it("doesn't rank a group before any of its matches has a result", async () => {
+        renderAt('/brackets/evt-groups');
+
+        const groupB = await screen.findByRole('region', { name: 'Group B' });
+        const table = within(groupB).getByRole('table', { name: 'Group B standings' });
+        expect(rowsOf(table).slice(1)).toEqual([
+            ['–', 'Bravo', '0', '0', '0'],
+            ['–', 'Charlie', '0', '0', '0'],
+            ['–', 'Foxtrot', '0', '0', '0'],
+        ]);
+        expect(within(groupB).queryByText('T: tied, not yet settled.')).toBeNull();
     });
 
     it("opens a group match's page with its group and round", async () => {
