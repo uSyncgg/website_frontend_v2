@@ -181,11 +181,23 @@ export interface StaffPlayoffTie {
     place: number;
 }
 
+// Two entrants of the same group who meet in winners round 1, the better seed first. Staff may still build it.
+export interface StaffPlayoffRematch {
+    entrants: string[];
+    group: string;
+}
+
 export interface StaffPlayoffPreviewOut {
     groups: StaffPlayoffGroup[];
     winners: string[];
     losers: string[];
     ties: StaffPlayoffTie[];
+    rematches: StaffPlayoffRematch[];
+}
+
+// POST /admin/events/{public_id}/bracket/playoff/check: what a seeding staff are settling leads to.
+export interface StaffPlayoffCheckOut {
+    rematches: StaffPlayoffRematch[];
 }
 
 // POST /admin/events/{public_id}/bracket/playoff: the preview's seeds, with tied entrants in the order staff settled.
@@ -342,12 +354,19 @@ const isPlayoffGroup = (value: unknown): value is StaffPlayoffGroup =>
 const isPlayoffTie = (value: unknown): value is StaffPlayoffTie =>
     isObject(value) && isArrayOf(isString)(value.entrants) && isStringOrNull(value.group) && isNumber(value.place);
 
+const isPlayoffRematch = (value: unknown): value is StaffPlayoffRematch =>
+    isObject(value) && isArrayOf(isString)(value.entrants) && isString(value.group);
+
 const isPlayoffPreview = (value: unknown): value is StaffPlayoffPreviewOut =>
     isObject(value) &&
     isArrayOf(isPlayoffGroup)(value.groups) &&
     isArrayOf(isString)(value.winners) &&
     isArrayOf(isString)(value.losers) &&
-    isArrayOf(isPlayoffTie)(value.ties);
+    isArrayOf(isPlayoffTie)(value.ties) &&
+    isArrayOf(isPlayoffRematch)(value.rematches);
+
+const isPlayoffCheck = (value: unknown): value is StaffPlayoffCheckOut =>
+    isObject(value) && isArrayOf(isPlayoffRematch)(value.rematches);
 
 const checked = <T>(isExpected: Guard<T>, what: string, value: unknown): T => {
     if (!isExpected(value)) throw new Error(`The backend sent ${what} in an unexpected shape.`);
@@ -422,6 +441,13 @@ export const getStaffPlayoffPreview = (publicId: string) =>
     apiClient
         .get<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`)
         .then((response) => checked(isPlayoffPreview, 'the playoff preview', response.data));
+
+// The winners round 1 group rematches a seeding staff are settling leads to, without building it. The backend refuses
+// as it does the build (409, and 422 for seeds that differ from its proposal outside the flagged ties).
+export const checkStaffPlayoff = (publicId: string, body: StaffPlayoffBuild) =>
+    apiClient
+        .post<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff/check`, body)
+        .then((response) => checked(isPlayoffCheck, 'the playoff check', response.data));
 
 const isBuiltPlayoffEvent = (value: unknown): value is BuiltPlayoffEvent => isObject(value) && isString(value.id);
 
