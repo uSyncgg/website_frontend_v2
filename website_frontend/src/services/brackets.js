@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import apiClient from './apiClient';
 import { getApiErrorMessage } from 'utils/apiError';
+import { allMatches } from 'utils/bracket';
 import { eventPoolBreakdown } from 'utils/eventPool';
 
 // Bracket hosting, backed by the backend's /brackets routes. The backend builds every bracket
@@ -280,8 +281,7 @@ export const matchState = (event, match) => matchView(event, match).state ?? mat
 export const viewerMatch = (event, built) => {
     const me = event.viewerEntrantId;
     if (!me || !built) return null;
-    const all = [...built.rounds.flat(), ...(built.losersRounds ?? []).flat(), ...(built.grandFinal ?? [])];
-    return all.find((m) => m.status === 'ready' && (m.a === me || m.b === me)) ?? null;
+    return allMatches(built).find((m) => m.status === 'ready' && (m.a === me || m.b === me)) ?? null;
 };
 
 // ---- writes ----------------------------------------------------------------

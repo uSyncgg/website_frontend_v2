@@ -448,7 +448,14 @@
     font-weight: 800;
 }
 
-/* ---- round robin ---- */
+/* ---- round robin, and a group stage's groups ---- */
+
+.groupStage {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-width: min(100%, 40rem);
+}
 
 .rr {
     display: grid;

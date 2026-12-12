@@ -197,3 +197,100 @@ describe("A listed LAN's bracket before staff publish it", () => {
         expect(within(teams).getAllByRole('listitem')).toHaveLength(4);
     });
 });
+
+describe("A listed LAN's Groups + Double Elimination bracket", () => {
+    const readyView = {
+        state: 'ready',
+        reportedBy: [],
+        issues: [],
+        canAct: false,
+        canReport: false,
+        canReportNoShow: false,
+        canDispute: false,
+        noShowUnlocksAt: null,
+        disputeClosesAt: null,
+    };
+    const groupMatch = (id: string, group: number, round: number, slot: number, a: string, b: string) =>
+        builtMatch(id, round, slot, a, b, { group, bestOf: 1 });
+
+    // 6 teams in 2 groups of 3: one team sits out each round.
+    const groupsEvent = bracketEvent({
+        ...listedEvent,
+        id: 'evt-groups',
+        format: 'groups_double_elim',
+        formatLabel: 'Groups + Double Elimination',
+        groupCount: 2,
+        groupBestOf: 1,
+        entrants: [
+            lanTeam('e1', 'Alpha', ['Ace']),
+            lanTeam('e2', 'Bravo', ['Cinder']),
+            lanTeam('e3', 'Charlie', []),
+            lanTeam('e4', 'Delta', ['Drift']),
+            lanTeam('e5', 'Echo', []),
+            lanTeam('e6', 'Foxtrot', []),
+        ],
+        bracket: {
+            status: 'published',
+            format: 'groups_double_elim',
+            seeds: ['e1', 'e2', 'e3', 'e4', 'e5', 'e6'],
+            built: {
+                rounds: [],
+                groups: [
+                    {
+                        name: 'A',
+                        entrants: ['e1', 'e4', 'e5'],
+                        rounds: [
+                            [groupMatch('g0r0m1', 0, 0, 1, 'e4', 'e5')],
+                            [groupMatch('g0r1m0', 0, 1, 0, 'e1', 'e5')],
+                            [groupMatch('g0r2m0', 0, 2, 0, 'e1', 'e4')],
+                        ],
+                    },
+                    {
+                        name: 'B',
+                        entrants: ['e2', 'e3', 'e6'],
+                        rounds: [
+                            [groupMatch('g1r0m1', 1, 0, 1, 'e3', 'e6')],
+                            [groupMatch('g1r1m0', 1, 1, 0, 'e2', 'e6')],
+                            [groupMatch('g1r2m0', 1, 2, 0, 'e2', 'e3')],
+                        ],
+                    },
+                ],
+                champion: null,
+                placements: null,
+                progress: { done: 0, total: 6 },
+            },
+            matches: Object.fromEntries(
+                ['g0r0m1', 'g0r1m0', 'g0r2m0', 'g1r0m1', 'g1r1m0', 'g1r2m0'].map((code) => [code, readyView]),
+            ),
+        },
+    });
+
+    beforeEach(() => get.mockImplementation(apiGetFrom({ '/brackets/evt-groups': groupsEvent })));
+
+    it('draws each group with its teams and rounds of matches, without a login', async () => {
+        renderAt('/brackets/evt-groups');
+
+        const groupA = await screen.findByRole('region', { name: 'Group A' });
+        const groupB = screen.getByRole('region', { name: 'Group B' });
+        expect(
+            within(groupA)
+                .getAllByRole('heading', { level: 4 })
+                .map((heading) => heading.textContent),
+        ).toEqual(['Round 1', 'Round 2', 'Round 3']);
+        expect(
+            within(groupA)
+                .getAllByRole('button', { name: /^View match/ })
+                .map((b) => b.getAttribute('aria-label')),
+        ).toEqual(['View match: Delta vs Echo', 'View match: Alpha vs Echo', 'View match: Alpha vs Delta']);
+        expect(within(groupB).getAllByRole('button', { name: /^View match/ })).toHaveLength(3);
+        expect(within(groupB).queryByText('Alpha')).toBeNull();
+    });
+
+    it("opens a group match's page with its group and round", async () => {
+        renderAt('/brackets/evt-groups/matches/g0r1m0');
+
+        expect(await screen.findByRole('heading', { name: 'Alpha' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1, name: 'Group A · Round 2' })).toBeInTheDocument();
+        expect(screen.getByText('Ace')).toBeInTheDocument();
+    });
+});
