@@ -9,6 +9,28 @@ import { entrantsById, isTeamEvent } from './hostShared';
 import styles from './Host.module.css';
 
 const SAVE_DELAY_MS = 400;
+const MIN_PER_GROUP = 3;
+
+// Why publishing a group stage would be refused for this many entrants: the server only publishes
+// entrants that split evenly into groups of at least 3. Which entrant lands in which group is the
+// server's (its draft preview); this only checks the counts.
+const groupSplitWarnings = (event, count) => {
+    const groups = event.format === 'groups_double_elim' ? event.groupCount : null;
+    if (!groups) return [];
+    const warnings = [];
+    if (count % groups !== 0) {
+        warnings.push(
+            `${count} entrants don't divide evenly into ${groups} groups. Add or remove entrants before publishing.`,
+        );
+    }
+    const perGroup = Math.floor(count / groups);
+    if (perGroup < MIN_PER_GROUP) {
+        warnings.push(
+            `Each group needs at least ${MIN_PER_GROUP} entrants: ${count} entrants only make ${perGroup} per group in ${groups} groups.`,
+        );
+    }
+    return warnings;
+};
 
 // /host/events/:eventId/seeding - order the field, preview the bracket, then publish.
 // The preview is the server's: each change to the order is saved as the draft (after a short
@@ -35,6 +57,7 @@ export const EventSeeding = () => {
     const seeds = [...order.filter((id) => poolIds.includes(id)), ...poolIds.filter((id) => !order.includes(id))];
     const seedKey = seeds.join(',');
     const tooFew = seeds.length < 2;
+    const groupWarnings = groupSplitWarnings(event, seeds.length);
 
     // Save the draft (and so refresh the preview) once the order settles.
     const saved = useRef(draft ? draft.seeds.join(',') : '');
@@ -177,6 +200,11 @@ export const EventSeeding = () => {
                         You need at least 2 {isTeamEvent(event) ? 'teams' : 'players'} to build a bracket.
                     </p>
                 )}
+                {groupWarnings.map((warning) => (
+                    <p key={warning} className={styles.fieldError} role="alert">
+                        {warning}
+                    </p>
+                ))}
                 {event.minEntrants != null && seeds.length < event.minEntrants && (
                     <p className={styles.fieldHint}>
                         This event needs at least {event.minEntrants} signed up before it can start.
@@ -201,6 +229,9 @@ export const EventSeeding = () => {
                             {preview &&
                                 event.format === 'swiss' &&
                                 `${preview.rounds.length} rounds. Each round after the first is paired by record once the last one is played.`}
+                            {preview &&
+                                event.format === 'groups_double_elim' &&
+                                `${preview.groups.length} groups, filled in snake order from the seeds. Each group plays a round robin.`}
                         </p>
                     </div>
                     <div className={styles.btnRow}>
