@@ -1,3 +1,4 @@
+import { environment } from 'config/environment';
 import apiClient from './apiClient';
 
 // Read-only admin analytics. Nothing here writes to the database.
@@ -5,7 +6,7 @@ import apiClient from './apiClient';
 // Reads GET /admin/analytics and GET /admin/events. The backend only answers accounts listed in
 // the admins table and runs these on a READ ONLY database transaction.
 // Set REACT_APP_ADMIN_ANALYTICS_MOCK=true to use sample data instead (e.g. without a backend).
-const USE_MOCK = process.env.REACT_APP_ADMIN_ANALYTICS_MOCK === 'true';
+const USE_MOCK = environment.REACT_APP_ADMIN_ANALYTICS_MOCK;
 
 // Expected response shape (the mock returns the same thing):
 // {

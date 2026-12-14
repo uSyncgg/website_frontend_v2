@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
+import { environment } from 'config/environment';
 import { Modal } from 'pages/Host/hostShared';
 import { stripeAppearance, stripeLoader } from 'utils/stripeAppearance';
 import { getApiErrorMessage } from 'utils/apiError';
@@ -71,7 +72,7 @@ const PayStep = ({ deposit, walletTotal, onDone }) => {
 // Deposit flow: pick an amount (at least $5), see the fee on top, agree to the terms, then pay.
 export const DepositDialog = ({ walletTotal, onClose, onDeposited, start }) => {
     // Inside the component, not module scope (see PassPayment: prerendering has no key).
-    const [stripePromise] = useState(() => loadStripe(process.env.REACT_APP_STRIPE_PK));
+    const [stripePromise] = useState(() => loadStripe(environment.REACT_APP_STRIPE_PK));
     const [amountText, setAmountText] = useState('');
     const [agree, setAgree] = useState(false);
     const [deposit, setDeposit] = useState(null);

@@ -10,6 +10,7 @@ import {
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 import axios from 'axios';
+import { environment } from 'config/environment';
 import styles from './CodTournaments.module.css';
 import '../../EventInformation.css';
 import underline from 'assets/images/misc/underline-decorative-graphic_9.6.26.webp';
@@ -48,7 +49,7 @@ export const CodTournaments = () => {
 
     useEffect(() => {
         axios
-            .get(`${process.env.REACT_APP_API_BASE_URL}/tournaments/cod`)
+            .get(`${environment.REACT_APP_API_BASE_URL}/tournaments/cod`)
             .then((res) => setTournaments(res.data))
             .catch((err) => console.log(err))
             .finally(() => setIsLoaded(true));
