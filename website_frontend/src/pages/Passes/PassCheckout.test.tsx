@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import PassesRoutes from 'routes/PassesRoutes';
 import apiClient from 'services/apiClient';
 import { acceptPayment, confirmPayment, fakeElements, keepStripeLoading, rejectPayment } from 'test/fakeStripe';
@@ -73,6 +73,8 @@ const RECEIPT = '/pass-orders/order-1/receipt';
 const PASSES = '/pass-orders/event/big-lan/passes';
 const PAYMENT_PAGE = '/passes/order/order-1/payment';
 const RECEIPT_PAGE = '/passes/order/order-1/receipt';
+const OLD_PAYMENT_PAGE = '/passes/registration/order-1/payment';
+const OLD_RECEIPT_PAGE = '/passes/registration/order-1/receipt';
 
 interface ApiFailure {
     response: { status: number; data?: { detail: string } };
@@ -87,6 +89,12 @@ const mockApi = (method: jest.Mock, resultFor: (path: string) => ApiResult | und
 const mockPosts = (results: Record<string, ApiResult>) => mockApi(post, (path) => results[path]);
 const paymentIntent = { client_secret: 'cs_pass', total_snapshot_cents: 10500 };
 const orders = () => post.mock.calls.filter(([path]) => path === ORDER);
+
+const CurrentUrl = () => {
+    const { pathname, search } = useLocation();
+    return <output data-testid="url">{pathname + search}</output>;
+};
+const currentUrl = () => screen.getByTestId('url').textContent;
 
 const visit = (
     url: string,
@@ -104,6 +112,7 @@ const visit = (
     });
     render(
         <MemoryRouter initialEntries={[url]}>
+            <CurrentUrl />
             <Routes>
                 <Route path="/passes/*" element={<PassesRoutes />} />
             </Routes>
@@ -139,6 +148,7 @@ describe('Buying a pass', () => {
         goToPayment();
 
         const payButton = await findPayButton();
+        expect(currentUrl()).toBe(PAYMENT_PAGE);
         expect(orders()).toEqual([
             [
                 ORDER,
@@ -243,6 +253,13 @@ describe('Paying for a pass', () => {
         await payOnPaymentPage();
         expect(await screen.findByText('Your card was declined.')).toBeInTheDocument();
         expect(await findPayButton()).toBeEnabled();
+    });
+
+    it('takes a buyer with an old registration payment link to the same pass order', async () => {
+        mockPosts({ [INTENT]: { data: paymentIntent } });
+        visit(OLD_PAYMENT_PAGE);
+        expect(await findPayButton()).toBeInTheDocument();
+        expect(currentUrl()).toBe(PAYMENT_PAGE);
     });
 
     it("can't be paid until Stripe has loaded", async () => {
@@ -427,6 +444,13 @@ describe('Pass receipt', () => {
             text: 'This order was refunded, so the pass is no longer valid.',
         });
         expect(screen.queryByRole('link')).toBeNull();
+        expect(receiptReads()).toBe(1);
+    });
+
+    it('lands a Stripe return to an old registration receipt URL on the same pass order, keeping its outcome', async () => {
+        visit(`${OLD_RECEIPT_PAGE}?payment_intent=pi_1&redirect_status=failed`);
+        expect(await screen.findAllByText('Payment Failed')).toHaveLength(2);
+        expect(currentUrl()).toBe(`${RECEIPT_PAGE}?payment_intent=pi_1&redirect_status=failed`);
         expect(receiptReads()).toBe(1);
     });
 
