@@ -1,7 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useAuth, useCurrentUser } from 'hooks';
 import { getChats, getMessages, markRead, sendMessage, subscribeToChat } from 'services/chats';
 import { onNotification } from 'services/notifications';
+import type { ApiResponse } from 'types/api';
+import type { ChatMessage } from 'types/realtime';
 
 // Every open chat of the signed-in account, for the whole site: the navbar's chat button lists
 // them, and the chat window (one at a time, floating bottom-right) stays open as you move
@@ -14,31 +17,51 @@ import { onNotification } from 'services/notifications';
 //   anything missed is fetched with ?after=.
 // - A chat that closes drops out of the list and its window closes, for good.
 
-const ChatContext = createContext(null);
+type Chat = ApiResponse<'/chats', 'get'>[number];
+type ChatId = Chat['id'];
 
-const merge = (list, more) => {
+export type Chats = {
+    signedIn: boolean;
+    chats: Chat[];
+    unreadCount: number;
+    openId: ChatId | null;
+    openChatData: Chat | null;
+    messages: ChatMessage[] | undefined;
+    closedNotice: string | null;
+    dismissClosedNotice: () => void;
+    openChat: (chatId: ChatId) => void;
+    showChat: (chat: Chat) => void;
+    closeWindow: () => void;
+    send: (chatId: ChatId, body: string) => Promise<ChatMessage | null>;
+    refresh: () => Promise<void>;
+    chatForMatch: (eventId: string, code: string) => Chat | null;
+};
+
+const ChatContext = createContext<Chats | null>(null);
+
+const merge = (list: ChatMessage[], more: ChatMessage[]) => {
     const seen = new Set(list.map((m) => m.id));
     const added = more.filter((m) => !seen.has(m.id));
     return added.length ? [...list, ...added].sort((a, b) => a.id - b.id) : list;
 };
 
-export const ChatProvider = ({ children }) => {
+export const ChatProvider = ({ children }: { children: ReactNode }) => {
     const { session } = useAuth();
     const { defaultProfile } = useCurrentUser();
     const signedIn = !!session && !!defaultProfile;
-    const [chats, setChats] = useState([]);
-    const [openId, setOpenId] = useState(null);
-    const [messages, setMessages] = useState({}); // { chatId: [message] } for chats opened this visit
-    const [closedNotice, setClosedNotice] = useState(null);
-    const openRef = useRef(null);
-    const messagesRef = useRef({});
+    const [chats, setChats] = useState<Chat[]>([]);
+    const [openId, setOpenId] = useState<ChatId | null>(null);
+    const [messages, setMessages] = useState<Record<ChatId, ChatMessage[]>>({}); // { chatId: [message] } for chats opened this visit
+    const [closedNotice, setClosedNotice] = useState<string | null>(null);
+    const openRef = useRef<ChatId | null>(null);
+    const messagesRef = useRef<Record<ChatId, ChatMessage[]>>({});
     openRef.current = openId;
     messagesRef.current = messages;
 
     const refresh = useCallback(() => {
         if (!signedIn) return Promise.resolve();
         return getChats()
-            .then((list) => {
+            .then((list: Chat[]) => {
                 setChats(list);
                 const ids = new Set(list.map((c) => c.id));
                 if (openRef.current && !ids.has(openRef.current)) setOpenId(null);
@@ -53,9 +76,9 @@ export const ChatProvider = ({ children }) => {
             setMessages({});
             return undefined;
         }
-        refresh();
+        void refresh();
         const onVisible = () => {
-            if (document.visibilityState === 'visible') refresh();
+            if (document.visibilityState === 'visible') void refresh();
         };
         document.addEventListener('visibilitychange', onVisible);
         const stop = onNotification(() => refresh());
@@ -65,7 +88,7 @@ export const ChatProvider = ({ children }) => {
         };
     }, [signedIn, refresh]);
 
-    const read = useCallback((chatId, list) => {
+    const read = useCallback((chatId: ChatId, list: ChatMessage[]) => {
         const last = list[list.length - 1];
         if (!last) return;
         setChats((cs) => cs.map((c) => (c.id === chatId ? { ...c, hasUnread: false } : c)));
@@ -74,22 +97,23 @@ export const ChatProvider = ({ children }) => {
 
     // Fetches what's new for a chat whose messages we hold (or its whole history the first time).
     const catchUp = useCallback(
-        async (chatId) => {
+        async (chatId: ChatId) => {
             const have = messagesRef.current[chatId];
             const after = have?.length ? have[have.length - 1].id : 0;
             try {
-                const more = await getMessages(chatId, after);
+                const more: ChatMessage[] = await getMessages(chatId, after);
                 const next = merge(messagesRef.current[chatId] ?? [], more);
                 setMessages((m) => ({ ...m, [chatId]: merge(m[chatId] ?? [], more) }));
                 if (openRef.current === chatId) read(chatId, next);
-            } catch (err) {
-                if (err.response?.status === 410 || err.response?.status === 403) refresh();
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios rejects with any; the status read narrows it
+            } catch (err: any) {
+                if (err.response?.status === 410 || err.response?.status === 403) void refresh();
             }
         },
         [read, refresh],
     );
 
-    const removeChat = useCallback((chatId) => {
+    const removeChat = useCallback((chatId: ChatId) => {
         setChats((cs) => cs.filter((c) => c.id !== chatId));
         setMessages((m) => {
             const { [chatId]: _, ...rest } = m;
@@ -110,7 +134,7 @@ export const ChatProvider = ({ children }) => {
         if (!idsKey) return undefined;
         const stops = idsKey.split(',').map((chatId) =>
             subscribeToChat(chatId, {
-                onMessage: (message) => {
+                onMessage: (message: ChatMessage) => {
                     if (!message) return;
                     setChats((cs) =>
                         cs
@@ -124,7 +148,9 @@ export const ChatProvider = ({ children }) => {
                                     : c,
                             )
                             .sort((a, b) =>
-                                (b.lastMessageAt || b.openedAt).localeCompare(a.lastMessageAt || a.openedAt),
+                                (b.lastMessageAt || b.openedAt || '').localeCompare(
+                                    a.lastMessageAt || a.openedAt || '',
+                                ),
                             ),
                     );
                     if (messagesRef.current[chatId]) {
@@ -134,7 +160,7 @@ export const ChatProvider = ({ children }) => {
                 },
                 onClosed: () => removeChat(chatId),
                 onSubscribed: () => {
-                    if (messagesRef.current[chatId]) catchUp(chatId);
+                    if (messagesRef.current[chatId]) void catchUp(chatId);
                 },
             }),
         );
@@ -142,17 +168,17 @@ export const ChatProvider = ({ children }) => {
     }, [idsKey, catchUp, read, removeChat]);
 
     const openChat = useCallback(
-        (chatId) => {
+        (chatId: ChatId) => {
             setClosedNotice(null);
             setOpenId(chatId);
-            catchUp(chatId);
+            void catchUp(chatId);
         },
         [catchUp],
     );
 
     // A chat the server just handed back (joining, calling an admin): add or update it, then open it.
     const showChat = useCallback(
-        (chat) => {
+        (chat: Chat) => {
             setChats((cs) =>
                 cs.some((c) => c.id === chat.id) ? cs.map((c) => (c.id === chat.id ? chat : c)) : [chat, ...cs],
             );
@@ -162,13 +188,14 @@ export const ChatProvider = ({ children }) => {
     );
 
     const send = useCallback(
-        async (chatId, body) => {
+        async (chatId: ChatId, body: string) => {
             try {
-                const message = await sendMessage(chatId, body);
+                const message: ChatMessage = await sendMessage(chatId, body);
                 setMessages((m) => ({ ...m, [chatId]: merge(m[chatId] ?? [], [message]) }));
                 setChats((cs) => cs.map((c) => (c.id === chatId ? { ...c, lastMessageAt: message.createdAt } : c)));
                 return message;
-            } catch (err) {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios rejects with any; the status read narrows it
+            } catch (err: any) {
                 if (err.response?.status === 410) removeChat(chatId);
                 throw err;
             }
@@ -177,7 +204,7 @@ export const ChatProvider = ({ children }) => {
     );
 
     const value = useMemo(
-        () => ({
+        (): Chats => ({
             signedIn,
             chats,
             unreadCount: chats.filter((c) => c.hasUnread).length,
@@ -191,7 +218,7 @@ export const ChatProvider = ({ children }) => {
             closeWindow: () => setOpenId(null),
             send,
             refresh,
-            chatForMatch: (eventId, code) =>
+            chatForMatch: (eventId: string, code: string) =>
                 chats.find((c) => c.eventPublicId === eventId && c.matchCode === code) ?? null,
         }),
         [signedIn, chats, openId, messages, closedNotice, openChat, showChat, send, refresh],
@@ -201,7 +228,7 @@ export const ChatProvider = ({ children }) => {
 };
 
 // Outside a ChatProvider (tests, prerendering) chats are simply absent.
-const NONE = {
+const NONE: Chats = {
     signedIn: false,
     chats: [],
     unreadCount: 0,
@@ -218,4 +245,4 @@ const NONE = {
     chatForMatch: () => null,
 };
 
-export const useChats = () => useContext(ChatContext) ?? NONE;
+export const useChats = (): Chats => useContext(ChatContext) ?? NONE;
