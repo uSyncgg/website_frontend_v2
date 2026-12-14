@@ -1,6 +1,5 @@
 // Generated from openapi.json by `npm run api:pull`. Do not edit: CI fails if this drifts from the schema.
 
-// TEMP stale edit
 export interface paths {
     "/tournaments/cod": {
         parameters: {
