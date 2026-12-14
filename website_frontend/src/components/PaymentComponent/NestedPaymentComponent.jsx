@@ -7,7 +7,7 @@ import { formatMoney } from 'utils/moneyFormat';
 const DEFAULT_RETURN_URL = 'https://www.usync.gg/paymentform/test/receipt';
 
 // onIntentCanceled: optional. Called instead of showing an error when the PaymentIntent was
-// canceled server-side (e.g. an event pass reservation expired), so the page can explain it.
+// canceled server-side (e.g. an event pass's pass hold expired), so the page can explain it.
 export const NestedPaymentComponent = ({ price, returnUrl = DEFAULT_RETURN_URL, onIntentCanceled }) => {
     const stripe = useStripe();
     const elements = useElements();

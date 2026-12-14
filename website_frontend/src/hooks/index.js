@@ -16,7 +16,7 @@ import {
     useAllLans,
     useVerifiedEventsByType,
 } from './useEvents';
-import { useEventPasses, useEventReceipt } from './useEventRegistration';
+import { useEventPasses, usePassOrderReceipt } from './usePassOrder';
 import { useProfile, useSettings } from './useUsers';
 import { useUsernameAvailability } from './useUsernameAvailability';
 import { useObjectUrl } from './useObjectUrl';
@@ -39,7 +39,7 @@ export {
     useVerifiedEventsByGame,
     useAllLans,
     useEventPasses,
-    useEventReceipt,
+    usePassOrderReceipt,
     useVerifiedEventsByType,
     useProfile,
     useSettings,

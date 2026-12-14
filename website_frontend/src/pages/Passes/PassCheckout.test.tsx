@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import PassesRoutes from 'routes/PassesRoutes';
 import apiClient from 'services/apiClient';
 import { acceptPayment, confirmPayment, fakeElements, keepStripeLoading, rejectPayment } from 'test/fakeStripe';
@@ -67,12 +67,14 @@ const receipt = {
     fee_snapshot_cents: 500,
     total_snapshot_cents: 10500,
 };
-const ORDER = '/event-registration/event-form-submission';
-const INTENT = '/event-registration/reg-1/payment-intent';
-const RECEIPT = '/event-registration/reg-1/receipt';
-const PASSES = '/event-registration/event/big-lan/passes';
-const PAYMENT_PAGE = '/passes/registration/reg-1/payment';
-const RECEIPT_PAGE = '/passes/registration/reg-1/receipt';
+const ORDER = '/pass-orders/event-form-submission';
+const INTENT = '/pass-orders/order-1/payment-intent';
+const RECEIPT = '/pass-orders/order-1/receipt';
+const PASSES = '/pass-orders/event/big-lan/passes';
+const PAYMENT_PAGE = '/passes/order/order-1/payment';
+const RECEIPT_PAGE = '/passes/order/order-1/receipt';
+const OLD_PAYMENT_PAGE = '/passes/registration/order-1/payment';
+const OLD_RECEIPT_PAGE = '/passes/registration/order-1/receipt';
 
 interface ApiFailure {
     response: { status: number; data?: { detail: string } };
@@ -87,6 +89,12 @@ const mockApi = (method: jest.Mock, resultFor: (path: string) => ApiResult | und
 const mockPosts = (results: Record<string, ApiResult>) => mockApi(post, (path) => results[path]);
 const paymentIntent = { client_secret: 'cs_pass', total_snapshot_cents: 10500 };
 const orders = () => post.mock.calls.filter(([path]) => path === ORDER);
+
+const CurrentUrl = () => {
+    const { pathname, search } = useLocation();
+    return <output data-testid="url">{pathname + search}</output>;
+};
+const currentUrl = () => screen.getByTestId('url').textContent;
 
 const visit = (
     url: string,
@@ -104,6 +112,7 @@ const visit = (
     });
     render(
         <MemoryRouter initialEntries={[url]}>
+            <CurrentUrl />
             <Routes>
                 <Route path="/passes/*" element={<PassesRoutes />} />
             </Routes>
@@ -119,6 +128,10 @@ const fillInTeam = async () => {
     enterText(firstGamertag, 'Ace#1');
     enterText(secondGamertag, 'Bee#2');
 };
+// Registration is entering a team in a hosted event, and a pass's slot is a pass hold, so pass pages say neither
+// registration nor reservation.
+const NOT_PASS_WORDING = /regist|reserv/i;
+const expectNoRegistrationWording = () => expect(document.body.textContent).not.toMatch(NOT_PASS_WORDING);
 const goToPayment = () => fireEvent.click(screen.getByRole('button', { name: 'Go to Payment' }));
 const findPayButton = () => screen.findByRole('button', { name: 'Pay $105.00 now' });
 const agreeToTerms = () => fireEvent.click(screen.getByRole('checkbox'));
@@ -132,13 +145,14 @@ const payOnPaymentPage = async () => {
 
 describe('Buying a pass', () => {
     it('orders a team pass, then pays its total with the fee on top', async () => {
-        mockPosts({ [ORDER]: { data: { registration_id: 'reg-1' } }, [INTENT]: { data: paymentIntent } });
+        mockPosts({ [ORDER]: { data: { pass_order_id: 'order-1' } }, [INTENT]: { data: paymentIntent } });
         visit('/passes/big-lan');
         await fillInTeam();
         expect(screen.getByText('$105.00')).toBeInTheDocument();
         goToPayment();
 
         const payButton = await findPayButton();
+        expect(currentUrl()).toBe(PAYMENT_PAGE);
         expect(orders()).toEqual([
             [
                 ORDER,
@@ -172,7 +186,7 @@ describe('Buying a pass', () => {
     });
 
     it("orders the tier that's picked, with no team on a spectator pass", async () => {
-        mockPosts({ [ORDER]: { data: { registration_id: 'reg-1' } }, [INTENT]: { data: paymentIntent } });
+        mockPosts({ [ORDER]: { data: { pass_order_id: 'order-1' } }, [INTENT]: { data: paymentIntent } });
         visit('/passes/big-lan');
         fireEvent.click(await screen.findByRole('radio', { name: /Spectator/ }));
         enterText(screen.getByLabelText(/Contact Email/), 'fan@example.com');
@@ -188,6 +202,7 @@ describe('Buying a pass', () => {
     it("doesn't order anything while required details are missing", async () => {
         visit('/passes/big-lan');
         await screen.findByLabelText(/Contact Email/);
+        expectNoRegistrationWording();
         goToPayment();
         expect(await screen.findByText('Contact Email is required.')).toBeInTheDocument();
         expect(screen.getAllByText('Gamertag is required.')).toHaveLength(2);
@@ -214,7 +229,7 @@ describe('Buying a pass', () => {
 });
 
 describe('Paying for a pass', () => {
-    const expired = /Your reservation expired/;
+    const expired = /Your pass hold expired/;
 
     it("sends a buyer whose pass hold ran out back to that event's passes", async () => {
         mockPosts({ [INTENT]: { failure: { response: { status: 410 } } } });
@@ -222,6 +237,7 @@ describe('Paying for a pass', () => {
         expect(await screen.findByText(expired)).toBeInTheDocument();
         expect(await screen.findByRole('link', { name: 'Back to passes' })).toHaveAttribute('href', '/passes/big-lan');
         expect(screen.queryByTestId('stripe')).toBeNull();
+        expectNoRegistrationWording();
     });
 
     it("sends a buyer who's already paying to their receipt", async () => {
@@ -245,6 +261,25 @@ describe('Paying for a pass', () => {
         expect(await findPayButton()).toBeEnabled();
     });
 
+    it('says the pass is held for 30 minutes from when the order was placed', async () => {
+        mockPosts({ [INTENT]: { data: paymentIntent } });
+        visit(PAYMENT_PAGE);
+        await findPayButton();
+        expect(
+            screen.getByText(
+                'Your pass is held for 30 minutes from when the order was placed. Complete payment before then to keep it.',
+            ),
+        ).toBeInTheDocument();
+        expect(screen.getByRole('list')).not.toHaveTextContent(NOT_PASS_WORDING);
+    });
+
+    it('takes a buyer with an old registration payment link to the same pass order', async () => {
+        mockPosts({ [INTENT]: { data: paymentIntent } });
+        visit(OLD_PAYMENT_PAGE);
+        expect(await findPayButton()).toBeInTheDocument();
+        expect(currentUrl()).toBe(PAYMENT_PAGE);
+    });
+
     it("can't be paid until Stripe has loaded", async () => {
         keepStripeLoading();
         mockPosts({ [INTENT]: { data: paymentIntent } });
@@ -266,7 +301,8 @@ describe('Pass receipt', () => {
 
     const expectOutcome = ({ heading, title, text }: { heading: string; title: string; text: string }) => {
         const headings = screen.getAllByRole('heading').map((element) => element.textContent);
-        expect(headings).toEqual([heading, 'Registration Details', title]);
+        expect(headings).toEqual([heading, 'Pass Order Details', title]);
+        expectNoRegistrationWording();
         expect(screen.getByText(text)).toBeInTheDocument();
         expect(screen.queryByTestId('check-icon')).toBeNull();
         expect(screen.getByDisplayValue('ace@example.com')).toBeInTheDocument();
@@ -430,11 +466,18 @@ describe('Pass receipt', () => {
         expect(receiptReads()).toBe(1);
     });
 
+    it('lands a Stripe return to an old registration receipt URL on the same pass order, keeping its outcome', async () => {
+        visit(`${OLD_RECEIPT_PAGE}?payment_intent=pi_1&redirect_status=failed`);
+        expect(await screen.findAllByText('Payment Failed')).toHaveLength(2);
+        expect(currentUrl()).toBe(`${RECEIPT_PAGE}?payment_intent=pi_1&redirect_status=failed`);
+        expect(receiptReads()).toBe(1);
+    });
+
     it("says why when the receipt can't be loaded", async () => {
         visit(RECEIPT_PAGE, {
-            readReceipt: () => ({ failure: { response: { status: 404, data: { detail: 'Registration not found' } } } }),
+            readReceipt: () => ({ failure: { response: { status: 404, data: { detail: 'Pass order not found' } } } }),
         });
-        expect(await screen.findByText('Registration not found')).toBeInTheDocument();
+        expect(await screen.findByText('Pass order not found')).toBeInTheDocument();
         expect(screen.queryByText('Payment Confirmed')).toBeNull();
     });
 });
