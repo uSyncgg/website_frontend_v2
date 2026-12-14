@@ -2,17 +2,17 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router';
 import { FaLock } from 'react-icons/fa';
-import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
+import styles from '../PassCheckout.module.css';
 import formStyles from 'components/PaymentForm/PaymentForm.module.css';
 import pageStyles from './PassSelection.module.css';
 import { PaymentForm, DynamicFormField, PaymentCart, LoadingWheel, CheckoutSteps } from 'components';
 import { useEventPasses } from 'hooks';
-import { submitEventRegistration } from 'services/event_registration';
+import { submitPassOrder } from 'services/pass_orders';
 import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
 import { formatMoney } from 'utils/moneyFormat';
 import { passPricing } from 'utils/platformFee';
 
-const STEPS = ['Registration', 'Payment', 'Confirmation'];
+const STEPS = ['Pass', 'Payment', 'Confirmation'];
 
 const NO_SOLD_OUT = new Set();
 const SOLD_OUT_DETAIL = 'This pass is sold out';
@@ -70,11 +70,8 @@ function PassSelection() {
         [tiers, selectedTierId],
     );
 
-    // Pass price and Platform Fee in cents, rounded like the amount actually charged. PaymentCart
-    // still takes dollars (until #38).
+    // Rounded like the amount actually charged.
     const pricing = passPricing(selectedTier ? selectedTier.price_cents : 0);
-    const pass = pricing.price / 100;
-    const fee = pricing.fee / 100;
 
     const onSubmit = async (values) => {
         if (!selectedTier) return;
@@ -105,8 +102,8 @@ function PassSelection() {
         };
 
         try {
-            const result = await submitEventRegistration(payload);
-            navigate(`/passes/registration/${result.registration_id}/payment`);
+            const result = await submitPassOrder(payload);
+            navigate(`/passes/order/${result.pass_order_id}/payment`);
         } catch (err) {
             // The tier (or its shared pool) filled up while they were filling in the form. Mark it
             // sold out here instead of refetching, which would reset everything they typed.
@@ -123,7 +120,7 @@ function PassSelection() {
         <div className="standardContainer">
             <div className={styles.checkoutHeader}>
                 <p className={styles.eyebrow}>Secure Checkout</p>
-                <h1 className={styles.eventTitle}>Event Pass Registration</h1>
+                <h1 className={styles.eventTitle}>Event Passes</h1>
                 <CheckoutSteps active={1} steps={STEPS} />
                 <p className={styles.trustNote}>
                     <FaLock /> Payments are processed securely by Stripe. uSync never stores your card details.
@@ -333,7 +330,11 @@ function PassSelection() {
                         </div>
 
                         <div className={styles.sectionTwoForm}>
-                            <PaymentCart pass={pass} fee={fee} eventName={selectedTier?.tier_name} />
+                            <PaymentCart
+                                passCents={pricing.price}
+                                feeCents={pricing.fee}
+                                eventName={selectedTier?.tier_name}
+                            />
                         </div>
                     </div>
                 </FormProvider>

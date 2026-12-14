@@ -105,11 +105,7 @@
 /games/warzone/wagers /index.html 200
 /games/warzone/wagers/* /200.html 200
 
-# Payment
-/paymentform /index.html 200
-/paymentform/review /index.html 200
-/paymentform/test/receipt /index.html 200
-/payment /index.html 200
+# Passes
 /passes/* /200.html 200
 
 # Accounts. Client-only (not prerendered), so they rewrite to the /200.html app shell.

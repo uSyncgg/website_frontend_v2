@@ -1,0 +1,8515 @@
+// Generated from openapi.json by `npm run api:pull`. Do not edit: CI fails if this drifts from the schema.
+
+export interface paths {
+    "/tournaments/cod": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tournaments
+         * @description Calls functionality to get all tournaments related to the provided game.
+         *
+         *     ::param db the Async database session
+         */
+        get: operations["tournaments_tournaments_cod_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Healthcheck
+         * @description Healthcheck endpoint for CRON job to keep backend alive.
+         */
+        get: operations["healthcheck_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/leagues/{game}/{parent}/children": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * League Children
+         * @description Calls functionality to return the league children within a parent.
+         *
+         *     ::param game the game the user is looking at
+         *     ::param parent the parent league that owns the children
+         *     ::param db the asynchronous db session
+         *
+         *     ::return a list of the League response model
+         */
+        get: operations["league_children_events_leagues__game___parent__children_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/leagues/{game}/{path}/information": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * League Information
+         * @description GET route to fetch leagues or their parents.
+         *
+         *     ::param path the string containing the frontend path slug
+         *     ::param game the string containing the game
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *
+         *     ::return either a league parent or a league validated by either the LeagueParentsOut or LeaguesOut schema
+         */
+        get: operations["league_information_events_leagues__game___path__information_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/leagues/{game}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Leagues
+         * @description Calls functionality to return all leagues related to the provided game.
+         *
+         *     ::param game the game string for the desired game's leagues
+         *     ::param db the asynchronous db session
+         *
+         *     ::return the response model containing all league information related to the game
+         */
+        get: operations["leagues_events_leagues__game__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/lans/{game}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lans
+         * @description Calls functionality to return all lans related to the provided game.
+         *
+         *     ::param game the game string for the desired game's lans
+         *     ::param db the asynchronous db session
+         *
+         *     ::return the reponse model containing all lan information related to the game
+         */
+        get: operations["lans_events_lans__game__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/all_lans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * All Lans
+         * @description Calls functionality to return all non-archived lans.
+         *
+         *     ::param db the asynchronous db session
+         *
+         *     ::return the reponse model containing all non-archived lans
+         */
+        get: operations["all_lans_events_all_lans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/lans/{path}/information": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lan Information
+         * @description GET route to get a lan event's information.
+         *
+         *     ::param path the string containing the frontend path slug
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *
+         *     ::return a lan event validated by the EventModel schema union
+         */
+        get: operations["lan_information_events_lans__path__information_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/lans/{path}/bracket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lan Bracket
+         * @description The listed LAN's published bracket for its page's "View bracket" link, or null until staff
+         *     publish one. 404 for an unknown LAN.
+         */
+        get: operations["lan_bracket_events_lans__path__bracket_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/wagers/{game}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Wagers
+         * @description Calls functionality to return all wagers related to the provided game.
+         *
+         *     ::param game the game string for the desired game's wagers
+         *     ::param db the asynchronous db session
+         *
+         *     ::return the response model containing all wager information related to the game
+         */
+        get: operations["wagers_events_wagers__game__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/head-to-head/{game}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Xps
+         * @description Calls functionality to return all xps related to the provided game.
+         *
+         *     ::param game the game string for the desired game's xps
+         *     ::param db the asynchronous db session
+         *
+         *     ::return the response model containing all xp information related to the game
+         */
+        get: operations["xps_events_head_to_head__game__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_type}/{game}/{path}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Event Information By Path
+         * @description GET request to get an event's information by its path.
+         *
+         *     ::param event_type the string indicating the evetn's type
+         *     ::param game the string indicating what game the event is under
+         *     ::param path the string indicating the frontend path slug
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *
+         *     ::return an event validated by the EventModel schema union
+         */
+        get: operations["event_information_by_path_events__event_type___game___path__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{game}/verified": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verified Events
+         * @description GET route to fetch all verified events for a specific game.
+         *
+         *     ::param game the string containing the game to lookup
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *     ::param cache the TTL cache depending on the local session
+         *
+         *     ::return a dictionary containing a key showing the event type where its value is a list of events under that type validated by their respective schema
+         */
+        get: operations["verified_events_events__game__verified_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_type}/verified/event/type": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verified Events Type
+         * @description GET route to fetch all verified events for a specific event type.
+         *
+         *     ::param event_type the string containing the table to query
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *     ::param cache the TTL cache depending on the local session
+         *
+         *     ::return a dictionary containing a key showing the event type where its value is a list of events under that type validated by their respective schema
+         */
+        get: operations["verified_events_type_events__event_type__verified_event_type_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{game}/verified/invalidate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invalidate Verified Events
+         * @description POST route to invalidate the verified events when new verified events are posted.
+         *
+         *     ::param game the string containing the game to invalidate
+         *     ::param cache the TTL cache depending on the local session
+         *     ::param _ the token verification depending on the local session
+         */
+        post: operations["invalidate_verified_events_events__game__verified_invalidate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_type}/verified/invalidate/event-type": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invalidate Verified Events Type
+         * @description POST route to invalidate the verified events by event type when new verified events are posted.
+         *
+         *     ::param event_type the string containing the event type to invalidate
+         *     ::param cache the TTL cache depending on the local session
+         *     ::param _ the token verification depending on the local session
+         */
+        post: operations["invalidate_verified_events_type_events__event_type__verified_invalidate_event_type_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sitemap.xml": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Sitemap
+         * @description GET route to fetch the backend generated sitemap.
+         *
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *     ::param cache the TTL cache depending on the local session
+         */
+        get: operations["get_sitemap_sitemap_xml_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sitemap/invalidate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invalidate Sitemap
+         * @description POST route to invalidate the sitemap.
+         *
+         *     ::param cache the TTL cache depending on the local session
+         *     ::param _ the token verification depending on the local session
+         */
+        post: operations["invalidate_sitemap_sitemap_invalidate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pass-orders/event/{path}/passes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Passes By Path
+         * @description GET route to fetch all event passes via the frontend path slug.
+         *
+         *     ::param request the Request object used by the rate limiter
+         *     ::param response the Response object the rate limiter writes its headers to
+         *     ::param path the string containing the frontend path slug
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *
+         *     ::return a list of event passes validated by the EventPassesOut schema
+         */
+        get: operations["passes_by_path_pass_orders_event__path__passes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pass-orders/event-form-submission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Event Form
+         * @description POST route to submit the pass form, placing a pass order to pay for.
+         *
+         *     ::param request the Request object used by the rate limiter
+         *     ::param response the Response object the rate limiter writes its headers to
+         *     ::param payload the frontend payload validated by the EventSubmissionIn schema
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *
+         *     ::return the pass order validated by the EventSubmissionOut schema
+         */
+        post: operations["submit_event_form_pass_orders_event_form_submission_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pass-orders/{pass_order_id}/payment-intent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pass Order Payment Intent
+         * @description POST route to get or create the Stripe PaymentIntent the buyer pays a pass order with.
+         *
+         *     ::param request the Request object used by the rate limiter
+         *     ::param response the Response object the rate limiter writes its headers to
+         *     ::param pass_order_id the uuid4 pass order id
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *     ::param stripeClient the Stripe Client depending on the local async session
+         *
+         *     ::return a payment intent validated by the PaymentIntentOut schema
+         */
+        post: operations["pass_order_payment_intent_pass_orders__pass_order_id__payment_intent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pass-orders/{pass_order_id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pass Order Receipt
+         * @description GET route to fetch a pass order's receipt.
+         *
+         *     ::param request the Request object used by the rate limiter
+         *     ::param response the Response object the rate limiter writes its headers to
+         *     ::param pass_order_id the uuid4 pass order id
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *
+         *     ::return a receipt validated by the ReceiptOut schema
+         */
+        get: operations["pass_order_receipt_pass_orders__pass_order_id__receipt_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/webhooks/stripe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Striperoute
+         * @description Sends the stripe payment via a StripeSubmission function which will be imported via webhooks.py
+         */
+        post: operations["stripeRoute_webhooks_stripe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Registeruser
+         * @description Creates the signed in user's account and one profile per entry in `data`. Each profile set
+         *     to upload a picture sends it as profile_picture_<type>.
+         */
+        post: operations["registerUser_users_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Getme
+         * @description Returns the signed in user's default profile and all their profiles, or a 404 if sign up isn't complete.
+         */
+        get: operations["getMe_users_me_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Deleteaccount
+         * @description Permanently deletes the signed in user's account: app data, Supabase auth user and stored files.
+         */
+        delete: operations["deleteAccount_users_me_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/check/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Checkusername
+         * @description Checks a username against the rules and against other profiles of the same type.
+         */
+        get: operations["checkUsername_users_check__username__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/profiles/{public_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Getprofile
+         * @description Returns a public profile and a list of the account's other profiles to switch to.
+         */
+        get: operations["getProfile_users_profiles__public_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me/profiles/{profile_type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Getprofilesettings
+         * @description Returns everything the signed in user can edit on one of their profiles.
+         */
+        get: operations["getProfileSettings_users_me_profiles__profile_type__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Deleteprofile
+         * @description Deletes one of the signed in user's profiles and returns the updated /me. 404 if they don't
+         *     have that type, 409 if it's their only profile. Deleting the default promotes the oldest remaining profile.
+         */
+        delete: operations["deleteProfile_users_me_profiles__profile_type__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Updateprofile
+         * @description Partially updates one of the signed in user's profiles. 404 if they don't have that type.
+         */
+        patch: operations["updateProfile_users_me_profiles__profile_type__patch"];
+        trace?: never;
+    };
+    "/users/me/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Addprofile
+         * @description Adds a profile of a new type (player, host, venue or org) to the signed in user's account.
+         *     409 if they already have one of that type or the username is taken.
+         */
+        post: operations["addProfile_users_me_profiles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me/profiles/{profile_type}/username": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Updateusername
+         * @description Renames one of the signed in user's profiles, using the same rules as sign up.
+         */
+        patch: operations["updateUsername_users_me_profiles__profile_type__username_patch"];
+        trace?: never;
+    };
+    "/users/me/profiles/{profile_type}/profile-picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Updateprofilepicture
+         * @description Replaces one of the signed in user's profile pictures.
+         */
+        put: operations["updateProfilePicture_users_me_profiles__profile_type__profile_picture_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me/default-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Updatedefaultprofile
+         * @description Sets which of the signed in user's profiles is their default.
+         */
+        patch: operations["updateDefaultProfile_users_me_default_profile_patch"];
+        trace?: never;
+    };
+    "/admin/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Adminaccess
+         * @description 204 for admins, 403 for everyone else. The frontend calls this before showing the dashboard.
+         */
+        get: operations["adminAccess_admin_access_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Adminanalytics
+         * @description Account totals, daily sign-ups, and the games listed on profiles.
+         */
+        get: operations["adminAnalytics_admin_analytics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Adminevents
+         * @description Every event listing, most recently updated first.
+         */
+        get: operations["adminEvents_admin_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Adminaccounts
+         * @description Every account, including unfinished sign-ups, with roles, games and linked platforms.
+         */
+        get: operations["adminAccounts_admin_accounts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/passes/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Staffpassevents
+         * @description Every published, non-archived listed LAN that has at least one pass tier.
+         */
+        get: operations["staffPassEvents_admin_passes_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/passes/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Staffpassevent
+         * @description One listed LAN's pass page, its pass orders filtered by status (a chargeback is "refunded").
+         *     404 for an unknown event or one with no pass tiers.
+         */
+        get: operations["staffPassEvent_admin_passes_events__event_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/passes/bracket-formats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stafflistedbracketformats
+         * @description The formats a listed LAN bracket can use, in display order: the hosts' list plus the
+         *     listed-only formats.
+         */
+        get: operations["staffListedBracketFormats_admin_passes_bracket_formats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/passes/events/{event_id}/bracket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Staffcreatelistedbracket
+         * @description Creates the bracket for a listed LAN's main event: a hidden hosted event, hosted by MattRando,
+         *     free and closed to sign-ups. 409 if the LAN already has one.
+         */
+        post: operations["staffCreateListedBracket_admin_passes_events__event_id__bracket_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/passes/events/{event_id}/bracket/entrants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stafflistedbracketentrants
+         * @description The entrants of a listed LAN's bracket. While it's a draft, they're first reconciled with the
+         *     LAN's paid competitor pass orders (a write, hence the writable session). 404 if the LAN has
+         *     no bracket.
+         */
+        get: operations["staffListedBracketEntrants_admin_passes_events__event_id__bracket_entrants_get"];
+        put?: never;
+        /**
+         * Staffaddlistedbracketentrant
+         * @description Adds a team by hand to a listed LAN's draft bracket. Returns the entrant list. 409 if the
+         *     name is taken (ignoring case) or the bracket is published.
+         */
+        post: operations["staffAddListedBracketEntrant_admin_passes_events__event_id__bracket_entrants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/passes/events/{event_id}/bracket/entrants/{entrant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Staffremovelistedbracketentrant
+         * @description Removes a hand-added entrant while the bracket is a draft (pass order entrants are excluded
+         *     instead). Returns the entrant list.
+         */
+        delete: operations["staffRemoveListedBracketEntrant_admin_passes_events__event_id__bracket_entrants__entrant_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Staffchangelistedbracketentrant
+         * @description Edits an entrant's name or gamertags (never its pass order), or excludes or includes a pass
+         *     order entrant, while the bracket is a draft. Returns the entrant list.
+         */
+        patch: operations["staffChangeListedBracketEntrant_admin_passes_events__event_id__bracket_entrants__entrant_id__patch"];
+        trace?: never;
+    };
+    "/admin/events/{event_id}/bracket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Adminresetbracket
+         * @description Support: throws a published bracket away so the host can reseed it, until any match has a
+         *     result. Hosts can only reset a draft.
+         */
+        delete: operations["adminResetBracket_admin_events__event_id__bracket_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/events/{event_id}/bracket/playoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stafflistedbracketplayoffpreview
+         * @description The proposed playoff seeding of a listed LAN's Groups + Double Elimination bracket (by its
+         *     public id), from its final group standings, with every tie the rules can't break. Read-only.
+         *     404 unless it's a listed LAN's bracket; 409 if it has no group stage, isn't published or a
+         *     group match has no result.
+         */
+        get: operations["staffListedBracketPlayoffPreview_admin_events__event_id__bracket_playoff_get"];
+        put?: never;
+        /**
+         * Staffbuildlistedbracketplayoff
+         * @description Builds a listed LAN's Groups + Double Elimination playoff bracket (by its public id) from the
+         *     seeding staff confirmed: the preview's, with tied entrants in the order staff settled them.
+         *     Returns the event. 404 unless it's a listed LAN's bracket; 409 if it has no group stage, isn't
+         *     published, a group match has no result or the playoff bracket is already built; 422 if the
+         *     seeds differ from the proposal anywhere but among tied entrants.
+         */
+        post: operations["staffBuildListedBracketPlayoff_admin_events__event_id__bracket_playoff_post"];
+        /**
+         * Staffresetlistedbracketplayoff
+         * @description Resets a listed LAN's Groups + Double Elimination playoff bracket (by its public id): deletes
+         *     its playoff seeding and matches, so group results can change and it can be built again.
+         *     Returns the event. 404 unless it's a listed LAN's bracket; 409 if it has no group stage, isn't
+         *     published, the playoff bracket isn't built or a playoff match has a result.
+         */
+        delete: operations["staffResetListedBracketPlayoff_admin_events__event_id__bracket_playoff_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/events/{event_id}/bracket/playoff/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Staffchecklistedbracketplayoff
+         * @description The winners round 1 group rematches a playoff seeding staff are settling leads to, without
+         *     building it (the preview warns; building with rematches is allowed). Same refusals as building:
+         *     404 unless it's a listed LAN's bracket; 409 if it has no group stage, isn't published, a group
+         *     match has no result or the playoff bracket is already built; 422 if the seeds differ from the
+         *     proposal anywhere but among tied entrants.
+         */
+        post: operations["staffCheckListedBracketPlayoff_admin_events__event_id__bracket_playoff_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/events/{event_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admincancelevent
+         * @description Cancels an event and refunds every entry fee and the guaranteed prize. Audit logged.
+         */
+        post: operations["adminCancelEvent_admin_events__event_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/wallets/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Adminwalletsummary
+         * @description Every account's Deposited Funds, Earnings and Pending Withdrawal, with totals over every wallet.
+         */
+        get: operations["adminWalletSummary_admin_wallets_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/wallets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Adminwallet
+         * @description One account's wallet (by email) and its last 20 deposits.
+         */
+        get: operations["adminWallet_admin_wallets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/wallets/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adminadjustwallet
+         * @description A manual credit or debit of a wallet's Deposited Funds (e.g. a wired guaranteed prize), with
+         *     a reason and a reference. Audit logged and emailed to MONEY_ALERT_EMAIL.
+         */
+        post: operations["adminAdjustWallet_admin_wallets_adjustments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/deposits/{deposit_id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adminrefunddeposit
+         * @description Refunds a deposit (amount + fee) to its card, if that much is still in Deposited Funds.
+         */
+        post: operations["adminRefundDeposit_admin_deposits__deposit_id__refund_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/withdrawals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Adminwithdrawals
+         * @description Withdrawals with this status, oldest first, with each wallet's current Earnings and frozen state.
+         */
+        get: operations["adminWithdrawals_admin_withdrawals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/withdrawals/{withdrawal_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admincompletewithdrawal
+         * @description The money was sent by hand: it leaves the wallet for good. Refused while the wallet is frozen. Audit logged.
+         */
+        post: operations["adminCompleteWithdrawal_admin_withdrawals__withdrawal_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/withdrawals/{withdrawal_id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adminreturnwithdrawal
+         * @description Not sent: the money goes back to the user's Earnings, with a reason they see. Audit logged.
+         */
+        post: operations["adminReturnWithdrawal_admin_withdrawals__withdrawal_id__return_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/host/event-claims/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Claimtarget
+         * @description The event a claim page is for: its name and type, and whether this account can still claim it.
+         */
+        get: operations["claimTarget_host_event_claims_events__event_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/host/event-claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Createeventclaim
+         * @description Files a claim that the signed in host runs an existing event, with a picture as proof.
+         *     uSync reviews it by hand, and contact@usync.gg is emailed about it. The claimant comes from
+         *     the token, never the form.
+         */
+        post: operations["createEventClaim_host_event_claims_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Getmyteams
+         * @description Every team the signed in account owns or plays on.
+         */
+        get: operations["getMyTeams_teams_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/invites/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Getmyinvites
+         * @description Pending invites to the signed in user's player profile, with the team each is for.
+         */
+        get: operations["getMyInvites_teams_invites_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/invites/{invite_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acceptinvite */
+        post: operations["acceptInvite_teams_invites__invite_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/invites/{invite_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Declineinvite */
+        post: operations["declineInvite_teams_invites__invite_id__decline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/players/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Searchplayers
+         * @description Player profiles matching `q`, for the invite picker.
+         */
+        get: operations["searchPlayers_teams_players_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Createteam
+         * @description Creates a team. `data` is TeamCreate as JSON; `picture` is the optional team image.
+         */
+        post: operations["createTeam_teams_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/{team_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Getteam
+         * @description A team's public page. Signed in, it also says your place on it (and, for its owner, the pending invites).
+         */
+        get: operations["getTeam_teams__team_id__get"];
+        put?: never;
+        post?: never;
+        /** Deleteteam */
+        delete: operations["deleteTeam_teams__team_id__delete"];
+        options?: never;
+        head?: never;
+        /** Updateteam */
+        patch: operations["updateTeam_teams__team_id__patch"];
+        trace?: never;
+    };
+    "/teams/{team_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Updateteampicture */
+        put: operations["updateTeamPicture_teams__team_id__picture_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/{team_id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Leaveteam */
+        post: operations["leaveTeam_teams__team_id__leave_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/{team_id}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inviteplayer */
+        post: operations["invitePlayer_teams__team_id__invites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/{team_id}/invites/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancelinvite */
+        delete: operations["cancelInvite_teams__team_id__invites__invite_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/{team_id}/members/{player_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removemember */
+        delete: operations["removeMember_teams__team_id__members__player_id__delete"];
+        options?: never;
+        head?: never;
+        /** Setmemberrole */
+        patch: operations["setMemberRole_teams__team_id__members__player_id__patch"];
+        trace?: never;
+    };
+    "/brackets/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getmeta */
+        get: operations["getMeta_brackets_meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/hosting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gethostingevents */
+        get: operations["getHostingEvents_brackets_hosting_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/entered": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getenteredevents */
+        get: operations["getEnteredEvents_brackets_entered_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/admin-invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getadmininvites */
+        get: operations["getAdminInvites_brackets_admin_invites_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/admin-invites/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Respondadmininvite */
+        post: operations["respondAdminInvite_brackets_admin_invites__invite_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/profile/{public_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getprofileevents */
+        get: operations["getProfileEvents_brackets_profile__public_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/discover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getdiscoverevents */
+        get: operations["getDiscoverEvents_brackets_discover_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getevent */
+        get: operations["getEvent_brackets__event_id__get"];
+        put?: never;
+        post?: never;
+        /** Deleteevent */
+        delete: operations["deleteEvent_brackets__event_id__delete"];
+        options?: never;
+        head?: never;
+        /** Updateevent */
+        patch: operations["updateEvent_brackets__event_id__patch"];
+        trace?: never;
+    };
+    "/brackets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Createevent */
+        post: operations["createEvent_brackets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelevent
+         * @description The host calls the event off: every entry fee and the guaranteed prize are refunded. Final.
+         */
+        post: operations["cancelEvent_brackets__event_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/delays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delayevent */
+        post: operations["delayEvent_brackets__event_id__delays_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/admins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inviteadmin */
+        post: operations["inviteAdmin_brackets__event_id__admins_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/admins/{admin_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removeadmin */
+        delete: operations["removeAdmin_brackets__event_id__admins__admin_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/entrants/{entrant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removeentrant */
+        delete: operations["removeEntrant_brackets__event_id__entrants__entrant_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register */
+        post: operations["register_brackets__event_id__registration_post"];
+        /** Unregister */
+        delete: operations["unregister_brackets__event_id__registration_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/auto-pay-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Requestautopay */
+        post: operations["requestAutoPay_brackets__event_id__auto_pay_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/registration/players": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Setplayers */
+        put: operations["setPlayers_brackets__event_id__registration_players_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/bracket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Savedraft */
+        put: operations["saveDraft_brackets__event_id__bracket_put"];
+        post?: never;
+        /** Resetbracket */
+        delete: operations["resetBracket_brackets__event_id__bracket_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/bracket/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publishbracket */
+        post: operations["publishBracket_brackets__event_id__bracket_publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/matches/{match_id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reportscore */
+        post: operations["reportScore_brackets__event_id__matches__match_id__reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/matches/{match_id}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reportnoshow */
+        post: operations["reportNoShow_brackets__event_id__matches__match_id__no_show_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/matches/{match_id}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Disputeresult */
+        post: operations["disputeResult_brackets__event_id__matches__match_id__dispute_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/matches/{match_id}/ruling": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ruleonmatch */
+        post: operations["ruleOnMatch_brackets__event_id__matches__match_id__ruling_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getdecisions */
+        get: operations["getDecisions_brackets__event_id__decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/decisions/{decision_id}/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revertdecision */
+        post: operations["revertDecision_brackets__event_id__decisions__decision_id__revert_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/matches/{match_id}/chat/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Joinmatchchat */
+        post: operations["joinMatchChat_brackets__event_id__matches__match_id__chat_join_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/matches/{match_id}/call-admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calladmin */
+        post: operations["callAdmin_brackets__event_id__matches__match_id__call_admin_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getqueue */
+        get: operations["getQueue_brackets__event_id__issues_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/issues/{issue_id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claimissue */
+        post: operations["claimIssue_brackets__event_id__issues__issue_id__claim_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/issues/{issue_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismississue */
+        post: operations["dismissIssue_brackets__event_id__issues__issue_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getnotifications */
+        get: operations["getNotifications_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Readnotifications */
+        post: operations["readNotifications_notifications_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mywallet */
+        get: operations["myWallet_wallet_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/wallet/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Wallethistory */
+        get: operations["walletHistory_wallet_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/wallet/deposits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Startdeposit
+         * @description Starts a deposit: returns the PaymentIntent's client secret for the Payment Element. The
+         *     wallet is credited by Stripe's webhook, not by this call.
+         */
+        post: operations["startDeposit_wallet_deposits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/wallet/auto-pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Setautopay
+         * @description Turns Auto-Pay on for 7, 30 or 90 days (team captains can then take this account's entry
+         *     fees when they sign the team up), or off with 0.
+         */
+        put: operations["setAutoPay_wallet_auto_pay_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/wallet/withdrawals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Requestwithdrawal
+         * @description Asks to withdraw an amount of Earnings (at least $1), or all of them: the money moves to
+         *     Pending Withdrawal until uSync staff send it or return it. One pending withdrawal at a time.
+         */
+        post: operations["requestWithdrawal_wallet_withdrawals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getmychats */
+        get: operations["getMyChats_chats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chats/{chat_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getmessages */
+        get: operations["getMessages_chats__chat_id__messages_get"];
+        put?: never;
+        /** Sendmessage */
+        post: operations["sendMessage_chats__chat_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chats/{chat_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Markread */
+        post: operations["markRead_chats__chat_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        /** AdminAccount */
+        AdminAccount: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Username */
+            username: string | null;
+            /** Email */
+            email: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Is Player */
+            is_player: boolean;
+            /** Is Host */
+            is_host: boolean;
+            /** Is Venue */
+            is_venue: boolean;
+            /** Profile Complete */
+            profile_complete: boolean;
+            /** Games */
+            games: string[];
+            /** Linked */
+            linked: {
+                [key: string]: string;
+            };
+        };
+        /** AdminAccountsOut */
+        AdminAccountsOut: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Accounts */
+            accounts: components["schemas"]["AdminAccount"][];
+        };
+        /** AdminAnalyticsOut */
+        AdminAnalyticsOut: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            totals: components["schemas"]["RoleTotals"];
+            /** Signups */
+            signups: components["schemas"]["SignupDay"][];
+            games: components["schemas"]["GameInterest"];
+        };
+        /** AdminDeletedWallets */
+        AdminDeletedWallets: {
+            /** Depositedcents */
+            depositedCents: number;
+            /** Earningscents */
+            earningsCents: number;
+            /** Pendingwithdrawalcents */
+            pendingWithdrawalCents: number;
+            /** Walletcount */
+            walletCount: number;
+        };
+        /** AdminEvent */
+        AdminEvent: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Event Type */
+            event_type: string;
+            /** Game */
+            game: string;
+            /** Path */
+            path: string | null;
+            /** Status */
+            status: string;
+            /** Verified */
+            verified: boolean;
+            /** Host Owned */
+            host_owned: boolean;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Updated By */
+            updated_by?: string | null;
+        };
+        /** AdminEventsOut */
+        AdminEventsOut: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Events */
+            events: components["schemas"]["AdminEvent"][];
+        };
+        /** AdminInvite */
+        AdminInvite: {
+            /** Profile */
+            profile: string;
+        };
+        /** AdminInviteOut */
+        AdminInviteOut: {
+            /** Id */
+            id: string;
+            /** Eventid */
+            eventId: string;
+            /** Eventname */
+            eventName: string;
+            /** Game */
+            game: string;
+            /** Startsat */
+            startsAt: string | null;
+            host: components["schemas"]["ProfileRef"];
+        };
+        /** AdminOut */
+        AdminOut: {
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Username */
+            username: string;
+            /** Public Id */
+            public_id: string;
+            /** Profile Picture */
+            profile_picture?: string | null;
+        };
+        /** AdminResponse */
+        AdminResponse: {
+            /** Accept */
+            accept: boolean;
+        };
+        /** AdminWalletMoney */
+        AdminWalletMoney: {
+            /** Depositedcents */
+            depositedCents: number;
+            /** Earningscents */
+            earningsCents: number;
+            /** Pendingwithdrawalcents */
+            pendingWithdrawalCents: number;
+        };
+        /** AdminWalletOut */
+        AdminWalletOut: {
+            /** Depositedcents */
+            depositedCents: number;
+            /** Earningscents */
+            earningsCents: number;
+            /** Totalcents */
+            totalCents: number;
+            /**
+             * Pendingwithdrawalcents
+             * @default 0
+             */
+            pendingWithdrawalCents: number;
+            /** Frozen */
+            frozen: boolean;
+            /** Frozenat */
+            frozenAt: string | null;
+            /** Autopayuntil */
+            autoPayUntil?: string | null;
+            /** Accountid */
+            accountId: string;
+            /** Email */
+            email: string;
+            /** Deposits */
+            deposits: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** AdminWalletRow */
+        AdminWalletRow: {
+            /** Accountid */
+            accountId: string;
+            /** Username */
+            username: string | null;
+            /** Email */
+            email: string | null;
+            /** Depositedcents */
+            depositedCents: number;
+            /** Earningscents */
+            earningsCents: number;
+            /** Pendingwithdrawalcents */
+            pendingWithdrawalCents: number;
+            /** Frozen */
+            frozen: boolean;
+        };
+        /** AdminWalletSummaryOut */
+        AdminWalletSummaryOut: {
+            /** Generatedat */
+            generatedAt: string;
+            /** Items */
+            items: components["schemas"]["AdminWalletRow"][];
+            totals: components["schemas"]["AdminWalletMoney"];
+            deletedAccounts: components["schemas"]["AdminDeletedWallets"];
+        };
+        /** AdminWithdrawalOut */
+        AdminWithdrawalOut: {
+            /** Id */
+            id: string;
+            /** Accountid */
+            accountId: string | null;
+            /** Email */
+            email: string | null;
+            /** Usernames */
+            usernames: string[];
+            /** Amountcents */
+            amountCents: number;
+            /** Status */
+            status: string;
+            /** Requestedat */
+            requestedAt: string;
+            /** Decidedat */
+            decidedAt: string | null;
+            /** Returnreason */
+            returnReason: string | null;
+            /** Externalreference */
+            externalReference: string | null;
+            /** Walletfrozen */
+            walletFrozen: boolean;
+            /** Earningscents */
+            earningsCents: number;
+        };
+        /** AdminWithdrawalsOut */
+        AdminWithdrawalsOut: {
+            /** Items */
+            items: components["schemas"]["AdminWithdrawalOut"][];
+        };
+        /** AutoPayIn */
+        AutoPayIn: {
+            /** Days */
+            days: number;
+        };
+        /** AutoPayRequest */
+        AutoPayRequest: {
+            /** Teamid */
+            teamId: string;
+            /** Players */
+            players: string[];
+        };
+        /** Body_addProfile_users_me_profiles_post */
+        Body_addProfile_users_me_profiles_post: {
+            /** Data */
+            data: string;
+            /** Profile Picture */
+            profile_picture?: string | null;
+        };
+        /** Body_createEventClaim_host_event_claims_post */
+        Body_createEventClaim_host_event_claims_post: {
+            /** Event Id */
+            event_id: string;
+            /** Role */
+            role: string;
+            /** Description */
+            description: string;
+            /** Contact Method */
+            contact_method: string;
+            /** Contact */
+            contact: string;
+            /** Proof */
+            proof: string;
+        };
+        /** Body_createTeam_teams_post */
+        Body_createTeam_teams_post: {
+            /** Data */
+            data: string;
+            /** Picture */
+            picture?: string | null;
+        };
+        /** Body_registerUser_users_register_post */
+        Body_registerUser_users_register_post: {
+            /** Data */
+            data: string;
+            /** Profile Picture Player */
+            profile_picture_player?: string | null;
+            /** Profile Picture Host */
+            profile_picture_host?: string | null;
+            /** Profile Picture Venue */
+            profile_picture_venue?: string | null;
+            /** Profile Picture Org */
+            profile_picture_org?: string | null;
+        };
+        /** Body_updateProfilePicture_users_me_profiles__profile_type__profile_picture_put */
+        Body_updateProfilePicture_users_me_profiles__profile_type__profile_picture_put: {
+            /** Profile Picture */
+            profile_picture: string;
+        };
+        /** Body_updateTeamPicture_teams__team_id__picture_put */
+        Body_updateTeamPicture_teams__team_id__picture_put: {
+            /** Picture */
+            picture: string;
+        };
+        /** BracketOut */
+        BracketOut: {
+            /** Status */
+            status: string;
+            /** Format */
+            format: string;
+            /** Seeds */
+            seeds: string[];
+            /** Built */
+            built: {
+                [key: string]: unknown;
+            };
+            /** Matches */
+            matches: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            playoff: components["schemas"]["PlayoffStateOut"] | null;
+        };
+        /** ChatMessageIn */
+        ChatMessageIn: {
+            /** Body */
+            body: string;
+        };
+        /** ChatMessageOut */
+        ChatMessageOut: {
+            /** Id */
+            id: number;
+            /** Senderprofileid */
+            senderProfileId?: string | null;
+            /** Sendername */
+            senderName?: string | null;
+            /** Senderrole */
+            senderRole: string;
+            /** Body */
+            body: string;
+            /** Createdat */
+            createdAt?: string | null;
+        };
+        /** ChatOut */
+        ChatOut: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Role */
+            role: string;
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle?: string | null;
+            /** Eventpublicid */
+            eventPublicId?: string | null;
+            /** Matchcode */
+            matchCode?: string | null;
+            /** Hasunread */
+            hasUnread: boolean;
+            /** Lastmessageat */
+            lastMessageAt?: string | null;
+            /** Closesat */
+            closesAt?: string | null;
+            /** Openedat */
+            openedAt?: string | null;
+        };
+        /** ChatReadIn */
+        ChatReadIn: {
+            /** Lastmessageid */
+            lastMessageId: number;
+        };
+        /** ClaimOut */
+        ClaimOut: {
+            /** Matchid */
+            matchId: string | null;
+        };
+        /**
+         * ClaimTargetOut
+         * @description GET /host/event-claims/events/{event_id}: what the claim page needs to show before the form.
+         *     `owned` means another account already owns it; `pending_claim` means this account already has a
+         *     claim under review. Either one means the form shouldn't be shown.
+         */
+        ClaimTargetOut: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Name */
+            name: string;
+            /** Event Type */
+            event_type: string;
+            /** Owned */
+            owned: boolean;
+            /** Pending Claim */
+            pending_claim: boolean;
+        };
+        /**
+         * CodTournamentOut
+         * @description Validation class for the response payload information related to the /tournaments/{game} endpoint.
+         */
+        CodTournamentOut: {
+            /** Date */
+            date: string;
+            /** Time */
+            time: string;
+            /** Entry */
+            entry: string;
+            /** Region */
+            region: string;
+            /** Platforms */
+            platforms: string;
+            /** Requirements */
+            requirements: string;
+            /** Skill */
+            skill: string;
+            /** Team Size */
+            team_size: string;
+            /** Gamemode */
+            gamemode: string;
+            /** Series */
+            series: string;
+            /** Url */
+            url: string;
+            /** Site */
+            site: string;
+            /** Is 1V1 */
+            is_1v1: boolean;
+            /** Is 2V2 */
+            is_2v2: boolean;
+            /** Is 3V3 */
+            is_3v3: boolean;
+            /** Is 4V4 */
+            is_4v4: boolean;
+            /** Is Na */
+            is_na: boolean;
+            /** Is Eu */
+            is_eu: boolean;
+            /** Is Latam */
+            is_latam: boolean;
+            /** Is Usa */
+            is_usa: boolean;
+            /** Is Apac */
+            is_apac: boolean;
+            /** Is Worldwide */
+            is_worldwide: boolean;
+            /** Is Pc */
+            is_pc: boolean;
+            /** Is Console */
+            is_console: boolean;
+            /** Is All Platforms */
+            is_all_platforms: boolean;
+            /** Is Novice */
+            is_novice: boolean;
+            /** Is Amateur */
+            is_amateur: boolean;
+            /** Is Expert */
+            is_expert: boolean;
+            /** Is Agent */
+            is_agent: boolean;
+            /** Is Master */
+            is_master: boolean;
+            /** Is Challenger */
+            is_challenger: boolean;
+            /** Is All Skill */
+            is_all_skill: boolean;
+            /** Is Free */
+            is_free: boolean;
+            /** Is Paid */
+            is_paid: boolean;
+            /** Is Eco */
+            is_eco: boolean;
+            /** Is Elite */
+            is_elite: boolean;
+        };
+        /**
+         * DefaultProfileUpdate
+         * @description Validation class for payload information for the PATCH /me/default-profile endpoint.
+         */
+        DefaultProfileUpdate: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "player" | "host" | "venue" | "org";
+        };
+        /** DepositIn */
+        DepositIn: {
+            /** Amountcents */
+            amountCents: number;
+            /** Idempotencykey */
+            idempotencyKey: string;
+        };
+        /** DepositRefundIn */
+        DepositRefundIn: {
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+        };
+        /** DepositStartOut */
+        DepositStartOut: {
+            /** Depositid */
+            depositId: string;
+            /** Clientsecret */
+            clientSecret: string;
+            /** Amountcents */
+            amountCents: number;
+            /** Feecents */
+            feeCents: number;
+            /** Totalcents */
+            totalCents: number;
+            /** Status */
+            status: string;
+        };
+        /** EntrantOut */
+        EntrantOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Captain */
+            captain: string;
+            /** Status */
+            status: string;
+            /** Registeredat */
+            registeredAt: string | null;
+            /** Teamid */
+            teamId: string | null;
+            /** Teamname */
+            teamName?: string | null;
+            /** Players */
+            players: components["schemas"]["ProfileRef"][];
+            /** Roster */
+            roster: string[];
+            /** Rostersize */
+            rosterSize: number;
+            /**
+             * Gamertags
+             * @default []
+             */
+            gamertags: string[];
+            /** Paymode */
+            payMode?: string | null;
+            /**
+             * Paidplayers
+             * @default []
+             */
+            paidPlayers: string[];
+            /** Email */
+            email?: string | null;
+            /** Answers */
+            answers?: {
+                [key: string]: string;
+            } | null;
+            /** Pass */
+            pass?: string | null;
+        };
+        /** EventCancelIn */
+        EventCancelIn: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * EventClaimOut
+         * @description The created claim. Contact details and the proof path are never echoed back.
+         */
+        EventClaimOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** EventCreate */
+        EventCreate: {
+            /** Entryfeecents */
+            entryFeeCents?: number | null;
+            /** Prizefunding */
+            prizeFunding?: ("guaranteed" | "entry_funded") | null;
+            /** Guaranteecents */
+            guaranteeCents?: number | null;
+            /** Hostcutbps */
+            hostCutBps?: number | null;
+            /** Payoutstructure */
+            payoutStructure?: number[] | null;
+            /** Hostprofile */
+            hostProfile: string;
+            /** Name */
+            name: string;
+            /** Eventtype */
+            eventType: string;
+            /**
+             * Game
+             * @description A game key from /brackets/meta
+             */
+            game: string;
+            /**
+             * Gametitle
+             * @description A title key, for games that have titles
+             */
+            gameTitle?: string | null;
+            /**
+             * Gamemode
+             * @description A mode key, for games that have modes
+             */
+            gameMode?: string | null;
+            /**
+             * Ruleset
+             * @description A ruleset key from /brackets/meta, for games that have rulesets
+             */
+            ruleset?: string | null;
+            /** Format */
+            format: string;
+            /** Teamsize */
+            teamSize: string;
+            /** Bestof */
+            bestOf: number;
+            /** Finalbestof */
+            finalBestOf?: number | null;
+            /** Maxentrants */
+            maxEntrants?: number | null;
+            /** Minentrants */
+            minEntrants?: number | null;
+            /**
+             * Platform
+             * @default pc_allowed
+             */
+            platform: string;
+            /** Restrictions */
+            restrictions?: string[];
+            /** Admins */
+            admins?: string[];
+            /**
+             * Startsat
+             * Format: date-time
+             */
+            startsAt: string;
+            /**
+             * Venue
+             * @default
+             */
+            venue: string;
+            /**
+             * Entryfee
+             * @default Free
+             */
+            entryFee: string;
+            /**
+             * Prize
+             * @default
+             */
+            prize: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Rules
+             * @default
+             */
+            rules: string;
+            /**
+             * Registrationopen
+             * @default true
+             */
+            registrationOpen: boolean;
+            /** Noshowminutes */
+            noShowMinutes?: number | null;
+            /** Payments */
+            payments?: {
+                [key: string]: unknown;
+            };
+            signupForm?: components["schemas"]["SignupForm"];
+        };
+        /** EventDelay */
+        EventDelay: {
+            /**
+             * Startsat
+             * Format: date-time
+             */
+            startsAt: string;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+        };
+        /** EventOut */
+        EventOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Eventtype */
+            eventType: string;
+            /** Game */
+            game: string;
+            /** Gamekey */
+            gameKey: string;
+            /** Gametitle */
+            gameTitle: string;
+            /** Gametitlekey */
+            gameTitleKey: string | null;
+            /** Gamemode */
+            gameMode: string | null;
+            /** Gamemodekey */
+            gameModeKey: string | null;
+            /** Format */
+            format: string;
+            /** Formatlabel */
+            formatLabel: string;
+            /** Formatminentrants */
+            formatMinEntrants: number;
+            /** Teamsize */
+            teamSize: string;
+            /** Bestof */
+            bestOf: number;
+            /** Finalbestof */
+            finalBestOf: number | null;
+            /** Groupcount */
+            groupCount: number | null;
+            /** Groupbestof */
+            groupBestOf: number | null;
+            /** Maxentrants */
+            maxEntrants: number | null;
+            /** Minentrants */
+            minEntrants: number | null;
+            /** Platform */
+            platform: string;
+            /** Restrictions */
+            restrictions: string[];
+            /** Startsat */
+            startsAt: string;
+            /** Locationtype */
+            locationType: string;
+            /** Venue */
+            venue: string;
+            /** Entryfee */
+            entryFee: string;
+            /** Prize */
+            prize: string;
+            /** Description */
+            description: string;
+            /** Rules */
+            rules: string;
+            /** Ruleset */
+            ruleset: {
+                [key: string]: string;
+            } | null;
+            /** Registrationopen */
+            registrationOpen: boolean;
+            /** Noshowminutes */
+            noShowMinutes: number | null;
+            /** Payments */
+            payments: {
+                [key: string]: unknown;
+            };
+            /** Signupform */
+            signupForm: {
+                [key: string]: unknown;
+            };
+            /** Delays */
+            delays: {
+                [key: string]: unknown;
+            }[];
+            /** Createdat */
+            createdAt: string | null;
+            /** Stage */
+            stage: string;
+            /** Hostprofile */
+            hostProfile: string | null;
+            host: components["schemas"]["ProfileRef"] | null;
+            /** Money */
+            money: {
+                [key: string]: unknown;
+            };
+            /**
+             * Standings
+             * @default []
+             */
+            standings: {
+                [key: string]: unknown;
+            }[];
+            /** Entrants */
+            entrants: components["schemas"]["EntrantOut"][];
+            /** Canmanage */
+            canManage: boolean;
+            /** Ishost */
+            isHost: boolean;
+            /** Admins */
+            admins: components["schemas"]["AdminOut"][];
+            /** Openissues */
+            openIssues: number;
+            /** Viewerentrantid */
+            viewerEntrantId: string | null;
+            /** Viewercanact */
+            viewerCanAct: boolean;
+            /**
+             * Vieweractsfor
+             * @default []
+             */
+            viewerActsFor: string[];
+            bracket: components["schemas"]["BracketOut"] | null;
+            /**
+             * Listedlan
+             * @default false
+             */
+            listedLan: boolean;
+        };
+        /** EventPage */
+        EventPage: {
+            /** Events */
+            events: components["schemas"]["EventSummary"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
+        /**
+         * EventPassesOut
+         * @description Validation class for EventPasses being sent to the frontend.
+         */
+        EventPassesOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Tier Name */
+            tier_name: string;
+            /** Price Cents */
+            price_cents: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Capacity */
+            capacity: number | null;
+            /** Sold Count */
+            sold_count: number;
+            /** Pool Id */
+            pool_id?: string | null;
+            /** Pool Capacity */
+            pool_capacity?: number | null;
+            /** Pool Sold Count */
+            pool_sold_count?: number | null;
+            /** Requires Team */
+            requires_team: boolean;
+            /** Form Fields */
+            form_fields: {
+                [key: string]: unknown;
+            }[];
+            /** Player Fields */
+            player_fields: {
+                [key: string]: unknown;
+            }[];
+            /** Team Size */
+            team_size: number;
+        };
+        /**
+         * EventSubmissionIn
+         * @description Validation class for the EventSubmission payload from the frontend.
+         */
+        EventSubmissionIn: {
+            /**
+             * Pass Tier Id
+             * Format: uuid
+             */
+            pass_tier_id: string;
+            /** Team Name */
+            team_name: string | null;
+            /** Contact Username */
+            contact_username: string | null;
+            /** Contact Email */
+            contact_email: string;
+            /** Player Info */
+            player_info: {
+                [key: string]: unknown;
+            }[];
+            /** Custom Fields */
+            custom_fields: {
+                [key: string]: unknown;
+            };
+            /** Org Twitter */
+            org_twitter: string | null;
+        };
+        /**
+         * EventSubmissionOut
+         * @description Validation class for the pass order a submitted pass form made, sent to the frontend.
+         */
+        EventSubmissionOut: {
+            /**
+             * Pass Order Id
+             * Format: uuid
+             */
+            pass_order_id: string;
+            /**
+             * Status
+             * @default pending
+             */
+            status: string;
+            /** Total Snapshot Cents */
+            total_snapshot_cents: number;
+        };
+        /** EventSummary */
+        EventSummary: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Eventtype */
+            eventType: string;
+            /** Game */
+            game: string;
+            /** Gametitle */
+            gameTitle: string;
+            /** Format */
+            format: string;
+            /** Formatlabel */
+            formatLabel: string;
+            /** Teamsize */
+            teamSize: string;
+            /** Startsat */
+            startsAt: string;
+            /** Stage */
+            stage: string;
+            /** Hostprofile */
+            hostProfile: string | null;
+            /** Maxentrants */
+            maxEntrants: number | null;
+            /** Entryfeecents */
+            entryFeeCents?: number | null;
+            /** Prizefunding */
+            prizeFunding?: string | null;
+            /** Guaranteecents */
+            guaranteeCents?: number | null;
+            /** Signedup */
+            signedUp: number;
+            /** Needsplayers */
+            needsPlayers: number;
+            /** Pending */
+            pending: number;
+            /** Canmanage */
+            canManage: boolean;
+            /** Ishost */
+            isHost: boolean;
+            /** Openissues */
+            openIssues: number;
+            /** Viewerentrantid */
+            viewerEntrantId: string | null;
+            /** Viewerentrantname */
+            viewerEntrantName: string | null;
+            /** Viewermatch */
+            viewerMatch: {
+                [key: string]: unknown;
+            } | null;
+            /** Winner */
+            winner: string | null;
+            /** Viewerplace */
+            viewerPlace: number | null;
+            /** Viewerprizecents */
+            viewerPrizeCents?: number | null;
+        };
+        /** EventUpdate */
+        EventUpdate: {
+            /** Entryfeecents */
+            entryFeeCents?: number | null;
+            /** Prizefunding */
+            prizeFunding?: ("guaranteed" | "entry_funded") | null;
+            /** Guaranteecents */
+            guaranteeCents?: number | null;
+            /** Hostcutbps */
+            hostCutBps?: number | null;
+            /** Payoutstructure */
+            payoutStructure?: number[] | null;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Rules */
+            rules?: string | null;
+            /** Ruleset */
+            ruleset?: string | null;
+            /** Prize */
+            prize?: string | null;
+            /** Venue */
+            venue?: string | null;
+            /** Bestof */
+            bestOf?: number | null;
+            /** Finalbestof */
+            finalBestOf?: number | null;
+            /** Maxentrants */
+            maxEntrants?: number | null;
+            /** Minentrants */
+            minEntrants?: number | null;
+            /** Platform */
+            platform?: string | null;
+            /** Restrictions */
+            restrictions?: string[] | null;
+            /** Registrationopen */
+            registrationOpen?: boolean | null;
+            /** Noshowminutes */
+            noShowMinutes?: number | null;
+        };
+        /** GameInterest */
+        GameInterest: {
+            /** Players */
+            players: {
+                [key: string]: number;
+            };
+            /** Hosts */
+            hosts: {
+                [key: string]: number;
+            };
+        };
+        /** GameRef */
+        GameRef: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HostPublic */
+        HostPublic: {
+            /** Organization */
+            organization: string;
+            /**
+             * Hosted Games
+             * @default []
+             */
+            hosted_games: string[];
+            /**
+             * Event Types
+             * @default []
+             */
+            event_types: string[];
+        };
+        /** HostSettings */
+        HostSettings: {
+            /** Organization */
+            organization: string;
+            /**
+             * Hosted Games
+             * @default []
+             */
+            hosted_games: string[];
+            /** Other Hosted Games */
+            other_hosted_games?: string | null;
+            /** Host Country */
+            host_country: string;
+            /**
+             * Event Types
+             * @default []
+             */
+            event_types: string[];
+        };
+        /**
+         * HostedEventCard
+         * @description A Hosted Event as the public game pages list it. Public on purpose: nothing host-only
+         *     (open issues, admin flags, the viewer's entry) and nothing the event page wouldn't show.
+         */
+        HostedEventCard: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Eventtype */
+            eventType: string;
+            /** Hostprofile */
+            hostProfile: string | null;
+            /** Hostname */
+            hostName: string | null;
+            /** Game */
+            game: string;
+            /** Gametitle */
+            gameTitle: string;
+            /** Gamemode */
+            gameMode: string;
+            /** Format */
+            format: string;
+            /** Formatlabel */
+            formatLabel: string;
+            /** Teamsize */
+            teamSize: string;
+            /** Startsat */
+            startsAt: string;
+            /** Platform */
+            platform: string;
+            /** Locationtype */
+            locationType: string;
+            /** Venue */
+            venue: string;
+            /** Entryfeecents */
+            entryFeeCents: number | null;
+            /** Prizefunding */
+            prizeFunding: string | null;
+            /** Guaranteecents */
+            guaranteeCents: number | null;
+            /** Poolcents */
+            poolCents: number;
+            /** Signedup */
+            signedUp: number;
+            /** Maxentrants */
+            maxEntrants: number | null;
+            /** Stage */
+            stage: string;
+        };
+        /** HostedEventPage */
+        HostedEventPage: {
+            /** Events */
+            events: components["schemas"]["HostedEventCard"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
+        /** IssueOut */
+        IssueOut: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Label */
+            label: string;
+            /** Status */
+            status: string;
+            /** Matchid */
+            matchId: string | null;
+            /** Raisedby */
+            raisedBy: string | null;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Createdat */
+            createdAt: string | null;
+            /** Claimedby */
+            claimedBy: string | null;
+            /** Claimedat */
+            claimedAt: string | null;
+            /** Closedby */
+            closedBy: string | null;
+            /** Closedat */
+            closedAt: string | null;
+        };
+        /**
+         * LanBracketOut
+         * @description A listed LAN's published bracket, which its page links to ("View bracket").
+         */
+        LanBracketOut: {
+            /**
+             * Public Id
+             * @description The bracket's public page is /brackets/{public_id}.
+             */
+            public_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "published" | "complete";
+        };
+        /**
+         * LansOut
+         * @description Validation class for the response payload information related to the /events/lans endpoint.
+         */
+        LansOut: {
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /** Date */
+            date: string;
+            /** Location */
+            location: string;
+            /** Details */
+            details: string[];
+            /** Fee Details */
+            fee_details: string[];
+            /** Url */
+            url: string;
+            /** Header Img */
+            header_img: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Verified */
+            verified: boolean;
+            /** Archived */
+            archived: boolean;
+            /** Path */
+            path: string;
+            /** Lat */
+            lat: number;
+            /** Long */
+            long: number;
+            /** Game */
+            game: string;
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
+            /** Usync Pass */
+            usync_pass: boolean;
+        };
+        /**
+         * LeagueParentsOut
+         * @description Validation class for the parent response payload information related to leagues.
+         */
+        LeagueParentsOut: {
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Header Img */
+            header_img: string;
+            /** Verified */
+            verified: boolean;
+            /** Path */
+            path: string;
+            /** Game */
+            game: string;
+            /**
+             * Leagues
+             * @default []
+             */
+            leagues: components["schemas"]["LeaguesOut"][];
+            /** Is Hs */
+            is_hs: boolean;
+            /** Is College */
+            is_college: boolean;
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
+        };
+        /**
+         * LeaguesOut
+         * @description Validation class for the response payload information related to the /events/leagues endpoint.
+         */
+        LeaguesOut: {
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /** Seasonality */
+            seasonality: string;
+            /** Details */
+            details: string[];
+            /** Region */
+            region: string;
+            /** Team Size */
+            team_size: string;
+            /** Fee Details */
+            fee_details: string[];
+            /** Url */
+            url: string;
+            /** Header Img */
+            header_img: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Verified */
+            verified: boolean;
+            /** Path */
+            path: string;
+            /** Group */
+            group: string | null;
+            /** Is Hs */
+            is_hs: boolean;
+            /** Is College */
+            is_college: boolean;
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
+            /** Game */
+            game: string;
+        };
+        /** ManualMoveIn */
+        ManualMoveIn: {
+            /** Email */
+            email: string;
+            /** Direction */
+            direction: string;
+            /** Amountcents */
+            amountCents: number;
+            /** Reason */
+            reason: string;
+            /** Reference */
+            reference: string;
+            /** Idempotencykey */
+            idempotencyKey: string;
+        };
+        /** MatchScore */
+        MatchScore: {
+            /** Scorea */
+            scoreA: number;
+            /** Scoreb */
+            scoreB: number;
+        };
+        /**
+         * Me
+         * @description Validation class for the response payload information for the /me endpoint: the navbar's
+         *     default profile and every profile on the account for the view switcher.
+         */
+        Me: {
+            /** Verified */
+            verified: boolean;
+            default_profile?: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Profiles
+             * @default []
+             */
+            profiles: components["schemas"]["ProfileSummary"][];
+        };
+        /** MetaOut */
+        MetaOut: {
+            /** Games */
+            games: {
+                [key: string]: unknown;
+            }[];
+            /** Formats */
+            formats: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
+         * MyTeamInviteOut
+         * @description A pending invite as the invited player sees it: the team they'd join (with its roster) and
+         *     who invited them (the team's owner).
+         */
+        MyTeamInviteOut: {
+            /** Id */
+            id: string;
+            team: components["schemas"]["TeamOut"];
+            invited_by: components["schemas"]["ProfileSummary"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** NotificationOut */
+        NotificationOut: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Read */
+            read: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** NotificationsRead */
+        NotificationsRead: {
+            /** Ids */
+            ids?: string[] | null;
+        };
+        /** OrgPublic */
+        OrgPublic: {
+            /** Organization */
+            organization: string;
+            /**
+             * Verified
+             * @default false
+             */
+            verified: boolean;
+            /**
+             * Games
+             * @default []
+             */
+            games: string[];
+            /** Website */
+            website?: string | null;
+            /** Contact Email */
+            contact_email?: string | null;
+            /**
+             * Teams
+             * @default []
+             */
+            teams: components["schemas"]["TeamOut"][];
+        };
+        /** OrgSettings */
+        OrgSettings: {
+            /** Organization */
+            organization: string;
+            /**
+             * Verified
+             * @default false
+             */
+            verified: boolean;
+            /** Org Country */
+            org_country: string;
+            /**
+             * Games
+             * @default []
+             */
+            games: string[];
+            /** Other Games */
+            other_games?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Contact Email */
+            contact_email?: string | null;
+        };
+        /**
+         * PaymentIntentOut
+         * @description Validation class for the PaymentIntent information being sent to the frontend.
+         */
+        PaymentIntentOut: {
+            /** Client Secret */
+            client_secret: string;
+            /** Total Snapshot Cents */
+            total_snapshot_cents: number;
+        };
+        /** PlayerPublic */
+        PlayerPublic: {
+            /**
+             * Games
+             * @default []
+             */
+            games: string[];
+        };
+        /** PlayerSettings */
+        PlayerSettings: {
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /** Phone Number */
+            phone_number?: string | null;
+            /** Gender */
+            gender?: string | null;
+            /** Date Of Birth */
+            date_of_birth?: string | null;
+            /** Country */
+            country?: string | null;
+            /**
+             * Interests
+             * @default []
+             */
+            interests: string[];
+            /** Other Games */
+            other_games?: string | null;
+            /** Battlenet */
+            battlenet?: string | null;
+            /** Activision */
+            activision?: string | null;
+            /** Steam */
+            steam?: string | null;
+            /** Riot */
+            riot?: string | null;
+        };
+        /** PlayersUpdate */
+        PlayersUpdate: {
+            /** Players */
+            players: string[];
+            /** Entrantid */
+            entrantId?: string | null;
+        };
+        /** PlayoffStateOut */
+        PlayoffStateOut: {
+            /** Built */
+            built: boolean;
+            /** Resettable */
+            resettable: boolean;
+        };
+        /**
+         * Profile
+         * @description A public profile page. `others` lists the account's other profiles (from the profiles table
+         *     only); their details are fetched when the viewer switches to one.
+         */
+        Profile: {
+            /** Public Id */
+            public_id: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "player" | "host" | "venue" | "org";
+            /** Username */
+            username: string;
+            /** Verified */
+            verified: boolean;
+            /** Bio */
+            bio?: string | null;
+            /** Profile Picture */
+            profile_picture?: string | null;
+            /**
+             * Other Roles
+             * @default []
+             */
+            other_roles: string[];
+            /** Other Role Detail */
+            other_role_detail?: string | null;
+            /**
+             * Links
+             * @default {}
+             */
+            links: {
+                [key: string]: string;
+            };
+            /** Details */
+            details: components["schemas"]["PlayerPublic"] | components["schemas"]["HostPublic"] | components["schemas"]["VenuePublic"] | components["schemas"]["OrgPublic"];
+            /**
+             * Others
+             * @default []
+             */
+            others: components["schemas"]["ProfileSummary"][];
+        };
+        /** ProfileRef */
+        ProfileRef: {
+            /** Type */
+            type?: string | null;
+            /** Username */
+            username: string;
+            /** Public Id */
+            public_id: string;
+            /** Profile Picture */
+            profile_picture?: string | null;
+        };
+        /**
+         * ProfileSettingsOut
+         * @description Everything the owner can edit on one of their profiles.
+         */
+        ProfileSettingsOut: {
+            /** Public Id */
+            public_id: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "player" | "host" | "venue" | "org";
+            /** Username */
+            username: string;
+            /** Verified */
+            verified: boolean;
+            /** Is Default */
+            is_default: boolean;
+            /** Bio */
+            bio?: string | null;
+            /** Profile Picture */
+            profile_picture?: string | null;
+            /** Bracket Hosting */
+            bracket_hosting: boolean;
+            /**
+             * Other Roles
+             * @default []
+             */
+            other_roles: string[];
+            /** Other Role Detail */
+            other_role_detail?: string | null;
+            /**
+             * Links
+             * @default {}
+             */
+            links: {
+                [key: string]: string;
+            };
+            /** Details */
+            details: components["schemas"]["PlayerSettings"] | components["schemas"]["HostSettings"] | components["schemas"]["VenueSettings"] | components["schemas"]["OrgSettings"];
+        };
+        /**
+         * ProfileSummary
+         * @description The minimum needed to show a profile in a list or link to it (/profile/<public_id>/<username>).
+         */
+        ProfileSummary: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "player" | "host" | "venue" | "org";
+            /** Username */
+            username: string;
+            /** Public Id */
+            public_id: string;
+            /** Profile Picture */
+            profile_picture?: string | null;
+        };
+        /**
+         * ProfileUpdate
+         * @description Partial update of one of the user's profiles. `links`, when sent, replaces the whole set.
+         *     `details` is checked against the profile's type (PlayerUpdate, HostUpdate, VenueUpdate or OrgUpdate).
+         */
+        ProfileUpdate: {
+            /** Bio */
+            bio?: string | null;
+            /** Bracket Hosting */
+            bracket_hosting?: boolean | null;
+            /** Other Roles */
+            other_roles?: ("Coach" | "Sponsor" | "Viewer" | "Other" | "Team")[] | null;
+            /** Other Role Detail */
+            other_role_detail?: string | null;
+            /** Links */
+            links?: {
+                [key: string]: string;
+            } | null;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** QueueOut */
+        QueueOut: {
+            /** Open */
+            open: components["schemas"]["IssueOut"][];
+            /** Closed */
+            closed: components["schemas"]["IssueOut"][];
+        };
+        /**
+         * ReceiptOut
+         * @description Validation class for the Receipt being sent to the frontend.
+         */
+        ReceiptOut: {
+            /** Payment Status */
+            payment_status: string;
+            /** Price Snapshot Cents */
+            price_snapshot_cents: number;
+            /** Fee Snapshot Cents */
+            fee_snapshot_cents: number;
+            /** Total Snapshot Cents */
+            total_snapshot_cents: number;
+            /** Team Name */
+            team_name: string | null;
+            /** Contact Username */
+            contact_username: string | null;
+            /** Contact Email */
+            contact_email: string;
+            /** Player Info */
+            player_info: {
+                [key: string]: unknown;
+            }[];
+            /** Custom Fields */
+            custom_fields: {
+                [key: string]: unknown;
+            };
+            /** Org Twitter */
+            org_twitter: string | null;
+            /** Event Path */
+            event_path: string | null;
+        };
+        /** Registration */
+        Registration: {
+            /** Teamid */
+            teamId?: string | null;
+            /** Players */
+            players?: string[];
+            /** Email */
+            email: string;
+            /** Answers */
+            answers?: {
+                [key: string]: string;
+            };
+            /** Pass */
+            pass?: string | null;
+            /** Paymode */
+            payMode?: ("team" | "each") | null;
+        };
+        /**
+         * RegistrationOut
+         * @description Validation class for the response payload information for the /register endpoint.
+         */
+        RegistrationOut: {
+            /** Message */
+            message: string;
+        };
+        /** RoleTotals */
+        RoleTotals: {
+            /** Total */
+            total: number;
+            /** Unfinished */
+            unfinished: number;
+            /** Players */
+            players: number;
+            /** Hosts */
+            hosts: number;
+            /** Venues */
+            venues: number;
+        };
+        /** Ruling */
+        Ruling: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "award" | "clear" | "uphold";
+            /** Scorea */
+            scoreA?: number | null;
+            /** Scoreb */
+            scoreB?: number | null;
+            /**
+             * Forfeit
+             * @default false
+             */
+            forfeit: boolean;
+        };
+        /** SeedsUpdate */
+        SeedsUpdate: {
+            /** Seeds */
+            seeds: string[];
+        };
+        /** SignupDay */
+        SignupDay: {
+            /** Total */
+            total: number;
+            /** Unfinished */
+            unfinished: number;
+            /** Players */
+            players: number;
+            /** Hosts */
+            hosts: number;
+            /** Venues */
+            venues: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+        };
+        /** SignupForm */
+        SignupForm: {
+            /** Playerfields */
+            playerFields?: string[];
+            /** Questions */
+            questions?: components["schemas"]["SignupQuestion"][];
+        };
+        /** SignupQuestion */
+        SignupQuestion: {
+            /** Label */
+            label: string;
+            /**
+             * Type
+             * @default text
+             */
+            type: string;
+            /**
+             * Options
+             * @default
+             */
+            options: string;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+        };
+        /**
+         * StaffPassBracket
+         * @description The bracket uSync staff build for a listed LAN's main event, on a hidden hosted event.
+         */
+        StaffPassBracket: {
+            /**
+             * Public Id
+             * @description The hosted event's public id: seeded at /host/events/{public_id}/seeding, public at /brackets/{public_id}.
+             */
+            public_id: string;
+            /**
+             * Status
+             * @description "draft" until published, including before any seeding is saved.
+             * @enum {string}
+             */
+            status: "draft" | "published" | "complete";
+        };
+        /** StaffPassBracketCreate */
+        StaffPassBracketCreate: {
+            /**
+             * Format
+             * @description A format key from /admin/passes/bracket-formats
+             */
+            format: string;
+            /** Best Of */
+            best_of: number;
+            /**
+             * Final Best Of
+             * @description Elimination formats only; ignored for the others.
+             */
+            final_best_of?: number | null;
+            /**
+             * Group Count
+             * @description Groups + Double Elimination only, where it's required: how many groups (named A to Z).
+             */
+            group_count?: number | null;
+            /**
+             * Group Best Of
+             * @description Groups + Double Elimination only, where it's required: the odd best of of group matches. best_of and final_best_of apply to the double elimination bracket.
+             */
+            group_best_of?: number | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+        };
+        /** StaffPassBracketFormat */
+        StaffPassBracketFormat: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Description */
+            description: string;
+            /**
+             * Hasfinal
+             * @description Whether a different finals best of applies.
+             */
+            hasFinal: boolean;
+            /** Minentrants */
+            minEntrants: number;
+        };
+        /**
+         * StaffPassBracketFormatsOut
+         * @description Every format a listed LAN bracket can use, including the listed-only ones hosts never see.
+         */
+        StaffPassBracketFormatsOut: {
+            /** Formats */
+            formats: components["schemas"]["StaffPassBracketFormat"][];
+        };
+        /**
+         * StaffPassEntrant
+         * @description One entrant of a listed LAN's bracket: from a paid competitor pass order, or hand-added.
+         */
+        StaffPassEntrant: {
+            /**
+             * Id
+             * Format: uuid
+             * @description The bracket entry's id, as in the hosted event's seeds.
+             */
+            id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "pass_order" | "hand_added";
+            /**
+             * Pass Order Id
+             * @description The paid pass order it came from. Null for hand-added entrants.
+             */
+            pass_order_id: string | null;
+            /**
+             * Name
+             * @description The entrant's current team name.
+             */
+            name: string;
+            /**
+             * Purchased Name
+             * @description The team name on its pass order, as bought. Null for hand-added entrants.
+             */
+            purchased_name: string | null;
+            /** Gamertags */
+            gamertags: string[];
+            /**
+             * Excluded
+             * @description Kept out of the bracket by staff, without a refund.
+             */
+            excluded: boolean;
+        };
+        /**
+         * StaffPassEntrantAdd
+         * @description A team staff add by hand, for one that paid the LAN outside uSync.
+         */
+        StaffPassEntrantAdd: {
+            /** Name */
+            name: string;
+            /**
+             * Gamertags
+             * @description Optional, up to the bracket's team size.
+             */
+            gamertags?: string[];
+        };
+        /**
+         * StaffPassEntrantChange
+         * @description An edit to an entrant. Only the fields sent change; the pass order is never written to.
+         */
+        StaffPassEntrantChange: {
+            /** Name */
+            name?: string | null;
+            /**
+             * Gamertags
+             * @description Replaces the gamertags; up to the bracket's team size.
+             */
+            gamertags?: string[] | null;
+            /**
+             * Excluded
+             * @description Pass order entrants only: true keeps it out of the bracket, without a refund; false puts it back.
+             */
+            excluded?: boolean | null;
+        };
+        /**
+         * StaffPassEntrantsOut
+         * @description The entrant list of a listed LAN's bracket. Reconciled from paid orders while a draft.
+         */
+        StaffPassEntrantsOut: {
+            bracket: components["schemas"]["StaffPassBracket"];
+            /**
+             * Team Size
+             * @description Players per team, from the competitor pass tiers.
+             */
+            team_size: number;
+            /**
+             * Entrants
+             * @description In registration order: pass order entrants by payment time, hand-added ones by when they were added.
+             */
+            entrants: components["schemas"]["StaffPassEntrant"][];
+            /**
+             * Possible Duplicates
+             * @description Pass order entrants (not excluded) whose purchased name another entrant in the bracket already has, ignoring case: staff remove one or exclude the order.
+             */
+            possible_duplicates: components["schemas"]["StaffPassPossibleDuplicate"][];
+        };
+        /** StaffPassEventHeader */
+        StaffPassEventHeader: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Date
+             * @description Free text as the listing stores it; listed LANs have no real date column.
+             */
+            date: string;
+            /**
+             * Path
+             * @description With its leading slash, e.g. "/basai-crown-series". The public pass page is /passes{path}.
+             */
+            path: string;
+        };
+        /**
+         * StaffPassEventOut
+         * @description One listed LAN's pass page.
+         */
+        StaffPassEventOut: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            event: components["schemas"]["StaffPassEventHeader"];
+            /** Pass Tiers */
+            pass_tiers: components["schemas"]["StaffPassTier"][];
+            /** Shared Pass Capacities */
+            shared_pass_capacities: components["schemas"]["StaffSharedPassCapacity"][];
+            /**
+             * Pass Orders
+             * @description Newest paid first; pass orders never paid come after, newest placed first.
+             */
+            pass_orders: components["schemas"]["StaffPassOrder"][];
+            /** @description The main event's bracket. Null until staff create one. */
+            bracket: components["schemas"]["StaffPassBracket"] | null;
+        };
+        /**
+         * StaffPassEventSummary
+         * @description One row of the Passes tab.
+         */
+        StaffPassEventSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Date
+             * @description Free text as the listing stores it; listed LANs have no real date column.
+             */
+            date: string;
+            /**
+             * Path
+             * @description With its leading slash, e.g. "/basai-crown-series". The public pass page is /passes{path}.
+             */
+            path: string;
+            /** Tier Count */
+            tier_count: number;
+            /**
+             * Total Paid
+             * @description Paid pass orders on every pass tier, inactive ones included.
+             */
+            total_paid: number;
+            /**
+             * Total Capacity
+             * @description Each shared pass capacity once, plus each active pass tier outside one. Null if any of those tiers is unlimited.
+             */
+            total_capacity: number | null;
+            /**
+             * Sold Out
+             * @description Every active pass tier has nothing remaining, counting its shared pass capacity.
+             */
+            sold_out: boolean;
+        };
+        /** StaffPassEventsOut */
+        StaffPassEventsOut: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Events */
+            events: components["schemas"]["StaffPassEventSummary"][];
+        };
+        /**
+         * StaffPassOrder
+         * @description One pass order, with everything the buyer entered and paid.
+         */
+        StaffPassOrder: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Pass Tier Id
+             * Format: uuid
+             */
+            pass_tier_id: string;
+            /** Pass Tier */
+            pass_tier: string;
+            /**
+             * Team Name
+             * @description Null when the pass tier doesn't need a team; show contact_username instead.
+             */
+            team_name: string | null;
+            /** Contact Username */
+            contact_username: string | null;
+            /** Contact Email */
+            contact_email: string;
+            /** Org Twitter */
+            org_twitter: string | null;
+            /**
+             * Players
+             * @description As the buyer sent them: each player's "gamertag" and "socials".
+             */
+            players: {
+                [key: string]: string | {
+                    [key: string]: string | boolean;
+                };
+            }[];
+            /** Custom Field Answers */
+            custom_field_answers: {
+                [key: string]: string | boolean;
+            };
+            /**
+             * Paid At
+             * @description Null until paid. Refunded pass orders keep theirs.
+             */
+            paid_at: string | null;
+            /** Price Cents */
+            price_cents: number;
+            /** Platform Fee Cents */
+            platform_fee_cents: number;
+            /** Total Cents */
+            total_cents: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "paid" | "payment_failed" | "canceled" | "expired" | "refunded";
+            /** Stripe Payment Intent Id */
+            stripe_payment_intent_id: string | null;
+        };
+        /**
+         * StaffPassPossibleDuplicate
+         * @description A pass order entrant bought under a name another entrant already had (numbered on entry).
+         */
+        StaffPassPossibleDuplicate: {
+            /**
+             * Entrant Id
+             * Format: uuid
+             * @description The pass order entrant, e.g. "Alpha (2)".
+             */
+            entrant_id: string;
+            /**
+             * Duplicate Of
+             * @description The other entrant's current name, e.g. "Alpha".
+             */
+            duplicate_of: string;
+        };
+        /** StaffPassTier */
+        StaffPassTier: {
+            /** Paid */
+            paid: number;
+            /**
+             * Held
+             * @description Unpaid pass orders still inside their 30-minute pass hold.
+             */
+            held: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Price Cents */
+            price_cents: number;
+            /** Team Size */
+            team_size: number;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Capacity
+             * @description Null means unlimited.
+             */
+            capacity: number | null;
+            /**
+             * Remaining
+             * @description The lower of capacity - paid - held and its shared pass capacity's remaining. Null means unlimited.
+             */
+            remaining: number | null;
+            /**
+             * Limited By Shared Capacity
+             * @description True when the shared pass capacity, not the tier's own capacity, sets remaining.
+             */
+            limited_by_shared_capacity: boolean;
+            /** Shared Pass Capacity Id */
+            shared_pass_capacity_id: string | null;
+            /**
+             * Custom Field Labels
+             * @description Custom question labels by key. Only questions the host labelled; show the key for the rest.
+             */
+            custom_field_labels: {
+                [key: string]: string;
+            };
+            /**
+             * Player Field Labels
+             * @description Player field labels (socials) by key. Only fields the host labelled; show the key for the rest.
+             */
+            player_field_labels: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * StaffPlayoffBuild
+         * @description The playoff seeding staff confirm: the preview's lists, with tied entrants (see its `ties`)
+         *     in the order staff settled them. Nothing else may move.
+         */
+        StaffPlayoffBuild: {
+            /**
+             * Winners
+             * @description Winners bracket seeds, seed 1 first.
+             */
+            winners: string[];
+            /**
+             * Losers
+             * @description Losers bracket seeds, seed 1 first.
+             */
+            losers: string[];
+        };
+        /**
+         * StaffPlayoffCheckOut
+         * @description What a playoff seeding staff are settling would lead to, before they confirm it.
+         */
+        StaffPlayoffCheckOut: {
+            /**
+             * Rematches
+             * @description Its winners round 1 matches between entrants of the same group, in match order. A warning only: building with them is allowed.
+             */
+            rematches: components["schemas"]["StaffPlayoffRematch"][];
+        };
+        /** StaffPlayoffGroup */
+        StaffPlayoffGroup: {
+            /**
+             * Name
+             * @description "A", "B", ...
+             */
+            name: string;
+            /**
+             * Standings
+             * @description In ranked order; tied entrants in group order.
+             */
+            standings: components["schemas"]["StaffPlayoffStandingsRow"][];
+        };
+        /**
+         * StaffPlayoffPreviewOut
+         * @description The proposed playoff seeding of a Groups + Double Elimination bracket, from its final group
+         *     standings.
+         */
+        StaffPlayoffPreviewOut: {
+            /** Groups */
+            groups: components["schemas"]["StaffPlayoffGroup"][];
+            /**
+             * Winners
+             * @description Winners bracket seeds, seed 1 first: every entrant but each group's bottom one, by group place, then record, then map diff, with same-group entrants kept apart in winners round 1 where the places allow.
+             */
+            winners: string[];
+            /**
+             * Losers
+             * @description Losers bracket seeds, seed 1 first: each group's bottom entrant, by record then map diff. Seed 1 meets the lowest seed dropping from winners round 1, or the bye.
+             */
+            losers: string[];
+            /**
+             * Ties
+             * @description Every tie the rules can't break: within a group first, then across groups.
+             */
+            ties: components["schemas"]["StaffPlayoffTie"][];
+            /**
+             * Rematches
+             * @description The proposal's winners round 1 matches between entrants of the same group, in match order (only when the places don't allow keeping them apart).
+             */
+            rematches: components["schemas"]["StaffPlayoffRematch"][];
+        };
+        /**
+         * StaffPlayoffRematch
+         * @description Two entrants of the same group who meet in winners round 1.
+         */
+        StaffPlayoffRematch: {
+            /**
+             * Entrants
+             * @description The match's two entrants, the better seed first.
+             */
+            entrants: string[];
+            /**
+             * Group
+             * @description The group they met in, e.g. "A".
+             */
+            group: string;
+        };
+        /**
+         * StaffPlayoffStandingsRow
+         * @description One entrant's line in its group's final standings.
+         */
+        StaffPlayoffStandingsRow: {
+            /**
+             * Id
+             * Format: uuid
+             * @description The bracket entry's id.
+             */
+            id: string;
+            /**
+             * Place
+             * @description 1-based, shared by tied entrants.
+             */
+            place: number;
+            /** Played */
+            played: number;
+            /** Wins */
+            wins: number;
+            /** Losses */
+            losses: number;
+            /**
+             * Diff
+             * @description Maps won minus maps lost.
+             */
+            diff: number;
+            /**
+             * Tied
+             * @description The tiebreakers can't split it from the others in its place.
+             */
+            tied: boolean;
+        };
+        /**
+         * StaffPlayoffTie
+         * @description Entrants the rules can't order. Staff may swap them among the seeds they hold in the proposal
+         *     (in winners, losers or both); nothing else may move.
+         */
+        StaffPlayoffTie: {
+            /**
+             * Entrants
+             * @description In the order the proposal seeds them.
+             */
+            entrants: string[];
+            /**
+             * Group
+             * @description The group they tie in, e.g. "A". Null for entrants of different groups with the same place, record and map diff.
+             */
+            group: string | null;
+            /**
+             * Place
+             * @description The group place they tie for (the first place of the tie).
+             */
+            place: number;
+        };
+        /** StaffSharedPassCapacity */
+        StaffSharedPassCapacity: {
+            /** Paid */
+            paid: number;
+            /**
+             * Held
+             * @description Unpaid pass orders still inside their 30-minute pass hold.
+             */
+            held: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Capacity */
+            capacity: number;
+            /** Remaining */
+            remaining: number;
+        };
+        /**
+         * TeamInviteCreate
+         * @description POST /teams/{team_public_id}/invites: the player profile's username.
+         */
+        TeamInviteCreate: {
+            /** Username */
+            username: string;
+        };
+        /** TeamInviteOut */
+        TeamInviteOut: {
+            /** Id */
+            id: string;
+            /** Public Id */
+            public_id: string;
+            /** Username */
+            username: string;
+            /** Profile Picture */
+            profile_picture?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * TeamMemberOut
+         * @description A player on a team: their player profile's summary and role ("captain" or "player").
+         */
+        TeamMemberOut: {
+            /** Public Id */
+            public_id: string;
+            /** Username */
+            username: string;
+            /** Profile Picture */
+            profile_picture?: string | null;
+            /** Role */
+            role: string;
+        };
+        /**
+         * TeamOut
+         * @description A team. `owner` is the profile that runs it (an org, or the player who made it).
+         *     `invites` (pending only) is only filled in for the owner. `my_role` is the signed in
+         *     user's place on it ("owner", "captain", "player" or None), where that's known.
+         */
+        TeamOut: {
+            /** Public Id */
+            public_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Games
+             * @default []
+             */
+            games: components["schemas"]["GameRef"][];
+            /** Picture */
+            picture?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            owner: components["schemas"]["ProfileSummary"];
+            /** My Role */
+            my_role?: string | null;
+            /**
+             * Members
+             * @default []
+             */
+            members: components["schemas"]["TeamMemberOut"][];
+            /**
+             * Invites
+             * @default []
+             */
+            invites: components["schemas"]["TeamInviteOut"][];
+        };
+        /** TeamRoleUpdate */
+        TeamRoleUpdate: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "captain" | "player";
+        };
+        /**
+         * TeamUpdate
+         * @description PATCH /teams/{team_public_id}. `games` replaces the team's games (at least one).
+         */
+        TeamUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Games */
+            games?: string[] | null;
+        };
+        /**
+         * UsernameUpdate
+         * @description Validation class for payload information for the PATCH /me/profiles/{type}/username endpoint.
+         */
+        UsernameUpdate: {
+            /** Username */
+            username: string;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /** VenueOut */
+        VenueOut: {
+            /** Name */
+            name: string;
+            /** Location */
+            location: string;
+        };
+        /** VenuePublic */
+        VenuePublic: {
+            /**
+             * Locations
+             * @default []
+             */
+            locations: components["schemas"]["VenueOut"][];
+        };
+        /** VenueSettings */
+        VenueSettings: {
+            /**
+             * Locations
+             * @default []
+             */
+            locations: components["schemas"]["VenueOut"][];
+        };
+        /**
+         * WagersOut
+         * @description Validation class for the response payload information related to the /events/wagers endpoint.
+         */
+        WagersOut: {
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /** Fee Details */
+            fee_details: string[];
+            /** Details */
+            details: string[];
+            /** Restrictions */
+            restrictions: {
+                [key: string]: string | string[];
+            };
+            /** Availability */
+            availability: string[];
+            /** Url */
+            url: string;
+            /** Header Img */
+            header_img: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Verified */
+            verified: boolean;
+            /** Path */
+            path: string;
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
+            /** Game */
+            game: string;
+        };
+        /** WalletHistoryOut */
+        WalletHistoryOut: {
+            /** Items */
+            items: components["schemas"]["WalletLineOut"][];
+            /** Nextbefore */
+            nextBefore: number | null;
+        };
+        /** WalletLineOut */
+        WalletLineOut: {
+            /** Id */
+            id: number;
+            /** Kind */
+            kind: string;
+            /** Bucket */
+            bucket: string;
+            /** Amountcents */
+            amountCents: number;
+            /** Createdat */
+            createdAt: string;
+            /** Reason */
+            reason: string | null;
+            /** Eventid */
+            eventId?: string | null;
+            /** Eventname */
+            eventName?: string | null;
+        };
+        /** WalletOut */
+        WalletOut: {
+            /** Depositedcents */
+            depositedCents: number;
+            /** Earningscents */
+            earningsCents: number;
+            /** Totalcents */
+            totalCents: number;
+            /**
+             * Pendingwithdrawalcents
+             * @default 0
+             */
+            pendingWithdrawalCents: number;
+            /** Frozen */
+            frozen: boolean;
+            /** Frozenat */
+            frozenAt: string | null;
+            /** Autopayuntil */
+            autoPayUntil?: string | null;
+        };
+        /** WithdrawalCompleteIn */
+        WithdrawalCompleteIn: {
+            /** Externalreference */
+            externalReference?: string | null;
+        };
+        /** WithdrawalIn */
+        WithdrawalIn: {
+            /** Amountcents */
+            amountCents?: number | null;
+            /**
+             * All
+             * @default false
+             */
+            all: boolean;
+            /** Idempotencykey */
+            idempotencyKey: string;
+        };
+        /** WithdrawalReturnIn */
+        WithdrawalReturnIn: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * XpsOut
+         * @description Validation class for the response payload information related to the /events/h2h endpoint.
+         */
+        XpsOut: {
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /** Details */
+            details: string[];
+            /** Fee Details */
+            fee_details: string[];
+            /** Restrictions */
+            restrictions: {
+                [key: string]: string | string[];
+            };
+            /** Availability */
+            availability: string[];
+            /** Url */
+            url: string;
+            /** Header Img */
+            header_img: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Verified */
+            verified: boolean;
+            /** Path */
+            path: string;
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
+            /** Game */
+            game: string;
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export interface operations {
+    tournaments_tournaments_cod_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodTournamentOut"][];
+                };
+            };
+        };
+    };
+    healthcheck_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    league_children_events_leagues__game___parent__children_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game: string;
+                parent: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaguesOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    league_information_events_leagues__game___path__information_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueParentsOut"] | components["schemas"]["LeaguesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leagues_events_leagues__game__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["LeaguesOut"] | components["schemas"]["LeagueParentsOut"])[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lans_events_lans__game__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LansOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    all_lans_events_all_lans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LansOut"][];
+                };
+            };
+        };
+    };
+    lan_information_events_lans__path__information_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaguesOut"] | components["schemas"]["LansOut"] | components["schemas"]["WagersOut"] | components["schemas"]["XpsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lan_bracket_events_lans__path__bracket_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanBracketOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    wagers_events_wagers__game__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WagersOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    xps_events_head_to_head__game__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["XpsOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    event_information_by_path_events__event_type___game___path__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_type: string;
+                game: string;
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaguesOut"] | components["schemas"]["LansOut"] | components["schemas"]["WagersOut"] | components["schemas"]["XpsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verified_events_events__game__verified_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: (components["schemas"]["LeaguesOut"] | components["schemas"]["LeagueParentsOut"] | components["schemas"]["WagersOut"] | components["schemas"]["XpsOut"] | components["schemas"]["LansOut"])[];
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verified_events_type_events__event_type__verified_event_type_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: (components["schemas"]["LeaguesOut"] | components["schemas"]["LeagueParentsOut"] | components["schemas"]["WagersOut"] | components["schemas"]["XpsOut"] | components["schemas"]["LansOut"])[];
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invalidate_verified_events_events__game__verified_invalidate_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-sitemap-token": string;
+            };
+            path: {
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invalidate_verified_events_type_events__event_type__verified_invalidate_event_type_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-sitemap-token": string;
+            };
+            path: {
+                event_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sitemap_sitemap_xml_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    invalidate_sitemap_sitemap_invalidate_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-sitemap-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    passes_by_path_pass_orders_event__path__passes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPassesOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_event_form_pass_orders_event_form_submission_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventSubmissionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubmissionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pass_order_payment_intent_pass_orders__pass_order_id__payment_intent_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pass_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentIntentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pass_order_receipt_pass_orders__pass_order_id__receipt_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pass_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stripeRoute_webhooks_stripe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    registerUser_users_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_registerUser_users_register_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getMe_users_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    deleteAccount_users_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    checkUsername_users_check__username__get: {
+        parameters: {
+            query: {
+                type: "player" | "host" | "venue" | "org";
+            };
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getProfile_users_profiles__public_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getProfileSettings_users_me_profiles__profile_type__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_type: "player" | "host" | "venue" | "org";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteProfile_users_me_profiles__profile_type__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_type: "player" | "host" | "venue" | "org";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateProfile_users_me_profiles__profile_type__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_type: "player" | "host" | "venue" | "org";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addProfile_users_me_profiles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_addProfile_users_me_profiles_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateUsername_users_me_profiles__profile_type__username_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_type: "player" | "host" | "venue" | "org";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsernameUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateProfilePicture_users_me_profiles__profile_type__profile_picture_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_type: "player" | "host" | "venue" | "org";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_updateProfilePicture_users_me_profiles__profile_type__profile_picture_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateDefaultProfile_users_me_default_profile_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefaultProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminAccess_admin_access_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminAnalytics_admin_analytics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAnalyticsOut"];
+                };
+            };
+        };
+    };
+    adminEvents_admin_events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEventsOut"];
+                };
+            };
+        };
+    };
+    adminAccounts_admin_accounts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccountsOut"];
+                };
+            };
+        };
+    };
+    staffPassEvents_admin_passes_events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPassEventsOut"];
+                };
+            };
+        };
+    };
+    staffPassEvent_admin_passes_events__event_id__get: {
+        parameters: {
+            query?: {
+                status?: "pending" | "paid" | "payment_failed" | "canceled" | "expired" | "refunded";
+            };
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPassEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staffListedBracketFormats_admin_passes_bracket_formats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPassBracketFormatsOut"];
+                };
+            };
+        };
+    };
+    staffCreateListedBracket_admin_passes_events__event_id__bracket_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPassBracketCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPassBracket"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staffListedBracketEntrants_admin_passes_events__event_id__bracket_entrants_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPassEntrantsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staffAddListedBracketEntrant_admin_passes_events__event_id__bracket_entrants_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPassEntrantAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPassEntrantsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staffRemoveListedBracketEntrant_admin_passes_events__event_id__bracket_entrants__entrant_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                entrant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPassEntrantsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staffChangeListedBracketEntrant_admin_passes_events__event_id__bracket_entrants__entrant_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                entrant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPassEntrantChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPassEntrantsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminResetBracket_admin_events__event_id__bracket_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staffListedBracketPlayoffPreview_admin_events__event_id__bracket_playoff_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPlayoffPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staffBuildListedBracketPlayoff_admin_events__event_id__bracket_playoff_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPlayoffBuild"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staffResetListedBracketPlayoff_admin_events__event_id__bracket_playoff_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staffCheckListedBracketPlayoff_admin_events__event_id__bracket_playoff_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPlayoffBuild"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPlayoffCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminCancelEvent_admin_events__event_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventCancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminWalletSummary_admin_wallets_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWalletSummaryOut"];
+                };
+            };
+        };
+    };
+    adminWallet_admin_wallets_get: {
+        parameters: {
+            query: {
+                email: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWalletOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminAdjustWallet_admin_wallets_adjustments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualMoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWalletOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminRefundDeposit_admin_deposits__deposit_id__refund_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deposit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepositRefundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWalletOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminWithdrawals_admin_withdrawals_get: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWithdrawalsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminCompleteWithdrawal_admin_withdrawals__withdrawal_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                withdrawal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawalCompleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWithdrawalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminReturnWithdrawal_admin_withdrawals__withdrawal_id__return_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                withdrawal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawalReturnIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWithdrawalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claimTarget_host_event_claims_events__event_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimTargetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createEventClaim_host_event_claims_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_createEventClaim_host_event_claims_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventClaimOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getMyTeams_teams_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"][];
+                };
+            };
+        };
+    };
+    getMyInvites_teams_invites_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTeamInviteOut"][];
+                };
+            };
+        };
+    };
+    acceptInvite_teams_invites__invite_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTeamInviteOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    declineInvite_teams_invites__invite_id__decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTeamInviteOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    searchPlayers_teams_players_search_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createTeam_teams_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_createTeam_teams_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getTeam_teams__team_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteTeam_teams__team_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateTeam_teams__team_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateTeamPicture_teams__team_id__picture_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_updateTeamPicture_teams__team_id__picture_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leaveTeam_teams__team_id__leave_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invitePlayer_teams__team_id__invites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamInviteCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancelInvite_teams__team_id__invites__invite_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removeMember_teams__team_id__members__player_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+                player_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setMemberRole_teams__team_id__members__player_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+                player_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamRoleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getMeta_brackets_meta_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetaOut"];
+                };
+            };
+        };
+    };
+    getHostingEvents_brackets_hosting_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getEnteredEvents_brackets_entered_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getAdminInvites_brackets_admin_invites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInviteOut"][];
+                };
+            };
+        };
+    };
+    respondAdminInvite_brackets_admin_invites__invite_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminResponse"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInviteOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getProfileEvents_brackets_profile__public_id__get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getDiscoverEvents_brackets_discover_get: {
+        parameters: {
+            query: {
+                game: string;
+                type: "league" | "lan" | "tournament";
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostedEventPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getEvent_brackets__event_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteEvent_brackets__event_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateEvent_brackets__event_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createEvent_brackets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancelEvent_brackets__event_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delayEvent_brackets__event_id__delays_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventDelay"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inviteAdmin_brackets__event_id__admins_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminInvite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removeAdmin_brackets__event_id__admins__admin_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                admin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removeEntrant_brackets__event_id__entrants__entrant_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                entrant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_brackets__event_id__registration_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Registration"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unregister_brackets__event_id__registration_delete: {
+        parameters: {
+            query?: {
+                entrantId?: string | null;
+            };
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    requestAutoPay_brackets__event_id__auto_pay_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoPayRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setPlayers_brackets__event_id__registration_players_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlayersUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    saveDraft_brackets__event_id__bracket_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeedsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resetBracket_brackets__event_id__bracket_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publishBracket_brackets__event_id__bracket_publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reportScore_brackets__event_id__matches__match_id__reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchScore"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reportNoShow_brackets__event_id__matches__match_id__no_show_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disputeResult_brackets__event_id__matches__match_id__dispute_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ruleOnMatch_brackets__event_id__matches__match_id__ruling_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Ruling"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getDecisions_brackets__event_id__decisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revertDecision_brackets__event_id__decisions__decision_id__revert_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                decision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    joinMatchChat_brackets__event_id__matches__match_id__chat_join_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    callAdmin_brackets__event_id__matches__match_id__call_admin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getQueue_brackets__event_id__issues_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claimIssue_brackets__event_id__issues__issue_id__claim_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismissIssue_brackets__event_id__issues__issue_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getNotifications_notifications_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationOut"][];
+                };
+            };
+        };
+    };
+    readNotifications_notifications_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationsRead"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    myWallet_wallet_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletOut"];
+                };
+            };
+        };
+    };
+    walletHistory_wallet_history_get: {
+        parameters: {
+            query?: {
+                before?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletHistoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    startDeposit_wallet_deposits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepositIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepositStartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setAutoPay_wallet_auto_pay_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoPayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    requestWithdrawal_wallet_withdrawals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getMyChats_chats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"][];
+                };
+            };
+        };
+    };
+    getMessages_chats__chat_id__messages_get: {
+        parameters: {
+            query?: {
+                after?: number;
+            };
+            header?: never;
+            path: {
+                chat_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sendMessage_chats__chat_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatMessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    markRead_chats__chat_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatReadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+}

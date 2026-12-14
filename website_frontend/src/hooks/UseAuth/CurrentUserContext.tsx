@@ -1,8 +1,28 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { supabase } from 'services/supabaseClient';
 import { deleteProfile, getMe, setDefaultProfile } from 'services/user';
+import type { ApiResponse } from 'types/api';
+import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { byProfileType } from 'utils/profiles';
 import { useAuth } from './useAuth';
+
+export type CurrentUserStatus = 'loading' | 'anonymous' | 'incomplete' | 'complete' | 'error';
+
+type Me = ApiResponse<'/users/me', 'get'>;
+type ProfileSummary = Me['profiles'][number];
+type ProfileType = ProfileSummary['type'];
+
+export type CurrentUser = {
+    status: CurrentUserStatus;
+    me: Me | null;
+    defaultProfile: ProfileSummary | null;
+    profiles: ProfileSummary[];
+    refresh: () => Promise<void>;
+    switchProfile: (type: ProfileType) => Promise<void>;
+    removeProfile: (type: ProfileType) => Promise<void>;
+    logout: () => Promise<void>;
+};
 
 // status is one of:
 // - 'loading'    auth session or profile lookup still in flight
@@ -13,12 +33,12 @@ import { useAuth } from './useAuth';
 //
 // me is GET /users/me: { verified, default_profile, profiles }. Each profile is a summary
 // ({ type, username, public_id, profile_picture }). defaultProfile is the one the navbar shows.
-const CurrentUserContext = createContext(null);
+const CurrentUserContext = createContext<CurrentUser | null>(null);
 
-export function CurrentUserProvider({ children }) {
+export function CurrentUserProvider({ children }: { children: ReactNode }) {
     const { session, loading: authLoading } = useAuth();
-    const [status, setStatus] = useState('loading');
-    const [me, setMe] = useState(null);
+    const [status, setStatus] = useState<CurrentUserStatus>('loading');
+    const [me, setMe] = useState<Me | null>(null);
 
     const userId = session?.user?.id;
     const token = session?.access_token;
@@ -32,7 +52,7 @@ export function CurrentUserProvider({ children }) {
             setMe(null);
             // Only a 404 means "no profile yet" - anything else (network, 5xx) must not
             // tell an existing user to complete their profile.
-            setStatus(err.response?.status === 404 ? 'incomplete' : 'error');
+            setStatus(apiErrorStatus(err) === 404 ? 'incomplete' : 'error');
         }
     }, [token]);
 
@@ -45,14 +65,14 @@ export function CurrentUserProvider({ children }) {
             return;
         }
         setStatus('loading');
-        refresh();
+        void refresh();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [authLoading, userId]);
 
     // Switches which profile the navbar shows. The response is the new /me, so no refetch.
     // Throws on failure so the caller can show the error.
     const switchProfile = useCallback(
-        async (type) => {
+        async (type: ProfileType) => {
             setMe(await setDefaultProfile(type, token));
         },
         [token],
@@ -61,7 +81,7 @@ export function CurrentUserProvider({ children }) {
     // Deletes one profile. The response is the new /me (with the oldest remaining profile as
     // the default if the deleted one was). Throws on failure so the caller can show the error.
     const removeProfile = useCallback(
-        async (type) => {
+        async (type: ProfileType) => {
             setMe(await deleteProfile(type, token));
         },
         [token],
@@ -73,7 +93,7 @@ export function CurrentUserProvider({ children }) {
         window.location.assign('/');
     }, []);
 
-    const value = {
+    const value: CurrentUser = {
         status,
         me,
         defaultProfile: me?.default_profile ?? null,
@@ -87,6 +107,9 @@ export function CurrentUserProvider({ children }) {
     return <CurrentUserContext.Provider value={value}>{children}</CurrentUserContext.Provider>;
 }
 
-export function useCurrentUser() {
-    return useContext(CurrentUserContext);
+// Every reader destructures the result, so outside a CurrentUserProvider they'd crash anyway; this names the cause.
+export function useCurrentUser(): CurrentUser {
+    const currentUser = useContext(CurrentUserContext);
+    if (!currentUser) throw new Error('useCurrentUser must be used inside a CurrentUserProvider');
+    return currentUser;
 }

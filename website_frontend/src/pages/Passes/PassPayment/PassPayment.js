@@ -2,20 +2,21 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
+import { environment } from 'config/environment';
+import styles from '../PassCheckout.module.css';
 import { BackToPassesLink } from '../CheckoutLink';
 import { CheckoutSteps, PaymentCart, LoadingWheel } from 'components';
 import { NestedPaymentComponent } from 'components/PaymentComponent/NestedPaymentComponent';
 import { stripeAppearance, stripeLoader } from 'utils/stripeAppearance';
-import { createPaymentIntent } from 'services/event_registration';
-import { useEventReceipt } from 'hooks';
+import { createPaymentIntent } from 'services/pass_orders';
+import { usePassOrderReceipt } from 'hooks';
 import { getApiErrorMessage } from 'utils/apiError';
 
-const STEPS = ['Registration', 'Payment', 'Confirmation'];
+const STEPS = ['Pass', 'Payment', 'Confirmation'];
 
-// Must match REGISTRATION_HOLD_MINUTES in the backend (app/services/__init__.py).
+// Must match PASS_HOLD_MINUTES in the backend (app/services/__init__.py).
 const HOLD_MINUTES = 30;
-const EXPIRED_MESSAGE = 'Your reservation expired, so your pass was released. Please register again.';
+const EXPIRED_MESSAGE = 'Your pass hold expired, so your pass was released. Please order it again.';
 const CHECKOUT_STATUS = {
     LOADING: 'loading',
     READY: 'ready',
@@ -31,21 +32,21 @@ function PassPayment() {
     // every route load - including react-snap's prerender crawl of pages
     // that never render this component - and throws when the env var isn't
     // set there.
-    const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_PK);
+    const stripePromise = loadStripe(environment.REACT_APP_STRIPE_PK);
 
-    const { registrationId } = useParams();
+    const { passOrderId } = useParams();
     const [checkoutStatus, setCheckoutStatus] = useState(CHECKOUT_STATUS.LOADING);
     const [clientSecret, setClientSecret] = useState('');
     const [total, setTotal] = useState(null);
     const [errorMessage, setErrorMessage] = useState('');
 
-    const { data: receipt, loading: receiptLoading } = useEventReceipt(registrationId);
+    const { data: receipt, loading: receiptLoading } = usePassOrderReceipt(passOrderId);
 
     useEffect(() => {
         let cancelled = false;
         setCheckoutStatus(CHECKOUT_STATUS.LOADING);
 
-        createPaymentIntent({ registration_id: registrationId })
+        createPaymentIntent({ pass_order_id: passOrderId })
             .then((data) => {
                 if (cancelled) return;
                 setClientSecret(data.client_secret);
@@ -55,7 +56,7 @@ function PassPayment() {
             .catch((err) => {
                 if (cancelled) return;
                 const responseStatus = err?.response?.status;
-                // 410: the unpaid reservation passed its hold window and the slot was released.
+                // 410: the unpaid pass order's pass hold ran out and its slot was released.
                 if (responseStatus === 410) {
                     setCheckoutStatus(CHECKOUT_STATUS.HOLD_EXPIRED);
                 } else if (responseStatus === 409) {
@@ -69,12 +70,10 @@ function PassPayment() {
         return () => {
             cancelled = true;
         };
-    }, [registrationId]);
+    }, [passOrderId]);
 
-    const receiptPath = `/passes/registration/${registrationId}/receipt`;
+    const receiptPath = `/passes/order/${passOrderId}/receipt`;
     const returnUrl = `${window.location.origin}${receiptPath}`;
-    const pass = receipt ? receipt.price_snapshot_cents / 100 : undefined;
-    const fee = receipt ? receipt.fee_snapshot_cents / 100 : undefined;
 
     // Replaces this page, so Back doesn't return here and redirect again.
     if (checkoutStatus === CHECKOUT_STATUS.PAID_OR_PROCESSING) return <Navigate to={receiptPath} replace />;
@@ -108,8 +107,8 @@ function PassPayment() {
                                     margin: '0 0 1rem',
                                 }}
                             >
-                                Your pass is reserved for {HOLD_MINUTES} minutes from registration. Complete payment
-                                before then to keep it.
+                                Your pass is held for {HOLD_MINUTES} minutes from when the order was placed. Complete
+                                payment before then to keep it.
                             </p>
                             <Elements
                                 options={{ clientSecret, appearance: stripeAppearance, loader: stripeLoader }}
@@ -126,8 +125,12 @@ function PassPayment() {
                 </div>
 
                 <div className={styles.sectionTwoForm}>
-                    {pass !== undefined && fee !== undefined && (
-                        <PaymentCart pass={pass} fee={fee} eventName={'Your Event Pass'} />
+                    {receipt && (
+                        <PaymentCart
+                            passCents={receipt.price_snapshot_cents}
+                            feeCents={receipt.fee_snapshot_cents}
+                            eventName={'Your Event Pass'}
+                        />
                     )}
                 </div>
             </div>

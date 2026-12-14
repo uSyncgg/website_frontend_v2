@@ -11,7 +11,7 @@ export const DEFAULT_PLATFORM_FEE_BPS = 500;
 export const platformFeeCents = (amountCents, bps) => basisPointsOf(amountCents, bps);
 
 // What a Pass buyer pays: the Pass price plus the Platform Fee on top, so the host keeps the
-// full price. Matches app/services/event_registration.py.
+// full price. Matches app/services/pass_orders.py.
 export const passPricing = (priceCents, bps = DEFAULT_PLATFORM_FEE_BPS) => {
     const fee = platformFeeCents(priceCents, bps);
     return { price: priceCents, fee, total: priceCents + fee };

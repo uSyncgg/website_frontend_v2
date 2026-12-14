@@ -3,3 +3,6 @@
 /.claude/
 package-lock.json
 *.md
+# Generated or copied byte-for-byte from the backend: scripts/api-types.mjs owns their format.
+/openapi.json
+/src/types/api.generated.ts

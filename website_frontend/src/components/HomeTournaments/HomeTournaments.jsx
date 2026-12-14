@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import axios from 'axios';
+import { environment } from 'config/environment';
 import { CodTournamentCard } from 'components';
 import { pickHomepageTournaments } from 'utils/pickHomepageTournaments';
 import styles from './HomeTournaments.module.css';
@@ -12,7 +13,7 @@ export const HomeTournaments = () => {
 
     useEffect(() => {
         axios
-            .get(`${process.env.REACT_APP_API_BASE_URL}/tournaments/cod`)
+            .get(`${environment.REACT_APP_API_BASE_URL}/tournaments/cod`)
             .then((res) => setTournaments(res.data))
             .catch((err) => console.log(err))
             .finally(() => setIsLoaded(true));

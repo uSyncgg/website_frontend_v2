@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { FaCheckCircle } from 'react-icons/fa';
-import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
+import styles from '../PassCheckout.module.css';
 import formStyles from 'components/PaymentForm/PaymentForm.module.css';
 import receiptStyles from 'components/Receipt/Receipt.module.css';
 import pageStyles from './PassReceipt.module.css';
 import { BackToPassesLink, CheckoutLink } from '../CheckoutLink';
 import { CheckoutSteps, LoadingWheel } from 'components';
-import { getEventReceipt } from 'services/event_registration';
+import { getPassOrderReceipt } from 'services/pass_orders';
 import { getApiErrorMessage } from 'utils/apiError';
 import { humanizeKey } from 'utils/humanize';
 import { formatMoney } from 'utils/moneyFormat';
 
-const STEPS = ['Registration', 'Payment', 'Confirmation'];
+const STEPS = ['Pass', 'Payment', 'Confirmation'];
 const PAID_STATUSES = ['paid', 'succeeded', 'complete', 'completed'];
 const RELEASED_STATUSES = ['expired', 'canceled'];
 const FINAL_STATUSES = [...PAID_STATUSES, ...RELEASED_STATUSES, 'refunded'];
@@ -21,7 +21,7 @@ const MAX_POLL_ATTEMPTS = 5;
 
 const getStatus = (receipt) => (receipt?.payment_status || '').toLowerCase();
 
-const getOutcome = ({ status, gaveUp, stripeSaysFailed, registrationId, eventPath }) => {
+const getOutcome = ({ status, gaveUp, stripeSaysFailed, passOrderId, eventPath }) => {
     if (PAID_STATUSES.includes(status)) {
         return {
             heading: "You're All Set",
@@ -55,7 +55,7 @@ const getOutcome = ({ status, gaveUp, stripeSaysFailed, registrationId, eventPat
             heading: 'Payment Failed',
             title: 'Payment Failed',
             text: "Your payment didn't go through. Try again soon, before your pass hold runs out. If you've just paid, refresh this page first.",
-            link: <CheckoutLink to={`/passes/registration/${registrationId}/payment`}>Try again</CheckoutLink>,
+            link: <CheckoutLink to={`/passes/order/${passOrderId}/payment`}>Try again</CheckoutLink>,
         };
     }
     return {
@@ -69,7 +69,7 @@ const getOutcome = ({ status, gaveUp, stripeSaysFailed, registrationId, eventPat
 };
 
 function PassReceipt() {
-    const { registrationId } = useParams();
+    const { passOrderId } = useParams();
     const [searchParams] = useSearchParams();
     const [receipt, setReceipt] = useState(null);
     const [error, setError] = useState(null);
@@ -94,7 +94,7 @@ function PassReceipt() {
 
         const poll = () => {
             checks += 1;
-            getEventReceipt({ registration_id: registrationId })
+            getPassOrderReceipt({ pass_order_id: passOrderId })
                 .then((data) => {
                     if (cancelled) return;
                     hasLoaded = true;
@@ -117,13 +117,13 @@ function PassReceipt() {
             cancelled = true;
             clearTimeout(timeoutId);
         };
-    }, [registrationId]);
+    }, [passOrderId]);
 
     const outcome = getOutcome({
         status: getStatus(receipt),
         gaveUp,
         stripeSaysFailed: searchParams.get('redirect_status') === 'failed',
-        registrationId,
+        passOrderId,
         eventPath: receipt?.event_path,
     });
     const players = receipt?.player_info || [];
@@ -146,7 +146,7 @@ function PassReceipt() {
                     {/* Recap of what was submitted - mirrors GeneralPaymentReceipt's disabled left-column form */}
                     <div className={styles.sectionOneForm}>
                         <div className={formStyles.formContainer}>
-                            <h1 className={formStyles.formTitle}>Registration Details</h1>
+                            <h1 className={formStyles.formTitle}>Pass Order Details</h1>
                             <div className={`${styles.formGrid} ${pageStyles.fieldsGrid}`}>
                                 <div>
                                     <label className={formStyles.requiredLabel}>Contact Email</label>

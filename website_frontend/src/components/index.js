@@ -46,11 +46,8 @@ import { EmptyState } from './EmptyState/EmptyState';
 import { PaymentForm } from './PaymentForm/PaymentForm';
 import { DynamicFormField } from './PaymentForm/DynamicFormField';
 import { PaymentCart } from './PaymentCart/PaymentCart';
-import { Receipt } from './Receipt/Receipt';
 import { LoadingWheel } from './LoadingWheel/LoadingWheel';
-import { FormDataCheck } from './FormDataCheck/FormDataCheck';
 import { CheckoutSteps } from './CheckoutSteps/CheckoutSteps';
-import { PaymentComponent } from './PaymentComponent/PaymentComponent';
 
 // Maps (LANs)
 import { LanMap } from './LanMap/LanMap';
@@ -137,8 +134,6 @@ export {
     DynamicFormField,
     PaymentCart,
     LoadingWheel,
-    FormDataCheck,
-    Receipt,
     GameImage,
     HeaderImage,
     EventTypeImages,
@@ -181,7 +176,6 @@ export {
     CatalogSectionHeading,
     EmptyState,
     ErrorBoundary,
-    PaymentComponent,
     LanMap,
     SocialLoginButtons,
     PasswordChecklist,
