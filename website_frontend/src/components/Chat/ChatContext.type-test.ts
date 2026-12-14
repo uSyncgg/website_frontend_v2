@@ -1,11 +1,9 @@
 // Type tests for the chat context, checked by `npm run type-check`. Nothing imports this file, so it never ships.
 import type { ApiResponse } from 'types/api';
 import type { ChatMessage } from 'types/realtime';
+import type { Equal, Expect } from 'types/typeTest';
 import type { Chats } from './ChatContext';
 import { useChats } from './ChatContext';
-
-type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
-type Expect<T extends true> = T;
 
 type Chat = ApiResponse<'/chats', 'get'>[number];
 

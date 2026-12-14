@@ -1,10 +1,8 @@
 // Type tests for the signed-in user context, checked by `npm run type-check`. Nothing imports this file, so it never ships.
 import type { ApiResponse } from 'types/api';
+import type { Equal, Expect } from 'types/typeTest';
 import type { CurrentUser, CurrentUserStatus } from './CurrentUserContext';
 import { useCurrentUser } from './CurrentUserContext';
-
-type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
-type Expect<T extends true> = T;
 
 type Me = ApiResponse<'/users/me', 'get'>;
 

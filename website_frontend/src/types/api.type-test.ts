@@ -1,8 +1,6 @@
 // Type tests for ApiResponse, checked by `npm run type-check`. Nothing imports this file, so it never ships.
 import type { ApiResponse, ApiSchema } from './api';
-
-type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
-type Expect<T extends true> = T;
+import type { Equal, Expect } from './typeTest';
 
 export type NamesTheSuccessBody = Expect<
     Equal<ApiResponse<'/admin/passes/events', 'get'>, ApiSchema<'StaffPassEventsOut'>>

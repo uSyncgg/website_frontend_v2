@@ -1,9 +1,7 @@
 // Type tests for the realtime payload types, checked by `npm run type-check`. Nothing imports this file, so it never ships.
 import type { ApiResponse } from './api';
 import type { ChatBroadcastMessage, ChatMessage, NotificationRow } from './realtime';
-
-type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
-type Expect<T extends true> = T;
+import type { Equal, Expect } from './typeTest';
 
 // The backend broadcasts the same object the chat messages endpoint returns, so live and fetched messages share a type.
 export type BroadcastMessageIsAFetchedMessage = Expect<
