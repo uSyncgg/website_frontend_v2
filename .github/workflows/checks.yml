@@ -27,6 +27,10 @@ jobs:
             command: npm run check:new-js -- HEAD^1
           - name: Prettier
             command: npm run format:check
+          # Against the frontend's own schema copy, never the backend: a backend field added on staging
+          # mustn't fail unrelated frontend PRs.
+          - name: API types up to date
+            command: npm run check:api-types
           - name: Jest
             command: npm test
           # Compile only: --ignore-scripts skips postbuild's react-snap, which fails too often for

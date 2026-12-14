@@ -220,7 +220,8 @@ const testRules = {
 };
 
 export default defineConfig([
-    globalIgnores(['build/', 'coverage/', 'public/', 'plans/', '.claude/']),
+    // The generated API types are scripts/api-types.mjs's output, checked by CI against the schema instead.
+    globalIgnores(['build/', 'coverage/', 'public/', 'plans/', '.claude/', 'src/types/api.generated.ts']),
     {
         files: ['**/*.{js,jsx,mjs,ts,tsx}'],
         plugins: { import: importPlugin, 'jsx-a11y': jsxA11y, react, 'react-hooks': reactHooks },
