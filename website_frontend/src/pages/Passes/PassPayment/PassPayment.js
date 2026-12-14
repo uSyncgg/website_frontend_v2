@@ -73,8 +73,6 @@ function PassPayment() {
 
     const receiptPath = `/passes/registration/${registrationId}/receipt`;
     const returnUrl = `${window.location.origin}${receiptPath}`;
-    const pass = receipt ? receipt.price_snapshot_cents / 100 : undefined;
-    const fee = receipt ? receipt.fee_snapshot_cents / 100 : undefined;
 
     // Replaces this page, so Back doesn't return here and redirect again.
     if (checkoutStatus === CHECKOUT_STATUS.PAID_OR_PROCESSING) return <Navigate to={receiptPath} replace />;
@@ -126,8 +124,12 @@ function PassPayment() {
                 </div>
 
                 <div className={styles.sectionTwoForm}>
-                    {pass !== undefined && fee !== undefined && (
-                        <PaymentCart pass={pass} fee={fee} eventName={'Your Event Pass'} />
+                    {receipt && (
+                        <PaymentCart
+                            passCents={receipt.price_snapshot_cents}
+                            feeCents={receipt.fee_snapshot_cents}
+                            eventName={'Your Event Pass'}
+                        />
                     )}
                 </div>
             </div>

@@ -70,11 +70,8 @@ function PassSelection() {
         [tiers, selectedTierId],
     );
 
-    // Pass price and Platform Fee in cents, rounded like the amount actually charged. PaymentCart
-    // still takes dollars (until #38).
+    // Rounded like the amount actually charged.
     const pricing = passPricing(selectedTier ? selectedTier.price_cents : 0);
-    const pass = pricing.price / 100;
-    const fee = pricing.fee / 100;
 
     const onSubmit = async (values) => {
         if (!selectedTier) return;
@@ -333,7 +330,11 @@ function PassSelection() {
                         </div>
 
                         <div className={styles.sectionTwoForm}>
-                            <PaymentCart pass={pass} fee={fee} eventName={selectedTier?.tier_name} />
+                            <PaymentCart
+                                passCents={pricing.price}
+                                feeCents={pricing.fee}
+                                eventName={selectedTier?.tier_name}
+                            />
                         </div>
                     </div>
                 </FormProvider>

@@ -1,8 +1,9 @@
 import styles from './PaymentCart.module.css';
 import React from 'react';
 import { FaLock } from 'react-icons/fa';
+import { formatMoney } from 'utils/moneyFormat';
 
-export const PaymentCart = ({ pass, fee, eventName }) => {
+export const PaymentCart = ({ passCents, feeCents, eventName }) => {
     return (
         <div className={styles.secondContainer}>
             <div className={styles.cartContainer}>
@@ -11,21 +12,21 @@ export const PaymentCart = ({ pass, fee, eventName }) => {
 
                 <div className={styles.cartItem}>
                     <span>Event Pass</span>
-                    <span>${pass.toFixed(2)}</span>
+                    <span>{formatMoney(passCents)}</span>
                 </div>
                 <div className={styles.cartItem}>
                     <span className={styles.feeLabel}>
                         Platform Fee
                         <span className={styles.feeNote}>5% &middot; keeps uSync running</span>
                     </span>
-                    <span>${fee.toFixed(2)}</span>
+                    <span>{formatMoney(feeCents)}</span>
                 </div>
 
                 <hr className={styles.cartDivider} />
 
                 <div className={styles.cartTotal}>
                     <span>Total Due</span>
-                    <span className={styles.totalValue}>${(pass + fee).toFixed(2)}</span>
+                    <span className={styles.totalValue}>{formatMoney(passCents + feeCents)}</span>
                 </div>
 
                 <div className={styles.trustRow}>
