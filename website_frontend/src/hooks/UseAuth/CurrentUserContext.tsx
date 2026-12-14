@@ -6,15 +6,6 @@ import type { ApiResponse } from 'types/api';
 import { byProfileType } from 'utils/profiles';
 import { useAuth } from './useAuth';
 
-// status is one of:
-// - 'loading'    auth session or profile lookup still in flight
-// - 'anonymous'  not logged in
-// - 'incomplete' logged in through Supabase, but sign-up isn't finished (/users/me 404s)
-// - 'complete'   logged in with at least one profile
-// - 'error'      logged in, but the lookup failed for another reason
-//
-// me is GET /users/me: { verified, default_profile, profiles }. Each profile is a summary
-// ({ type, username, public_id, profile_picture }). defaultProfile is the one the navbar shows.
 export type CurrentUserStatus = 'loading' | 'anonymous' | 'incomplete' | 'complete' | 'error';
 
 type Me = ApiResponse<'/users/me', 'get'>;
@@ -32,6 +23,15 @@ export type CurrentUser = {
     logout: () => Promise<void>;
 };
 
+// status is one of:
+// - 'loading'    auth session or profile lookup still in flight
+// - 'anonymous'  not logged in
+// - 'incomplete' logged in through Supabase, but sign-up isn't finished (/users/me 404s)
+// - 'complete'   logged in with at least one profile
+// - 'error'      logged in, but the lookup failed for another reason
+//
+// me is GET /users/me: { verified, default_profile, profiles }. Each profile is a summary
+// ({ type, username, public_id, profile_picture }). defaultProfile is the one the navbar shows.
 const CurrentUserContext = createContext<CurrentUser | null>(null);
 
 export function CurrentUserProvider({ children }: { children: ReactNode }) {
