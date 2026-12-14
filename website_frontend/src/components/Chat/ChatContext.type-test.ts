@@ -2,29 +2,32 @@
 import type { ApiResponse } from 'types/api';
 import type { ChatMessage } from 'types/realtime';
 import type { Equal, Expect } from 'types/typeTest';
-import type { Chats } from './ChatContext';
+import type { ChatContextValue } from './ChatContext';
 import { useChats } from './ChatContext';
 
 type Chat = ApiResponse<'/chats', 'get'>[number];
 
-export type ChatsAreTheChatsResponse = Expect<Equal<Chats['chats'], Chat[]>>;
+export type ChatsAreTheChatsResponse = Expect<Equal<ChatContextValue['chats'], Chat[]>>;
 
-export type OpenChatIsOneOfTheChats = Expect<Equal<Chats['openChatData'], Chat | null>>;
+export type OpenChatIsOneOfTheChats = Expect<Equal<ChatContextValue['openChatData'], Chat | null>>;
 
 // Live and fetched messages share one type, so the open chat's messages are either.
-export type MessagesAreChatMessages = Expect<Equal<Chats['messages'], ChatMessage[] | undefined>>;
+export type MessagesAreChatMessages = Expect<Equal<ChatContextValue['messages'], ChatMessage[] | undefined>>;
 
 // Joining or calling an admin hands back a chat that showChat adds.
 export type ShowChatTakesAJoinedChat = Expect<
-    Equal<Parameters<Chats['showChat']>[0], ApiResponse<'/brackets/{event_id}/matches/{match_id}/chat/join', 'post'>>
+    Equal<
+        Parameters<ChatContextValue['showChat']>[0],
+        ApiResponse<'/brackets/{event_id}/matches/{match_id}/chat/join', 'post'>
+    >
 >;
 
 // Outside a ChatProvider, send resolves to null.
-export type SendGivesTheSentMessage = Expect<Equal<ReturnType<Chats['send']>, Promise<ChatMessage | null>>>;
+export type SendGivesTheSentMessage = Expect<Equal<ReturnType<ChatContextValue['send']>, Promise<ChatMessage | null>>>;
 
-export type OpenIdIsAChatId = Expect<Equal<Chats['openId'], Chat['id'] | null>>;
+export type OpenIdIsAChatId = Expect<Equal<ChatContextValue['openId'], Chat['id'] | null>>;
 
-export type ReadersAlwaysGetChats = Expect<Equal<ReturnType<typeof useChats>, Chats>>;
+export type ReadersAlwaysGetChats = Expect<Equal<ReturnType<typeof useChats>, ChatContextValue>>;
 
 // @ts-expect-error A chat id is a string, so opening chat 3 is a type error.
-export const openChatThree = (chats: Chats) => chats.openChat(3);
+export const openChatThree = (chats: ChatContextValue) => chats.openChat(3);

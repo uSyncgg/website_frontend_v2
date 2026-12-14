@@ -21,7 +21,7 @@ import { apiErrorStatus } from 'utils/apiErrorStatus';
 type Chat = ApiResponse<'/chats', 'get'>[number];
 type ChatId = Chat['id'];
 
-export type Chats = {
+export type ChatContextValue = {
     signedIn: boolean;
     chats: Chat[];
     unreadCount: number;
@@ -38,7 +38,7 @@ export type Chats = {
     chatForMatch: (eventId: string, code: string) => Chat | null;
 };
 
-const ChatContext = createContext<Chats | null>(null);
+const ChatContext = createContext<ChatContextValue | null>(null);
 
 const merge = (list: ChatMessage[], more: ChatMessage[]) => {
     const seen = new Set(list.map((m) => m.id));
@@ -204,7 +204,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     );
 
     const value = useMemo(
-        (): Chats => ({
+        (): ChatContextValue => ({
             signedIn,
             chats,
             unreadCount: chats.filter((c) => c.hasUnread).length,
@@ -228,7 +228,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
 };
 
 // Outside a ChatProvider (tests, prerendering) chats are simply absent.
-const NONE: Chats = {
+const NONE: ChatContextValue = {
     signedIn: false,
     chats: [],
     unreadCount: 0,
@@ -245,4 +245,4 @@ const NONE: Chats = {
     chatForMatch: () => null,
 };
 
-export const useChats = (): Chats => useContext(ChatContext) ?? NONE;
+export const useChats = (): ChatContextValue => useContext(ChatContext) ?? NONE;
