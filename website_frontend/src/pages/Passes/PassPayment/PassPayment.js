@@ -11,11 +11,11 @@ import { createPaymentIntent } from 'services/pass_orders';
 import { usePassOrderReceipt } from 'hooks';
 import { getApiErrorMessage } from 'utils/apiError';
 
-const STEPS = ['Registration', 'Payment', 'Confirmation'];
+const STEPS = ['Pass', 'Payment', 'Confirmation'];
 
 // Must match PASS_HOLD_MINUTES in the backend (app/services/__init__.py).
 const HOLD_MINUTES = 30;
-const EXPIRED_MESSAGE = 'Your reservation expired, so your pass was released. Please register again.';
+const EXPIRED_MESSAGE = 'Your reservation expired, so your pass was released. Please order it again.';
 const CHECKOUT_STATUS = {
     LOADING: 'loading',
     READY: 'ready',
@@ -108,8 +108,8 @@ function PassPayment() {
                                     margin: '0 0 1rem',
                                 }}
                             >
-                                Your pass is reserved for {HOLD_MINUTES} minutes from registration. Complete payment
-                                before then to keep it.
+                                Your pass is held for {HOLD_MINUTES} minutes from when the order was placed. Complete
+                                payment before then to keep it.
                             </p>
                             <Elements
                                 options={{ clientSecret, appearance: stripeAppearance, loader: stripeLoader }}

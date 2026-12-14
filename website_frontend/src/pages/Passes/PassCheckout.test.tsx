@@ -128,6 +128,8 @@ const fillInTeam = async () => {
     enterText(firstGamertag, 'Ace#1');
     enterText(secondGamertag, 'Bee#2');
 };
+// Registration is entering a team in a hosted event, so pass pages never say it.
+const expectNoRegistrationWording = () => expect(document.body.textContent).not.toMatch(/regist/i);
 const goToPayment = () => fireEvent.click(screen.getByRole('button', { name: 'Go to Payment' }));
 const findPayButton = () => screen.findByRole('button', { name: 'Pay $105.00 now' });
 const agreeToTerms = () => fireEvent.click(screen.getByRole('checkbox'));
@@ -198,6 +200,7 @@ describe('Buying a pass', () => {
     it("doesn't order anything while required details are missing", async () => {
         visit('/passes/big-lan');
         await screen.findByLabelText(/Contact Email/);
+        expectNoRegistrationWording();
         goToPayment();
         expect(await screen.findByText('Contact Email is required.')).toBeInTheDocument();
         expect(screen.getAllByText('Gamertag is required.')).toHaveLength(2);
@@ -255,6 +258,18 @@ describe('Paying for a pass', () => {
         expect(await findPayButton()).toBeEnabled();
     });
 
+    it('says the pass is held for 30 minutes from when the order was placed', async () => {
+        mockPosts({ [INTENT]: { data: paymentIntent } });
+        visit(PAYMENT_PAGE);
+        await findPayButton();
+        expect(
+            screen.getByText(
+                'Your pass is held for 30 minutes from when the order was placed. Complete payment before then to keep it.',
+            ),
+        ).toBeInTheDocument();
+        expect(screen.getByRole('list')).not.toHaveTextContent(/regist/i);
+    });
+
     it('takes a buyer with an old registration payment link to the same pass order', async () => {
         mockPosts({ [INTENT]: { data: paymentIntent } });
         visit(OLD_PAYMENT_PAGE);
@@ -283,7 +298,8 @@ describe('Pass receipt', () => {
 
     const expectOutcome = ({ heading, title, text }: { heading: string; title: string; text: string }) => {
         const headings = screen.getAllByRole('heading').map((element) => element.textContent);
-        expect(headings).toEqual([heading, 'Registration Details', title]);
+        expect(headings).toEqual([heading, 'Pass Order Details', title]);
+        expectNoRegistrationWording();
         expect(screen.getByText(text)).toBeInTheDocument();
         expect(screen.queryByTestId('check-icon')).toBeNull();
         expect(screen.getByDisplayValue('ace@example.com')).toBeInTheDocument();

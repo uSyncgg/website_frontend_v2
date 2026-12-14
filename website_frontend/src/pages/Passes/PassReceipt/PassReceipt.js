@@ -12,7 +12,7 @@ import { getApiErrorMessage } from 'utils/apiError';
 import { humanizeKey } from 'utils/humanize';
 import { formatMoney } from 'utils/moneyFormat';
 
-const STEPS = ['Registration', 'Payment', 'Confirmation'];
+const STEPS = ['Pass', 'Payment', 'Confirmation'];
 const PAID_STATUSES = ['paid', 'succeeded', 'complete', 'completed'];
 const RELEASED_STATUSES = ['expired', 'canceled'];
 const FINAL_STATUSES = [...PAID_STATUSES, ...RELEASED_STATUSES, 'refunded'];
@@ -146,7 +146,7 @@ function PassReceipt() {
                     {/* Recap of what was submitted - mirrors GeneralPaymentReceipt's disabled left-column form */}
                     <div className={styles.sectionOneForm}>
                         <div className={formStyles.formContainer}>
-                            <h1 className={formStyles.formTitle}>Registration Details</h1>
+                            <h1 className={formStyles.formTitle}>Pass Order Details</h1>
                             <div className={`${styles.formGrid} ${pageStyles.fieldsGrid}`}>
                                 <div>
                                     <label className={formStyles.requiredLabel}>Contact Email</label>

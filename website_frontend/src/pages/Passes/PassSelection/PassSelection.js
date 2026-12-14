@@ -12,7 +12,7 @@ import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
 import { formatMoney } from 'utils/moneyFormat';
 import { passPricing } from 'utils/platformFee';
 
-const STEPS = ['Registration', 'Payment', 'Confirmation'];
+const STEPS = ['Pass', 'Payment', 'Confirmation'];
 
 const NO_SOLD_OUT = new Set();
 const SOLD_OUT_DETAIL = 'This pass is sold out';
@@ -123,7 +123,7 @@ function PassSelection() {
         <div className="standardContainer">
             <div className={styles.checkoutHeader}>
                 <p className={styles.eyebrow}>Secure Checkout</p>
-                <h1 className={styles.eventTitle}>Event Pass Registration</h1>
+                <h1 className={styles.eventTitle}>Event Passes</h1>
                 <CheckoutSteps active={1} steps={STEPS} />
                 <p className={styles.trustNote}>
                     <FaLock /> Payments are processed securely by Stripe. uSync never stores your card details.
