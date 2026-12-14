@@ -28,6 +28,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "prebuild": "node scripts/check-environment.mjs",
     "build": "react-scripts build",
     "postbuild": "react-snap",
     "test": "react-scripts test",
