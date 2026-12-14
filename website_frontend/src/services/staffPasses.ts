@@ -36,8 +36,9 @@ export const BRACKET_STATUSES = ['draft', 'published', 'complete'] as const sati
 export type StaffPassBracket = ApiSchema<'StaffPassBracket'>;
 export type StaffPassBracketCreate = ApiSchema<'StaffPassBracketCreate'>;
 
-// A format from /admin/passes/bracket-formats: hosted event creation's formats plus the listed-only ones.
-export type BracketFormatOption = ApiSchema<'StaffPassBracketFormat'>;
+// A format from /admin/passes/bracket-formats: hosted event creation's formats plus the listed-only ones. Only the
+// fields the bracket form reads, which are the ones checked on the way in.
+export type BracketFormatOption = Pick<ApiSchema<'StaffPassBracketFormat'>, 'key' | 'label' | 'hasFinal'>;
 
 export type EntrantSource = ApiSchema<'StaffPassEntrant'>['source'];
 export const ENTRANT_SOURCES = ['pass_order', 'hand_added'] as const satisfies readonly EntrantSource[];
@@ -59,8 +60,23 @@ export type StaffPlayoffPreviewOut = ApiSchema<'StaffPlayoffPreviewOut'>;
 export type StaffPlayoffCheckOut = ApiSchema<'StaffPlayoffCheckOut'>;
 export type StaffPlayoffBuild = ApiSchema<'StaffPlayoffBuild'>;
 
-// GET /brackets/{id}'s EventOut, as the playoff build and reset return it.
-export type StaffPlayoffEventOut = ApiSchema<'EventOut'>;
+// GET /brackets/{id}'s EventOut, as the playoff build and reset return it. Only the fields checked on the way in.
+type StaffPlayoffEntrant = Pick<ApiSchema<'EntrantOut'>, 'id' | 'name'>;
+export type StaffPlayoffEventOut = Pick<
+    ApiSchema<'EventOut'>,
+    | 'id'
+    | 'name'
+    | 'format'
+    | 'formatLabel'
+    | 'formatMinEntrants'
+    | 'bestOf'
+    | 'finalBestOf'
+    | 'groupCount'
+    | 'groupBestOf'
+    | 'canManage'
+    | 'listedLan'
+    | 'bracket'
+> & { entrants: StaffPlayoffEntrant[] };
 
 type Guard<T> = (value: unknown) => value is T;
 
@@ -187,7 +203,7 @@ const isPassEntrantsOut = (value: unknown): value is StaffPassEntrantsOut =>
 const isBracketFormatOption = (value: unknown): value is BracketFormatOption =>
     isObject(value) && isString(value.key) && isString(value.label) && isBoolean(value.hasFinal);
 
-const isBracketFormats = (value: unknown): value is ApiSchema<'StaffPassBracketFormatsOut'> =>
+const isBracketFormats = (value: unknown): value is { formats: BracketFormatOption[] } =>
     isObject(value) && isArrayOf(isBracketFormatOption)(value.formats);
 
 const isPlayoffStandingsRow = (value: unknown): value is StaffPlayoffStandingsRow =>
@@ -337,7 +353,7 @@ const isEventBracket = (value: unknown): value is StaffPlayoffEventOut['bracket'
         isRecordOf(isMatchState)(value.matches) &&
         (value.playoff === null || isPlayoffState(value.playoff)));
 
-const isEventEntrant = (value: unknown): value is Pick<ApiSchema<'EntrantOut'>, 'id' | 'name'> =>
+const isEventEntrant = (value: unknown): value is StaffPlayoffEntrant =>
     isObject(value) && isString(value.id) && isString(value.name);
 
 const isPlayoffEvent = (value: unknown): value is StaffPlayoffEventOut =>
