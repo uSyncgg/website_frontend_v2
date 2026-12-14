@@ -15,7 +15,7 @@ const STEPS = ['Pass', 'Payment', 'Confirmation'];
 
 // Must match PASS_HOLD_MINUTES in the backend (app/services/__init__.py).
 const HOLD_MINUTES = 30;
-const EXPIRED_MESSAGE = 'Your reservation expired, so your pass was released. Please order it again.';
+const EXPIRED_MESSAGE = 'Your pass hold expired, so your pass was released. Please order it again.';
 const CHECKOUT_STATUS = {
     LOADING: 'loading',
     READY: 'ready',
@@ -55,7 +55,7 @@ function PassPayment() {
             .catch((err) => {
                 if (cancelled) return;
                 const responseStatus = err?.response?.status;
-                // 410: the unpaid reservation passed its hold window and the slot was released.
+                // 410: the unpaid pass order's pass hold ran out and its slot was released.
                 if (responseStatus === 410) {
                     setCheckoutStatus(CHECKOUT_STATUS.HOLD_EXPIRED);
                 } else if (responseStatus === 409) {

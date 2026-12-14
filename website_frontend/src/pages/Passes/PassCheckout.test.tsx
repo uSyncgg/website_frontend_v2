@@ -128,8 +128,10 @@ const fillInTeam = async () => {
     enterText(firstGamertag, 'Ace#1');
     enterText(secondGamertag, 'Bee#2');
 };
-// Registration is entering a team in a hosted event, so pass pages never say it.
-const expectNoRegistrationWording = () => expect(document.body.textContent).not.toMatch(/regist/i);
+// Registration is entering a team in a hosted event, and a pass's slot is a pass hold, so pass pages say neither
+// registration nor reservation.
+const NOT_PASS_WORDING = /regist|reserv/i;
+const expectNoRegistrationWording = () => expect(document.body.textContent).not.toMatch(NOT_PASS_WORDING);
 const goToPayment = () => fireEvent.click(screen.getByRole('button', { name: 'Go to Payment' }));
 const findPayButton = () => screen.findByRole('button', { name: 'Pay $105.00 now' });
 const agreeToTerms = () => fireEvent.click(screen.getByRole('checkbox'));
@@ -227,7 +229,7 @@ describe('Buying a pass', () => {
 });
 
 describe('Paying for a pass', () => {
-    const expired = /Your reservation expired/;
+    const expired = /Your pass hold expired/;
 
     it("sends a buyer whose pass hold ran out back to that event's passes", async () => {
         mockPosts({ [INTENT]: { failure: { response: { status: 410 } } } });
@@ -235,6 +237,7 @@ describe('Paying for a pass', () => {
         expect(await screen.findByText(expired)).toBeInTheDocument();
         expect(await screen.findByRole('link', { name: 'Back to passes' })).toHaveAttribute('href', '/passes/big-lan');
         expect(screen.queryByTestId('stripe')).toBeNull();
+        expectNoRegistrationWording();
     });
 
     it("sends a buyer who's already paying to their receipt", async () => {
@@ -267,7 +270,7 @@ describe('Paying for a pass', () => {
                 'Your pass is held for 30 minutes from when the order was placed. Complete payment before then to keep it.',
             ),
         ).toBeInTheDocument();
-        expect(screen.getByRole('list')).not.toHaveTextContent(/regist/i);
+        expect(screen.getByRole('list')).not.toHaveTextContent(NOT_PASS_WORDING);
     });
 
     it('takes a buyer with an old registration payment link to the same pass order', async () => {
@@ -472,9 +475,9 @@ describe('Pass receipt', () => {
 
     it("says why when the receipt can't be loaded", async () => {
         visit(RECEIPT_PAGE, {
-            readReceipt: () => ({ failure: { response: { status: 404, data: { detail: 'Registration not found' } } } }),
+            readReceipt: () => ({ failure: { response: { status: 404, data: { detail: 'Pass order not found' } } } }),
         });
-        expect(await screen.findByText('Registration not found')).toBeInTheDocument();
+        expect(await screen.findByText('Pass order not found')).toBeInTheDocument();
         expect(screen.queryByText('Payment Confirmed')).toBeNull();
     });
 });
