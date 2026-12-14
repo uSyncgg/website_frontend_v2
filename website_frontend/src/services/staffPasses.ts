@@ -1,232 +1,66 @@
 import apiClient from './apiClient';
+import type { ApiResponse, ApiSchema } from 'types/api';
 
-// These types mirror the backend's Pydantic schemas (app/schemas/staff_passes.py), which are the contract and
-// describe each field. Responses are checked against them on the way in: players, socials and custom answers are
-// whatever the buyer typed, so a page never renders a shape it doesn't expect.
+// These types come from the backend's OpenAPI schema (app/schemas/staff_passes.py), which describes each field.
+// Responses are still checked on the way in: players, socials and custom answers are whatever the buyer typed, so a
+// page never renders a shape it doesn't expect.
 
-export interface StaffPassEventHeader {
-    id: string;
-    name: string;
-    date: string;
-    path: string;
-}
+export type StaffPassEventHeader = ApiSchema<'StaffPassEventHeader'>;
+export type StaffPassEventSummary = ApiSchema<'StaffPassEventSummary'>;
+export type StaffPassEventsOut = ApiSchema<'StaffPassEventsOut'>;
 
-export interface StaffPassEventSummary extends StaffPassEventHeader {
-    tier_count: number;
-    total_paid: number;
-    total_capacity: number | null;
-    sold_out: boolean;
-}
+export type PassOrderStatus = ApiSchema<'StaffPassOrder'>['status'];
+// The order the status filter lists them in. Charged-back pass orders are stored as refunded, so there's no chargeback
+// status to filter by.
+export const PASS_ORDER_STATUSES = [
+    'paid',
+    'pending',
+    'payment_failed',
+    'canceled',
+    'expired',
+    'refunded',
+] as const satisfies readonly PassOrderStatus[];
 
-export interface StaffPassEventsOut {
-    generated_at: string;
-    events: StaffPassEventSummary[];
-}
+export type StaffPassCounts = Pick<ApiSchema<'StaffPassTier'>, 'paid' | 'held'>;
+export type StaffPassTier = ApiSchema<'StaffPassTier'>;
+export type StaffSharedPassCapacity = ApiSchema<'StaffSharedPassCapacity'>;
 
-// Charged-back pass orders are stored as refunded, so there's no chargeback status to filter by.
-export const PASS_ORDER_STATUSES = ['paid', 'pending', 'payment_failed', 'canceled', 'expired', 'refunded'] as const;
-export type PassOrderStatus = (typeof PASS_ORDER_STATUSES)[number];
+export type StaffPassOrder = ApiSchema<'StaffPassOrder'>;
+export type PassAnswers = StaffPassOrder['custom_field_answers'];
+export type PassPlayer = StaffPassOrder['players'][number];
 
-export interface StaffPassCounts {
-    paid: number;
-    held: number;
-}
+export type BracketStatus = ApiSchema<'StaffPassBracket'>['status'];
+export const BRACKET_STATUSES = ['draft', 'published', 'complete'] as const satisfies readonly BracketStatus[];
 
-export interface StaffPassTier extends StaffPassCounts {
-    id: string;
-    name: string;
-    price_cents: number;
-    team_size: number;
-    is_active: boolean;
-    capacity: number | null;
-    remaining: number | null;
-    limited_by_shared_capacity: boolean;
-    shared_pass_capacity_id: string | null;
-    custom_field_labels: Record<string, string>;
-    player_field_labels: Record<string, string>;
-}
-
-export interface StaffSharedPassCapacity extends StaffPassCounts {
-    id: string;
-    name: string;
-    capacity: number;
-    remaining: number;
-}
-
-export type PassAnswers = Record<string, string | boolean>;
-export type PassPlayer = Record<string, string | PassAnswers>;
-
-export interface StaffPassOrder {
-    id: string;
-    pass_tier_id: string;
-    pass_tier: string;
-    team_name: string | null;
-    contact_username: string | null;
-    contact_email: string;
-    org_twitter: string | null;
-    players: PassPlayer[];
-    custom_field_answers: PassAnswers;
-    paid_at: string | null;
-    price_cents: number;
-    platform_fee_cents: number;
-    total_cents: number;
-    status: PassOrderStatus;
-    stripe_payment_intent_id: string | null;
-}
-
-export const BRACKET_STATUSES = ['draft', 'published', 'complete'] as const;
-export type BracketStatus = (typeof BRACKET_STATUSES)[number];
-
-// The bracket of the listed LAN's main event, on a hidden hosted event. status is "draft" until
-// published, including before any seeding is saved.
-export interface StaffPassBracket {
-    public_id: string;
-    status: BracketStatus;
-}
-
-export interface StaffPassBracketCreate {
-    format: string;
-    best_of: number;
-    // Elimination formats only; ignored for the others.
-    final_best_of: number | null;
-    // Groups + Double Elimination only, where both are required (2-26 groups, odd best of 1-9);
-    // the backend rejects them for every other format.
-    group_count?: number;
-    group_best_of?: number;
-    starts_at: string;
-}
+// The bracket of the listed LAN's main event, on a hidden hosted event.
+export type StaffPassBracket = ApiSchema<'StaffPassBracket'>;
+export type StaffPassBracketCreate = ApiSchema<'StaffPassBracketCreate'>;
 
 // A format from /admin/passes/bracket-formats: hosted event creation's formats plus the listed-only ones.
-export interface BracketFormatOption {
-    key: string;
-    label: string;
-    hasFinal: boolean;
-}
+export type BracketFormatOption = ApiSchema<'StaffPassBracketFormat'>;
 
-export const ENTRANT_SOURCES = ['pass_order', 'hand_added'] as const;
-export type EntrantSource = (typeof ENTRANT_SOURCES)[number];
+export type EntrantSource = ApiSchema<'StaffPassEntrant'>['source'];
+export const ENTRANT_SOURCES = ['pass_order', 'hand_added'] as const satisfies readonly EntrantSource[];
 
-// One entrant of the listed LAN's bracket: a team from a paid competitor pass order, or one staff
-// added by hand. purchased_name is the team name as bought (null for hand-added entrants).
-export interface StaffPassEntrant {
-    id: string;
-    source: EntrantSource;
-    pass_order_id: string | null;
-    name: string;
-    purchased_name: string | null;
-    gamertags: string[];
-    excluded: boolean;
-}
+export type StaffPassEntrant = ApiSchema<'StaffPassEntrant'>;
+export type StaffPassPossibleDuplicate = ApiSchema<'StaffPassPossibleDuplicate'>;
+// The entrant list, reconciled with the paid pass orders by the backend on each load while the bracket is a draft.
+export type StaffPassEntrantsOut = ApiSchema<'StaffPassEntrantsOut'>;
+export type StaffPassEntrantAdd = ApiSchema<'StaffPassEntrantAdd'>;
+export type StaffPassEntrantChange = ApiSchema<'StaffPassEntrantChange'>;
 
-// A pass order entrant bought under a name another entrant already had, so it entered numbered
-// ("Alpha (2)"). Staff check whether it's the same team as duplicate_of.
-export interface StaffPassPossibleDuplicate {
-    entrant_id: string;
-    duplicate_of: string;
-}
+export type StaffPassEventOut = ApiSchema<'StaffPassEventOut'>;
 
-// The entrant list, reconciled with the paid pass orders by the backend on each load while the
-// bracket is a draft.
-export interface StaffPassEntrantsOut {
-    bracket: StaffPassBracket;
-    team_size: number;
-    entrants: StaffPassEntrant[];
-    possible_duplicates: StaffPassPossibleDuplicate[];
-}
+export type StaffPlayoffStandingsRow = ApiSchema<'StaffPlayoffStandingsRow'>;
+export type StaffPlayoffGroup = ApiSchema<'StaffPlayoffGroup'>;
+export type StaffPlayoffTie = ApiSchema<'StaffPlayoffTie'>;
+export type StaffPlayoffRematch = ApiSchema<'StaffPlayoffRematch'>;
+export type StaffPlayoffPreviewOut = ApiSchema<'StaffPlayoffPreviewOut'>;
+export type StaffPlayoffCheckOut = ApiSchema<'StaffPlayoffCheckOut'>;
+export type StaffPlayoffBuild = ApiSchema<'StaffPlayoffBuild'>;
 
-// A team staff add by hand. Blank gamertags are dropped by the backend.
-export interface StaffPassEntrantAdd {
-    name: string;
-    gamertags: string[];
-}
-
-// An edit to an entrant: only the fields sent change. excluded is for pass order entrants only.
-export interface StaffPassEntrantChange {
-    name?: string;
-    gamertags?: string[];
-    excluded?: boolean;
-}
-
-export interface StaffPassEventOut {
-    generated_at: string;
-    event: StaffPassEventHeader;
-    pass_tiers: StaffPassTier[];
-    shared_pass_capacities: StaffSharedPassCapacity[];
-    pass_orders: StaffPassOrder[];
-    // Null until staff create one.
-    bracket: StaffPassBracket | null;
-}
-
-export interface StaffPlayoffStandingsRow {
-    id: string;
-    place: number;
-    played: number;
-    wins: number;
-    losses: number;
-    diff: number;
-    tied: boolean;
-}
-
-export interface StaffPlayoffGroup {
-    name: string;
-    standings: StaffPlayoffStandingsRow[];
-}
-
-export interface StaffPlayoffTie {
-    entrants: string[];
-    group: string | null;
-    place: number;
-}
-
-// Two entrants of the same group who meet in winners round 1, the better seed first. Staff may still build it.
-export interface StaffPlayoffRematch {
-    entrants: string[];
-    group: string;
-}
-
-export interface StaffPlayoffPreviewOut {
-    groups: StaffPlayoffGroup[];
-    winners: string[];
-    losers: string[];
-    ties: StaffPlayoffTie[];
-    rematches: StaffPlayoffRematch[];
-}
-
-// POST /admin/events/{public_id}/bracket/playoff/check: what a seeding staff are settling leads to.
-export interface StaffPlayoffCheckOut {
-    rematches: StaffPlayoffRematch[];
-}
-
-// POST /admin/events/{public_id}/bracket/playoff: the preview's seeds, with tied entrants in the order staff settled.
-export interface StaffPlayoffBuild {
-    winners: string[];
-    losers: string[];
-}
-
-// GET /brackets/{id}'s EventOut, as the playoff build and reset return it: the fields the bracket pages read once it's
-// cached. The backend sends more; the built bracket and match views are its own free-form shapes (drawn as sent).
-export interface StaffPlayoffEventOut {
-    id: string;
-    name: string;
-    format: string;
-    formatLabel: string;
-    formatMinEntrants: number;
-    bestOf: number;
-    finalBestOf: number | null;
-    groupCount: number | null;
-    groupBestOf: number | null;
-    canManage: boolean;
-    listedLan: boolean;
-    entrants: { id: string; name: string }[];
-    bracket: {
-        status: BracketStatus;
-        format: string;
-        seeds: string[];
-        built: Record<string, unknown>;
-        matches: Record<string, { state: string }>;
-        playoff: { built: boolean; resettable: boolean } | null;
-    } | null;
-}
+// GET /brackets/{id}'s EventOut, as the playoff build and reset return it.
+export type StaffPlayoffEventOut = ApiSchema<'EventOut'>;
 
 type Guard<T> = (value: unknown) => value is T;
 
@@ -254,12 +88,15 @@ const isPlayerField = (value: unknown): value is string | PassAnswers => isStrin
 const isPassPlayer = isRecordOf(isPlayerField);
 const isLabels = isRecordOf(isString);
 
-const isPassEventHeader = (value: unknown): value is StaffPassEventHeader =>
-    isObject(value) && isString(value.id) && isString(value.name) && isString(value.date) && isString(value.path);
+// Checks without narrowing: narrowing to a generated type would hide the fields still to check.
+const hasEventHeader = (value: Record<string, unknown>) =>
+    isString(value.id) && isString(value.name) && isString(value.date) && isString(value.path);
+
+const isPassEventHeader = (value: unknown): value is StaffPassEventHeader => isObject(value) && hasEventHeader(value);
 
 const isPassEventSummary = (value: unknown): value is StaffPassEventSummary =>
-    isPassEventHeader(value) &&
     isObject(value) &&
+    hasEventHeader(value) &&
     isNumber(value.tier_count) &&
     isNumber(value.total_paid) &&
     isNumberOrNull(value.total_capacity) &&
@@ -268,12 +105,11 @@ const isPassEventSummary = (value: unknown): value is StaffPassEventSummary =>
 const isPassEventsOut = (value: unknown): value is StaffPassEventsOut =>
     isObject(value) && isString(value.generated_at) && isArrayOf(isPassEventSummary)(value.events);
 
-const isPassCounts = (value: unknown): value is StaffPassCounts =>
-    isObject(value) && isNumber(value.paid) && isNumber(value.held);
+const hasPassCounts = (value: Record<string, unknown>) => isNumber(value.paid) && isNumber(value.held);
 
 const isPassTier = (value: unknown): value is StaffPassTier =>
-    isPassCounts(value) &&
     isObject(value) &&
+    hasPassCounts(value) &&
     isString(value.id) &&
     isString(value.name) &&
     isNumber(value.price_cents) &&
@@ -287,8 +123,8 @@ const isPassTier = (value: unknown): value is StaffPassTier =>
     isLabels(value.player_field_labels);
 
 const isSharedPassCapacity = (value: unknown): value is StaffSharedPassCapacity =>
-    isPassCounts(value) &&
     isObject(value) &&
+    hasPassCounts(value) &&
     isString(value.id) &&
     isString(value.name) &&
     isNumber(value.capacity) &&
@@ -351,7 +187,7 @@ const isPassEntrantsOut = (value: unknown): value is StaffPassEntrantsOut =>
 const isBracketFormatOption = (value: unknown): value is BracketFormatOption =>
     isObject(value) && isString(value.key) && isString(value.label) && isBoolean(value.hasFinal);
 
-const isBracketFormats = (value: unknown): value is { formats: BracketFormatOption[] } =>
+const isBracketFormats = (value: unknown): value is ApiSchema<'StaffPassBracketFormatsOut'> =>
     isObject(value) && isArrayOf(isBracketFormatOption)(value.formats);
 
 const isPlayoffStandingsRow = (value: unknown): value is StaffPlayoffStandingsRow =>
@@ -391,49 +227,61 @@ const checked = <T>(isExpected: Guard<T>, what: string, value: unknown): T => {
 
 export const getStaffPassEvents = () =>
     apiClient
-        .get<unknown>('/admin/passes/events')
+        .get<ApiResponse<'/admin/passes/events', 'get'>>('/admin/passes/events')
         .then((response) => checked(isPassEventsOut, 'the pass events', response.data));
 
 export const getStaffPassEvent = (eventId: string, status: PassOrderStatus) =>
     apiClient
-        .get<unknown>(`/admin/passes/events/${encodeURIComponent(eventId)}`, { params: { status } })
+        .get<ApiResponse<'/admin/passes/events/{event_id}', 'get'>>(
+            `/admin/passes/events/${encodeURIComponent(eventId)}`,
+            { params: { status } },
+        )
         .then((response) => checked(isPassEventOut, 'a pass page', response.data));
 
 export const createStaffPassBracket = (eventId: string, settings: StaffPassBracketCreate) =>
     apiClient
-        .post<unknown>(`/admin/passes/events/${encodeURIComponent(eventId)}/bracket`, settings)
+        .post<ApiResponse<'/admin/passes/events/{event_id}/bracket', 'post'>>(
+            `/admin/passes/events/${encodeURIComponent(eventId)}/bracket`,
+            settings,
+        )
         .then((response) => checked(isPassBracket, 'the new bracket', response.data));
 
 const entrantsUrl = (eventId: string) => `/admin/passes/events/${encodeURIComponent(eventId)}/bracket/entrants`;
 
 export const getStaffPassEntrants = (eventId: string) =>
     apiClient
-        .get<unknown>(entrantsUrl(eventId))
+        .get<ApiResponse<'/admin/passes/events/{event_id}/bracket/entrants', 'get'>>(entrantsUrl(eventId))
         .then((response) => checked(isPassEntrantsOut, 'the entrants', response.data));
 
 export const addStaffPassEntrant = (eventId: string, entrant: StaffPassEntrantAdd) =>
     apiClient
-        .post<unknown>(entrantsUrl(eventId), entrant)
+        .post<ApiResponse<'/admin/passes/events/{event_id}/bracket/entrants', 'post'>>(entrantsUrl(eventId), entrant)
         .then((response) => checked(isPassEntrantsOut, 'the entrants', response.data));
 
 export const changeStaffPassEntrant = (eventId: string, entrantId: string, change: StaffPassEntrantChange) =>
     apiClient
-        .patch<unknown>(`${entrantsUrl(eventId)}/${encodeURIComponent(entrantId)}`, change)
+        .patch<ApiResponse<'/admin/passes/events/{event_id}/bracket/entrants/{entrant_id}', 'patch'>>(
+            `${entrantsUrl(eventId)}/${encodeURIComponent(entrantId)}`,
+            change,
+        )
         .then((response) => checked(isPassEntrantsOut, 'the entrants', response.data));
 
 export const removeStaffPassEntrant = (eventId: string, entrantId: string) =>
     apiClient
-        .delete<unknown>(`${entrantsUrl(eventId)}/${encodeURIComponent(entrantId)}`)
+        .delete<ApiResponse<'/admin/passes/events/{event_id}/bracket/entrants/{entrant_id}', 'delete'>>(
+            `${entrantsUrl(eventId)}/${encodeURIComponent(entrantId)}`,
+        )
         .then((response) => checked(isPassEntrantsOut, 'the entrants', response.data));
 
 export const getBracketFormats = () =>
     apiClient
-        .get<unknown>('/admin/passes/bracket-formats')
+        .get<ApiResponse<'/admin/passes/bracket-formats', 'get'>>('/admin/passes/bracket-formats')
         .then((response) => checked(isBracketFormats, 'the bracket formats', response.data).formats);
 
 const isMatchState = (value: unknown): value is { state: string } => isObject(value) && isString(value.state);
 
-// Only what the staff pass page reads of the public bracket (GET /brackets/:id): its matches' states.
+// Only what the staff pass page reads of the public bracket (GET /brackets/:id): its matches' states. The schema
+// leaves matches free-form until home-repository#129, so this narrows them.
 const isBracketMatches = (
     value: unknown,
 ): value is { bracket: { matches: Record<string, { state: string }> } | null } =>
@@ -442,30 +290,41 @@ const isBracketMatches = (
 
 // Whether any match of a listed LAN's bracket has a result, which stops staff unpublishing it.
 export const staffPassBracketHasResults = (publicId: string) =>
-    apiClient.get<unknown>(`/brackets/${encodeURIComponent(publicId)}`).then((response) => {
-        const { bracket } = checked(isBracketMatches, 'the bracket', response.data);
-        return bracket !== null && Object.values(bracket.matches).some((match) => match.state === 'complete');
-    });
+    apiClient
+        .get<ApiResponse<'/brackets/{event_id}', 'get'>>(`/brackets/${encodeURIComponent(publicId)}`)
+        .then((response) => {
+            const { bracket } = checked(isBracketMatches, 'the bracket', response.data);
+            return bracket !== null && Object.values(bracket.matches).some((match) => match.state === 'complete');
+        });
 
 // Throws a published bracket away and puts it back to seeding. The backend refuses once a match has a result.
 export const unpublishStaffPassBracket = (publicId: string) =>
-    apiClient.delete<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket`).then(() => undefined);
+    apiClient
+        .delete<ApiResponse<'/admin/events/{event_id}/bracket', 'delete'>>(
+            `/admin/events/${encodeURIComponent(publicId)}/bracket`,
+        )
+        .then(() => undefined);
 
 // The proposed playoff seeding of a listed LAN's Groups + Double Elimination bracket, from its final group standings.
 // The backend refuses (409) while any group match has no result.
 export const getStaffPlayoffPreview = (publicId: string) =>
     apiClient
-        .get<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`)
+        .get<ApiResponse<'/admin/events/{event_id}/bracket/playoff', 'get'>>(
+            `/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`,
+        )
         .then((response) => checked(isPlayoffPreview, 'the playoff preview', response.data));
 
 // The winners round 1 group rematches a seeding staff are settling leads to, without building it. The backend refuses
 // as it does the build (409, and 422 for seeds that differ from its proposal outside the flagged ties).
 export const checkStaffPlayoff = (publicId: string, body: StaffPlayoffBuild) =>
     apiClient
-        .post<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff/check`, body)
+        .post<ApiResponse<'/admin/events/{event_id}/bracket/playoff/check', 'post'>>(
+            `/admin/events/${encodeURIComponent(publicId)}/bracket/playoff/check`,
+            body,
+        )
         .then((response) => checked(isPlayoffCheck, 'the playoff check', response.data));
 
-const isPlayoffState = (value: unknown): value is { built: boolean; resettable: boolean } =>
+const isPlayoffState = (value: unknown): value is ApiSchema<'PlayoffStateOut'> =>
     isObject(value) && isBoolean(value.built) && isBoolean(value.resettable);
 
 const isEventBracket = (value: unknown): value is StaffPlayoffEventOut['bracket'] =>
@@ -478,7 +337,7 @@ const isEventBracket = (value: unknown): value is StaffPlayoffEventOut['bracket'
         isRecordOf(isMatchState)(value.matches) &&
         (value.playoff === null || isPlayoffState(value.playoff)));
 
-const isEventEntrant = (value: unknown): value is { id: string; name: string } =>
+const isEventEntrant = (value: unknown): value is Pick<ApiSchema<'EntrantOut'>, 'id' | 'name'> =>
     isObject(value) && isString(value.id) && isString(value.name);
 
 const isPlayoffEvent = (value: unknown): value is StaffPlayoffEventOut =>
@@ -501,12 +360,17 @@ const isPlayoffEvent = (value: unknown): value is StaffPlayoffEventOut =>
 // match has no result or once it's built, and (422) seeds that differ from its proposal outside the flagged ties.
 export const buildStaffPlayoff = (publicId: string, body: StaffPlayoffBuild) =>
     apiClient
-        .post<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`, body)
+        .post<ApiResponse<'/admin/events/{event_id}/bracket/playoff', 'post'>>(
+            `/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`,
+            body,
+        )
         .then((response) => checked(isPlayoffEvent, 'the event', response.data));
 
 // Resets the playoff bracket (deletes its seeding and matches) so group results can change, and returns the event. The
 // backend refuses (409) once a playoff match has a result.
 export const resetStaffPlayoff = (publicId: string) =>
     apiClient
-        .delete<unknown>(`/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`)
+        .delete<ApiResponse<'/admin/events/{event_id}/bracket/playoff', 'delete'>>(
+            `/admin/events/${encodeURIComponent(publicId)}/bracket/playoff`,
+        )
         .then((response) => checked(isPlayoffEvent, 'the event', response.data));
