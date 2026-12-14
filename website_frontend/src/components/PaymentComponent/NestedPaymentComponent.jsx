@@ -6,7 +6,7 @@ import { formatMoney } from 'utils/moneyFormat';
 
 // returnUrl: required. There's no safe default: Stripe sends the buyer there after paying.
 // onIntentCanceled: optional. Called instead of showing an error when the PaymentIntent was
-// canceled server-side (e.g. an event pass reservation expired), so the page can explain it.
+// canceled server-side (e.g. an event pass's pass hold expired), so the page can explain it.
 export const NestedPaymentComponent = ({ price, returnUrl, onIntentCanceled }) => {
     const stripe = useStripe();
     const elements = useElements();

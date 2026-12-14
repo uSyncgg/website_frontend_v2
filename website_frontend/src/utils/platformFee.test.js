@@ -2,7 +2,7 @@ import { DEFAULT_PLATFORM_FEE_BPS, lowestPassPriceCents, passPricing, platformFe
 
 describe('passPricing: Pass price + Platform Fee = total', () => {
     // Expected values from the backend: fee = (price_cents * 5 + 50) // 100, total = price + fee
-    // (app/services/event_registration.py).
+    // (app/services/pass_orders.py).
     test.each([
         // 5% lands exactly on .5 cents: rounds up
         [10, 1, 11],
