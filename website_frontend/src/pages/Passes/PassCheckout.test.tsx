@@ -73,8 +73,6 @@ const RECEIPT = '/pass-orders/order-1/receipt';
 const PASSES = '/pass-orders/event/big-lan/passes';
 const PAYMENT_PAGE = '/passes/order/order-1/payment';
 const RECEIPT_PAGE = '/passes/order/order-1/receipt';
-const OLD_PAYMENT_PAGE = '/passes/registration/order-1/payment';
-const OLD_RECEIPT_PAGE = '/passes/registration/order-1/receipt';
 
 interface ApiFailure {
     response: { status: number; data?: { detail: string } };
@@ -273,13 +271,6 @@ describe('Paying for a pass', () => {
         expect(screen.getByRole('list')).not.toHaveTextContent(NOT_PASS_WORDING);
     });
 
-    it('takes a buyer with an old registration payment link to the same pass order', async () => {
-        mockPosts({ [INTENT]: { data: paymentIntent } });
-        visit(OLD_PAYMENT_PAGE);
-        expect(await findPayButton()).toBeInTheDocument();
-        expect(currentUrl()).toBe(PAYMENT_PAGE);
-    });
-
     it("can't be paid until Stripe has loaded", async () => {
         keepStripeLoading();
         mockPosts({ [INTENT]: { data: paymentIntent } });
@@ -466,13 +457,6 @@ describe('Pass receipt', () => {
         expect(receiptReads()).toBe(1);
     });
 
-    it('lands a Stripe return to an old registration receipt URL on the same pass order, keeping its outcome', async () => {
-        visit(`${OLD_RECEIPT_PAGE}?payment_intent=pi_1&redirect_status=failed`);
-        expect(await screen.findAllByText('Payment Failed')).toHaveLength(2);
-        expect(currentUrl()).toBe(`${RECEIPT_PAGE}?payment_intent=pi_1&redirect_status=failed`);
-        expect(receiptReads()).toBe(1);
-    });
-
     it("says why when the receipt can't be loaded", async () => {
         visit(RECEIPT_PAGE, {
             readReceipt: () => ({ failure: { response: { status: 404, data: { detail: 'Pass order not found' } } } }),
@@ -480,4 +464,19 @@ describe('Pass receipt', () => {
         expect(await screen.findByText('Pass order not found')).toBeInTheDocument();
         expect(screen.queryByText('Payment Confirmed')).toBeNull();
     });
+});
+
+// Old /passes/registration/... links are no longer redirected. They fall through to pass selection, which finds no
+// event at that path.
+describe('Old registration links', () => {
+    it.each(['/passes/registration/order-1/payment', '/passes/registration/order-1/receipt'])(
+        "aren't treated as a pass order: %s",
+        async (url) => {
+            visit(url);
+            expect(await screen.findByText('Unable to load passes for this event right now.')).toBeInTheDocument();
+            expect(currentUrl()).toBe(url);
+            expect(get).not.toHaveBeenCalledWith(RECEIPT);
+            expect(post).not.toHaveBeenCalled();
+        },
+    );
 });
