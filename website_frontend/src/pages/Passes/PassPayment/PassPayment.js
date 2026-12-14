@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
+import { environment } from 'config/environment';
+import styles from '../PassCheckout.module.css';
 import { BackToPassesLink } from '../CheckoutLink';
 import { CheckoutSteps, PaymentCart, LoadingWheel } from 'components';
 import { NestedPaymentComponent } from 'components/PaymentComponent/NestedPaymentComponent';
@@ -31,7 +32,7 @@ function PassPayment() {
     // every route load - including react-snap's prerender crawl of pages
     // that never render this component - and throws when the env var isn't
     // set there.
-    const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_PK);
+    const stripePromise = loadStripe(environment.REACT_APP_STRIPE_PK);
 
     const { passOrderId } = useParams();
     const [checkoutStatus, setCheckoutStatus] = useState(CHECKOUT_STATUS.LOADING);
@@ -73,8 +74,6 @@ function PassPayment() {
 
     const receiptPath = `/passes/order/${passOrderId}/receipt`;
     const returnUrl = `${window.location.origin}${receiptPath}`;
-    const pass = receipt ? receipt.price_snapshot_cents / 100 : undefined;
-    const fee = receipt ? receipt.fee_snapshot_cents / 100 : undefined;
 
     // Replaces this page, so Back doesn't return here and redirect again.
     if (checkoutStatus === CHECKOUT_STATUS.PAID_OR_PROCESSING) return <Navigate to={receiptPath} replace />;
@@ -126,8 +125,12 @@ function PassPayment() {
                 </div>
 
                 <div className={styles.sectionTwoForm}>
-                    {pass !== undefined && fee !== undefined && (
-                        <PaymentCart pass={pass} fee={fee} eventName={'Your Event Pass'} />
+                    {receipt && (
+                        <PaymentCart
+                            passCents={receipt.price_snapshot_cents}
+                            feeCents={receipt.fee_snapshot_cents}
+                            eventName={'Your Event Pass'}
+                        />
                     )}
                 </div>
             </div>

@@ -27,12 +27,6 @@ import { ComingSoon } from 'pages/More/ComingSoon';
 import { TermsOfService } from 'pages/More/TermsOfService';
 import { PrivacyPolicy } from 'pages/More/PrivacyPolicy';
 
-// Payment Imports
-import GeneralPaymentForm from 'pages/Payment/GeneralPaymentForm/GeneralPaymentForm';
-import GeneralPaymentReceipt from 'pages/Payment/Receipts/GeneralPaymentReceipt';
-// PAYMENT IS A TESTING PAGE - NOT MEANT FOR PRODUCTION
-import Payment from 'pages/Payment/PaymentCheckouts/Payment';
-
 // LAN Pages
 import { Conventions } from 'pages/Games/Conventions/Conventions';
 
@@ -129,13 +123,6 @@ const app = (
 
                                 {/* Tournaments */}
                                 <Route path="/tournaments/*" element={<TournamentRoutes />} />
-
-                                {/* Payment Routes */}
-                                <Route path="/paymentform" element={<GeneralPaymentForm review={false} />} />
-                                <Route path="/paymentform/review" element={<GeneralPaymentForm review={true} />} />
-                                <Route path="/paymentform/test/receipt" element={<GeneralPaymentReceipt />} />
-                                {/* PAYMENT IS A TESTING PAGE NOT MEANT FOR PRODUCTION */}
-                                <Route path="/payment" element={<Payment />} />
 
                                 {/* Event Pass Portal */}
                                 <Route path="/passes/*" element={<PassesRoutes />} />

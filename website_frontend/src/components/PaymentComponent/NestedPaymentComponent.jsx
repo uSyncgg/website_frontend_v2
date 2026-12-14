@@ -4,11 +4,10 @@ import styles from './PaymentComponent.module.css';
 import { FaLock } from 'react-icons/fa';
 import { formatMoney } from 'utils/moneyFormat';
 
-const DEFAULT_RETURN_URL = 'https://www.usync.gg/paymentform/test/receipt';
-
+// returnUrl: required. There's no safe default: Stripe sends the buyer there after paying.
 // onIntentCanceled: optional. Called instead of showing an error when the PaymentIntent was
 // canceled server-side (e.g. an event pass's pass hold expired), so the page can explain it.
-export const NestedPaymentComponent = ({ price, returnUrl = DEFAULT_RETURN_URL, onIntentCanceled }) => {
+export const NestedPaymentComponent = ({ price, returnUrl, onIntentCanceled }) => {
     const stripe = useStripe();
     const elements = useElements();
 

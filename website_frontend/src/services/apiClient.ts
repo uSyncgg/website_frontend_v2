@@ -1,8 +1,9 @@
 import axios from 'axios';
+import { environment } from 'config/environment';
 import { supabase } from './supabaseClient';
 
 const apiClient = axios.create({
-    baseURL: process.env.REACT_APP_API_BASE_URL,
+    baseURL: environment.REACT_APP_API_BASE_URL,
 });
 
 // Attach the signed-in user's token to every request that doesn't set its own.

@@ -28,13 +28,15 @@ Both `check:` commands compare your commits with `origin/staging`. To use anothe
 
 ### Environment variables
 
-Copy the required keys into `website_frontend/.env` (not committed):
+Copy the keys into `website_frontend/.env` (not committed). Code reads them through `src/config/environment.ts`, which throws on import if a required one is missing; `npm run build` checks them first (`prebuild`).
 
 | Variable | Purpose |
 |---|---|
-| `REACT_APP_STRIPE_PK` / `REACT_APP_STRIPE_TK` | Stripe live/test public keys (payment flow) |
-| `REACT_APP_AUTH0_DOMAIN` / `REACT_APP_AUTH0_CLIENTID` | Auth0 tenant for authentication |
-| `REACT_APP_SUPABASE_URL` / `REACT_APP_SUPABASE_PUBLISHABLE_KEY` | Supabase project for account features |
+| `REACT_APP_API_BASE_URL` | Backend API base URL (required) |
+| `REACT_APP_SUPABASE_URL` / `REACT_APP_SUPABASE_PUBLISHABLE_KEY` | Supabase project for account features (required) |
+| `REACT_APP_STRIPE_PK` | Stripe public key: Pass checkout, wallet deposits (required) |
+| `REACT_APP_CARTO_API_KEY` | CARTO map tiles for the LAN map (required) |
+| `REACT_APP_ADMIN_ANALYTICS_MOCK` | `true` shows sample admin analytics without a backend (optional) |
 
 ## Tech stack
 
