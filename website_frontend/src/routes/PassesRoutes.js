@@ -6,9 +6,9 @@ import PassReceipt from 'pages/Passes/PassReceipt/PassReceipt';
 
 const PassesRoutes = () => (
     <Routes>
-        {/* Registration-scoped steps, keyed only by registrationId */}
-        <Route path="registration/:registrationId/payment" element={<PassPayment />} />
-        <Route path="registration/:registrationId/receipt" element={<PassReceipt />} />
+        {/* Pass order steps, keyed only by passOrderId */}
+        <Route path="order/:passOrderId/payment" element={<PassPayment />} />
+        <Route path="order/:passOrderId/receipt" element={<PassReceipt />} />
 
         {/* Generic fallback, powers pass selection for every event (slug may be multi-segment) */}
         <Route path="*" element={<PassSelection />} />

@@ -7,13 +7,13 @@ import { BackToPassesLink } from '../CheckoutLink';
 import { CheckoutSteps, PaymentCart, LoadingWheel } from 'components';
 import { NestedPaymentComponent } from 'components/PaymentComponent/NestedPaymentComponent';
 import { stripeAppearance, stripeLoader } from 'utils/stripeAppearance';
-import { createPaymentIntent } from 'services/event_registration';
-import { useEventReceipt } from 'hooks';
+import { createPaymentIntent } from 'services/pass_orders';
+import { usePassOrderReceipt } from 'hooks';
 import { getApiErrorMessage } from 'utils/apiError';
 
 const STEPS = ['Registration', 'Payment', 'Confirmation'];
 
-// Must match REGISTRATION_HOLD_MINUTES in the backend (app/services/__init__.py).
+// Must match PASS_HOLD_MINUTES in the backend (app/services/__init__.py).
 const HOLD_MINUTES = 30;
 const EXPIRED_MESSAGE = 'Your reservation expired, so your pass was released. Please register again.';
 const CHECKOUT_STATUS = {
@@ -33,19 +33,19 @@ function PassPayment() {
     // set there.
     const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_PK);
 
-    const { registrationId } = useParams();
+    const { passOrderId } = useParams();
     const [checkoutStatus, setCheckoutStatus] = useState(CHECKOUT_STATUS.LOADING);
     const [clientSecret, setClientSecret] = useState('');
     const [total, setTotal] = useState(null);
     const [errorMessage, setErrorMessage] = useState('');
 
-    const { data: receipt, loading: receiptLoading } = useEventReceipt(registrationId);
+    const { data: receipt, loading: receiptLoading } = usePassOrderReceipt(passOrderId);
 
     useEffect(() => {
         let cancelled = false;
         setCheckoutStatus(CHECKOUT_STATUS.LOADING);
 
-        createPaymentIntent({ registration_id: registrationId })
+        createPaymentIntent({ pass_order_id: passOrderId })
             .then((data) => {
                 if (cancelled) return;
                 setClientSecret(data.client_secret);
@@ -69,9 +69,9 @@ function PassPayment() {
         return () => {
             cancelled = true;
         };
-    }, [registrationId]);
+    }, [passOrderId]);
 
-    const receiptPath = `/passes/registration/${registrationId}/receipt`;
+    const receiptPath = `/passes/order/${passOrderId}/receipt`;
     const returnUrl = `${window.location.origin}${receiptPath}`;
     const pass = receipt ? receipt.price_snapshot_cents / 100 : undefined;
     const fee = receipt ? receipt.fee_snapshot_cents / 100 : undefined;

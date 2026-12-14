@@ -7,7 +7,7 @@ import formStyles from 'components/PaymentForm/PaymentForm.module.css';
 import pageStyles from './PassSelection.module.css';
 import { PaymentForm, DynamicFormField, PaymentCart, LoadingWheel, CheckoutSteps } from 'components';
 import { useEventPasses } from 'hooks';
-import { submitEventRegistration } from 'services/event_registration';
+import { submitPassOrder } from 'services/pass_orders';
 import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
 import { formatMoney } from 'utils/moneyFormat';
 import { passPricing } from 'utils/platformFee';
@@ -105,8 +105,8 @@ function PassSelection() {
         };
 
         try {
-            const result = await submitEventRegistration(payload);
-            navigate(`/passes/registration/${result.registration_id}/payment`);
+            const result = await submitPassOrder(payload);
+            navigate(`/passes/order/${result.pass_order_id}/payment`);
         } catch (err) {
             // The tier (or its shared pool) filled up while they were filling in the form. Mark it
             // sold out here instead of refetching, which would reset everything they typed.

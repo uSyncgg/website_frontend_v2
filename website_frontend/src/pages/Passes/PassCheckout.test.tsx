@@ -67,12 +67,12 @@ const receipt = {
     fee_snapshot_cents: 500,
     total_snapshot_cents: 10500,
 };
-const ORDER = '/event-registration/event-form-submission';
-const INTENT = '/event-registration/reg-1/payment-intent';
-const RECEIPT = '/event-registration/reg-1/receipt';
-const PASSES = '/event-registration/event/big-lan/passes';
-const PAYMENT_PAGE = '/passes/registration/reg-1/payment';
-const RECEIPT_PAGE = '/passes/registration/reg-1/receipt';
+const ORDER = '/pass-orders/event-form-submission';
+const INTENT = '/pass-orders/order-1/payment-intent';
+const RECEIPT = '/pass-orders/order-1/receipt';
+const PASSES = '/pass-orders/event/big-lan/passes';
+const PAYMENT_PAGE = '/passes/order/order-1/payment';
+const RECEIPT_PAGE = '/passes/order/order-1/receipt';
 
 interface ApiFailure {
     response: { status: number; data?: { detail: string } };
@@ -132,7 +132,7 @@ const payOnPaymentPage = async () => {
 
 describe('Buying a pass', () => {
     it('orders a team pass, then pays its total with the fee on top', async () => {
-        mockPosts({ [ORDER]: { data: { registration_id: 'reg-1' } }, [INTENT]: { data: paymentIntent } });
+        mockPosts({ [ORDER]: { data: { pass_order_id: 'order-1' } }, [INTENT]: { data: paymentIntent } });
         visit('/passes/big-lan');
         await fillInTeam();
         expect(screen.getByText('$105.00')).toBeInTheDocument();
@@ -172,7 +172,7 @@ describe('Buying a pass', () => {
     });
 
     it("orders the tier that's picked, with no team on a spectator pass", async () => {
-        mockPosts({ [ORDER]: { data: { registration_id: 'reg-1' } }, [INTENT]: { data: paymentIntent } });
+        mockPosts({ [ORDER]: { data: { pass_order_id: 'order-1' } }, [INTENT]: { data: paymentIntent } });
         visit('/passes/big-lan');
         fireEvent.click(await screen.findByRole('radio', { name: /Spectator/ }));
         enterText(screen.getByLabelText(/Contact Email/), 'fan@example.com');
