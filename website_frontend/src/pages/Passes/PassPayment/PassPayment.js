@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
+import { environment } from 'config/environment';
 import styles from '../PassCheckout.module.css';
 import { BackToPassesLink } from '../CheckoutLink';
 import { CheckoutSteps, PaymentCart, LoadingWheel } from 'components';
@@ -31,7 +32,7 @@ function PassPayment() {
     // every route load - including react-snap's prerender crawl of pages
     // that never render this component - and throws when the env var isn't
     // set there.
-    const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_PK);
+    const stripePromise = loadStripe(environment.REACT_APP_STRIPE_PK);
 
     const { registrationId } = useParams();
     const [checkoutStatus, setCheckoutStatus] = useState(CHECKOUT_STATUS.LOADING);
