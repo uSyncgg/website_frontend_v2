@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { FaCheckCircle } from 'react-icons/fa';
-import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
+import styles from '../PassCheckout.module.css';
 import formStyles from 'components/PaymentForm/PaymentForm.module.css';
 import receiptStyles from 'components/Receipt/Receipt.module.css';
 import pageStyles from './PassReceipt.module.css';

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router';
 import { FaLock } from 'react-icons/fa';
-import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
+import styles from '../PassCheckout.module.css';
 import formStyles from 'components/PaymentForm/PaymentForm.module.css';
 import pageStyles from './PassSelection.module.css';
 import { PaymentForm, DynamicFormField, PaymentCart, LoadingWheel, CheckoutSteps } from 'components';

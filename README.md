@@ -32,7 +32,7 @@ Copy the required keys into `website_frontend/.env` (not committed):
 
 | Variable | Purpose |
 |---|---|
-| `REACT_APP_STRIPE_PK` / `REACT_APP_STRIPE_TK` | Stripe live/test public keys (payment flow) |
+| `REACT_APP_STRIPE_PK` | Stripe public key (Pass checkout, wallet deposits) |
 | `REACT_APP_AUTH0_DOMAIN` / `REACT_APP_AUTH0_CLIENTID` | Auth0 tenant for authentication |
 | `REACT_APP_SUPABASE_URL` / `REACT_APP_SUPABASE_PUBLISHABLE_KEY` | Supabase project for account features |
 

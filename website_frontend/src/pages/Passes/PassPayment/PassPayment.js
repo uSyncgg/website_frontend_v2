@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import styles from '../../Payment/GeneralPaymentForm/GeneralPaymentForm.module.css';
+import styles from '../PassCheckout.module.css';
 import { BackToPassesLink } from '../CheckoutLink';
 import { CheckoutSteps, PaymentCart, LoadingWheel } from 'components';
 import { NestedPaymentComponent } from 'components/PaymentComponent/NestedPaymentComponent';

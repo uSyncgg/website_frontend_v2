@@ -27,13 +27,6 @@ export const HostOrgStep = () => {
         //     return;
         // }
 
-        // const result = await FormDataCheck({ // NOTE: this needs to be updated to supabase interaction, this is on the sunset mongodb interaction
-        //     endpoint: "review/organization-availability",
-        //     formData: { organization: value },
-        //     collectionName: "",
-        // });
-
-        // setOrganizationTaken(result.success ? "" : value);
         setOrganizationTaken('');
     };
 
