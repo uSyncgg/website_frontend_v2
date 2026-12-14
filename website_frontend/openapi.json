@@ -858,6 +858,183 @@
         }
       }
     },
+    "/pass-orders/event/{path}/passes": {
+      "get": {
+        "tags": [
+          "Pass Orders"
+        ],
+        "summary": "Passes By Path",
+        "description": "GET route to fetch all event passes via the frontend path slug.\n\n::param request the Request object used by the rate limiter\n::param response the Response object the rate limiter writes its headers to\n::param path the string containing the frontend path slug\n::param db the Asynchronous Session depending on the local session to acquire the db object\n\n::return a list of event passes validated by the EventPassesOut schema",
+        "operationId": "passes_by_path_pass_orders_event__path__passes_get",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Path"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventPassesOut"
+                  },
+                  "title": "Response Passes By Path Pass Orders Event  Path  Passes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pass-orders/event-form-submission": {
+      "post": {
+        "tags": [
+          "Pass Orders"
+        ],
+        "summary": "Submit Event Form",
+        "description": "POST route to submit the pass form, placing a pass order to pay for.\n\n::param request the Request object used by the rate limiter\n::param response the Response object the rate limiter writes its headers to\n::param payload the frontend payload validated by the EventSubmissionIn schema\n::param db the Asynchronous Session depending on the local session to acquire the db object\n\n::return the pass order validated by the EventSubmissionOut schema",
+        "operationId": "submit_event_form_pass_orders_event_form_submission_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventSubmissionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventSubmissionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pass-orders/{pass_order_id}/payment-intent": {
+      "post": {
+        "tags": [
+          "Pass Orders"
+        ],
+        "summary": "Pass Order Payment Intent",
+        "description": "POST route to get or create the Stripe PaymentIntent the buyer pays a pass order with.\n\n::param request the Request object used by the rate limiter\n::param response the Response object the rate limiter writes its headers to\n::param pass_order_id the uuid4 pass order id\n::param db the Asynchronous Session depending on the local session to acquire the db object\n::param stripeClient the Stripe Client depending on the local async session\n\n::return a payment intent validated by the PaymentIntentOut schema",
+        "operationId": "pass_order_payment_intent_pass_orders__pass_order_id__payment_intent_post",
+        "parameters": [
+          {
+            "name": "pass_order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pass Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pass-orders/{pass_order_id}/receipt": {
+      "get": {
+        "tags": [
+          "Pass Orders"
+        ],
+        "summary": "Pass Order Receipt",
+        "description": "GET route to fetch a pass order's receipt.\n\n::param request the Request object used by the rate limiter\n::param response the Response object the rate limiter writes its headers to\n::param pass_order_id the uuid4 pass order id\n::param db the Asynchronous Session depending on the local session to acquire the db object\n\n::return a receipt validated by the ReceiptOut schema",
+        "operationId": "pass_order_receipt_pass_orders__pass_order_id__receipt_get",
+        "parameters": [
+          {
+            "name": "pass_order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pass Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/event-registration/event/{path}/passes": {
       "get": {
         "tags": [
@@ -910,9 +1087,9 @@
         "tags": [
           "Event Registration"
         ],
-        "summary": "Submit Event Form",
-        "description": "POST route to submit the event form prior to paying.\n\n::param request the Request object used by the rate limiter\n::param response the Response object the rate limiter writes its headers to\n::param payload the frontend payload validated by the EventSubmissionIn schema\n::param db the Asynchronous Session depending on the local session to acquire the db object\n\n::return an event submission validated by the EventSubmissionOut schema",
-        "operationId": "submit_event_form_event_registration_event_form_submission_post",
+        "summary": "Legacy Submit Event Form",
+        "description": "submit_event_form under its old path, naming the pass order id registration_id.",
+        "operationId": "legacy_submit_event_form_event_registration_event_form_submission_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -929,7 +1106,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EventSubmissionOut"
+                  "$ref": "#/components/schemas/EventSubmissionLegacyOut"
                 }
               }
             }
@@ -952,9 +1129,9 @@
         "tags": [
           "Event Registration"
         ],
-        "summary": "Registration Payment Intent",
-        "description": "POST route to submit a registration id and craft a payment intent to interact with Stripe via webhooks.\n\n::param request the Request object used by the rate limiter\n::param response the Response object the rate limiter writes its headers to\n::param registration_id the uuid4 registration id\n::param db the Asynchronous Session depending on the local session to acquire the db object\n::param stripeClient the Stripe Client depending on the local async session\n\n::return a payment intent validated by the PaymentIntentOut schema",
-        "operationId": "registration_payment_intent_event_registration__registration_id__payment_intent_post",
+        "summary": "Legacy Pass Order Payment Intent",
+        "description": "pass_order_payment_intent under its old path, naming the pass order id registration_id.",
+        "operationId": "legacy_pass_order_payment_intent_event_registration__registration_id__payment_intent_post",
         "parameters": [
           {
             "name": "registration_id",
@@ -996,9 +1173,9 @@
         "tags": [
           "Event Registration"
         ],
-        "summary": "Registration Receipt",
-        "description": "GET route to fetch the receipt information by providing the registration id.\n\n::param request the Request object used by the rate limiter\n::param response the Response object the rate limiter writes its headers to\n::param registration_id the uuid4 registration id\n::param db the Asynchronous Session depending on the local session to acquire the db object\n\n::return a receipt validated by the ReceiptOut schema",
-        "operationId": "registration_receipt_event_registration__registration_id__receipt_get",
+        "summary": "Legacy Pass Order Receipt",
+        "description": "pass_order_receipt under its old path, naming the pass order id registration_id.",
+        "operationId": "legacy_pass_order_receipt_event_registration__registration_id__receipt_get",
         "parameters": [
           {
             "name": "registration_id",
@@ -8580,7 +8757,7 @@
         "title": "EventSubmissionIn",
         "description": "Validation class for the EventSubmission payload from the frontend."
       },
-      "EventSubmissionOut": {
+      "EventSubmissionLegacyOut": {
         "properties": {
           "registration_id": {
             "type": "string",
@@ -8602,8 +8779,33 @@
           "registration_id",
           "total_snapshot_cents"
         ],
+        "title": "EventSubmissionLegacyOut",
+        "description": "EventSubmissionOut as the old /event-registration API sends it. Remove with that API."
+      },
+      "EventSubmissionOut": {
+        "properties": {
+          "pass_order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Pass Order Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "pending"
+          },
+          "total_snapshot_cents": {
+            "type": "integer",
+            "title": "Total Snapshot Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pass_order_id",
+          "total_snapshot_cents"
+        ],
         "title": "EventSubmissionOut",
-        "description": "Validation class for the EventSubmission information being sent to the frontend."
+        "description": "Validation class for the pass order a submitted pass form made, sent to the frontend."
       },
       "EventSummary": {
         "properties": {

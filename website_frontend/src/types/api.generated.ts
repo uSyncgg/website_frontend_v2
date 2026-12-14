@@ -438,6 +438,115 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pass-orders/event/{path}/passes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Passes By Path
+         * @description GET route to fetch all event passes via the frontend path slug.
+         *
+         *     ::param request the Request object used by the rate limiter
+         *     ::param response the Response object the rate limiter writes its headers to
+         *     ::param path the string containing the frontend path slug
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *
+         *     ::return a list of event passes validated by the EventPassesOut schema
+         */
+        get: operations["passes_by_path_pass_orders_event__path__passes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pass-orders/event-form-submission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Event Form
+         * @description POST route to submit the pass form, placing a pass order to pay for.
+         *
+         *     ::param request the Request object used by the rate limiter
+         *     ::param response the Response object the rate limiter writes its headers to
+         *     ::param payload the frontend payload validated by the EventSubmissionIn schema
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *
+         *     ::return the pass order validated by the EventSubmissionOut schema
+         */
+        post: operations["submit_event_form_pass_orders_event_form_submission_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pass-orders/{pass_order_id}/payment-intent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pass Order Payment Intent
+         * @description POST route to get or create the Stripe PaymentIntent the buyer pays a pass order with.
+         *
+         *     ::param request the Request object used by the rate limiter
+         *     ::param response the Response object the rate limiter writes its headers to
+         *     ::param pass_order_id the uuid4 pass order id
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *     ::param stripeClient the Stripe Client depending on the local async session
+         *
+         *     ::return a payment intent validated by the PaymentIntentOut schema
+         */
+        post: operations["pass_order_payment_intent_pass_orders__pass_order_id__payment_intent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pass-orders/{pass_order_id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pass Order Receipt
+         * @description GET route to fetch a pass order's receipt.
+         *
+         *     ::param request the Request object used by the rate limiter
+         *     ::param response the Response object the rate limiter writes its headers to
+         *     ::param pass_order_id the uuid4 pass order id
+         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
+         *
+         *     ::return a receipt validated by the ReceiptOut schema
+         */
+        get: operations["pass_order_receipt_pass_orders__pass_order_id__receipt_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/event-registration/event/{path}/passes": {
         parameters: {
             query?: never;
@@ -475,17 +584,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Submit Event Form
-         * @description POST route to submit the event form prior to paying.
-         *
-         *     ::param request the Request object used by the rate limiter
-         *     ::param response the Response object the rate limiter writes its headers to
-         *     ::param payload the frontend payload validated by the EventSubmissionIn schema
-         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
-         *
-         *     ::return an event submission validated by the EventSubmissionOut schema
+         * Legacy Submit Event Form
+         * @description submit_event_form under its old path, naming the pass order id registration_id.
          */
-        post: operations["submit_event_form_event_registration_event_form_submission_post"];
+        post: operations["legacy_submit_event_form_event_registration_event_form_submission_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -502,18 +604,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Registration Payment Intent
-         * @description POST route to submit a registration id and craft a payment intent to interact with Stripe via webhooks.
-         *
-         *     ::param request the Request object used by the rate limiter
-         *     ::param response the Response object the rate limiter writes its headers to
-         *     ::param registration_id the uuid4 registration id
-         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
-         *     ::param stripeClient the Stripe Client depending on the local async session
-         *
-         *     ::return a payment intent validated by the PaymentIntentOut schema
+         * Legacy Pass Order Payment Intent
+         * @description pass_order_payment_intent under its old path, naming the pass order id registration_id.
          */
-        post: operations["registration_payment_intent_event_registration__registration_id__payment_intent_post"];
+        post: operations["legacy_pass_order_payment_intent_event_registration__registration_id__payment_intent_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -528,17 +622,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Registration Receipt
-         * @description GET route to fetch the receipt information by providing the registration id.
-         *
-         *     ::param request the Request object used by the rate limiter
-         *     ::param response the Response object the rate limiter writes its headers to
-         *     ::param registration_id the uuid4 registration id
-         *     ::param db the Asynchronous Session depending on the local session to acquire the db object
-         *
-         *     ::return a receipt validated by the ReceiptOut schema
+         * Legacy Pass Order Receipt
+         * @description pass_order_receipt under its old path, naming the pass order id registration_id.
          */
-        get: operations["registration_receipt_event_registration__registration_id__receipt_get"];
+        get: operations["legacy_pass_order_receipt_event_registration__registration_id__receipt_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3089,15 +3176,33 @@ export interface components {
             org_twitter: string | null;
         };
         /**
-         * EventSubmissionOut
-         * @description Validation class for the EventSubmission information being sent to the frontend.
+         * EventSubmissionLegacyOut
+         * @description EventSubmissionOut as the old /event-registration API sends it. Remove with that API.
          */
-        EventSubmissionOut: {
+        EventSubmissionLegacyOut: {
             /**
              * Registration Id
              * Format: uuid
              */
             registration_id: string;
+            /**
+             * Status
+             * @default pending
+             */
+            status: string;
+            /** Total Snapshot Cents */
+            total_snapshot_cents: number;
+        };
+        /**
+         * EventSubmissionOut
+         * @description Validation class for the pass order a submitted pass form made, sent to the frontend.
+         */
+        EventSubmissionOut: {
+            /**
+             * Pass Order Id
+             * Format: uuid
+             */
+            pass_order_id: string;
             /**
              * Status
              * @default pending
@@ -5319,7 +5424,7 @@ export interface operations {
             };
         };
     };
-    passes_by_path_event_registration_event__path__passes_get: {
+    passes_by_path_pass_orders_event__path__passes_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5350,7 +5455,7 @@ export interface operations {
             };
         };
     };
-    submit_event_form_event_registration_event_form_submission_post: {
+    submit_event_form_pass_orders_event_form_submission_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -5383,7 +5488,133 @@ export interface operations {
             };
         };
     };
-    registration_payment_intent_event_registration__registration_id__payment_intent_post: {
+    pass_order_payment_intent_pass_orders__pass_order_id__payment_intent_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pass_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentIntentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pass_order_receipt_pass_orders__pass_order_id__receipt_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pass_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    passes_by_path_event_registration_event__path__passes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPassesOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    legacy_submit_event_form_event_registration_event_form_submission_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventSubmissionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubmissionLegacyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    legacy_pass_order_payment_intent_event_registration__registration_id__payment_intent_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -5414,7 +5645,7 @@ export interface operations {
             };
         };
     };
-    registration_receipt_event_registration__registration_id__receipt_get: {
+    legacy_pass_order_receipt_event_registration__registration_id__receipt_get: {
         parameters: {
             query?: never;
             header?: never;
