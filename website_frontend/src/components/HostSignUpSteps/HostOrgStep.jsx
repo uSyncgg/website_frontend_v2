@@ -22,11 +22,6 @@ export const HostOrgStep = () => {
     const [organizationTaken, setOrganizationTaken] = useState('');
 
     const checkOrganizationAvailability = async (value) => {
-        // if (!value) {
-        //     setOrganizationTaken("");
-        //     return;
-        // }
-
         setOrganizationTaken('');
     };
 
