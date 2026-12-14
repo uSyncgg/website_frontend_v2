@@ -5,6 +5,7 @@ import { getChats, getMessages, markRead, sendMessage, subscribeToChat } from 's
 import { onNotification } from 'services/notifications';
 import type { ApiResponse } from 'types/api';
 import type { ChatMessage } from 'types/realtime';
+import { apiErrorStatus } from 'utils/apiErrorStatus';
 
 // Every open chat of the signed-in account, for the whole site: the navbar's chat button lists
 // them, and the chat window (one at a time, floating bottom-right) stays open as you move
@@ -105,9 +106,9 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 const next = merge(messagesRef.current[chatId] ?? [], more);
                 setMessages((m) => ({ ...m, [chatId]: merge(m[chatId] ?? [], more) }));
                 if (openRef.current === chatId) read(chatId, next);
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios rejects with any; the status read narrows it
-            } catch (err: any) {
-                if (err.response?.status === 410 || err.response?.status === 403) void refresh();
+            } catch (err) {
+                const status = apiErrorStatus(err);
+                if (status === 410 || status === 403) void refresh();
             }
         },
         [read, refresh],
@@ -194,9 +195,8 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                 setMessages((m) => ({ ...m, [chatId]: merge(m[chatId] ?? [], [message]) }));
                 setChats((cs) => cs.map((c) => (c.id === chatId ? { ...c, lastMessageAt: message.createdAt } : c)));
                 return message;
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios rejects with any; the status read narrows it
-            } catch (err: any) {
-                if (err.response?.status === 410) removeChat(chatId);
+            } catch (err) {
+                if (apiErrorStatus(err) === 410) removeChat(chatId);
                 throw err;
             }
         },

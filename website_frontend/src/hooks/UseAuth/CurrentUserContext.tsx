@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { supabase } from 'services/supabaseClient';
 import { deleteProfile, getMe, setDefaultProfile } from 'services/user';
 import type { ApiResponse } from 'types/api';
+import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { byProfileType } from 'utils/profiles';
 import { useAuth } from './useAuth';
 
@@ -47,12 +48,11 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
         try {
             setMe(await getMe(token));
             setStatus('complete');
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axios rejects with any; the status read narrows it
-        } catch (err: any) {
+        } catch (err) {
             setMe(null);
             // Only a 404 means "no profile yet" - anything else (network, 5xx) must not
             // tell an existing user to complete their profile.
-            setStatus(err.response?.status === 404 ? 'incomplete' : 'error');
+            setStatus(apiErrorStatus(err) === 404 ? 'incomplete' : 'error');
         }
     }, [token]);
 
