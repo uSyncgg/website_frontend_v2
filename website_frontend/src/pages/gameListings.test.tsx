@@ -293,7 +293,7 @@ describe('profiles', () => {
             '/games/halo/wagers/some-wager',
             '/games/RocketLeague/head-to-head/some-h2h',
         ]);
-        expect(screen.getByText(/Rocket League · Head-to-head/)).toBeInTheDocument();
+        expect(screen.getByText(/Rocket League · Head-to-Head/)).toBeInTheDocument();
     });
 
     it("labels a player's games with their full name and genre", () => {

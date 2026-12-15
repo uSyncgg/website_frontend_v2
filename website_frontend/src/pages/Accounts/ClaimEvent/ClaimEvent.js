@@ -5,6 +5,7 @@ import { FaCheckCircle, FaImage } from 'react-icons/fa';
 import { FormSelectInput } from 'components/FormSelectInput/FormSelectInput';
 import { FormTextArea } from 'components/FormTextArea/FormTextArea';
 import { FormTextInput } from 'components/FormTextInput/FormTextInput';
+import { SECTION_LABELS } from 'data/games';
 import { useCurrentUser, useObjectUrl } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
 import { getClaimTarget, submitEventClaim } from 'services/eventClaims';
@@ -44,7 +45,12 @@ const CONTACT_METHODS = {
 };
 const CONTACT_OPTIONS = Object.entries(CONTACT_METHODS).map(([value, { label }]) => ({ value, label }));
 
-const TYPE_LABELS = { lan: 'LAN', league: 'League', wager: 'Wager platform', 'head-to-head': 'Head-to-head platform' };
+const TYPE_LABELS = {
+    lan: 'LAN',
+    league: 'League',
+    wager: 'Wager platform',
+    'head-to-head': `${SECTION_LABELS.headToHead} platform`,
+};
 const MIN_DESCRIPTION = 30;
 const MAX_DESCRIPTION = 2000;
 

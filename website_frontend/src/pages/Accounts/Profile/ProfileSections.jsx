@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { ProfileCard } from 'components';
 import { useAuth, useCurrentUser } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
-import { findGameByApiName } from 'data/games';
+import { findGameByApiName, SECTION_LABELS } from 'data/games';
 import { getProfileEvents } from 'services/user';
 import { useHostEvents, useEnteredEvents, useProfileBracketEvents, STAGE_LABELS } from 'services/brackets';
 import { getMyTeams } from 'services/teams';
@@ -19,7 +19,13 @@ import styles from './Profile.module.css';
 // Which Game Section (and so which page) each kind of event lives under. Bracket events
 // aren't in one: their path is already the public bracket page.
 const KIND_SECTION = { lan: 'lans', league: 'leagues', wager: 'wagers', h2h: 'headToHead' };
-const KIND_LABEL = { lan: 'LAN', league: 'League', wager: 'Wagers', h2h: 'Head-to-head', bracket: 'Bracket' };
+const KIND_LABEL = {
+    lan: 'LAN',
+    league: 'League',
+    wager: 'Wagers',
+    h2h: SECTION_LABELS.headToHead,
+    bracket: 'Bracket',
+};
 
 // An event's page on the site: its game's section plus the event's path, as the game pages
 // link them. Events whose game uSync doesn't support have no page to link to.
