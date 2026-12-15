@@ -48,14 +48,14 @@ React 19 (react-scripts 5) · React Router 7 · CoreUI React 5 · Stripe · Auth
 website_frontend/
 ├── src/
 │   ├── index.js         # all routes are registered here
-│   ├── pages/            # page-level components (Games/{Game}/{Section}, More, Payment, ...)
+│   ├── pages/            # page-level components (Games, More, Payment, ...)
 │   ├── components/       # reusable UI, one folder per component + .module.css
 │   ├── hooks/             # custom hooks
 │   └── services/, store/, utils/  # scaffolded for API calls, state, utilities
 └── public/
 ```
 
-Game-specific content (LANs, leagues, head-to-head platforms, wagers, tournaments) lives under `src/pages/Games/{GameName}/{Section}/`. See `website_frontend/CLAUDE.md` for the full route map and conventions.
+Every game shares the same pages: one hub (`src/pages/Games/GameHub.tsx`) and one page each for leagues, LANs, wagers and head-to-head (`src/pages/Games/Sections/`). What differs between games is in `src/data/games.ts`. Only Call of Duty has a tournaments page, in `src/pages/Games/Cod/Tournaments/`. See `website_frontend/CLAUDE.md` for the full route map and conventions.
 
 ## Contributing & deployment
 
