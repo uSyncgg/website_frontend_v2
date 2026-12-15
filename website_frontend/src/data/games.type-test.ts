@@ -24,7 +24,7 @@ export const missingSectionPath: Game = {
 
 export const missingMapColor: Game = {
     ...complete,
-    // @ts-expect-error A game with LANs needs its color and place on the LAN map.
+    // @ts-expect-error A game with LANs needs its color on the LAN map.
     sections: { lans: { path: '/games/some-game/lans' } },
 };
 

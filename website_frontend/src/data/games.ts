@@ -6,8 +6,6 @@ interface GameSection {
 
 interface LansSection extends GameSection {
     mapColor: string;
-    /** Position in the LAN map's legend, which isn't in the order of GAMES. */
-    mapOrder: number;
 }
 
 /** A game has a Game Section only if it has an entry here. */
@@ -47,7 +45,7 @@ export const GAMES: readonly Game[] = [
         image: GAME_ICONS['call-of-duty'],
         sections: {
             leagues: { path: '/games/call-of-duty/leagues' },
-            lans: { path: '/games/call-of-duty/lans', mapColor: '#3a7bd5', mapOrder: 1 },
+            lans: { path: '/games/call-of-duty/lans', mapColor: '#3a7bd5' },
             // Tournaments live outside the /games tree.
             tournaments: { path: '/tournaments/call-of-duty-tournaments' },
             wagers: { path: '/games/call-of-duty/wagers' },
@@ -64,7 +62,7 @@ export const GAMES: readonly Game[] = [
         image: GAME_ICONS.warzone,
         sections: {
             leagues: { path: '/games/warzone/leagues' },
-            lans: { path: '/games/warzone/lans', mapColor: '#2ea855', mapOrder: 4 },
+            lans: { path: '/games/warzone/lans', mapColor: '#2ea855' },
             wagers: { path: '/games/warzone/wagers' },
             headToHead: { path: '/games/warzone/head-to-head' },
         },
@@ -79,7 +77,7 @@ export const GAMES: readonly Game[] = [
         image: GAME_ICONS.halo,
         sections: {
             leagues: { path: '/games/halo/leagues' },
-            lans: { path: '/games/halo/lans', mapColor: '#eee242', mapOrder: 3 },
+            lans: { path: '/games/halo/lans', mapColor: '#eee242' },
             wagers: { path: '/games/halo/wagers' },
             headToHead: { path: '/games/halo/head-to-head' },
         },
@@ -94,7 +92,7 @@ export const GAMES: readonly Game[] = [
         image: GAME_ICONS['league-of-legends'],
         sections: {
             leagues: { path: '/games/LoL/leagues' },
-            lans: { path: '/games/LoL/lans', mapColor: '#962d2d', mapOrder: 2 },
+            lans: { path: '/games/LoL/lans', mapColor: '#962d2d' },
             wagers: { path: '/games/LoL/wagers' },
             headToHead: { path: '/games/LoL/head-to-head' },
         },
