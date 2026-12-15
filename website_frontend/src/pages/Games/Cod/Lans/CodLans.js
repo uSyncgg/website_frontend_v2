@@ -8,7 +8,6 @@ import '../../EventBanners.css';
 import { getLoadErrorMessage } from 'utils/apiError';
 
 const GAME = 'Call of Duty';
-const MAP_GAME = 'CoD';
 
 const normalizeLan = (event) => ({
     name: event.name,
@@ -81,7 +80,7 @@ export const CodLans = () => {
             />
 
             <div className="lanMapContainer">
-                <LanMap markers={markers} game={MAP_GAME} />
+                <LanMap markers={markers} game={GAME} />
             </div>
 
             <HostedEvents />

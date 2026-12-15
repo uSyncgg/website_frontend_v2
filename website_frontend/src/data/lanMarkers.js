@@ -1,27 +1,22 @@
+import { GAMES } from 'data/games';
 import { buildEventPath } from 'utils/eventPaths';
 
-// Maps the game name used by the backend/API to the short key LanMap uses
-// for its legend, marker color, and per-page filtering.
-export const LAN_GAME_KEY = {
-    'Call of Duty': 'CoD',
-    'League of Legends': 'LoL',
-    Halo: 'Halo',
-    Warzone: 'Warzone',
-    Conventions: 'Conventions',
-};
+// Conventions aren't a game, but the API files their LANs under this name as if they were.
+export const CONVENTIONS = 'Conventions';
 
-// Every game (API name) that currently has a LANs section.
-export const LAN_GAMES = Object.keys(LAN_GAME_KEY);
-
-// Where each game's own LANs listing page lives, for a LAN detail page's
-// back button (the API game name doesn't map 1:1 onto its URL segment).
-export const LAN_GAME_SECTION_PATH = {
-    'Call of Duty': '/games/call-of-duty/lans',
-    Warzone: '/games/warzone/lans',
-    Halo: '/games/halo/lans',
-    'League of Legends': '/games/LoL/lans',
-    Conventions: '/other-lans',
-};
+// What the LAN map groups LANs by, in legend order: each game with a LANs section, then conventions.
+// `name` is the API's, and `path` is the page listing that group's LANs.
+export const LAN_GROUPS = [
+    ...GAMES.filter((game) => game.sections.lans)
+        .sort((a, b) => a.sections.lans.mapOrder - b.sections.lans.mapOrder)
+        .map(({ apiName, name, sections: { lans } }) => ({
+            name: apiName,
+            label: name,
+            color: lans.mapColor,
+            path: lans.path,
+        })),
+    { name: CONVENTIONS, label: 'Other', color: '#e07b27', path: '/other-lans' },
+];
 
 const hasCoordinates = (event) =>
     Number.isFinite(event.lat) && Number.isFinite(event.long) && (event.lat !== 0 || event.long !== 0);
@@ -34,7 +29,7 @@ const toLanMarker = (event) => ({
     lng: event.long,
     name: event.name,
     link: buildEventPath('/lans', event.path),
-    game: LAN_GAME_KEY[event.game] || event.game,
+    game: event.game,
 });
 
 export const toLanMarkers = (events, game) =>
