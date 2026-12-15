@@ -8,7 +8,7 @@ import verifiedBadge from 'assets/images/verification/verified-badge-usync-verif
  * Uses the site's own verified mark rather than a generic checkmark, so the
  * badge here is the same one shown on the event pages it refers to.
  *
- * Rows are supplied by config — see the `board` key in catalog/*.catalog.js.
+ * Rows are supplied by config — see the `board` key in catalog/*.catalog.ts.
  * Every row must be an organizer flagged verified on its own page, and must
  * name exactly one destination: a row is a single link, so an organizer
  * verified in more than one section is pointed at whichever one matters most.

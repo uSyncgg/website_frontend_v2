@@ -79,7 +79,7 @@
     min-width: 0;
 }
 
-/* No aside panel supplied (e.g. tournaments.catalog.js) — let the copy span
+/* No aside panel supplied (e.g. tournaments.catalog.ts) — let the copy span
    the full row instead of leaving the reserved second column empty. */
 .inner.noAside {
     grid-template-columns: 1fr;

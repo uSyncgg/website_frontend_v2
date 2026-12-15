@@ -12,7 +12,7 @@ import {
     getAllLans,
     getVerifiedEventsByType,
 } from 'services/events';
-import { LAN_GAMES } from 'data/lanMarkers';
+import { LAN_GROUPS } from 'data/lanMarkers';
 import { useAuth } from './UseAuth/useAuth';
 
 export function useAsync(fetchFn, deps, { skip = false } = {}) {
@@ -70,15 +70,15 @@ export function useAllLans() {
     return useEventsAsync(() => getAllLans(), []);
 }
 
-// Fetches LAN events across every game with a LANs section (one request per
-// game, in parallel) and tags each event with the game it came from, since
+// Fetches LAN events across every game with a LANs section, plus conventions (one
+// request each, in parallel) and tags each event with the game it came from, since
 // the per-game payload doesn't otherwise carry it. A single game's request
 // failing doesn't blank the rest of the map.
 export function useAllLanEvents() {
     return useEventsAsync(
         () =>
             Promise.all(
-                LAN_GAMES.map((game) =>
+                LAN_GROUPS.map(({ name: game }) =>
                     getLanEvents({ game })
                         .then((events) => events.map((event) => ({ ...event, game })))
                         .catch(() => []),

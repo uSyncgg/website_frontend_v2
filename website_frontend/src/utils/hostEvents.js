@@ -1,7 +1,7 @@
-import { gamesCatalog } from 'catalog/games.catalog';
+import { GAMES } from 'data/games';
 
 // Games a host can run an event for: the site's supported titles, named as the API names them.
-export const HOST_GAMES = gamesCatalog.entries.map((entry) => entry.apiGame);
+export const HOST_GAMES = GAMES.map((game) => game.apiName);
 
 // The kinds of event a host can post. LANs are always in person. Wagers and head-to-head
 // aren't offered (for now), so those pages don't get the "Add your event" button.
@@ -16,20 +16,9 @@ export const EVENT_DASHBOARD_PATH = '/dashboard';
 export const HOSTING_DASHBOARD_PATH = `${EVENT_DASHBOARD_PATH}?tab=hosting`;
 
 // Tournaments can only be posted for Call of Duty for now (the only title with a tournaments page).
-export const TOURNAMENT_GAME = 'Call of Duty';
+export const TOURNAMENT_GAME = GAMES.find((game) => game.sections.tournaments).apiName;
 
-// The API's game keys (the games lookup table), by the name the site uses for the game.
-export const GAME_KEYS = {
-    'Call of Duty': 'call_of_duty',
-    Warzone: 'warzone',
-    Halo: 'halo',
-    CS2: 'cs2',
-    'League of Legends': 'league_of_legends',
-    'Rocket League': 'rocket_league',
-    Valorant: 'valorant',
-};
-
-// Catalog section key -> event type.
+// Game Section key -> event type.
 const SECTION_TYPES = { leagues: 'league', lans: 'lan', tournaments: 'tournament' };
 
 /**
@@ -40,11 +29,11 @@ const SECTION_TYPES = { leagues: 'league', lans: 'lan', tournaments: 'tournament
  */
 export const eventContextFromPath = (pathname) => {
     const path = pathname.toLowerCase();
-    for (const entry of gamesCatalog.entries) {
-        for (const [section, sectionPath] of Object.entries(entry.sections ?? {})) {
+    for (const game of GAMES) {
+        for (const [section, { path: sectionPath }] of Object.entries(game.sections)) {
             const base = sectionPath.toLowerCase();
             if (SECTION_TYPES[section] && (path === base || path.startsWith(`${base}/`))) {
-                return { type: SECTION_TYPES[section], game: entry.apiGame };
+                return { type: SECTION_TYPES[section], game: game.apiName };
             }
         }
     }

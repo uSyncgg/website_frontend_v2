@@ -2,7 +2,8 @@ import { Link, useLocation } from 'react-router';
 import { FaRegClock, FaGamepad, FaUsers, FaTrophy, FaMapMarkerAlt } from 'react-icons/fa';
 import { useCurrentUser } from 'hooks';
 import { useDiscoverEvents, STAGE_LABELS } from 'services/brackets';
-import { eventContextFromPath, gameDisplayName, EVENT_TYPES, GAME_KEYS, PLATFORMS } from 'utils/hostEvents';
+import { findGameByApiName } from 'data/games';
+import { eventContextFromPath, gameDisplayName, EVENT_TYPES, PLATFORMS } from 'utils/hostEvents';
 import { canHostBrackets, createEventUrl } from 'utils/profiles';
 import { formatMoney } from 'utils/moneyFormat';
 import card from 'components/TournamentCard/TournamentCard.module.css';
@@ -121,9 +122,10 @@ export const HostedEvents = () => {
     const { pathname } = useLocation();
     const { defaultProfile } = useCurrentUser();
     const { type, game } = eventContextFromPath(pathname);
-    const { events, nextCursor, loading, loadMore } = useDiscoverEvents(GAME_KEYS[game], type);
+    const bracketKey = findGameByApiName(game)?.bracketKey;
+    const { events, nextCursor, loading, loadMore } = useDiscoverEvents(bracketKey, type);
 
-    if (!type || !GAME_KEYS[game] || loading) return null;
+    if (!type || !bracketKey || loading) return null;
 
     const label = EVENT_TYPES[type];
     const hostUrl =

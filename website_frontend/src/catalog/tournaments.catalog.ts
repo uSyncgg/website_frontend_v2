@@ -1,5 +1,5 @@
 /**
- * Catalog config for /tournaments. Same shape as games.catalog.js — see that
+ * Catalog config for /tournaments. Same shape as games.catalog.ts — see that
  * file's header comment for the full field reference.
  *
  * Only Call of Duty has online tournaments (matches the existing site's
@@ -12,9 +12,9 @@
  * shape, deliberately.
  */
 
-import { GAME_ICONS } from 'catalog/gameIcons';
+import { gamesInSection, type GameSectionKey } from 'data/games';
 
-export const SECTIONS = [{ key: 'tournaments', label: 'Tournaments' }];
+export const SECTIONS: { key: GameSectionKey; label: string }[] = [{ key: 'tournaments', label: 'Tournaments' }];
 
 export const tournamentsCatalog = {
     key: 'tournaments',
@@ -29,14 +29,5 @@ export const tournamentsCatalog = {
     heading: 'Tournaments by title',
     sections: SECTIONS,
 
-    entries: [
-        {
-            slug: 'call-of-duty',
-            name: 'Call of Duty',
-            genre: 'FPS',
-            path: '/tournaments/call-of-duty-tournaments',
-            image: GAME_ICONS['call-of-duty'],
-            sections: { tournaments: '/tournaments/call-of-duty-tournaments' },
-        },
-    ],
+    entries: gamesInSection('tournaments'),
 };
