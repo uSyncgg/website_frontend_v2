@@ -13,7 +13,6 @@ interface SeoCopy {
 interface GameHub extends SeoCopy {
     heading: string;
     eyebrow: string;
-    /** The class that sets the header's background image. */
     headerClass: string;
 }
 
@@ -26,7 +25,6 @@ export interface LansSection extends GameSection, SeoCopy {
     mapColor: string;
 }
 
-/** A Game Section listing Listed Platforms: wagers or head-to-head. */
 export interface PlatformsSection extends GameSection, SeoCopy {
     headerClass: string;
 }
@@ -42,7 +40,6 @@ interface GameSections {
 
 export type GameSectionKey = keyof GameSections;
 
-/** What visitors see each Game Section called, for every game. */
 export const SECTION_LABELS: Record<GameSectionKey, string> = {
     leagues: 'Leagues',
     lans: 'LANs',

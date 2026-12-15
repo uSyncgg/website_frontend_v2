@@ -3,7 +3,6 @@ import { EventListFilters, HostBanner } from 'components';
 import { getLoadErrorMessage } from 'utils/apiError';
 import '../EventBanners.css';
 
-/** One result on a Game Section page. */
 export interface Listing {
     name: string;
     path: string;
@@ -11,10 +10,8 @@ export interface Listing {
     verified: boolean;
 }
 
-/** A row of chips. Picking several shows the results matching any of them. */
 interface ChipFilter<Item> {
     options: string[];
-    /** The chip a result falls under, or null if none. */
     optionOf: (listing: Item) => string | null;
 }
 
@@ -27,7 +24,6 @@ interface SectionListProps<Item extends Listing> {
     whenEmpty?: ReactNode;
     leagueTypeFilter?: ChipFilter<Item>;
     locationFilter?: ChipFilter<Item> & { label: string };
-    /** Goes between the filters and the results. */
     aboveResults?: ReactNode;
     renderBanner: (listing: Item) => ReactNode;
 }
@@ -54,7 +50,6 @@ const Message = ({ children }: { children: ReactNode }) => (
     </h2>
 );
 
-/** The sorting, filters and results every Game Section page shares, whatever state the results are in. */
 export const SectionList = <Item extends Listing>({
     listings,
     loading,
@@ -122,7 +117,6 @@ export const SectionList = <Item extends Listing>({
 
 interface ListingBannerProps {
     listing: Listing;
-    /** The line under the image. */
     detail?: string;
     buttonTitle?: string;
 }

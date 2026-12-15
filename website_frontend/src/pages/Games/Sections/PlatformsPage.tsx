@@ -15,7 +15,6 @@ interface PlatformsPageProps {
     wording: { loading: string; error: string };
 }
 
-/** What the wagers and head-to-head pages share: both list Listed Platforms. */
 export const PlatformsPage = ({ section, heading, platforms, loading, error, wording }: PlatformsPageProps) => (
     <div className="standardContainer minorBottomSpace">
         <SeoData title={section.title} description={section.description} canonicalPath={section.path} />
