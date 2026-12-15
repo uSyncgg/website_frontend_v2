@@ -5,7 +5,8 @@ import { Link } from 'react-router';
  * One catalog entry: 3:4 cover art, the entry name, and the list of sections
  * that entry actually has, separated by an accent slash.
  *
- * The whole card is a single link to the entry's hub, matching the prototype.
+ * The whole card is a single link to the entry's hub, matching the prototype,
+ * or to its `sectionPath` in a catalog of one section.
  * Sections with no path are omitted rather than linked to a "coming soon"
  * page, so the list only ever advertises real destinations.
  *
@@ -21,7 +22,7 @@ export const CatalogCard = ({ entry, sections }) => {
     const available = sections.filter((section) => Boolean(entry.sections?.[section.key]));
 
     return (
-        <Link to={entry.path} className={styles.card}>
+        <Link to={entry.sectionPath ?? entry.path} className={styles.card}>
             <div className={`${styles.shell} ${styles.radius}`}>
                 <div className={`${styles.clip} ${styles.radius}`}>
                     <div className={styles.art}>

@@ -388,12 +388,13 @@ export const GAMES: readonly Game[] = [
 
 export const findGameByApiName = (apiName: string | undefined) => GAMES.find((game) => game.apiName === apiName);
 
-/**
- * The games that have one Game Section, each pointing straight at it: `path` is the section's page rather than the
- * game's hub, and it's the only section listed.
- */
-export const gamesInSection = (key: GameSectionKey): Game[] =>
+export interface GameInSection extends Game {
+    /** The section's own page. `path` is still the game's hub. */
+    sectionPath: string;
+}
+
+export const gamesInSection = (key: GameSectionKey): GameInSection[] =>
     GAMES.flatMap((game) => {
         const section = game.sections[key];
-        return section ? [{ ...game, path: section.path, sections: { [key]: section } }] : [];
+        return section ? [{ ...game, sectionPath: section.path }] : [];
     });

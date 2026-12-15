@@ -39,7 +39,7 @@ export const LeaguesNavItem = ({ closeMenu, isOpen, onToggle }) => {
 
             <div className={`${styles.dropdown} ${isOpen ? styles.activeDropdown : styles.disabledDropdown}`}>
                 {gamesInSection('leagues').map((game) => (
-                    <NavLink key={game.slug} to={game.path} className={styles.dropdownItem} onClick={closeMenu}>
+                    <NavLink key={game.slug} to={game.sectionPath} className={styles.dropdownItem} onClick={closeMenu}>
                         {game.name}
                     </NavLink>
                 ))}
@@ -80,7 +80,7 @@ export const LanNavItem = ({ closeMenu, isOpen, onToggle }) => {
 
             <div className={`${styles.dropdown} ${isOpen ? styles.activeDropdown : styles.disabledDropdown}`}>
                 {gamesInSection('lans').map((game) => (
-                    <NavLink key={game.slug} to={game.path} className={styles.dropdownItem} onClick={closeMenu}>
+                    <NavLink key={game.slug} to={game.sectionPath} className={styles.dropdownItem} onClick={closeMenu}>
                         {game.name}
                     </NavLink>
                 ))}

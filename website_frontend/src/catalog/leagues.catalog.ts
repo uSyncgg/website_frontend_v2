@@ -3,8 +3,8 @@
  * file's header comment for the full field reference.
  *
  * Unlike the /games catalog, each entry here is scoped to ONE section
- * (leagues), so `entry.path` and `entry.sections.leagues` point at the same
- * place: the game's leagues page directly, matching the real site's existing
+ * (leagues), so its card links to `entry.sectionPath`, the game's leagues page,
+ * rather than `entry.path`, matching the real site's existing
  * per-type listing pages (Leagues.js linked straight to /games/{game}/leagues,
  * not to the game hub).
  */
