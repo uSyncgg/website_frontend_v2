@@ -12,8 +12,8 @@ const mapBucket = (items, { prefix, section, buttonTitle }) =>
         section,
     }));
 
-export const VerifiedEventsShowcase = ({ game, gameSlug }) => {
-    const { data, loading, error } = useVerifiedEvents(game);
+export const VerifiedEventsShowcase = ({ game }) => {
+    const { data, loading, error } = useVerifiedEvents(game.apiName);
 
     if (loading) {
         return (
@@ -28,26 +28,26 @@ export const VerifiedEventsShowcase = ({ game, gameSlug }) => {
             ? []
             : [
                   ...mapBucket(data.league_parent_events, {
-                      prefix: `/games/${gameSlug}/leagues`,
-                      section: 'Leagues',
+                      prefix: `${game.path}/leagues`,
+                      section: 'leagues',
                       buttonTitle: 'All Leagues',
                   }),
                   ...mapBucket(data.league_events, {
-                      prefix: `/games/${gameSlug}/leagues`,
-                      section: 'Leagues',
+                      prefix: `${game.path}/leagues`,
+                      section: 'leagues',
                       buttonTitle: 'More Info',
                   }),
                   ...mapBucket(data.wager_events, {
-                      prefix: `/games/${gameSlug}/wagers`,
-                      section: 'Wagers',
+                      prefix: `${game.path}/wagers`,
+                      section: 'wagers',
                       buttonTitle: 'More Info',
                   }),
                   ...mapBucket(data.xp_events, {
-                      prefix: `/games/${gameSlug}/head-to-head`,
-                      section: 'HeadToHead',
+                      prefix: `${game.path}/head-to-head`,
+                      section: 'headToHead',
                       buttonTitle: 'More Info',
                   }),
-                  ...mapBucket(data.lan_events, { prefix: `/lans`, section: 'Lans', buttonTitle: 'More Info' }),
+                  ...mapBucket(data.lan_events, { prefix: '/lans', section: 'lans', buttonTitle: 'More Info' }),
               ];
 
     return <VerifiedEvents events={events} />;

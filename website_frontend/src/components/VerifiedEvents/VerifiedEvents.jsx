@@ -1,16 +1,10 @@
 import { HostBanner } from 'components/HostBanner/HostBanner';
+import { SECTION_LABELS } from 'data/games';
 import styles from './VerifiedEvents.module.css';
 
 // The hub page lists one game's verified organizers across every format, so the
 // banner's secondary line shows the event type rather than a region — regions
 // vary per format and mixing the two reads as inconsistent.
-const SECTION_LABELS = {
-    Leagues: 'Leagues',
-    Lans: 'LANs',
-    Wagers: 'Wagers',
-    HeadToHead: 'Head to Head',
-};
-
 export const VerifiedEvents = ({ events }) => {
     if (events.length === 0) {
         return (
