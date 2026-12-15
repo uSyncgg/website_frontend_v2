@@ -10,7 +10,7 @@ type League = ApiResponse<'/events/leagues/{game}', 'get'>[number];
 interface LeagueListing extends Listing {
     region: string;
     leagueType: string | null;
-    isDivision: boolean;
+    hasDivisions: boolean;
 }
 
 const LEAGUE_TYPES = ['Collegiate', 'High School'];
@@ -21,8 +21,8 @@ const leagueType = (league: League) => {
 };
 
 const toListing = (league: League, sectionPath: string): LeagueListing => {
-    // A League Division lists several leagues under one banner.
-    const divisionLeagues = 'leagues' in league && Array.isArray(league.leagues) ? league.leagues : [];
+    // A host with League Divisions gets one banner for all of them, and only the divisions have a region.
+    const divisions = 'leagues' in league && Array.isArray(league.leagues) ? league.leagues : [];
     const region = 'region' in league ? league.region : undefined;
 
     return {
@@ -30,9 +30,9 @@ const toListing = (league: League, sectionPath: string): LeagueListing => {
         path: buildEventPath(sectionPath, league.path),
         imageUrl: league.banner_img,
         verified: !!league.verified,
-        region: (divisionLeagues.length > 0 ? divisionLeagues[0].region : region) || 'NA',
+        region: (divisions.length > 0 ? divisions[0].region : region) || 'NA',
         leagueType: leagueType(league),
-        isDivision: divisionLeagues.length > 0,
+        hasDivisions: divisions.length > 0,
     };
 };
 
@@ -70,7 +70,7 @@ export const LeaguesPage = ({ game, section }: { game: Game; section: LeaguesSec
                         key={league.path}
                         listing={league}
                         detail={league.leagueType ? `${league.region} | ${league.leagueType}` : league.region}
-                        buttonTitle={league.isDivision ? 'All Leagues' : 'More Info'}
+                        buttonTitle={league.hasDivisions ? 'All Leagues' : 'More Info'}
                     />
                 )}
             />

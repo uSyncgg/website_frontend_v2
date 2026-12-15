@@ -515,7 +515,7 @@ type League = Pick<
     ApiSchema<'LeaguesOut'>,
     'name' | 'path' | 'banner_img' | 'verified' | 'region' | 'is_college' | 'is_hs'
 >;
-type LeagueDivision = Pick<
+type DivisionHost = Pick<
     ApiSchema<'LeagueParentsOut'>,
     'name' | 'path' | 'banner_img' | 'verified' | 'is_college' | 'is_hs'
 > & { leagues: Pick<ApiSchema<'LeaguesOut'>, 'region'>[] };
@@ -535,12 +535,12 @@ const ALPHA = platform('Alpha Academy', false);
 const DELTA = platform('Delta Divisions', true);
 
 const SINGLE_LEAGUE: League = { ...BRAVO, region: 'EU', is_college: false, is_hs: false };
-const LEAGUE_DIVISION: LeagueDivision = { ...DELTA, is_college: false, is_hs: false, leagues: [{ region: 'SA' }] };
-const LEAGUE_RESULTS: (League | LeagueDivision)[] = [
+const DIVISION_HOST: DivisionHost = { ...DELTA, is_college: false, is_hs: false, leagues: [{ region: 'SA' }] };
+const LEAGUE_RESULTS: (League | DivisionHost)[] = [
     SINGLE_LEAGUE,
     { ...CHARLIE, region: 'NA', is_college: true, is_hs: false },
     { ...ALPHA, region: 'NA', is_college: false, is_hs: true },
-    LEAGUE_DIVISION,
+    DIVISION_HOST,
 ];
 
 const LAN_RESULTS: Lan[] = [
@@ -689,7 +689,7 @@ describe.each(LEAGUES)('$path', (page) => {
     });
 
     it.each([
-        ['a League Division', LEAGUE_DIVISION, 'All Leagues', 'delta-divisions'],
+        ['a host of League Divisions', DIVISION_HOST, 'All Leagues', 'delta-divisions'],
         ['a single league', SINGLE_LEAGUE, 'More Info', 'bravo-arena'],
     ])("opens %s from its banner's button", async (_kind, league, buttonLabel, slug) => {
         apiAnswers({ [page.request]: answers([league]) });
