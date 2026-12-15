@@ -5,6 +5,12 @@ import underline from 'assets/images/misc/underline-decorative-graphic_9.6.26.we
 import verifiedBadge from 'assets/images/verification/verified-badge-usync-verified_9.6.26.webp';
 import nonVerifiedBadge from 'assets/images/verification/verified-badge-non-verified_9.6.26.webp';
 
+/**
+ * @param {{
+ *   title?: string, imageClass?: string, imageUrl?: string, verification?: unknown, verified?: boolean,
+ *   location?: string, eyebrow?: string, subtext?: string,
+ * }} props
+ */
 export const HeaderImage = ({
     title,
     imageClass,

@@ -38,6 +38,17 @@ const ChipGroup = ({ label, options, selected, onChange }) => {
     );
 };
 
+/**
+ * @param {{
+ *   sort: string, onSortChange?: (sort: string) => void, sortOptions?: { value: string, label: string }[],
+ *   regionOptions?: string[], selectedRegions?: string[], onRegionChange?: (regions: string[]) => void,
+ *   regionLabel?: string,
+ *   categoryOptions?: string[], selectedCategories?: string[], onCategoryChange?: (categories: string[]) => void,
+ *   categoryLabel?: string,
+ *   verifiedOnly?: boolean, onVerifiedChange?: (verifiedOnly: boolean) => void,
+ *   resultCount?: number, onClear?: () => void,
+ * }} props
+ */
 export const EventListFilters = ({
     sort,
     onSortChange,

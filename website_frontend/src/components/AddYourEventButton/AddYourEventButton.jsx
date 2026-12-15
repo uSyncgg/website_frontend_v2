@@ -11,6 +11,8 @@ import styles from './AddYourEventButton.module.css';
  * pre-filled with this page's event type and game, worked out from the URL; detail pages that
  * know better (e.g. a LAN's own game) pass `type` / `game`. align="start" lines it up with the
  * text it sits under (the /leagues, /lans and /tournaments heroes) instead of centering it.
+ *
+ * @param {{ type?: string, game?: string, align?: 'center' | 'start' }} props
  */
 export const AddYourEventButton = ({ type, game, align = 'center' }) => {
     const { defaultProfile } = useCurrentUser();

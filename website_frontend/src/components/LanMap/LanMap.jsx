@@ -254,6 +254,12 @@ function LegendControl({ legendGames, activeGames, toggleGame }) {
     );
 }
 
+/**
+ * @param {{
+ *   markers?: ReturnType<typeof import('data/lanMarkers').toLanMarkers>, className?: string, game?: string | null,
+ *   showAllGames?: boolean,
+ * }} props
+ */
 export const LanMap = ({ markers = [], className = 'lanMap', game = null, showAllGames = false }) => {
     const [mobileActivated, setMobileActivated] = useState(false);
     const [listOpen, setListOpen] = useState(false);
