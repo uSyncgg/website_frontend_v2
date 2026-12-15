@@ -38,7 +38,7 @@ const writeCache = (storageKey, rows) => {
  * reshuffle -- or refetch -- on every visit to the same catalog in the same
  * tab. `sections` empty/undefined means this catalog has no live board.
  *
- * For a catalog fetching one request per game (see games.catalog.js).
+ * For a catalog fetching one request per game (see games.catalog.ts).
  */
 export const useVerifiedBoardRows = (cacheKey, sections, entries) => {
     const enabled = sections?.length > 0;
@@ -47,7 +47,7 @@ export const useVerifiedBoardRows = (cacheKey, sections, entries) => {
     const [rows, setRows] = useState(() => (enabled ? readCache(storageKey) : null));
 
     const games = useMemo(
-        () => (!enabled || rows ? NO_GAMES : entries.filter((e) => e.apiGame).map((e) => e.apiGame)),
+        () => (!enabled || rows ? NO_GAMES : entries.map((e) => e.apiName)),
         [enabled, rows, entries],
     );
     const { data: eventsByGame } = useVerifiedEventsByGame(games);
@@ -74,7 +74,7 @@ export const useVerifiedBoardRows = (cacheKey, sections, entries) => {
  * every game) instead of one request per game. `eventType` falsy/undefined
  * means this catalog has no live board.
  *
- * For a catalog fetching by event type (see leagues.catalog.js).
+ * For a catalog fetching by event type (see leagues.catalog.ts).
  */
 export const useVerifiedBoardRowsByType = (cacheKey, eventType, entries, section, { tagSection = true } = {}) => {
     const enabled = Boolean(eventType);

@@ -31,7 +31,7 @@ import { EventTypeImages } from './EventTypeImages/EventTypeImages';
 // Homepage
 import { ChooseYourGame } from './ChooseYourGame/ChooseYourGame';
 
-// Catalog index pattern (config-driven — see catalog/*.catalog.js)
+// Catalog index pattern (config-driven — see catalog/*.catalog.ts)
 import { CatalogIndex } from './CatalogIndex/CatalogIndex';
 import { CatalogHero } from './CatalogHero/CatalogHero';
 import { VerifiedBoard } from './VerifiedBoard/VerifiedBoard';
