@@ -11,7 +11,7 @@ import {
 import { useParams } from 'react-router';
 import { useLanInfo } from 'hooks';
 import { buildEventPath } from 'utils/eventPaths';
-import { LAN_GROUPS } from 'data/lanMarkers';
+import { findLanGroup } from 'data/lanMarkers';
 import { NotFound } from 'pages/NotFound';
 import '../EventInformation.css';
 import { getLoadErrorMessage } from 'utils/apiError';
@@ -26,7 +26,7 @@ export const LanDetail = () => {
         return <NotFound />;
     }
 
-    const sectionPath = LAN_GROUPS.find((group) => group.name === data?.game)?.path ?? '/lans/all';
+    const sectionPath = findLanGroup(data?.game)?.path ?? '/lans/all';
 
     return (
         <div className="standardContainer">

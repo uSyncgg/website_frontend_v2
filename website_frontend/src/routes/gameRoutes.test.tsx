@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import type { ReactNode } from 'react';
+import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { CurrentUserProvider } from 'hooks';
 import apiClient from 'services/apiClient';
 import { pageSeo } from 'test/pageSeo';
@@ -33,7 +34,7 @@ const apiAnswers = (routes: Record<string, Answer>) =>
 
 const CurrentUrl = () => <output aria-label="Current URL">{useLocation().pathname}</output>;
 
-const openPage = (path: string) =>
+const openPage = (path: string, besideThePage?: ReactNode) =>
     render(
         <MemoryRouter initialEntries={[path]}>
             <CurrentUserProvider>
@@ -42,6 +43,7 @@ const openPage = (path: string) =>
                     <Route path="*" element={null} />
                 </Routes>
                 <CurrentUrl />
+                {besideThePage}
             </CurrentUserProvider>
         </MemoryRouter>,
     );
@@ -175,7 +177,7 @@ describe.each(HUBS)('the hub at $path', (hub) => {
             { name: 'LANs In-person events', path: hub.lans },
             { name: 'Online Tournaments Bracket play, credits or free entry', path: hub.tournaments },
             { name: 'Wagers Stake-based matches through a verified host', path: `${hub.path}/wagers` },
-            { name: 'Head to Head Challenge a specific opponent', path: `${hub.path}/head-to-head` },
+            { name: 'Head-to-Head Challenge a specific opponent', path: `${hub.path}/head-to-head` },
         ];
         const shown = tiles.map(({ name }) => ({
             name,
@@ -221,6 +223,15 @@ describe.each(HUBS)('the hub at $path', (hub) => {
             'More Info',
             'More Info',
             'More Info',
+        ]);
+        // The line under each banner's image.
+        const labels = screen.getAllByText(/^(Leagues|Wagers|Head.to.Head|LANs)$/, { selector: 'p' });
+        expect(labels.map((label) => label.textContent)).toEqual([
+            'Leagues',
+            'Leagues',
+            'Wagers',
+            'Head-to-Head',
+            'LANs',
         ]);
     });
 });
@@ -365,7 +376,7 @@ const WAGERS: SectionPage[] = [
         path: '/games/halo/wagers',
         request: '/events/wagers/Halo',
         title: 'uSync | Halo Wagers',
-        heading: 'Halo Wagers',
+        heading: 'Wagers',
         description: 'Halo wager matches. Join today and play Halo for money and make a living while gaming.',
     },
     {
@@ -412,7 +423,7 @@ const HEAD_TO_HEAD: SectionPage[] = [
         path: '/games/call-of-duty/head-to-head',
         request: '/events/head-to-head/Call%20of%20Duty',
         title: 'uSync | Call of Duty Head-to-Head',
-        heading: 'Head to Head',
+        heading: 'Head-to-Head',
         description: 'Call of Duty XP and ladder matches. Free competitive cod esports matches to improve your skill.',
     },
     {
@@ -504,7 +515,7 @@ type League = Pick<
     ApiSchema<'LeaguesOut'>,
     'name' | 'path' | 'banner_img' | 'verified' | 'region' | 'is_college' | 'is_hs'
 >;
-type LeagueDivision = Pick<
+type DivisionHost = Pick<
     ApiSchema<'LeagueParentsOut'>,
     'name' | 'path' | 'banner_img' | 'verified' | 'is_college' | 'is_hs'
 > & { leagues: Pick<ApiSchema<'LeaguesOut'>, 'region'>[] };
@@ -524,12 +535,12 @@ const ALPHA = platform('Alpha Academy', false);
 const DELTA = platform('Delta Divisions', true);
 
 const SINGLE_LEAGUE: League = { ...BRAVO, region: 'EU', is_college: false, is_hs: false };
-const LEAGUE_DIVISION: LeagueDivision = { ...DELTA, is_college: false, is_hs: false, leagues: [{ region: 'SA' }] };
-const LEAGUE_RESULTS: (League | LeagueDivision)[] = [
+const DIVISION_HOST: DivisionHost = { ...DELTA, is_college: false, is_hs: false, leagues: [{ region: 'SA' }] };
+const LEAGUE_RESULTS: (League | DivisionHost)[] = [
     SINGLE_LEAGUE,
     { ...CHARLIE, region: 'NA', is_college: true, is_hs: false },
     { ...ALPHA, region: 'NA', is_college: false, is_hs: true },
-    LEAGUE_DIVISION,
+    DIVISION_HOST,
 ];
 
 const LAN_RESULTS: Lan[] = [
@@ -660,10 +671,6 @@ describe.each([...LEAGUES, ...LANS, ...WAGERS, ...HEAD_TO_HEAD])('$path', (page)
 
 // ---- what only some Game Sections have ---------------------------------------------
 
-const WARZONE_LEAGUES = '/games/warzone/leagues';
-const LEAGUES_WITH_TYPE_FILTER = LEAGUES.filter(({ path }) => path !== WARZONE_LEAGUES);
-const WARZONE_LEAGUES_PAGE = LEAGUES.filter(({ path }) => path === WARZONE_LEAGUES);
-
 describe.each(LEAGUES)('$path', (page) => {
     it('filters by one or more regions', async () => {
         await openWithResults(page);
@@ -682,7 +689,7 @@ describe.each(LEAGUES)('$path', (page) => {
     });
 
     it.each([
-        ['a League Division', LEAGUE_DIVISION, 'All Leagues', 'delta-divisions'],
+        ['a host of League Divisions', DIVISION_HOST, 'All Leagues', 'delta-divisions'],
         ['a single league', SINGLE_LEAGUE, 'More Info', 'bravo-arena'],
     ])("opens %s from its banner's button", async (_kind, league, buttonLabel, slug) => {
         apiAnswers({ [page.request]: answers([league]) });
@@ -697,7 +704,7 @@ describe.each(LEAGUES)('$path', (page) => {
     });
 });
 
-describe.each(LEAGUES_WITH_TYPE_FILTER)('$path', (page) => {
+describe.each(LEAGUES)('$path', (page) => {
     it('filters by one or more League Types', async () => {
         await openWithResults(page);
         expect(screen.getByText('League Type')).toBeInTheDocument();
@@ -717,35 +724,17 @@ describe.each(LEAGUES_WITH_TYPE_FILTER)('$path', (page) => {
         expect(shownResults()).toEqual(FEATURED_ORDER);
     });
 
-    it('shows its filters while leagues load', async () => {
-        apiAnswers({ [page.request]: neverAnswers });
-        openPage(page.path);
-        await screen.findByText('Loading leagues...');
-
-        expect(screen.getByRole('button', { name: 'Collegiate' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Verified only' })).toBeInTheDocument();
-    });
-});
-
-describe.each(WARZONE_LEAGUES_PAGE)('$path, unlike the other leagues pages,', (page) => {
-    it('has no League Type filter or labels', async () => {
-        await openWithResults(page);
-
-        expect(screen.queryByText('League Type')).toBeNull();
-        expect(screen.queryByRole('button', { name: 'Collegiate' })).toBeNull();
-        expect(screen.queryByText(/Collegiate|High School/)).toBeNull();
-    });
-
     it.each([
         ['leagues load', neverAnswers, 'Loading leagues...'],
         ['leagues fail to load', fails(500), 'Unable to load leagues right now.'],
         ['there are no leagues', answers([]), 'No Active Leagues - Please Check Back Later'],
-    ])('hides its filters while %s', async (_state, answer, message) => {
+    ])('shows its filters while %s', async (_state, answer, message) => {
         apiAnswers({ [page.request]: answer });
         openPage(page.path);
         await screen.findByText(message);
 
-        expect(screen.queryByRole('button', { name: 'Verified only' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'Collegiate' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Verified only' })).toBeInTheDocument();
     });
 });
 
@@ -855,5 +844,45 @@ describe('Hosted Events', () => {
         openPage(path);
 
         expect(await screen.findByRole('link', { name: 'Friday Night 4s' })).toHaveAttribute('href', '/brackets/evt-1');
+    });
+});
+
+describe('moving straight from one game to another', () => {
+    it.each([
+        ['leagues', LEAGUES],
+        ['lans', LANS],
+        ['wagers', WAGERS],
+        ['head-to-head', HEAD_TO_HEAD],
+    ])('starts its %s without the sort and filters picked for the first game', async (_kind, [from, to]) => {
+        apiAnswers({ [from.request]: answers(RESULTS[from.kind]), [to.request]: answers(RESULTS[to.kind]) });
+        openPage(from.path, <Link to={to.path}>Next game</Link>);
+        await screen.findByRole('heading', { name: 'Bravo Arena' });
+        sortBy('Name Z–A');
+        clickButton('Verified only');
+
+        fireEvent.click(screen.getByRole('link', { name: 'Next game' }));
+
+        await screen.findByRole('heading', { name: 'Bravo Arena' });
+        expect(get).toHaveBeenCalledWith(to.request);
+        expect(shownResults()).toEqual(FEATURED_ORDER);
+    });
+});
+
+describe('unknown paths under a game', () => {
+    it.each([
+        ...HUBS.map(({ path }) => `${path}/no-such-page`),
+        ...HUBS.map(({ path }) => `${path}/tournaments`),
+        // Sections these games don't have.
+        '/games/CS2/lans',
+        '/games/RocketLeague/lans',
+        '/games/Valorant/lans',
+        // A LAN's own page is /lans/some-lan, whichever game it's for.
+        '/games/halo/lans/some-lan',
+    ])('%s shows NotFound', (path) => {
+        openPage(path);
+
+        expect(screen.getByRole('heading', { name: '404 Not Found' })).toBeInTheDocument();
+        expect(document.title).toBe('uSync | Page Not Found');
+        expect(get).not.toHaveBeenCalled();
     });
 });

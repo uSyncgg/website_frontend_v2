@@ -100,13 +100,13 @@ describe('the catalogs', () => {
         [
             '/games',
             [
-                'Call of DutyLeagues/LANs/Tournaments/Wagers/Head to Head -> /games/call-of-duty',
-                'WarzoneLeagues/LANs/Wagers/Head to Head -> /games/warzone',
-                'HaloLeagues/LANs/Wagers/Head to Head -> /games/halo',
-                'League of LegendsLeagues/LANs/Wagers/Head to Head -> /games/LoL',
-                'Rocket LeagueLeagues/Wagers/Head to Head -> /games/RocketLeague',
-                'ValorantLeagues/Wagers/Head to Head -> /games/Valorant',
-                'Counter-Strike 2Leagues/Wagers/Head to Head -> /games/CS2',
+                'Call of DutyLeagues/LANs/Tournaments/Wagers/Head-to-Head -> /games/call-of-duty',
+                'WarzoneLeagues/LANs/Wagers/Head-to-Head -> /games/warzone',
+                'HaloLeagues/LANs/Wagers/Head-to-Head -> /games/halo',
+                'League of LegendsLeagues/LANs/Wagers/Head-to-Head -> /games/LoL',
+                'Rocket LeagueLeagues/Wagers/Head-to-Head -> /games/RocketLeague',
+                'ValorantLeagues/Wagers/Head-to-Head -> /games/Valorant',
+                'Counter-Strike 2Leagues/Wagers/Head-to-Head -> /games/CS2',
             ],
         ],
         [
@@ -293,7 +293,7 @@ describe('profiles', () => {
             '/games/halo/wagers/some-wager',
             '/games/RocketLeague/head-to-head/some-h2h',
         ]);
-        expect(screen.getByText(/Rocket League · Head-to-head/)).toBeInTheDocument();
+        expect(screen.getByText(/Rocket League · Head-to-Head/)).toBeInTheDocument();
     });
 
     it("labels a player's games with their full name and genre", () => {

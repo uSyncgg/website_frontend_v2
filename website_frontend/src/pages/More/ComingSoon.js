@@ -8,7 +8,7 @@ export const ComingSoon = () => {
             <SeoData
                 title={'Coming Soon'}
                 description="Find out what game titles are coming soon to uSync. Request a game of your choice to be published on www.usync.gg"
-                canonicalPath={'Comingsoon'}
+                canonicalPath={'/Comingsoon'}
             />
             <HeaderImage title={'Coming Soon'} imageClass={'comingSoonPage'} />
 
