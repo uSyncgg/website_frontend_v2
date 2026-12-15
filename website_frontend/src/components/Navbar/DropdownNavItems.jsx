@@ -1,4 +1,5 @@
 import { NavLink, useMatch } from 'react-router';
+import { gamesInSection } from 'data/games';
 import { usePostYourEvent } from 'hooks/usePostYourEvent';
 import styles from '../Navbar/Navbar.module.css';
 
@@ -37,27 +38,11 @@ export const LeaguesNavItem = ({ closeMenu, isOpen, onToggle }) => {
             </NavLink>
 
             <div className={`${styles.dropdown} ${isOpen ? styles.activeDropdown : styles.disabledDropdown}`}>
-                <NavLink to="/games/call-of-duty/leagues" className={styles.dropdownItem} onClick={closeMenu}>
-                    Call of Duty
-                </NavLink>
-                <NavLink to="/games/warzone/leagues" className={styles.dropdownItem} onClick={closeMenu}>
-                    Warzone
-                </NavLink>
-                <NavLink to="/games/halo/leagues" className={styles.dropdownItem} onClick={closeMenu}>
-                    Halo
-                </NavLink>
-                <NavLink to="/games/LoL/leagues" className={styles.dropdownItem} onClick={closeMenu}>
-                    League of Legends
-                </NavLink>
-                <NavLink to="/games/RocketLeague/leagues" className={styles.dropdownItem} onClick={closeMenu}>
-                    Rocket League
-                </NavLink>
-                <NavLink to="/games/Valorant/leagues" className={styles.dropdownItem} onClick={closeMenu}>
-                    Valorant
-                </NavLink>
-                <NavLink to="/games/CS2/leagues" className={styles.dropdownItem} onClick={closeMenu}>
-                    Counter-Strike 2
-                </NavLink>
+                {gamesInSection('leagues').map((game) => (
+                    <NavLink key={game.slug} to={game.path} className={styles.dropdownItem} onClick={closeMenu}>
+                        {game.name}
+                    </NavLink>
+                ))}
             </div>
         </div>
     );
@@ -94,18 +79,11 @@ export const LanNavItem = ({ closeMenu, isOpen, onToggle }) => {
             </NavLink>
 
             <div className={`${styles.dropdown} ${isOpen ? styles.activeDropdown : styles.disabledDropdown}`}>
-                <NavLink to="/games/call-of-duty/lans" className={styles.dropdownItem} onClick={closeMenu}>
-                    Call of Duty
-                </NavLink>
-                <NavLink to="/games/warzone/lans" className={styles.dropdownItem} onClick={closeMenu}>
-                    Warzone
-                </NavLink>
-                <NavLink to="/games/halo/lans" className={styles.dropdownItem} onClick={closeMenu}>
-                    Halo
-                </NavLink>
-                <NavLink to="/games/LoL/lans" className={styles.dropdownItem} onClick={closeMenu}>
-                    League of Legends
-                </NavLink>
+                {gamesInSection('lans').map((game) => (
+                    <NavLink key={game.slug} to={game.path} className={styles.dropdownItem} onClick={closeMenu}>
+                        {game.name}
+                    </NavLink>
+                ))}
                 <NavLink to="/other-lans" className={styles.dropdownItem} onClick={closeMenu}>
                     Other / Conventions
                 </NavLink>
