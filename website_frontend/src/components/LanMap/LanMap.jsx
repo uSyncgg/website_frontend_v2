@@ -4,14 +4,13 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { Link } from 'react-router';
 import L from 'leaflet';
 import { environment } from 'config/environment';
-import { CONVENTIONS, LAN_GROUPS } from 'data/lanMarkers';
+import { CONVENTIONS, findLanGroup, LAN_GROUPS } from 'data/lanMarkers';
 import 'leaflet/dist/leaflet.css';
 import './LanMap.css';
 
 const GROUP_NAMES = LAN_GROUPS.map((group) => group.name);
-const findGroup = (name) => LAN_GROUPS.find((group) => group.name === name);
-const getLabel = (name) => findGroup(name)?.label;
-const getColor = (name) => (findGroup(name) ?? findGroup(CONVENTIONS)).color;
+const getLabel = (name) => findLanGroup(name)?.label;
+const getColor = (name) => (findLanGroup(name) ?? findLanGroup(CONVENTIONS)).color;
 
 // Stable identity for a marker — used as the React key, the ref-map key, and
 // the selection id. Falls back to coordinates when a marker has no link.

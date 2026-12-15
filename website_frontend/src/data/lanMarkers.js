@@ -16,6 +16,8 @@ export const LAN_GROUPS = [
     { name: CONVENTIONS, label: 'Other', color: '#e07b27', path: '/other-lans' },
 ];
 
+export const findLanGroup = (name) => LAN_GROUPS.find((group) => group.name === name);
+
 const hasCoordinates = (event) =>
     Number.isFinite(event.lat) && Number.isFinite(event.long) && (event.lat !== 0 || event.long !== 0);
 
