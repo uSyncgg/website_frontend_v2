@@ -20,9 +20,6 @@ import { NoEvents } from './NoEvents/NoEvents';
 import { EventInfoCard } from './EventInfoCard/EventInfoCard';
 import { ExternalButton } from './ExternalButton/ExternalButton';
 
-// Maps
-import MapCoverHome from './MapCover/MapCoverHome';
-
 // Game & Event Type Bubbles
 import { GameImage } from './GameImage/GameImage';
 import { EventTypeImages } from './EventTypeImages/EventTypeImages';
@@ -128,7 +125,6 @@ export {
     Footer,
     HostBanner,
     EventListFilters,
-    MapCoverHome,
     PaymentForm,
     DynamicFormField,
     PaymentCart,
