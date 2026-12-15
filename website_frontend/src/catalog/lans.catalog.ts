@@ -12,9 +12,9 @@
  * straight to every upcoming LAN across every game on one map.
  */
 
-import { gamesInSection, type GameSectionKey } from 'data/games';
+import { gamesInSection, SECTION_LABELS, type GameSectionKey } from 'data/games';
 
-export const SECTIONS: { key: GameSectionKey; label: string }[] = [{ key: 'lans', label: 'LANs' }];
+export const SECTIONS: { key: GameSectionKey; label: string }[] = [{ key: 'lans', label: SECTION_LABELS.lans }];
 
 export const lansCatalog = {
     key: 'lans',

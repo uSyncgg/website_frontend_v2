@@ -9,6 +9,13 @@ const complete = {
     path: '/games/some-game',
     genre: 'FPS',
     image: 'some-game.webp',
+    hub: {
+        title: 'Some Game',
+        heading: 'Some Game',
+        eyebrow: 'PC',
+        description: 'Some Game events.',
+        headerClass: 'someGamePage',
+    },
 };
 
 export const noSections: Game = { ...complete, sections: {} };
@@ -19,13 +26,19 @@ export const missingField: Game = complete;
 export const missingSectionPath: Game = {
     ...complete,
     // @ts-expect-error A Game Section needs its page's path.
-    sections: { leagues: {} },
+    sections: { wagers: { title: 'Wagers', description: 'Wagers.', headerClass: 'lansPage' } },
+};
+
+export const missingDescription: Game = {
+    ...complete,
+    // @ts-expect-error A Game Section needs its SEO copy.
+    sections: { wagers: { path: '/games/some-game/wagers', title: 'Wagers', headerClass: 'lansPage' } },
 };
 
 export const missingMapColor: Game = {
     ...complete,
     // @ts-expect-error A game with LANs needs its color and place on the LAN map.
-    sections: { lans: { path: '/games/some-game/lans' } },
+    sections: { lans: { path: '/games/some-game/lans', title: 'LANs', description: 'LANs.' } },
 };
 
 export const unknownSection: Game = {

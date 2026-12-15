@@ -100,13 +100,13 @@ describe('the catalogs', () => {
         [
             '/games',
             [
-                'Call of DutyLeagues/LANs/Tournaments/Wagers/Head to Head -> /games/call-of-duty',
-                'WarzoneLeagues/LANs/Wagers/Head to Head -> /games/warzone',
-                'HaloLeagues/LANs/Wagers/Head to Head -> /games/halo',
-                'League of LegendsLeagues/LANs/Wagers/Head to Head -> /games/LoL',
-                'Rocket LeagueLeagues/Wagers/Head to Head -> /games/RocketLeague',
-                'ValorantLeagues/Wagers/Head to Head -> /games/Valorant',
-                'Counter-Strike 2Leagues/Wagers/Head to Head -> /games/CS2',
+                'Call of DutyLeagues/LANs/Tournaments/Wagers/Head-to-Head -> /games/call-of-duty',
+                'WarzoneLeagues/LANs/Wagers/Head-to-Head -> /games/warzone',
+                'HaloLeagues/LANs/Wagers/Head-to-Head -> /games/halo',
+                'League of LegendsLeagues/LANs/Wagers/Head-to-Head -> /games/LoL',
+                'Rocket LeagueLeagues/Wagers/Head-to-Head -> /games/RocketLeague',
+                'ValorantLeagues/Wagers/Head-to-Head -> /games/Valorant',
+                'Counter-Strike 2Leagues/Wagers/Head-to-Head -> /games/CS2',
             ],
         ],
         [

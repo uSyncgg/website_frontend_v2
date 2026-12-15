@@ -38,14 +38,14 @@
  *             section is "available" iff the entry's `sections` has it.
  */
 
-import { GAMES, type GameSectionKey } from 'data/games';
+import { GAMES, SECTION_LABELS, type GameSectionKey } from 'data/games';
 
 export const SECTIONS: { key: GameSectionKey; label: string }[] = [
-    { key: 'leagues', label: 'Leagues' },
-    { key: 'lans', label: 'LANs' },
-    { key: 'tournaments', label: 'Tournaments' },
-    { key: 'wagers', label: 'Wagers' },
-    { key: 'headToHead', label: 'Head to Head' },
+    { key: 'leagues', label: SECTION_LABELS.leagues },
+    { key: 'lans', label: SECTION_LABELS.lans },
+    { key: 'tournaments', label: SECTION_LABELS.tournaments },
+    { key: 'wagers', label: SECTION_LABELS.wagers },
+    { key: 'headToHead', label: SECTION_LABELS.headToHead },
 ];
 
 export const gamesCatalog = {
