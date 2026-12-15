@@ -7,14 +7,12 @@ export const CONVENTIONS = 'Conventions';
 // What the LAN map groups LANs by, in legend order: each game with a LANs section, then conventions.
 // `name` is the API's, and `path` is the page listing that group's LANs.
 export const LAN_GROUPS = [
-    ...GAMES.filter((game) => game.sections.lans)
-        .sort((a, b) => a.sections.lans.mapOrder - b.sections.lans.mapOrder)
-        .map(({ apiName, name, sections: { lans } }) => ({
-            name: apiName,
-            label: name,
-            color: lans.mapColor,
-            path: lans.path,
-        })),
+    ...GAMES.filter((game) => game.sections.lans).map(({ apiName, name, sections: { lans } }) => ({
+        name: apiName,
+        label: name,
+        color: lans.mapColor,
+        path: lans.path,
+    })),
     { name: CONVENTIONS, label: 'Other', color: '#e07b27', path: '/other-lans' },
 ];
 

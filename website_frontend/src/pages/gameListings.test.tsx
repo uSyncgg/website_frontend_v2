@@ -192,9 +192,9 @@ describe('the catalogs', () => {
 describe('the LAN map', () => {
     const LEGEND = [
         { label: 'Call of Duty', color: '#3a7bd5' },
-        { label: 'League of Legends', color: '#962d2d' },
-        { label: 'Halo', color: '#eee242' },
         { label: 'Warzone', color: '#2ea855' },
+        { label: 'Halo', color: '#eee242' },
+        { label: 'League of Legends', color: '#962d2d' },
         { label: 'Other', color: '#e07b27' },
     ];
     const lan = (name: string, game?: string) => ({
@@ -227,7 +227,7 @@ describe('the LAN map', () => {
 
         fireEvent.click(screen.getByTitle('Browse events'));
         const lans = screen.getAllByRole('button', { name: / LAN$|^Convention$/ }).map((item) => item.textContent);
-        expect(lans).toEqual(['CoD LAN', 'LoL LAN', 'Halo LAN', 'Warzone LAN', 'Convention']);
+        expect(lans).toEqual(['CoD LAN', 'Warzone LAN', 'Halo LAN', 'LoL LAN', 'Convention']);
     });
 
     it("gathers every game's LANs and the conventions on the home page", async () => {
@@ -243,7 +243,7 @@ describe('the LAN map', () => {
         fireEvent.click(screen.getByTitle('Browse events'));
         await screen.findByRole('button', { name: 'CoD LAN' });
         const lans = screen.getAllByRole('button', { name: / LAN$|^Convention$/ }).map((item) => item.textContent);
-        expect(lans).toEqual(['CoD LAN', 'LoL LAN', 'Halo LAN', 'Warzone LAN', 'Convention']);
+        expect(lans).toEqual(['CoD LAN', 'Warzone LAN', 'Halo LAN', 'LoL LAN', 'Convention']);
     });
 
     it.each([

@@ -99,7 +99,6 @@ export const MoreNavItem = ({ closeMenu, isOpen, onToggle }) => {
     const isActive = moreMatch;
 
     const handleClick = (e) => {
-        console.log(window.innerWidth);
         if (window.innerWidth <= 768) {
             e.preventDefault();
             onToggle();

@@ -24,8 +24,6 @@ export interface LeaguesSection extends GameSection, SeoCopy {
 
 export interface LansSection extends GameSection, SeoCopy {
     mapColor: string;
-    /** Position in the LAN map's legend, which isn't in the order of GAMES. */
-    mapOrder: number;
 }
 
 /** A Game Section listing Listed Platforms: wagers or head-to-head. */
@@ -101,7 +99,6 @@ export const GAMES: readonly Game[] = [
                 description:
                     'Call of Duty LAN tournaments near you. Find the closest Call of Duty LANs to where you live and work. Every LAN going on near you.',
                 mapColor: '#3a7bd5',
-                mapOrder: 1,
             },
             // Tournaments live outside the /games tree.
             tournaments: { path: '/tournaments/call-of-duty-tournaments' },
@@ -152,7 +149,6 @@ export const GAMES: readonly Game[] = [
                 description:
                     'Find Warzone LAN events near you. Browse in-person Call of Duty Warzone LAN tournaments and events happening across North America and beyond.',
                 mapColor: '#2ea855',
-                mapOrder: 4,
             },
             wagers: {
                 path: '/games/warzone/wagers',
@@ -201,7 +197,6 @@ export const GAMES: readonly Game[] = [
                 description:
                     'Halo LAN tournaments near you and across the world. Find the closest Halo LAN to you today.',
                 mapColor: '#eee242',
-                mapOrder: 3,
             },
             wagers: {
                 path: '/games/halo/wagers',
@@ -249,7 +244,6 @@ export const GAMES: readonly Game[] = [
                 description:
                     'League of Legends LANs near you. Find a LAN that is closest to you on our world renown LAN map.',
                 mapColor: '#962d2d',
-                mapOrder: 2,
             },
             wagers: {
                 path: '/games/LoL/wagers',

@@ -22,7 +22,6 @@ import { ExternalButton } from './ExternalButton/ExternalButton';
 
 // Maps
 import MapCoverHome from './MapCover/MapCoverHome';
-import MapCoverGame from './MapCover/MapCoverGame';
 
 // Game & Event Type Bubbles
 import { GameImage } from './GameImage/GameImage';
@@ -137,7 +136,6 @@ export {
     GameImage,
     HeaderImage,
     EventTypeImages,
-    MapCoverGame,
     MoreInfoButton,
     EmailIcon,
     TeamPhoto,
