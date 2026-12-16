@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { ProfileCard } from 'components';
 import { useAuth, useCurrentUser } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
-import { gamesCatalog } from 'catalog/games.catalog';
+import { findGameByApiName, SECTION_LABELS } from 'data/games';
 import { getProfileEvents } from 'services/user';
 import { useHostEvents, useEnteredEvents, useProfileBracketEvents, STAGE_LABELS } from 'services/brackets';
 import { getMyTeams } from 'services/teams';
@@ -16,18 +16,23 @@ import { formatDate } from 'pages/Host/hostShared';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
 
-// Which catalog section (and so which page) each kind of event lives under. Bracket events
-// aren't in the catalog: their path is already the public bracket page.
-const KIND_SECTION = { lan: 'lans', league: 'leagues', wager: 'wagers', h2h: 'h2h' };
-const KIND_LABEL = { lan: 'LAN', league: 'League', wager: 'Wagers', h2h: 'Head-to-head', bracket: 'Bracket' };
+// Which Game Section (and so which page) each kind of event lives under. Bracket events
+// aren't in one: their path is already the public bracket page.
+const KIND_SECTION = { lan: 'lans', league: 'leagues', wager: 'wagers', h2h: 'headToHead' };
+const KIND_LABEL = {
+    lan: 'LAN',
+    league: 'League',
+    wager: 'Wagers',
+    h2h: SECTION_LABELS.headToHead,
+    bracket: 'Bracket',
+};
 
 // An event's page on the site: its game's section plus the event's path, as the game pages
-// link them. Events whose game isn't in the catalog have no page to link to.
+// link them. Events whose game uSync doesn't support have no page to link to.
 const eventUrl = (event) => {
     if (event.kind === 'bracket') return event.path;
-    const entry = gamesCatalog.entries.find((e) => e.apiGame === event.game);
-    const section = entry?.sections?.[KIND_SECTION[event.kind]];
-    return section ? buildEventPath(section, event.path) : null;
+    const section = findGameByApiName(event.game)?.sections[KIND_SECTION[event.kind]];
+    return section ? buildEventPath(section.path, event.path) : null;
 };
 
 // Bracket events this profile runs (GET /brackets/profile/:id), shaped like the API's profile events.

@@ -20,10 +20,6 @@ import { NoEvents } from './NoEvents/NoEvents';
 import { EventInfoCard } from './EventInfoCard/EventInfoCard';
 import { ExternalButton } from './ExternalButton/ExternalButton';
 
-// Maps
-import MapCoverHome from './MapCover/MapCoverHome';
-import MapCoverGame from './MapCover/MapCoverGame';
-
 // Game & Event Type Bubbles
 import { GameImage } from './GameImage/GameImage';
 import { EventTypeImages } from './EventTypeImages/EventTypeImages';
@@ -31,7 +27,7 @@ import { EventTypeImages } from './EventTypeImages/EventTypeImages';
 // Homepage
 import { ChooseYourGame } from './ChooseYourGame/ChooseYourGame';
 
-// Catalog index pattern (config-driven — see catalog/*.catalog.js)
+// Catalog index pattern (config-driven — see catalog/*.catalog.ts)
 import { CatalogIndex } from './CatalogIndex/CatalogIndex';
 import { CatalogHero } from './CatalogHero/CatalogHero';
 import { VerifiedBoard } from './VerifiedBoard/VerifiedBoard';
@@ -129,7 +125,6 @@ export {
     Footer,
     HostBanner,
     EventListFilters,
-    MapCoverHome,
     PaymentForm,
     DynamicFormField,
     PaymentCart,
@@ -137,7 +132,6 @@ export {
     GameImage,
     HeaderImage,
     EventTypeImages,
-    MapCoverGame,
     MoreInfoButton,
     EmailIcon,
     TeamPhoto,

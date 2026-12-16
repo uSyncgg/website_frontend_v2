@@ -15,7 +15,7 @@ const NO_SECTIONS = [];
  * The catalog index pattern: split hero, filter toolbar, filtered grid,
  * empty state.
  *
- * Everything comes from `catalog` — see catalog/games.catalog.js for the shape.
+ * Everything comes from `catalog` — see catalog/games.catalog.ts for the shape.
  * `heroAction` goes under the hero's lede.
  * A second catalog needs a new config and a page that renders this component;
  * no changes here.
@@ -38,9 +38,9 @@ export const CatalogIndex = ({ catalog, heroAction }) => {
     const total = catalog.entries.length;
 
     // A `verifiedBoard` heroAside is a static `rows` list, a live one that
-    // names `sections` (one fetch per game — games.catalog.js), or a live
+    // names `sections` (one fetch per game — games.catalog.ts), or a live
     // one that names `eventType` (one fetch spanning every game —
-    // leagues.catalog.js). Both hooks always run so they stay unconditional
+    // leagues.catalog.ts). Both hooks always run so they stay unconditional
     // across renders; each is a no-op when its variant isn't in use.
     const isByGame = catalog.heroAside?.type === 'verifiedBoard' && Boolean(catalog.heroAside.sections);
     const isByType = catalog.heroAside?.type === 'verifiedBoard' && Boolean(catalog.heroAside.eventType);

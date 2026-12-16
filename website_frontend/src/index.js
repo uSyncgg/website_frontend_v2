@@ -31,13 +31,7 @@ import { PrivacyPolicy } from 'pages/More/PrivacyPolicy';
 import { Conventions } from 'pages/Games/Conventions/Conventions';
 
 // Game & Section Routes
-import CodRoutes from './routes/CodRoutes';
-import CSRoutes from './routes/CSRoutes';
-import HaloRoutes from './routes/HaloRoutes';
-import LolRoutes from './routes/LolRoutes';
-import RLRoutes from './routes/RLRoutes';
-import ValorantRoutes from './routes/ValorantRoutes';
-import WzRoutes from './routes/WzRoutes';
+import { gameRoutes } from './routes/gameRoutes';
 import LanRoutes from './routes/LanRoutes';
 import PassesRoutes from './routes/PassesRoutes';
 import ArticleRoutes from './routes/ArticleRoutes';
@@ -113,13 +107,7 @@ const app = (
                                 <Route path="/Comingsoon" element={<ComingSoon />} />
 
                                 {/* Game Pages Minus LANs and Tournaments */}
-                                <Route path="/games/call-of-duty/*" element={<CodRoutes />} />
-                                <Route path="/games/CS2/*" element={<CSRoutes />} />
-                                <Route path="/games/halo/*" element={<HaloRoutes />} />
-                                <Route path="/games/LoL/*" element={<LolRoutes />} />
-                                <Route path="/games/RocketLeague/*" element={<RLRoutes />} />
-                                <Route path="/games/Valorant/*" element={<ValorantRoutes />} />
-                                <Route path="/games/warzone/*" element={<WzRoutes />} />
+                                {gameRoutes}
 
                                 {/* Tournaments */}
                                 <Route path="/tournaments/*" element={<TournamentRoutes />} />

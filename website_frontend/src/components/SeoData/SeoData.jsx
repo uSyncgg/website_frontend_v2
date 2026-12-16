@@ -1,6 +1,12 @@
 import React from 'react';
 import twitterOgImage from 'assets/images/misc/twitter og.webp';
 
+/**
+ * @param {{
+ *   title?: string | null, description?: string | null, canonicalPath: string, image?: string, type?: string,
+ *   publishedTime?: string, modifiedTime?: string, author?: string,
+ * }} props
+ */
 export const SeoData = ({ title, description, canonicalPath, image, type, publishedTime, modifiedTime, author }) => {
     const siteName = 'uSync';
     const fullTitle = title ? `${siteName} | ${title}` : `${siteName} | Esports LANs, Tournaments, & Leagues Hub`;

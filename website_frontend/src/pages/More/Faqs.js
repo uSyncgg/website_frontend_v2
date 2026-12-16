@@ -31,7 +31,7 @@ const FAQS = [
         question: 'What are the different types of competitions?',
         answer: (
             <>
-                There are 5 types of competitions for each game: Tournaments, Wagers, LANs, Head-to-head, and Leagues.
+                There are 5 types of competitions for each game: Tournaments, Wagers, LANs, Head-to-Head, and Leagues.
                 To learn more about each type, check out our video explaining them{' '}
                 <Link
                     to={'https://www.youtube.com/watch?v=2EebBr4dd2c'}

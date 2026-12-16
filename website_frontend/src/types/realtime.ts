@@ -12,12 +12,12 @@ export type ChatBroadcastMessage = {
 };
 
 // A notifications table row, as Postgres Changes delivers it on INSERT. A database row, not an API model, so it's
-// written by hand. `data` stays loose until #129 types the notification API's data; then both share that definition.
+// written by hand. The notifications API returns `data` as stored, so both share one type.
 export type NotificationRow = {
     id: string;
     account_id: string;
     type: string;
-    data: Record<string, unknown>;
+    data: ApiSchema<'NotificationData'>;
     read: boolean;
     created_at: string;
     read_at: string | null;

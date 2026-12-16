@@ -4,30 +4,13 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { Link } from 'react-router';
 import L from 'leaflet';
 import { environment } from 'config/environment';
+import { CONVENTIONS, findLanGroup, LAN_GROUPS } from 'data/lanMarkers';
 import 'leaflet/dist/leaflet.css';
 import './LanMap.css';
 
-const GAME_COLORS = {
-    CoD: '#3a7bd5',
-    LoL: '#962d2d',
-    Halo: '#eee242',
-    Warzone: '#2ea855',
-    Conventions: '#e07b27',
-};
-
-const GAME_LABELS = {
-    CoD: 'Call of Duty',
-    LoL: 'League of Legends',
-    Halo: 'Halo',
-    Warzone: 'Warzone',
-    Conventions: 'Other',
-};
-
-const GAME_ORDER = ['CoD', 'LoL', 'Halo', 'Warzone', 'Conventions'];
-
-function getColor(game) {
-    return GAME_COLORS[game] || GAME_COLORS['Conventions'];
-}
+const GROUP_NAMES = LAN_GROUPS.map((group) => group.name);
+const getLabel = (name) => findLanGroup(name)?.label;
+const getColor = (name) => (findLanGroup(name) ?? findLanGroup(CONVENTIONS)).color;
 
 // Stable identity for a marker — used as the React key, the ref-map key, and
 // the selection id. Falls back to coordinates when a marker has no link.
@@ -198,13 +181,13 @@ function ListPanelControl({ legendGames, filteredMarkers, listOpen, setListOpen,
             {listOpen && (
                 <div className="lanMapListContent">
                     {legendGames.map((g) => {
-                        const gameMarkers = filteredMarkers.filter((m) => (m.game || 'Conventions') === g);
+                        const gameMarkers = filteredMarkers.filter((m) => (m.game || CONVENTIONS) === g);
                         if (!gameMarkers.length) return null;
                         return (
                             <div key={g} className="lanMapListGroup">
                                 <div className="lanMapListGameHeader">
                                     <span className="lanMapListDot" style={{ backgroundColor: getColor(g) }} />
-                                    {GAME_LABELS[g]}
+                                    {getLabel(g)}
                                 </div>
                                 {gameMarkers.map((m) => (
                                     <button
@@ -261,7 +244,7 @@ function LegendControl({ legendGames, activeGames, toggleGame }) {
                         onClick={() => toggleGame(g)}
                     >
                         <span className="lanMapLegendDot" style={{ backgroundColor: isActive ? color : '#555' }} />
-                        {GAME_LABELS[g]}
+                        {getLabel(g)}
                     </button>
                 );
             })}
@@ -270,6 +253,12 @@ function LegendControl({ legendGames, activeGames, toggleGame }) {
     );
 }
 
+/**
+ * @param {{
+ *   markers?: ReturnType<typeof import('data/lanMarkers').toLanMarkers>, className?: string, game?: string | null,
+ *   showAllGames?: boolean,
+ * }} props
+ */
 export const LanMap = ({ markers = [], className = 'lanMap', game = null, showAllGames = false }) => {
     const [mobileActivated, setMobileActivated] = useState(false);
     const [listOpen, setListOpen] = useState(false);
@@ -278,10 +267,10 @@ export const LanMap = ({ markers = [], className = 'lanMap', game = null, showAl
     const touch = isTouchDevice();
 
     const legendGames = showAllGames
-        ? GAME_ORDER
+        ? GROUP_NAMES
         : game
           ? [game]
-          : GAME_ORDER.filter((g) => markers.some((m) => (m.game || 'Conventions') === g));
+          : GROUP_NAMES.filter((g) => markers.some((m) => (m.game || CONVENTIONS) === g));
 
     const [activeGames, setActiveGames] = useState(() => new Set(legendGames));
 
@@ -304,7 +293,7 @@ export const LanMap = ({ markers = [], className = 'lanMap', game = null, showAl
         });
     };
 
-    const filteredMarkers = markers.filter((m) => activeGames.has(m.game || 'Conventions'));
+    const filteredMarkers = markers.filter((m) => activeGames.has(m.game || CONVENTIONS));
     const markersById = new Map(filteredMarkers.map((m) => [markerId(m), m]));
 
     const handleListSelect = (id) => {
@@ -360,16 +349,16 @@ export const LanMap = ({ markers = [], className = 'lanMap', game = null, showAl
                             <div
                                 className="lanMapPopupGame"
                                 style={{
-                                    color: getColor(marker.game || 'Conventions'),
-                                    borderColor: getColor(marker.game || 'Conventions'),
-                                    backgroundColor: getColor(marker.game || 'Conventions') + '22',
+                                    color: getColor(marker.game || CONVENTIONS),
+                                    borderColor: getColor(marker.game || CONVENTIONS),
+                                    backgroundColor: getColor(marker.game || CONVENTIONS) + '22',
                                 }}
                             >
                                 <span
                                     className="lanMapPopupGameDot"
-                                    style={{ backgroundColor: getColor(marker.game || 'Conventions') }}
+                                    style={{ backgroundColor: getColor(marker.game || CONVENTIONS) }}
                                 />
-                                {GAME_LABELS[marker.game || 'Conventions']}
+                                {getLabel(marker.game || CONVENTIONS)}
                             </div>
                             {marker.link && <Link to={marker.link}>More Info →</Link>}
                             <a

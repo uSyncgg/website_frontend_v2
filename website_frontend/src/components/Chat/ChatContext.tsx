@@ -149,9 +149,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
                                     : c,
                             )
                             .sort((a, b) =>
-                                (b.lastMessageAt || b.openedAt || '').localeCompare(
-                                    a.lastMessageAt || a.openedAt || '',
-                                ),
+                                (b.lastMessageAt || b.openedAt).localeCompare(a.lastMessageAt || a.openedAt),
                             ),
                     );
                     if (messagesRef.current[chatId]) {

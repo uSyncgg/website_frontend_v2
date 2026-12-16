@@ -2254,6 +2254,21 @@ export interface components {
             /** Walletcount */
             walletCount: number;
         };
+        /** AdminDeposit */
+        AdminDeposit: {
+            /** Id */
+            id: string;
+            /** Amountcents */
+            amountCents: number;
+            /** Feecents */
+            feeCents: number;
+            /** Status */
+            status: string;
+            /** Createdat */
+            createdAt: string;
+            /** Paymentintent */
+            paymentIntent: string;
+        };
         /** AdminEvent */
         AdminEvent: {
             /**
@@ -2323,7 +2338,7 @@ export interface components {
             /** Public Id */
             public_id: string;
             /** Profile Picture */
-            profile_picture?: string | null;
+            profile_picture: string | null;
         };
         /** AdminResponse */
         AdminResponse: {
@@ -2357,15 +2372,13 @@ export interface components {
             /** Frozenat */
             frozenAt: string | null;
             /** Autopayuntil */
-            autoPayUntil?: string | null;
+            autoPayUntil: string | null;
             /** Accountid */
             accountId: string;
             /** Email */
             email: string;
             /** Deposits */
-            deposits: {
-                [key: string]: unknown;
-            }[];
+            deposits: components["schemas"]["AdminDeposit"][];
         };
         /** AdminWalletRow */
         AdminWalletRow: {
@@ -2491,23 +2504,56 @@ export interface components {
         };
         /** BracketOut */
         BracketOut: {
-            /** Status */
-            status: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "published" | "complete";
             /** Format */
             format: string;
             /** Seeds */
             seeds: string[];
-            /** Built */
-            built: {
-                [key: string]: unknown;
-            };
+            built: components["schemas"]["BracketView"];
             /** Matches */
             matches: {
-                [key: string]: {
-                    [key: string]: unknown;
-                };
+                [key: string]: components["schemas"]["MatchView"];
             };
             playoff: components["schemas"]["PlayoffStateOut"] | null;
+        };
+        /** BracketProgress */
+        BracketProgress: {
+            /** Done */
+            done: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * BracketViewOf
+         * @description A built bracket as the API sends it, with every match's stored details filled in.
+         */
+        BracketView: {
+            /** Rounds */
+            rounds: (components["schemas"]["UndecidedMatchView"] | components["schemas"]["UnplayedMatchView"] | components["schemas"]["CompleteMatchView"])[][];
+            /** Groups */
+            groups?: components["schemas"]["GroupView"][];
+            /** Losersrounds */
+            losersRounds?: (components["schemas"]["UndecidedMatchView"] | components["schemas"]["UnplayedMatchView"] | components["schemas"]["CompleteMatchView"])[][];
+            /** Grandfinal */
+            grandFinal?: (components["schemas"]["UndecidedMatchView"] | components["schemas"]["UnplayedMatchView"] | components["schemas"]["CompleteMatchView"])[];
+            /** Champion */
+            champion?: string | null;
+            /** Standings */
+            standings?: components["schemas"]["StandingsRow"][];
+            /** Placements */
+            placements: (string | null)[] | null;
+            progress: components["schemas"]["BracketProgress"];
+        };
+        /** CancelledEvent */
+        CancelledEvent: {
+            /** Id */
+            id: string;
+            /** Cancelledat */
+            cancelledAt: string | null;
         };
         /** ChatMessageIn */
         ChatMessageIn: {
@@ -2519,15 +2565,15 @@ export interface components {
             /** Id */
             id: number;
             /** Senderprofileid */
-            senderProfileId?: string | null;
+            senderProfileId: string | null;
             /** Sendername */
-            senderName?: string | null;
+            senderName: string | null;
             /** Senderrole */
             senderRole: string;
             /** Body */
             body: string;
             /** Createdat */
-            createdAt?: string | null;
+            createdAt: string | null;
         };
         /** ChatOut */
         ChatOut: {
@@ -2540,19 +2586,19 @@ export interface components {
             /** Title */
             title: string;
             /** Subtitle */
-            subtitle?: string | null;
+            subtitle: string | null;
             /** Eventpublicid */
-            eventPublicId?: string | null;
+            eventPublicId: string | null;
             /** Matchcode */
-            matchCode?: string | null;
+            matchCode: string | null;
             /** Hasunread */
             hasUnread: boolean;
             /** Lastmessageat */
-            lastMessageAt?: string | null;
+            lastMessageAt: string | null;
             /** Closesat */
-            closesAt?: string | null;
+            closesAt: string | null;
             /** Openedat */
-            openedAt?: string | null;
+            openedAt: string;
         };
         /** ChatReadIn */
         ChatReadIn: {
@@ -2663,6 +2709,89 @@ export interface components {
             /** Is Elite */
             is_elite: boolean;
         };
+        /** CompleteMatchView */
+        CompleteMatchView: {
+            /** Id */
+            id: string;
+            /** Round */
+            round: number;
+            /** Slot */
+            slot: number;
+            /**
+             * Bracket
+             * @enum {string}
+             */
+            bracket?: "losers" | "grand";
+            /** Group */
+            group?: number;
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "complete";
+            /** Scorea */
+            scoreA: number;
+            /** Scoreb */
+            scoreB: number;
+            /** Forfeit */
+            forfeit: boolean;
+            /** Winner */
+            winner: string;
+            /** Loser */
+            loser: string;
+            /** Matchid */
+            matchId: string | null;
+            /** Bestof */
+            bestOf: number | null;
+            /** Readyat */
+            readyAt: string | null;
+            /** Completedat */
+            completedAt: string | null;
+            /** Locked */
+            locked: boolean;
+            /** Ruled */
+            ruled: boolean;
+        };
+        /** DecisionResultView */
+        DecisionResultView: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "complete";
+            /** Scorea */
+            scoreA: number | null;
+            /** Scoreb */
+            scoreB: number | null;
+            /** Winner */
+            winner: string | null;
+        };
+        /** DecisionView */
+        DecisionView: {
+            /** Id */
+            id: string;
+            /** Matchid */
+            matchId: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "award" | "forfeit" | "clear" | "uphold" | "revert";
+            /** By */
+            by: string | null;
+            /** At */
+            at: string;
+            before: components["schemas"]["DecisionResultView"];
+            after: components["schemas"]["DecisionResultView"];
+            /** Reverted */
+            reverted: boolean;
+            /** Canrevert */
+            canRevert: boolean;
+        };
         /**
          * DefaultProfileUpdate
          * @description Validation class for payload information for the PATCH /me/default-profile endpoint.
@@ -2719,33 +2848,27 @@ export interface components {
             /** Teamid */
             teamId: string | null;
             /** Teamname */
-            teamName?: string | null;
+            teamName: string | null;
             /** Players */
             players: components["schemas"]["ProfileRef"][];
             /** Roster */
             roster: string[];
             /** Rostersize */
             rosterSize: number;
-            /**
-             * Gamertags
-             * @default []
-             */
+            /** Gamertags */
             gamertags: string[];
             /** Paymode */
-            payMode?: string | null;
-            /**
-             * Paidplayers
-             * @default []
-             */
+            payMode: string | null;
+            /** Paidplayers */
             paidPlayers: string[];
             /** Email */
-            email?: string | null;
+            email: string | null;
             /** Answers */
-            answers?: {
+            answers: {
                 [key: string]: string;
             } | null;
             /** Pass */
-            pass?: string | null;
+            pass: string | null;
         };
         /** EventCancelIn */
         EventCancelIn: {
@@ -2874,10 +2997,7 @@ export interface components {
             registrationOpen: boolean;
             /** Noshowminutes */
             noShowMinutes?: number | null;
-            /** Payments */
-            payments?: {
-                [key: string]: unknown;
-            };
+            payments?: components["schemas"]["PaymentsData"];
             signupForm?: components["schemas"]["SignupForm"];
         };
         /** EventDelay */
@@ -2892,6 +3012,44 @@ export interface components {
              * @default
              */
             reason: string;
+        };
+        /** EventDelayData */
+        EventDelayData: {
+            /** From */
+            from: string;
+            /** To */
+            to: string;
+            /** Reason */
+            reason: string;
+            /** At */
+            at: string;
+        };
+        /** EventMoney */
+        EventMoney: {
+            /** Entryfeecents */
+            entryFeeCents: number | null;
+            /** Prizefunding */
+            prizeFunding: string | null;
+            /** Guaranteecents */
+            guaranteeCents: number | null;
+            /** Guaranteefunded */
+            guaranteeFunded: boolean;
+            /** Hostcutbps */
+            hostCutBps: number | null;
+            /** Payoutstructure */
+            payoutStructure: number[] | null;
+            /** Platformfeebps */
+            platformFeeBps: number;
+            /** Poolcents */
+            poolCents: number;
+            /** Cancelledat */
+            cancelledAt: string | null;
+            /** Cancelreason */
+            cancelReason: string | null;
+            /** Payoutdueat */
+            payoutDueAt: string | null;
+            /** Paidoutat */
+            paidOutAt: string | null;
         };
         /** EventOut */
         EventOut: {
@@ -2951,26 +3109,16 @@ export interface components {
             description: string;
             /** Rules */
             rules: string;
-            /** Ruleset */
-            ruleset: {
-                [key: string]: string;
-            } | null;
+            ruleset: components["schemas"]["RulesetView"] | null;
             /** Registrationopen */
             registrationOpen: boolean;
             /** Noshowminutes */
             noShowMinutes: number | null;
             /** Payments */
-            payments: {
-                [key: string]: unknown;
-            };
-            /** Signupform */
-            signupForm: {
-                [key: string]: unknown;
-            };
+            payments: components["schemas"]["PaymentsData"] | components["schemas"]["PublicPaymentsView"];
+            signupForm: components["schemas"]["SignupFormData"];
             /** Delays */
-            delays: {
-                [key: string]: unknown;
-            }[];
+            delays: components["schemas"]["EventDelayData"][];
             /** Createdat */
             createdAt: string | null;
             /** Stage */
@@ -2978,17 +3126,9 @@ export interface components {
             /** Hostprofile */
             hostProfile: string | null;
             host: components["schemas"]["ProfileRef"] | null;
-            /** Money */
-            money: {
-                [key: string]: unknown;
-            };
-            /**
-             * Standings
-             * @default []
-             */
-            standings: {
-                [key: string]: unknown;
-            }[];
+            money: components["schemas"]["EventMoney"];
+            /** Standings */
+            standings: components["schemas"]["StandingView"][];
             /** Entrants */
             entrants: components["schemas"]["EntrantOut"][];
             /** Canmanage */
@@ -3003,10 +3143,7 @@ export interface components {
             viewerEntrantId: string | null;
             /** Viewercanact */
             viewerCanAct: boolean;
-            /**
-             * Vieweractsfor
-             * @default []
-             */
+            /** Vieweractsfor */
             viewerActsFor: string[];
             bracket: components["schemas"]["BracketOut"] | null;
             /**
@@ -3051,13 +3188,9 @@ export interface components {
             /** Requires Team */
             requires_team: boolean;
             /** Form Fields */
-            form_fields: {
-                [key: string]: unknown;
-            }[];
+            form_fields: components["schemas"]["PassField"][];
             /** Player Fields */
-            player_fields: {
-                [key: string]: unknown;
-            }[];
+            player_fields: components["schemas"]["PassField"][];
             /** Team Size */
             team_size: number;
         };
@@ -3079,11 +3212,13 @@ export interface components {
             contact_email: string;
             /** Player Info */
             player_info: {
-                [key: string]: unknown;
+                [key: string]: string | {
+                    [key: string]: string | boolean;
+                };
             }[];
             /** Custom Fields */
             custom_fields: {
-                [key: string]: unknown;
+                [key: string]: string | boolean | null;
             };
             /** Org Twitter */
             org_twitter: string | null;
@@ -3133,11 +3268,11 @@ export interface components {
             /** Maxentrants */
             maxEntrants: number | null;
             /** Entryfeecents */
-            entryFeeCents?: number | null;
+            entryFeeCents: number | null;
             /** Prizefunding */
-            prizeFunding?: string | null;
+            prizeFunding: string | null;
             /** Guaranteecents */
-            guaranteeCents?: number | null;
+            guaranteeCents: number | null;
             /** Signedup */
             signedUp: number;
             /** Needsplayers */
@@ -3154,16 +3289,13 @@ export interface components {
             viewerEntrantId: string | null;
             /** Viewerentrantname */
             viewerEntrantName: string | null;
-            /** Viewermatch */
-            viewerMatch: {
-                [key: string]: unknown;
-            } | null;
+            viewerMatch: components["schemas"]["ViewerMatchView"] | null;
             /** Winner */
             winner: string | null;
             /** Viewerplace */
             viewerPlace: number | null;
             /** Viewerprizecents */
-            viewerPrizeCents?: number | null;
+            viewerPrizeCents: number | null;
         };
         /** EventUpdate */
         EventUpdate: {
@@ -3206,6 +3338,19 @@ export interface components {
             /** Noshowminutes */
             noShowMinutes?: number | null;
         };
+        /** FormatMeta */
+        FormatMeta: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Description */
+            description: string;
+            /** Hasfinal */
+            hasFinal: boolean;
+            /** Minentrants */
+            minEntrants: number;
+        };
         /** GameInterest */
         GameInterest: {
             /** Players */
@@ -3217,12 +3362,60 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** GameMeta */
+        GameMeta: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Titles */
+            titles: components["schemas"]["TitleMeta"][];
+            /** Modes */
+            modes: components["schemas"]["ModeMeta"][];
+            /** Rulesets */
+            rulesets: components["schemas"]["RulesetMeta"][];
+        };
         /** GameRef */
         GameRef: {
             /** Key */
             key: string;
             /** Name */
             name: string;
+        };
+        /**
+         * GroupStandingsRow
+         * @description One entrant's line in its group's standings. `diff` is maps won minus maps lost. `place` is
+         *     shared by entrants the tiebreakers can't split, and those rows are `tied`.
+         */
+        GroupStandingsRow: {
+            /** Id */
+            id: string;
+            /** Place */
+            place: number;
+            /** Played */
+            played: number;
+            /** Wins */
+            wins: number;
+            /** Losses */
+            losses: number;
+            /** Diff */
+            diff: number;
+            /** Tied */
+            tied: boolean;
+        };
+        /**
+         * GroupOf
+         * @description One group of a group stage: a round robin between its entrants.
+         */
+        GroupView: {
+            /** Name */
+            name: string;
+            /** Entrants */
+            entrants: string[];
+            /** Rounds */
+            rounds: (components["schemas"]["UndecidedMatchView"] | components["schemas"]["UnplayedMatchView"] | components["schemas"]["CompleteMatchView"])[][];
+            /** Standings */
+            standings: components["schemas"]["GroupStandingsRow"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -3321,6 +3514,17 @@ export interface components {
             /** Nextcursor */
             nextCursor: string | null;
         };
+        /** IssueData */
+        IssueData: {
+            /** Summary */
+            summary?: string;
+            /** Reports */
+            reports?: {
+                [key: string]: components["schemas"]["ReportedScore"];
+            };
+            /** Against */
+            against?: string;
+        };
         /** IssueOut */
         IssueOut: {
             /** Id */
@@ -3335,10 +3539,7 @@ export interface components {
             matchId: string | null;
             /** Raisedby */
             raisedBy: string | null;
-            /** Data */
-            data: {
-                [key: string]: unknown;
-            };
+            data: components["schemas"]["IssueData"];
             /** Createdat */
             createdAt: string | null;
             /** Claimedby */
@@ -3498,12 +3699,54 @@ export interface components {
             /** Idempotencykey */
             idempotencyKey: string;
         };
+        /** MatchReportView */
+        MatchReportView: {
+            /** Scorea */
+            scoreA: number;
+            /** Scoreb */
+            scoreB: number;
+            /** At */
+            at: string;
+        };
         /** MatchScore */
         MatchScore: {
             /** Scorea */
             scoreA: number;
             /** Scoreb */
             scoreB: number;
+        };
+        /**
+         * MatchView
+         * @description A match as the viewer sees it, and what they may do there.
+         */
+        MatchView: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ready" | "awaiting" | "disputed" | "no_show" | "locked" | "complete";
+            /** Reportedby */
+            reportedBy: string[];
+            /** Issues */
+            issues: string[];
+            /** Noshowunlocksat */
+            noShowUnlocksAt: string | null;
+            /** Disputeclosesat */
+            disputeClosesAt: string | null;
+            /** Canact */
+            canAct: boolean;
+            /** Canreport */
+            canReport: boolean;
+            /** Canreportnoshow */
+            canReportNoShow: boolean;
+            /** Candispute */
+            canDispute: boolean;
+            /** Chatid */
+            chatId?: string | null;
+            /** Reports */
+            reports?: {
+                [key: string]: components["schemas"]["MatchReportView"];
+            };
         };
         /**
          * Me
@@ -3523,13 +3766,16 @@ export interface components {
         /** MetaOut */
         MetaOut: {
             /** Games */
-            games: {
-                [key: string]: unknown;
-            }[];
+            games: components["schemas"]["GameMeta"][];
             /** Formats */
-            formats: {
-                [key: string]: unknown;
-            }[];
+            formats: components["schemas"]["FormatMeta"][];
+        };
+        /** ModeMeta */
+        ModeMeta: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
         };
         /**
          * MyTeamInviteOut
@@ -3547,16 +3793,52 @@ export interface components {
              */
             created_at: string;
         };
+        /** NotificationData */
+        NotificationData: {
+            /** Event Id */
+            event_id?: string;
+            /** Event Name */
+            event_name?: string;
+            /** Match Id */
+            match_id?: string;
+            /** Opponent */
+            opponent?: string;
+            /** Team Id */
+            team_id?: string;
+            /** Team Name */
+            team_name?: string;
+            /** Who */
+            who?: string;
+            /** From */
+            from?: string;
+            /** Player */
+            player?: string;
+            /** Have */
+            have?: number;
+            /** Need */
+            need?: number;
+            /** Starts At */
+            starts_at?: string | null;
+            /** Reason */
+            reason?: string;
+            /** Issue Type */
+            issue_type?: string;
+            /** Label */
+            label?: string;
+            /** Summary */
+            summary?: string;
+            /** Amount Cents */
+            amount_cents?: number | null;
+            /** Placement */
+            placement?: number | null;
+        };
         /** NotificationOut */
         NotificationOut: {
             /** Id */
             id: string;
             /** Type */
             type: string;
-            /** Data */
-            data: {
-                [key: string]: unknown;
-            };
+            data: components["schemas"]["NotificationData"];
             /** Read */
             read: boolean;
             /**
@@ -3618,6 +3900,42 @@ export interface components {
             contact_email?: string | null;
         };
         /**
+         * PassField
+         * @description One question on a pass's sign-up form.
+         */
+        PassField: {
+            /** Key */
+            key: string;
+            /** Label */
+            label?: string;
+            /** Type */
+            type?: string;
+            /** Required */
+            required?: boolean;
+            /** Options */
+            options?: string[];
+            /** Placeholder */
+            placeholder?: string;
+        };
+        /** PassTierData */
+        PassTierData: {
+            /** Name */
+            name?: string;
+            /** Price */
+            price?: string;
+            /** Capacity */
+            capacity?: string;
+        };
+        /** PassTierView */
+        PassTierView: {
+            /** Name */
+            name: string | null;
+            /** Price */
+            price: string | null;
+            /** Capacity */
+            capacity: string | null;
+        };
+        /**
          * PaymentIntentOut
          * @description Validation class for the PaymentIntent information being sent to the frontend.
          */
@@ -3626,6 +3944,18 @@ export interface components {
             client_secret: string;
             /** Total Snapshot Cents */
             total_snapshot_cents: number;
+        };
+        /**
+         * PaymentsData
+         * @description The passes a host sells for an event.
+         */
+        PaymentsData: {
+            /** Enabled */
+            enabled?: boolean;
+            /** Notifyemail */
+            notifyEmail?: string;
+            /** Tiers */
+            tiers?: components["schemas"]["PassTierData"][];
         };
         /** PlayerPublic */
         PlayerPublic: {
@@ -3725,13 +4055,13 @@ export interface components {
         /** ProfileRef */
         ProfileRef: {
             /** Type */
-            type?: string | null;
+            type: string | null;
             /** Username */
             username: string;
             /** Public Id */
             public_id: string;
             /** Profile Picture */
-            profile_picture?: string | null;
+            profile_picture: string | null;
         };
         /**
          * ProfileSettingsOut
@@ -3814,6 +4144,13 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** PublicPaymentsView */
+        PublicPaymentsView: {
+            /** Enabled */
+            enabled: boolean;
+            /** Tiers */
+            tiers: components["schemas"]["PassTierView"][];
+        };
         /** QueueOut */
         QueueOut: {
             /** Open */
@@ -3842,11 +4179,13 @@ export interface components {
             contact_email: string;
             /** Player Info */
             player_info: {
-                [key: string]: unknown;
+                [key: string]: string | {
+                    [key: string]: string | boolean;
+                };
             }[];
             /** Custom Fields */
             custom_fields: {
-                [key: string]: unknown;
+                [key: string]: string | boolean;
             };
             /** Org Twitter */
             org_twitter: string | null;
@@ -3878,6 +4217,13 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** ReportedScore */
+        ReportedScore: {
+            /** Scorea */
+            scoreA: number;
+            /** Scoreb */
+            scoreB: number;
+        };
         /** RoleTotals */
         RoleTotals: {
             /** Total */
@@ -3890,6 +4236,26 @@ export interface components {
             hosts: number;
             /** Venues */
             venues: number;
+        };
+        /** RulesetMeta */
+        RulesetMeta: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
+            /** Title */
+            title: string | null;
+        };
+        /** RulesetView */
+        RulesetView: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
         };
         /** Ruling */
         Ruling: {
@@ -3938,6 +4304,13 @@ export interface components {
             /** Questions */
             questions?: components["schemas"]["SignupQuestion"][];
         };
+        /** SignupFormData */
+        SignupFormData: {
+            /** Playerfields */
+            playerFields?: string[];
+            /** Questions */
+            questions?: components["schemas"]["SignupQuestionData"][];
+        };
         /** SignupQuestion */
         SignupQuestion: {
             /** Label */
@@ -3956,6 +4329,17 @@ export interface components {
              * Required
              * @default false
              */
+            required: boolean;
+        };
+        /** SignupQuestionData */
+        SignupQuestionData: {
+            /** Label */
+            label: string;
+            /** Type */
+            type: string;
+            /** Options */
+            options: string;
+            /** Required */
             required: boolean;
         };
         /**
@@ -4507,6 +4891,30 @@ export interface components {
             /** Remaining */
             remaining: number;
         };
+        /** StandingView */
+        StandingView: {
+            /** Entrantid */
+            entrantId: string;
+            /** Placement */
+            placement: number;
+            /** Prizecents */
+            prizeCents: number | null;
+        };
+        /** StandingsRow */
+        StandingsRow: {
+            /** Id */
+            id: string;
+            /** Seed */
+            seed: number;
+            /** Played */
+            played: number;
+            /** Wins */
+            wins: number;
+            /** Losses */
+            losses: number;
+            /** Diff */
+            diff: number;
+        };
         /**
          * TeamInviteCreate
          * @description POST /teams/{team_public_id}/invites: the player profile's username.
@@ -4600,6 +5008,99 @@ export interface components {
             /** Games */
             games?: string[] | null;
         };
+        /** TitleMeta */
+        TitleMeta: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Year */
+            year: number | null;
+            /** Modes */
+            modes: string[];
+        };
+        /** UndecidedMatchView */
+        UndecidedMatchView: {
+            /** Id */
+            id: string;
+            /** Round */
+            round: number;
+            /** Slot */
+            slot: number;
+            /**
+             * Bracket
+             * @enum {string}
+             */
+            bracket?: "losers" | "grand";
+            /** Group */
+            group?: number;
+            /** A */
+            a: string | null;
+            /** B */
+            b: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "ready";
+            /** Winner */
+            winner: null;
+            /** Loser */
+            loser: null;
+            /** Matchid */
+            matchId: string | null;
+            /** Bestof */
+            bestOf: number | null;
+            /** Readyat */
+            readyAt: string | null;
+            /** Completedat */
+            completedAt: string | null;
+            /** Locked */
+            locked: boolean;
+            /** Ruled */
+            ruled: boolean;
+        };
+        /** UnplayedMatchView */
+        UnplayedMatchView: {
+            /** Id */
+            id: string;
+            /** Round */
+            round: number;
+            /** Slot */
+            slot: number;
+            /**
+             * Bracket
+             * @enum {string}
+             */
+            bracket?: "losers" | "grand";
+            /** Group */
+            group?: number;
+            /** A */
+            a: string | null;
+            /** B */
+            b: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "bye" | "empty";
+            /** Winner */
+            winner: string;
+            /** Loser */
+            loser: string;
+            /** Matchid */
+            matchId: string | null;
+            /** Bestof */
+            bestOf: number | null;
+            /** Readyat */
+            readyAt: string | null;
+            /** Completedat */
+            completedAt: string | null;
+            /** Locked */
+            locked: boolean;
+            /** Ruled */
+            ruled: boolean;
+        };
         /**
          * UsernameUpdate
          * @description Validation class for payload information for the PATCH /me/profiles/{type}/username endpoint.
@@ -4643,6 +5144,13 @@ export interface components {
              * @default []
              */
             locations: components["schemas"]["VenueOut"][];
+        };
+        /** ViewerMatchView */
+        ViewerMatchView: {
+            /** Id */
+            id: string;
+            /** Opponent */
+            opponent: string;
         };
         /**
          * WagersOut
@@ -4702,9 +5210,9 @@ export interface components {
             /** Reason */
             reason: string | null;
             /** Eventid */
-            eventId?: string | null;
+            eventId: string | null;
             /** Eventname */
-            eventName?: string | null;
+            eventName: string | null;
         };
         /** WalletOut */
         WalletOut: {
@@ -4724,7 +5232,7 @@ export interface components {
             /** Frozenat */
             frozenAt: string | null;
             /** Autopayuntil */
-            autoPayUntil?: string | null;
+            autoPayUntil: string | null;
         };
         /** WithdrawalCompleteIn */
         WithdrawalCompleteIn: {
@@ -6335,9 +6843,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CancelledEvent"];
                 };
             };
             /** @description Validation Error */
@@ -7981,9 +8487,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["DecisionView"][];
                 };
             };
             /** @description Validation Error */

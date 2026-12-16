@@ -5,21 +5,21 @@ const SECTION_TAG_SUFFIX = {
     lans: 'LAN',
     tournaments: 'tournament',
     wagers: 'wagers',
-    h2h: 'head-to-head',
+    headToHead: 'head-to-head',
 };
 
 // Which /events/{game}/verified response buckets feed which catalog section.
 const SECTION_EVENT_BUCKETS = {
     leagues: ['league_parent_events', 'league_events'],
     wagers: ['wager_events'],
-    h2h: ['xp_events'],
+    headToHead: ['xp_events'],
     lans: ['lan_events'],
 };
 
 // Rows for a verifiedBoard built from a single /events/{type}/verified/event/type
 // fetch. Like /events/{game}/verified, the payload is bucketed by event kind
 // (e.g. { league_events: [...] }), not a flat array. Each event's own `game`
-// field is matched back to the catalog entry with that `apiGame`, to find the
+// field is matched back to the catalog entry with that `apiName`, to find the
 // right link prefix and to build the tag; an event with no matching `game`
 // (or a game not in this catalog) is skipped rather than guessed at.
 export const liveVerifiedRowsForType = (payload, entries, section, { tagSection = true } = {}) => {
@@ -30,8 +30,8 @@ export const liveVerifiedRowsForType = (payload, entries, section, { tagSection 
     return buckets
         .flatMap((bucket) => payload[bucket] ?? [])
         .flatMap((event) => {
-            const entry = entries.find((e) => e.apiGame === event.game);
-            const sectionPath = entry?.sections?.[section];
+            const entry = entries.find((e) => e.apiName === event.game);
+            const sectionPath = entry?.sections[section]?.path;
             if (!sectionPath) return [];
 
             return [
@@ -51,11 +51,11 @@ export const liveVerifiedRowsFor = (sections, entries, eventsByGame) => {
     if (!eventsByGame) return [];
 
     return entries.flatMap((entry) => {
-        const payload = entry.apiGame && eventsByGame[entry.apiGame];
+        const payload = entry.apiName && eventsByGame[entry.apiName];
         if (!payload) return [];
 
         return wanted.flatMap((section) => {
-            const sectionPath = entry.sections?.[section];
+            const sectionPath = entry.sections[section]?.path;
             if (!sectionPath) return [];
 
             const buckets = SECTION_EVENT_BUCKETS[section] ?? [];
