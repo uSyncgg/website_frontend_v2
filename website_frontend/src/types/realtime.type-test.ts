@@ -10,7 +10,10 @@ export type BroadcastMessageIsAFetchedMessage = Expect<
 
 export type BroadcastCarriesTheMessage = Expect<Equal<ChatBroadcastMessage['message'], ChatMessage>>;
 
-export type NotificationDataIsLooseUntilTyped = Expect<Equal<NotificationRow['data'], Record<string, unknown>>>;
+// The notifications endpoint returns the row's data as stored, so live and fetched notifications share a type.
+export type NotificationRowSharesTheApiData = Expect<
+    Equal<NotificationRow['data'], ApiResponse<'/notifications', 'get'>[number]['data']>
+>;
 
 export const insertedNotification: NotificationRow = {
     id: '3f1c9a52-6a43-4c8e-9a1e-2f4b6d8e0c11',

@@ -2438,9 +2438,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Admincancelevent Admin Events  Event Id  Cancel Post"
+                  "$ref": "#/components/schemas/CancelledEvent"
                 }
               }
             }
@@ -5155,8 +5153,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "$ref": "#/components/schemas/DecisionView"
                   },
                   "title": "Response Getdecisions Brackets  Event Id  Decisions Get"
                 }
@@ -6170,6 +6167,44 @@
         ],
         "title": "AdminDeletedWallets"
       },
+      "AdminDeposit": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "amountCents": {
+            "type": "integer",
+            "title": "Amountcents"
+          },
+          "feeCents": {
+            "type": "integer",
+            "title": "Feecents"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "createdAt": {
+            "type": "string",
+            "title": "Createdat"
+          },
+          "paymentIntent": {
+            "type": "string",
+            "title": "Paymentintent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "amountCents",
+          "feeCents",
+          "status",
+          "createdAt",
+          "paymentIntent"
+        ],
+        "title": "AdminDeposit"
+      },
       "AdminEvent": {
         "properties": {
           "id": {
@@ -6359,7 +6394,8 @@
           "id",
           "status",
           "username",
-          "public_id"
+          "public_id",
+          "profile_picture"
         ],
         "title": "AdminOut"
       },
@@ -6454,8 +6490,7 @@
           },
           "deposits": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/AdminDeposit"
             },
             "type": "array",
             "title": "Deposits"
@@ -6466,8 +6501,10 @@
           "depositedCents",
           "earningsCents",
           "totalCents",
+          "pendingWithdrawalCents",
           "frozen",
           "frozenAt",
+          "autoPayUntil",
           "accountId",
           "email",
           "deposits"
@@ -6905,6 +6942,11 @@
         "properties": {
           "status": {
             "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "complete"
+            ],
             "title": "Status"
           },
           "format": {
@@ -6919,14 +6961,11 @@
             "title": "Seeds"
           },
           "built": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Built"
+            "$ref": "#/components/schemas/BracketView"
           },
           "matches": {
             "additionalProperties": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/MatchView"
             },
             "type": "object",
             "title": "Matches"
@@ -6952,6 +6991,167 @@
           "playoff"
         ],
         "title": "BracketOut"
+      },
+      "BracketProgress": {
+        "properties": {
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "done",
+          "total"
+        ],
+        "title": "BracketProgress"
+      },
+      "BracketView": {
+        "properties": {
+          "rounds": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/UndecidedMatchView"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UnplayedMatchView"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CompleteMatchView"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rounds"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupView"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "losersRounds": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/UndecidedMatchView"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UnplayedMatchView"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CompleteMatchView"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Losersrounds"
+          },
+          "grandFinal": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UndecidedMatchView"
+                },
+                {
+                  "$ref": "#/components/schemas/UnplayedMatchView"
+                },
+                {
+                  "$ref": "#/components/schemas/CompleteMatchView"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Grandfinal"
+          },
+          "champion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Champion"
+          },
+          "standings": {
+            "items": {
+              "$ref": "#/components/schemas/StandingsRow"
+            },
+            "type": "array",
+            "title": "Standings"
+          },
+          "placements": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placements"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/BracketProgress"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rounds",
+          "placements",
+          "progress"
+        ],
+        "title": "BracketViewOf",
+        "description": "A built bracket as the API sends it, with every match's stored details filled in."
+      },
+      "CancelledEvent": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "cancelledAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelledat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "cancelledAt"
+        ],
+        "title": "CancelledEvent"
       },
       "ChatMessageIn": {
         "properties": {
@@ -7019,8 +7219,11 @@
         "type": "object",
         "required": [
           "id",
+          "senderProfileId",
+          "senderName",
           "senderRole",
-          "body"
+          "body",
+          "createdAt"
         ],
         "title": "ChatMessageOut"
       },
@@ -7102,14 +7305,7 @@
             "title": "Closesat"
           },
           "openedAt": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Openedat"
           }
         },
@@ -7119,7 +7315,13 @@
           "kind",
           "role",
           "title",
-          "hasUnread"
+          "subtitle",
+          "eventPublicId",
+          "matchCode",
+          "hasUnread",
+          "lastMessageAt",
+          "closesAt",
+          "openedAt"
         ],
         "title": "ChatOut"
       },
@@ -7381,6 +7583,258 @@
         "title": "CodTournamentOut",
         "description": "Validation class for the response payload information related to the /tournaments/{game} endpoint."
       },
+      "CompleteMatchView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "slot": {
+            "type": "integer",
+            "title": "Slot"
+          },
+          "bracket": {
+            "type": "string",
+            "enum": [
+              "losers",
+              "grand"
+            ],
+            "title": "Bracket"
+          },
+          "group": {
+            "type": "integer",
+            "title": "Group"
+          },
+          "a": {
+            "type": "string",
+            "title": "A"
+          },
+          "b": {
+            "type": "string",
+            "title": "B"
+          },
+          "status": {
+            "type": "string",
+            "const": "complete",
+            "title": "Status"
+          },
+          "scoreA": {
+            "type": "integer",
+            "title": "Scorea"
+          },
+          "scoreB": {
+            "type": "integer",
+            "title": "Scoreb"
+          },
+          "forfeit": {
+            "type": "boolean",
+            "title": "Forfeit"
+          },
+          "winner": {
+            "type": "string",
+            "title": "Winner"
+          },
+          "loser": {
+            "type": "string",
+            "title": "Loser"
+          },
+          "matchId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matchid"
+          },
+          "bestOf": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestof"
+          },
+          "readyAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readyat"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          },
+          "ruled": {
+            "type": "boolean",
+            "title": "Ruled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "round",
+          "slot",
+          "a",
+          "b",
+          "status",
+          "scoreA",
+          "scoreB",
+          "forfeit",
+          "winner",
+          "loser",
+          "matchId",
+          "bestOf",
+          "readyAt",
+          "completedAt",
+          "locked",
+          "ruled"
+        ],
+        "title": "CompleteMatchView"
+      },
+      "DecisionResultView": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "complete"
+            ],
+            "title": "Status"
+          },
+          "scoreA": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scorea"
+          },
+          "scoreB": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scoreb"
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "scoreA",
+          "scoreB",
+          "winner"
+        ],
+        "title": "DecisionResultView"
+      },
+      "DecisionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "matchId": {
+            "type": "string",
+            "title": "Matchid"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "award",
+              "forfeit",
+              "clear",
+              "uphold",
+              "revert"
+            ],
+            "title": "Action"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "before": {
+            "$ref": "#/components/schemas/DecisionResultView"
+          },
+          "after": {
+            "$ref": "#/components/schemas/DecisionResultView"
+          },
+          "reverted": {
+            "type": "boolean",
+            "title": "Reverted"
+          },
+          "canRevert": {
+            "type": "boolean",
+            "title": "Canrevert"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "matchId",
+          "action",
+          "by",
+          "at",
+          "before",
+          "after",
+          "reverted",
+          "canRevert"
+        ],
+        "title": "DecisionView"
+      },
       "DefaultProfileUpdate": {
         "properties": {
           "type": {
@@ -7551,8 +8005,7 @@
               "type": "string"
             },
             "type": "array",
-            "title": "Gamertags",
-            "default": []
+            "title": "Gamertags"
           },
           "payMode": {
             "anyOf": [
@@ -7570,8 +8023,7 @@
               "type": "string"
             },
             "type": "array",
-            "title": "Paidplayers",
-            "default": []
+            "title": "Paidplayers"
           },
           "email": {
             "anyOf": [
@@ -7618,9 +8070,16 @@
           "status",
           "registeredAt",
           "teamId",
+          "teamName",
           "players",
           "roster",
-          "rosterSize"
+          "rosterSize",
+          "gamertags",
+          "payMode",
+          "paidPlayers",
+          "email",
+          "answers",
+          "pass"
         ],
         "title": "EntrantOut"
       },
@@ -7944,9 +8403,7 @@
             "title": "Noshowminutes"
           },
           "payments": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Payments"
+            "$ref": "#/components/schemas/PaymentsData"
           },
           "signupForm": {
             "$ref": "#/components/schemas/SignupForm"
@@ -7984,6 +8441,168 @@
           "startsAt"
         ],
         "title": "EventDelay"
+      },
+      "EventDelayData": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "title": "To"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "reason",
+          "at"
+        ],
+        "title": "EventDelayData"
+      },
+      "EventMoney": {
+        "properties": {
+          "entryFeeCents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entryfeecents"
+          },
+          "prizeFunding": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prizefunding"
+          },
+          "guaranteeCents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guaranteecents"
+          },
+          "guaranteeFunded": {
+            "type": "boolean",
+            "title": "Guaranteefunded"
+          },
+          "hostCutBps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hostcutbps"
+          },
+          "payoutStructure": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payoutstructure"
+          },
+          "platformFeeBps": {
+            "type": "integer",
+            "title": "Platformfeebps"
+          },
+          "poolCents": {
+            "type": "integer",
+            "title": "Poolcents"
+          },
+          "cancelledAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelledat"
+          },
+          "cancelReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelreason"
+          },
+          "payoutDueAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payoutdueat"
+          },
+          "paidOutAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paidoutat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entryFeeCents",
+          "prizeFunding",
+          "guaranteeCents",
+          "guaranteeFunded",
+          "hostCutBps",
+          "payoutStructure",
+          "platformFeeBps",
+          "poolCents",
+          "cancelledAt",
+          "cancelReason",
+          "payoutDueAt",
+          "paidOutAt"
+        ],
+        "title": "EventMoney"
       },
       "EventOut": {
         "properties": {
@@ -8161,16 +8780,12 @@
           "ruleset": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "type": "object"
+                "$ref": "#/components/schemas/RulesetView"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Ruleset"
+            ]
           },
           "registrationOpen": {
             "type": "boolean",
@@ -8188,19 +8803,22 @@
             "title": "Noshowminutes"
           },
           "payments": {
-            "additionalProperties": true,
-            "type": "object",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentsData"
+              },
+              {
+                "$ref": "#/components/schemas/PublicPaymentsView"
+              }
+            ],
             "title": "Payments"
           },
           "signupForm": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Signupform"
+            "$ref": "#/components/schemas/SignupFormData"
           },
           "delays": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/EventDelayData"
             },
             "type": "array",
             "title": "Delays"
@@ -8242,18 +8860,14 @@
             ]
           },
           "money": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Money"
+            "$ref": "#/components/schemas/EventMoney"
           },
           "standings": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StandingView"
             },
             "type": "array",
-            "title": "Standings",
-            "default": []
+            "title": "Standings"
           },
           "entrants": {
             "items": {
@@ -8301,8 +8915,7 @@
               "type": "string"
             },
             "type": "array",
-            "title": "Vieweractsfor",
-            "default": []
+            "title": "Vieweractsfor"
           },
           "bracket": {
             "anyOf": [
@@ -8361,6 +8974,7 @@
           "hostProfile",
           "host",
           "money",
+          "standings",
           "entrants",
           "canManage",
           "isHost",
@@ -8368,7 +8982,9 @@
           "openIssues",
           "viewerEntrantId",
           "viewerCanAct",
-          "bracket"
+          "viewerActsFor",
+          "bracket",
+          "listedLan"
         ],
         "title": "EventOut"
       },
@@ -8474,16 +9090,14 @@
           },
           "form_fields": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/PassField"
             },
             "type": "array",
             "title": "Form Fields"
           },
           "player_fields": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/PassField"
             },
             "type": "array",
             "title": "Player Fields"
@@ -8544,14 +9158,45 @@
           },
           "player_info": {
             "items": {
-              "additionalProperties": true,
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "type": "object"
+                  }
+                ]
+              },
               "type": "object"
             },
             "type": "array",
             "title": "Player Info"
           },
           "custom_fields": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "type": "object",
             "title": "Custom Fields"
           },
@@ -8751,14 +9396,12 @@
           "viewerMatch": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/ViewerMatchView"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Viewermatch"
+            ]
           },
           "winner": {
             "anyOf": [
@@ -8808,6 +9451,9 @@
           "stage",
           "hostProfile",
           "maxEntrants",
+          "entryFeeCents",
+          "prizeFunding",
+          "guaranteeCents",
           "signedUp",
           "needsPlayers",
           "pending",
@@ -8818,7 +9464,8 @@
           "viewerEntrantName",
           "viewerMatch",
           "winner",
-          "viewerPlace"
+          "viewerPlace",
+          "viewerPrizeCents"
         ],
         "title": "EventSummary"
       },
@@ -9076,6 +9723,39 @@
         "type": "object",
         "title": "EventUpdate"
       },
+      "FormatMeta": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "hasFinal": {
+            "type": "boolean",
+            "title": "Hasfinal"
+          },
+          "minEntrants": {
+            "type": "integer",
+            "title": "Minentrants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "description",
+          "hasFinal",
+          "minEntrants"
+        ],
+        "title": "FormatMeta"
+      },
       "GameInterest": {
         "properties": {
           "players": {
@@ -9100,6 +9780,48 @@
         ],
         "title": "GameInterest"
       },
+      "GameMeta": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "titles": {
+            "items": {
+              "$ref": "#/components/schemas/TitleMeta"
+            },
+            "type": "array",
+            "title": "Titles"
+          },
+          "modes": {
+            "items": {
+              "$ref": "#/components/schemas/ModeMeta"
+            },
+            "type": "array",
+            "title": "Modes"
+          },
+          "rulesets": {
+            "items": {
+              "$ref": "#/components/schemas/RulesetMeta"
+            },
+            "type": "array",
+            "title": "Rulesets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "titles",
+          "modes",
+          "rulesets"
+        ],
+        "title": "GameMeta"
+      },
       "GameRef": {
         "properties": {
           "key": {
@@ -9117,6 +9839,101 @@
           "name"
         ],
         "title": "GameRef"
+      },
+      "GroupStandingsRow": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "place": {
+            "type": "integer",
+            "title": "Place"
+          },
+          "played": {
+            "type": "integer",
+            "title": "Played"
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins"
+          },
+          "losses": {
+            "type": "integer",
+            "title": "Losses"
+          },
+          "diff": {
+            "type": "integer",
+            "title": "Diff"
+          },
+          "tied": {
+            "type": "boolean",
+            "title": "Tied"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "place",
+          "played",
+          "wins",
+          "losses",
+          "diff",
+          "tied"
+        ],
+        "title": "GroupStandingsRow",
+        "description": "One entrant's line in its group's standings. `diff` is maps won minus maps lost. `place` is\nshared by entrants the tiebreakers can't split, and those rows are `tied`."
+      },
+      "GroupView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "entrants": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entrants"
+          },
+          "rounds": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/UndecidedMatchView"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UnplayedMatchView"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CompleteMatchView"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rounds"
+          },
+          "standings": {
+            "items": {
+              "$ref": "#/components/schemas/GroupStandingsRow"
+            },
+            "type": "array",
+            "title": "Standings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "entrants",
+          "rounds",
+          "standings"
+        ],
+        "title": "GroupOf",
+        "description": "One group of a group stage: a round robin between its entrants."
       },
       "HTTPValidationError": {
         "properties": {
@@ -9394,6 +10211,27 @@
         ],
         "title": "HostedEventPage"
       },
+      "IssueData": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "reports": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ReportedScore"
+            },
+            "type": "object",
+            "title": "Reports"
+          },
+          "against": {
+            "type": "string",
+            "title": "Against"
+          }
+        },
+        "type": "object",
+        "title": "IssueData"
+      },
       "IssueOut": {
         "properties": {
           "id": {
@@ -9435,9 +10273,7 @@
             "title": "Raisedby"
           },
           "data": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/IssueData"
           },
           "createdAt": {
             "anyOf": [
@@ -9939,6 +10775,29 @@
         ],
         "title": "ManualMoveIn"
       },
+      "MatchReportView": {
+        "properties": {
+          "scoreA": {
+            "type": "integer",
+            "title": "Scorea"
+          },
+          "scoreB": {
+            "type": "integer",
+            "title": "Scoreb"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scoreA",
+          "scoreB",
+          "at"
+        ],
+        "title": "MatchReportView"
+      },
       "MatchScore": {
         "properties": {
           "scoreA": {
@@ -9960,6 +10819,106 @@
           "scoreB"
         ],
         "title": "MatchScore"
+      },
+      "MatchView": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "awaiting",
+              "disputed",
+              "no_show",
+              "locked",
+              "complete"
+            ],
+            "title": "State"
+          },
+          "reportedBy": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reportedby"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "noShowUnlocksAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noshowunlocksat"
+          },
+          "disputeClosesAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disputeclosesat"
+          },
+          "canAct": {
+            "type": "boolean",
+            "title": "Canact"
+          },
+          "canReport": {
+            "type": "boolean",
+            "title": "Canreport"
+          },
+          "canReportNoShow": {
+            "type": "boolean",
+            "title": "Canreportnoshow"
+          },
+          "canDispute": {
+            "type": "boolean",
+            "title": "Candispute"
+          },
+          "chatId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chatid"
+          },
+          "reports": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MatchReportView"
+            },
+            "type": "object",
+            "title": "Reports"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "reportedBy",
+          "issues",
+          "noShowUnlocksAt",
+          "disputeClosesAt",
+          "canAct",
+          "canReport",
+          "canReportNoShow",
+          "canDispute"
+        ],
+        "title": "MatchView",
+        "description": "A match as the viewer sees it, and what they may do there."
       },
       "Me": {
         "properties": {
@@ -9997,16 +10956,14 @@
         "properties": {
           "games": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/GameMeta"
             },
             "type": "array",
             "title": "Games"
           },
           "formats": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/FormatMeta"
             },
             "type": "array",
             "title": "Formats"
@@ -10018,6 +10975,24 @@
           "formats"
         ],
         "title": "MetaOut"
+      },
+      "ModeMeta": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "ModeMeta"
       },
       "MyTeamInviteOut": {
         "properties": {
@@ -10047,6 +11022,105 @@
         "title": "MyTeamInviteOut",
         "description": "A pending invite as the invited player sees it: the team they'd join (with its roster) and\nwho invited them (the team's owner)."
       },
+      "NotificationData": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "event_name": {
+            "type": "string",
+            "title": "Event Name"
+          },
+          "match_id": {
+            "type": "string",
+            "title": "Match Id"
+          },
+          "opponent": {
+            "type": "string",
+            "title": "Opponent"
+          },
+          "team_id": {
+            "type": "string",
+            "title": "Team Id"
+          },
+          "team_name": {
+            "type": "string",
+            "title": "Team Name"
+          },
+          "who": {
+            "type": "string",
+            "title": "Who"
+          },
+          "from": {
+            "type": "string",
+            "title": "From"
+          },
+          "player": {
+            "type": "string",
+            "title": "Player"
+          },
+          "have": {
+            "type": "integer",
+            "title": "Have"
+          },
+          "need": {
+            "type": "integer",
+            "title": "Need"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "issue_type": {
+            "type": "string",
+            "title": "Issue Type"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "amount_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Cents"
+          },
+          "placement": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement"
+          }
+        },
+        "type": "object",
+        "title": "NotificationData"
+      },
       "NotificationOut": {
         "properties": {
           "id": {
@@ -10058,9 +11132,7 @@
             "title": "Type"
           },
           "data": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/NotificationData"
           },
           "read": {
             "type": "boolean",
@@ -10223,6 +11295,106 @@
         ],
         "title": "OrgSettings"
       },
+      "PassField": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "placeholder": {
+            "type": "string",
+            "title": "Placeholder"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key"
+        ],
+        "title": "PassField",
+        "description": "One question on a pass's sign-up form."
+      },
+      "PassTierData": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "capacity": {
+            "type": "string",
+            "title": "Capacity"
+          }
+        },
+        "type": "object",
+        "title": "PassTierData"
+      },
+      "PassTierView": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "price",
+          "capacity"
+        ],
+        "title": "PassTierView"
+      },
       "PaymentIntentOut": {
         "properties": {
           "client_secret": {
@@ -10241,6 +11413,28 @@
         ],
         "title": "PaymentIntentOut",
         "description": "Validation class for the PaymentIntent information being sent to the frontend."
+      },
+      "PaymentsData": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "notifyEmail": {
+            "type": "string",
+            "title": "Notifyemail"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/PassTierData"
+            },
+            "type": "array",
+            "title": "Tiers"
+          }
+        },
+        "type": "object",
+        "title": "PaymentsData",
+        "description": "The passes a host sells for an event."
       },
       "PlayerPublic": {
         "properties": {
@@ -10573,8 +11767,10 @@
         },
         "type": "object",
         "required": [
+          "type",
           "username",
-          "public_id"
+          "public_id",
+          "profile_picture"
         ],
         "title": "ProfileRef"
       },
@@ -10835,6 +12031,28 @@
         "title": "ProfileUpdate",
         "description": "Partial update of one of the user's profiles. `links`, when sent, replaces the whole set.\n`details` is checked against the profile's type (PlayerUpdate, HostUpdate, VenueUpdate or OrgUpdate)."
       },
+      "PublicPaymentsView": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/PassTierView"
+            },
+            "type": "array",
+            "title": "Tiers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled",
+          "tiers"
+        ],
+        "title": "PublicPaymentsView"
+      },
       "QueueOut": {
         "properties": {
           "open": {
@@ -10905,14 +12123,42 @@
           },
           "player_info": {
             "items": {
-              "additionalProperties": true,
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "type": "object"
+                  }
+                ]
+              },
               "type": "object"
             },
             "type": "array",
             "title": "Player Info"
           },
           "custom_fields": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
             "type": "object",
             "title": "Custom Fields"
           },
@@ -11037,6 +12283,24 @@
         "title": "RegistrationOut",
         "description": "Validation class for the response payload information for the /register endpoint."
       },
+      "ReportedScore": {
+        "properties": {
+          "scoreA": {
+            "type": "integer",
+            "title": "Scorea"
+          },
+          "scoreB": {
+            "type": "integer",
+            "title": "Scoreb"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scoreA",
+          "scoreB"
+        ],
+        "title": "ReportedScore"
+      },
       "RoleTotals": {
         "properties": {
           "total": {
@@ -11069,6 +12333,64 @@
           "venues"
         ],
         "title": "RoleTotals"
+      },
+      "RulesetMeta": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "url",
+          "title"
+        ],
+        "title": "RulesetMeta"
+      },
+      "RulesetView": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "url"
+        ],
+        "title": "RulesetView"
       },
       "Ruling": {
         "properties": {
@@ -11197,6 +12519,26 @@
         "type": "object",
         "title": "SignupForm"
       },
+      "SignupFormData": {
+        "properties": {
+          "playerFields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Playerfields"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/SignupQuestionData"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "title": "SignupFormData"
+      },
       "SignupQuestion": {
         "properties": {
           "label": {
@@ -11228,6 +12570,34 @@
           "label"
         ],
         "title": "SignupQuestion"
+      },
+      "SignupQuestionData": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "options": {
+            "type": "string",
+            "title": "Options"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "type",
+          "options",
+          "required"
+        ],
+        "title": "SignupQuestionData"
       },
       "StaffPassBracket": {
         "properties": {
@@ -12303,6 +13673,74 @@
         ],
         "title": "StaffSharedPassCapacity"
       },
+      "StandingView": {
+        "properties": {
+          "entrantId": {
+            "type": "string",
+            "title": "Entrantid"
+          },
+          "placement": {
+            "type": "integer",
+            "title": "Placement"
+          },
+          "prizeCents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prizecents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entrantId",
+          "placement",
+          "prizeCents"
+        ],
+        "title": "StandingView"
+      },
+      "StandingsRow": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "played": {
+            "type": "integer",
+            "title": "Played"
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins"
+          },
+          "losses": {
+            "type": "integer",
+            "title": "Losses"
+          },
+          "diff": {
+            "type": "integer",
+            "title": "Diff"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "seed",
+          "played",
+          "wins",
+          "losses",
+          "diff"
+        ],
+        "title": "StandingsRow"
+      },
       "TeamInviteCreate": {
         "properties": {
           "username": {
@@ -12525,6 +13963,316 @@
         "title": "TeamUpdate",
         "description": "PATCH /teams/{team_public_id}. `games` replaces the team's games (at least one)."
       },
+      "TitleMeta": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "modes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Modes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "year",
+          "modes"
+        ],
+        "title": "TitleMeta"
+      },
+      "UndecidedMatchView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "slot": {
+            "type": "integer",
+            "title": "Slot"
+          },
+          "bracket": {
+            "type": "string",
+            "enum": [
+              "losers",
+              "grand"
+            ],
+            "title": "Bracket"
+          },
+          "group": {
+            "type": "integer",
+            "title": "Group"
+          },
+          "a": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A"
+          },
+          "b": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "ready"
+            ],
+            "title": "Status"
+          },
+          "winner": {
+            "type": "null",
+            "title": "Winner"
+          },
+          "loser": {
+            "type": "null",
+            "title": "Loser"
+          },
+          "matchId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matchid"
+          },
+          "bestOf": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestof"
+          },
+          "readyAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readyat"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          },
+          "ruled": {
+            "type": "boolean",
+            "title": "Ruled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "round",
+          "slot",
+          "a",
+          "b",
+          "status",
+          "winner",
+          "loser",
+          "matchId",
+          "bestOf",
+          "readyAt",
+          "completedAt",
+          "locked",
+          "ruled"
+        ],
+        "title": "UndecidedMatchView"
+      },
+      "UnplayedMatchView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "slot": {
+            "type": "integer",
+            "title": "Slot"
+          },
+          "bracket": {
+            "type": "string",
+            "enum": [
+              "losers",
+              "grand"
+            ],
+            "title": "Bracket"
+          },
+          "group": {
+            "type": "integer",
+            "title": "Group"
+          },
+          "a": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A"
+          },
+          "b": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "bye",
+              "empty"
+            ],
+            "title": "Status"
+          },
+          "winner": {
+            "type": "string",
+            "title": "Winner"
+          },
+          "loser": {
+            "type": "string",
+            "title": "Loser"
+          },
+          "matchId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matchid"
+          },
+          "bestOf": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestof"
+          },
+          "readyAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readyat"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          },
+          "ruled": {
+            "type": "boolean",
+            "title": "Ruled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "round",
+          "slot",
+          "a",
+          "b",
+          "status",
+          "winner",
+          "loser",
+          "matchId",
+          "bestOf",
+          "readyAt",
+          "completedAt",
+          "locked",
+          "ruled"
+        ],
+        "title": "UnplayedMatchView"
+      },
       "UsernameUpdate": {
         "properties": {
           "username": {
@@ -12625,6 +14373,24 @@
         },
         "type": "object",
         "title": "VenueSettings"
+      },
+      "ViewerMatchView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "opponent": {
+            "type": "string",
+            "title": "Opponent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "opponent"
+        ],
+        "title": "ViewerMatchView"
       },
       "WagersOut": {
         "properties": {
@@ -12839,7 +14605,9 @@
           "bucket",
           "amountCents",
           "createdAt",
-          "reason"
+          "reason",
+          "eventId",
+          "eventName"
         ],
         "title": "WalletLineOut"
       },
@@ -12894,8 +14662,10 @@
           "depositedCents",
           "earningsCents",
           "totalCents",
+          "pendingWithdrawalCents",
           "frozen",
-          "frozenAt"
+          "frozenAt",
+          "autoPayUntil"
         ],
         "title": "WalletOut"
       },
