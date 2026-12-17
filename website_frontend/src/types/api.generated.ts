@@ -915,8 +915,9 @@ export interface paths {
         put?: never;
         /**
          * Staffcreatelistedbracket
-         * @description Creates the bracket for a listed LAN's main event: a hidden hosted event, hosted by MattRando,
-         *     free and closed to sign-ups. 409 if the LAN already has one.
+         * @description Creates the bracket for a listed LAN's main event: hosted by the LAN's host, if it has one,
+         *     free and with registration closed. The LAN starts when its bracket does. 409 if the LAN already has
+         *     one, 422 if it would start after the LAN ends.
          */
         post: operations["staffCreateListedBracket_admin_passes_events__event_id__bracket_post"];
         delete?: never;
@@ -3133,8 +3134,8 @@ export interface components {
             entrants: components["schemas"]["EntrantOut"][];
             /** Canmanage */
             canManage: boolean;
-            /** Ishost */
-            isHost: boolean;
+            /** Iseventowner */
+            isEventOwner: boolean;
             /** Admins */
             admins: components["schemas"]["AdminOut"][];
             /** Openissues */
@@ -3281,8 +3282,8 @@ export interface components {
             pending: number;
             /** Canmanage */
             canManage: boolean;
-            /** Ishost */
-            isHost: boolean;
+            /** Iseventowner */
+            isEventOwner: boolean;
             /** Openissues */
             openIssues: number;
             /** Viewerentrantid */
@@ -4516,7 +4517,7 @@ export interface components {
             name: string;
             /**
              * Date
-             * @description Free text as the listing stores it; listed LANs have no real date column.
+             * @description The dates at the venue, as text, e.g. "December 12 - 13, 2026".
              */
             date: string;
             /**
@@ -4562,7 +4563,7 @@ export interface components {
             name: string;
             /**
              * Date
-             * @description Free text as the listing stores it; listed LANs have no real date column.
+             * @description The dates at the venue, as text, e.g. "December 12 - 13, 2026".
              */
             date: string;
             /**
