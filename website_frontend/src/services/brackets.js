@@ -11,7 +11,7 @@ import { eventPoolBreakdown } from 'utils/eventPool';
 //   finalBestOf, startsAt, stage: 'registration' | 'closed' | 'seeding' | 'live' | 'complete',
 //   entrants: [{ id, name, captain, status: 'signed_up' | 'needs_players', teamId, teamName, players, rosterSize }],
 //   bracket: { status, format, seeds, built, matches: { [code]: view } } | null,
-//   canManage, isHost, openIssues, viewerEntrantId, viewerCanAct, viewerActsFor: [entrant ids],
+//   canManage, isEventOwner, openIssues, viewerEntrantId, viewerCanAct, viewerActsFor: [entrant ids],
 //   money: { entryFeeCents, prizeFunding: 'guaranteed' | 'entry_funded' | null, guaranteeCents,
 //            guaranteeFunded, hostCutBps, payoutStructure: [bps], platformFeeBps, poolCents,
 //            cancelledAt, cancelReason, payoutDueAt, paidOutAt },
@@ -134,7 +134,7 @@ export const useHostEvent = (id) => {
 // ---- lists: pages of summaries ---------------------------------------------------
 //
 // A summary: { id, name, eventType, game, gameTitle, format, formatLabel, teamSize, startsAt,
-// stage, maxEntrants, signedUp, needsPlayers, canManage, isHost, openIssues, viewerEntrantId,
+// stage, maxEntrants, signedUp, needsPlayers, canManage, isEventOwner, openIssues, viewerEntrantId,
 // viewerEntrantName, viewerMatch: { id, opponent } | null, winner, viewerPlace, viewerPrizeCents }.
 
 const EMPTY_PAGE = { events: [], nextCursor: null, loading: true };

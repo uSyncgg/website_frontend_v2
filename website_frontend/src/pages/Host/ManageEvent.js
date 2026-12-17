@@ -492,18 +492,18 @@ export const EventOverview = () => {
                                         {event.registrationOpen ? 'Close registration' : 'Reopen registration'}
                                     </button>
                                     <ShareButton event={event} className={styles.ghostBtn} />
-                                    {event.isHost && !cancelled && stage !== 'complete' && (
+                                    {event.isEventOwner && !cancelled && stage !== 'complete' && (
                                         <button type="button" className={styles.dangerBtn} onClick={callOff}>
                                             Cancel event
                                         </button>
                                     )}
-                                    {event.isHost && !heldMoney(event) && (
+                                    {event.isEventOwner && !heldMoney(event) && (
                                         <button type="button" className={styles.dangerBtn} onClick={remove}>
                                             Delete event
                                         </button>
                                     )}
                                 </div>
-                                {event.isHost && heldMoney(event) && !cancelled && (
+                                {event.isEventOwner && heldMoney(event) && !cancelled && (
                                     <p className={styles.fieldHint}>
                                         Money has been paid into this event, so it can be cancelled (everyone is
                                         refunded) but not deleted.
@@ -548,7 +548,7 @@ const AdminsCard = ({ event }) => {
         <section className={styles.card}>
             <h2 className={styles.sectionTitle}>Admins</h2>
             <p className={styles.blurb}>
-                {event.isHost
+                {event.isEventOwner
                     ? 'Admins can edit the event, seed the bracket and report scores like you. Only you can delete the event or change admins.'
                     : "You're an admin for this event."}
             </p>
@@ -559,7 +559,7 @@ const AdminsCard = ({ event }) => {
                             <Avatar src={a.profile_picture} name={a.username} size={24} />
                             <span>{a.username}</span>
                             <span className={styles.muted}>{a.status === 'pending' ? 'Invited' : 'Admin'}</span>
-                            {event.isHost && (
+                            {event.isEventOwner && (
                                 <button
                                     type="button"
                                     className={`${styles.ghostBtn} ${styles.smallBtn}`}
@@ -573,7 +573,7 @@ const AdminsCard = ({ event }) => {
                     ))}
                 </ul>
             )}
-            {event.isHost && (
+            {event.isEventOwner && (
                 <>
                     <label className={styles.fieldLabel} htmlFor="assign-admin">
                         Assign an admin
