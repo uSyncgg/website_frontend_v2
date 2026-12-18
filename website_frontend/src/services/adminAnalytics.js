@@ -50,9 +50,6 @@ export const LINK_PLATFORMS = [
     { key: 'battlefy', label: 'Battlefy' },
 ];
 
-// Response shape: { generated_at, accounts: [{ id, username, public_id, email, created_at, is_player,
-// is_host, is_venue, profile_complete, games: [string], linked: { [platform]: handle } }] }
-// public_id is the profile the username comes from; both are null without a profile.
 export const getAdminAccounts = () => {
     if (USE_MOCK) return Promise.resolve(buildMockAccounts());
     return apiClient.get(`/admin/accounts`).then((res) => res.data);
