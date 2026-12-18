@@ -94,11 +94,12 @@ export const AdminWallets = ({ data, loading, error, onPick }) => {
                                 className={styles.clickableRow}
                                 tabIndex={0}
                                 onClick={() => onPick(w.email)}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter' || e.key === ' ') {
-                                        e.preventDefault();
-                                        onPick(w.email);
-                                    }
+                                onKeyDown={(event) => {
+                                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                                    // Enter on the username link has to reach the link, or the profile wouldn't open.
+                                    const enterOnLink = event.key === 'Enter' && event.target !== event.currentTarget;
+                                    if (!enterOnLink) event.preventDefault();
+                                    onPick(w.email);
                                 }}
                             >
                                 <td>

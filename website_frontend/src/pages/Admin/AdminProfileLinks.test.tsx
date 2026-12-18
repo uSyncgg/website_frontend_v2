@@ -69,45 +69,61 @@ const renderTab = (tab: string) =>
         </MemoryRouter>,
     );
 
+// jsdom has no scrolling, and picking a wallet scrolls to its tools.
+Element.prototype.scrollIntoView = jest.fn();
+
 beforeEach(() => get.mockReset());
+
+const renderFinance = () => {
+    respondWith({ '/admin/wallets/summary': wallets, '/admin/withdrawals': { items: [] } });
+    renderTab('finance');
+};
+
+const expectProfileLinkInNewTab = async () => {
+    const plays = await screen.findByRole('row', { name: /plays@example\.com/ });
+    const link = within(plays).getByRole('link', { name: 'Plays' });
+    expect(link).toHaveAttribute('href', '/profile/playpub/Plays');
+    expect(link).toHaveAttribute('target', '_blank');
+};
+
+const expectPlainDash = (email: RegExp) => {
+    const row = screen.getByRole('row', { name: email });
+    expect(within(row).queryByRole('link')).not.toBeInTheDocument();
+    expect(within(row).getAllByRole('cell')[0]).toHaveTextContent('—');
+};
 
 describe('Accounts tab', () => {
     test('links a username to its profile in a new tab, and leaves an account without one as text', async () => {
         respondWith({ '/admin/accounts': accounts });
         renderTab('accounts');
 
-        const plays = await screen.findByRole('row', { name: /plays@example\.com/ });
-        const link = within(plays).getByRole('link', { name: 'Plays' });
-        expect(link).toHaveAttribute('href', '/profile/playpub/Plays');
-        expect(link).toHaveAttribute('target', '_blank');
-
-        const halfway = screen.getByRole('row', { name: /halfway@example\.com/ });
-        expect(within(halfway).queryByRole('link')).not.toBeInTheDocument();
-        expect(within(halfway).getAllByRole('cell')[0]).toHaveTextContent('—');
+        await expectProfileLinkInNewTab();
+        expectPlainDash(/halfway@example\.com/);
     });
 });
 
 describe('Finance tab wallets', () => {
     test('links a username to its profile in a new tab, and leaves a wallet without one as text', async () => {
-        respondWith({ '/admin/wallets/summary': wallets, '/admin/withdrawals': { items: [] } });
-        renderTab('finance');
+        renderFinance();
 
-        const plays = await screen.findByRole('row', { name: /plays@example\.com/ });
-        const link = within(plays).getByRole('link', { name: 'Plays' });
-        expect(link).toHaveAttribute('href', '/profile/playpub/Plays');
-        expect(link).toHaveAttribute('target', '_blank');
-
-        const gone = screen.getByRole('row', { name: /gone@example\.com/ });
-        expect(within(gone).queryByRole('link')).not.toBeInTheDocument();
-        expect(gone).toHaveTextContent('—');
+        await expectProfileLinkInNewTab();
+        expectPlainDash(/gone@example\.com/);
     });
 
-    test("opening a profile doesn't also load that wallet into the tools", async () => {
-        respondWith({ '/admin/wallets/summary': wallets, '/admin/withdrawals': { items: [] } });
-        renderTab('finance');
+    test('clicking a username opens the profile and also loads that wallet into the tools', async () => {
+        renderFinance();
 
         fireEvent.click(await screen.findByRole('link', { name: 'Plays' }));
 
-        expect(get).not.toHaveBeenCalledWith('/admin/wallets', expect.anything());
+        expect(get).toHaveBeenCalledWith('/admin/wallets', { params: { email: 'plays@example.com' } });
+    });
+
+    test('Enter on a username still opens the profile and also loads that wallet into the tools', async () => {
+        renderFinance();
+
+        const notCancelled = fireEvent.keyDown(await screen.findByRole('link', { name: 'Plays' }), { key: 'Enter' });
+
+        expect(notCancelled).toBe(true);
+        expect(get).toHaveBeenCalledWith('/admin/wallets', { params: { email: 'plays@example.com' } });
     });
 });
