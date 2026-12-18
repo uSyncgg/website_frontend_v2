@@ -131,4 +131,29 @@ describe("A hosted event's public page", () => {
             expect.arrayContaining(['Format', 'Starts', 'Restrictions', 'Entry', 'Prize', 'Spots', 'Minimum']),
         );
     });
+
+    it("leaves uSync's and the host's cuts off an entry-funded event", async () => {
+        mockUser = { defaultProfile: null, profiles: [] };
+        const money = {
+            prizeFunding: 'entry_funded',
+            entryFeeCents: 500,
+            hostCutBps: 1000,
+            platformFeeBps: 500,
+            payoutStructure: [7000, 3000],
+        };
+        apiClient.get.mockImplementation(
+            apiGetFrom({ '/brackets/evt-2s': bracketEvent({ ...event, money, minEntrants: 4 }) }),
+        );
+        render(
+            <MemoryRouter initialEntries={['/brackets/evt-2s']}>
+                <Routes>
+                    <Route path="/brackets/:eventId" element={<PublicBracket />} />
+                </Routes>
+            </MemoryRouter>,
+        );
+
+        const terms = await findDetailTerms();
+        expect(terms).toEqual(expect.arrayContaining(['Entry', 'Prize', 'Payout', 'Spots', 'Minimum']));
+        expect(terms).not.toContain('Fees');
+    });
 });

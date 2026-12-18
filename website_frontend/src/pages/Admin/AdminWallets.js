@@ -3,6 +3,7 @@ import { LoadingWheel } from 'components';
 import { formatMoney } from 'utils/moneyFormat';
 import { getLoadErrorMessage } from 'utils/apiError';
 import styles from './AdminAnalytics.module.css';
+import { ProfileName } from './ProfileName';
 
 // Finance tab: every account's wallet, sortable, with totals over every wallet. Wallets of
 // deleted accounts aren't listed but are counted in the totals; if any still hold money (they
@@ -93,15 +94,18 @@ export const AdminWallets = ({ data, loading, error, onPick }) => {
                                 className={styles.clickableRow}
                                 tabIndex={0}
                                 onClick={() => onPick(w.email)}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter' || e.key === ' ') {
-                                        e.preventDefault();
-                                        onPick(w.email);
-                                    }
+                                onKeyDown={(event) => {
+                                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                                    // Enter on the username link has to reach the link, or the profile wouldn't open.
+                                    const enterOnLink = event.key === 'Enter' && event.target !== event.currentTarget;
+                                    if (!enterOnLink) event.preventDefault();
+                                    onPick(w.email);
                                 }}
                             >
                                 <td>
-                                    <span className={styles.eventName}>{w.username || '—'}</span>
+                                    <span className={styles.eventName}>
+                                        <ProfileName username={w.username} publicId={w.publicId} />
+                                    </span>
                                     {w.frozen && <span className={styles.frozenBadge}>Frozen</span>}
                                     <span className={styles.updatedAgo}>{w.email}</span>
                                 </td>
