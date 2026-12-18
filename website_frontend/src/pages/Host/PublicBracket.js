@@ -127,15 +127,6 @@ const PublicHostedDetails = ({ event, prize }) => {
                     </dd>
                 </>
             )}
-            {event.money?.prizeFunding === 'entry_funded' && (
-                <>
-                    <dt>Fees</dt>
-                    <dd>
-                        uSync takes {event.money.platformFeeBps / 100}% of the entry fees, then the host takes{' '}
-                        {event.money.hostCutBps / 100}% of the rest. The remainder is the prize pool.
-                    </dd>
-                </>
-            )}
             <dt>Spots</dt>
             <dd>{event.maxEntrants == null ? 'No limit' : `${event.maxEntrants} ${unit}`}</dd>
             {event.minEntrants != null && (
