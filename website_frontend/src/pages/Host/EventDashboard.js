@@ -111,7 +111,7 @@ const HostingTab = () => {
     const { defaultProfile, profiles, switchProfile } = useCurrentUser();
     const page = useHostEvents();
     const events = page.events.filter((e) => !isArchived(e));
-    const adminEvents = events.filter((e) => !e.isHost);
+    const adminEvents = events.filter((e) => !e.isEventOwner);
     const [switching, setSwitching] = useState(false);
     const [error, setError] = useState('');
 
@@ -208,7 +208,7 @@ const HostedGrid = ({ events }) => (
                                 </p>
                             </div>
                             <div className={styles.btnRow}>
-                                {!event.isHost && <span className={styles.chip}>Admin</span>}
+                                {!event.isEventOwner && <span className={styles.chip}>Admin</span>}
                                 <StageChip stage={event.stage} />
                             </div>
                         </div>
@@ -337,7 +337,9 @@ const ArchivedTab = () => {
                                     </div>
                                     <div className={styles.btnRow}>
                                         {hosted && (
-                                            <span className={styles.chip}>{event.isHost ? 'Hosted' : 'Admin'}</span>
+                                            <span className={styles.chip}>
+                                                {event.isEventOwner ? 'Hosted' : 'Admin'}
+                                            </span>
                                         )}
                                         {played && <span className={styles.chip}>Played</span>}
                                     </div>
@@ -379,7 +381,7 @@ const ArchivedTab = () => {
                                     Results
                                 </Link>
                                 {/* Duplicating creates a new event, which only the host's own host/venue profile can do. */}
-                                {hosted && event.isHost && (
+                                {hosted && event.isEventOwner && (
                                     <Link
                                         to={`/host/events/new?from=${encodeURIComponent(event.id)}`}
                                         className={`${styles.ghostBtn} ${styles.smallBtn}`}

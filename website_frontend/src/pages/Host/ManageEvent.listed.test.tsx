@@ -64,7 +64,7 @@ const listedEvent = (overrides: Record<string, unknown> = {}) =>
         stage: 'seeding',
         listedLan: true,
         canManage: true,
-        isHost: false,
+        isEventOwner: false,
         viewerEntrantId: null,
         viewerCanAct: false,
         entrants: [lanTeam('e1', 'Alpha'), lanTeam('e2', 'Bravo'), lanTeam('e3', 'Charlie'), lanTeam('e4', 'Delta')],
@@ -339,7 +339,7 @@ describe("Managing a listed LAN's bracket", () => {
     });
 
     it("still shows a hosted event's restrictions, entry fee, prize, no-show timer and team limits", async () => {
-        serve(listedEvent({ listedLan: false, isHost: true, stage: 'closed', bracket: null }));
+        serve(listedEvent({ listedLan: false, isEventOwner: true, stage: 'closed', bracket: null }));
 
         renderAt('/host/events/evt-lan');
 
@@ -358,7 +358,7 @@ describe("Managing a listed LAN's bracket", () => {
     });
 
     it('still offers a hosted event its host everything', async () => {
-        serve(listedEvent({ listedLan: false, isHost: true, stage: 'closed', bracket: null }));
+        serve(listedEvent({ listedLan: false, isEventOwner: true, stage: 'closed', bracket: null }));
 
         renderAt('/host/events/evt-lan');
 

@@ -37,7 +37,7 @@ describe('OwnerEventsCard', () => {
                         id: 'evt-cup',
                         name: 'Cup',
                         canManage: true,
-                        isHost: true,
+                        isEventOwner: true,
                         viewerEntrantId: null,
                         viewerEntrantName: null,
                     }),

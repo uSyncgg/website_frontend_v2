@@ -38,7 +38,7 @@ const liveEvent = bracketEvent({
     id: 'evt-hosted',
     stage: 'live',
     canManage: true,
-    isHost: true,
+    isEventOwner: true,
     entrants: [team('e1', 'Alpha'), team('e2', 'Bravo'), team('e3', 'Charlie'), team('e4', 'Delta')],
     bracket: {
         status: 'published',
