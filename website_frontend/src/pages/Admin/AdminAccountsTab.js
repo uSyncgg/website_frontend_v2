@@ -5,6 +5,7 @@ import { LINK_PLATFORMS } from 'services/adminAnalytics';
 import { getLoadErrorMessage } from 'utils/apiError';
 import styles from './AdminAnalytics.module.css';
 import { Money } from './AdminWallets';
+import { ProfileName } from './ProfileName';
 
 // Accounts tab of /admin/analytics: filter every account, including half-finished sign-ups.
 // Admins allowed to manage money also see each wallet's Deposited Funds and Earnings (the
@@ -232,7 +233,9 @@ export const AdminAccountsTab = () => {
                         <tbody>
                             {shown.slice(0, SHOW_LIMIT).map((a) => (
                                 <tr key={a.id}>
-                                    <td className={styles.eventName}>{a.username || '—'}</td>
+                                    <td className={styles.eventName}>
+                                        <ProfileName username={a.username} publicId={a.public_id} />
+                                    </td>
                                     <td>{a.email}</td>
                                     <td>{['player', 'host', 'venue'].filter((r) => a[`is_${r}`]).join(', ') || '—'}</td>
                                     <td>{a.profile_complete ? 'Complete' : 'Not finished'}</td>

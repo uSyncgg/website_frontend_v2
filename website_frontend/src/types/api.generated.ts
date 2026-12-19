@@ -2200,6 +2200,8 @@ export interface components {
             id: string;
             /** Username */
             username: string | null;
+            /** Public Id */
+            public_id: string | null;
             /** Email */
             email: string | null;
             /**
@@ -2387,6 +2389,8 @@ export interface components {
             accountId: string;
             /** Username */
             username: string | null;
+            /** Publicid */
+            publicId: string | null;
             /** Email */
             email: string | null;
             /** Depositedcents */

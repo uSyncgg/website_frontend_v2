@@ -50,8 +50,6 @@ export const LINK_PLATFORMS = [
     { key: 'battlefy', label: 'Battlefy' },
 ];
 
-// Response shape: { generated_at, accounts: [{ id, username, email, created_at, is_player, is_host,
-// is_venue, profile_complete, games: [string], linked: { [platform]: handle } }] }
 export const getAdminAccounts = () => {
     if (USE_MOCK) return Promise.resolve(buildMockAccounts());
     return apiClient.get(`/admin/accounts`).then((res) => res.data);
@@ -220,6 +218,7 @@ function buildMockAccounts() {
         return {
             id: `mock-${i}`,
             username: `player${i + 1}`,
+            public_id: `mockplayer${i + 1}`,
             email: `player${i + 1}@example.com`,
             created_at: created.toISOString(),
             is_player: isPlayer,

@@ -6025,6 +6025,17 @@
             ],
             "title": "Username"
           },
+          "public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Id"
+          },
           "email": {
             "anyOf": [
               {
@@ -6076,6 +6087,7 @@
         "required": [
           "id",
           "username",
+          "public_id",
           "email",
           "created_at",
           "is_player",
@@ -6528,6 +6540,17 @@
             ],
             "title": "Username"
           },
+          "publicId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publicid"
+          },
           "email": {
             "anyOf": [
               {
@@ -6560,6 +6583,7 @@
         "required": [
           "accountId",
           "username",
+          "publicId",
           "email",
           "depositedCents",
           "earningsCents",
