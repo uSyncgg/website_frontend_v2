@@ -143,7 +143,7 @@ export const MatchPage = () => {
     const disputeUntil = view.disputeClosesAt ? new Date(view.disputeClosesAt) : null;
     const canNoShow = view.canReportNoShow || (noShowAt && now >= noShowAt.getTime() && view.canReport);
     const canDispute = view.canDispute && disputeUntil && now <= disputeUntil.getTime();
-    // Picked players act in their own match, as well as the team's owner and captains.
+    // Only a side's picked players act in its match.
     const canAct = view.canAct ?? event.viewerCanAct;
     // The match chat: open it if you're in it; the host and admins can join it.
     const myChat = chatForMatch(event.id, match.id);
@@ -311,7 +311,7 @@ export const MatchPage = () => {
                                 )}
                             </div>
                         ) : (
-                            <p className={styles.fieldHint}>Your team's owner or a captain reports scores.</p>
+                            <p className={styles.fieldHint}>Your team's picked players report scores.</p>
                         )}
                     </section>
                 )}

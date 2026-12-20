@@ -135,7 +135,17 @@ describe('MatchPage', () => {
         apiClient.get.mockImplementation(apiGetFrom({ '/brackets/evt-4s': picked }));
         renderMatch('r0m0');
         expect(await screen.findByRole('button', { name: 'Report score' })).toBeInTheDocument();
-        expect(screen.queryByText(/owner or a captain reports/)).toBeNull();
+        expect(screen.queryByText(/picked players report scores/)).toBeNull();
+    });
+
+    it("tells a team's owner or captain who isn't picked that the picked players report", async () => {
+        const notPicked = JSON.parse(JSON.stringify(event));
+        notPicked.viewerCanAct = false;
+        Object.assign(notPicked.bracket.matches.r0m0, { canAct: false, canReport: false });
+        apiClient.get.mockImplementation(apiGetFrom({ '/brackets/evt-4s': notPicked }));
+        renderMatch('r0m0');
+        expect(await screen.findByText("Your team's picked players report scores.")).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Report score' })).toBeNull();
     });
 
     it('lets the host join the match chat', async () => {

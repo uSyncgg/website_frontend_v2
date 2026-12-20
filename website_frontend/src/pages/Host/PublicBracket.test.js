@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { PublicBracket } from './PublicBracket';
 import apiClient from 'services/apiClient';
-import { bracketEvent, apiGetFrom } from 'test/bracketFixtures';
+import { bracketEvent, bracketEntrant, builtMatch, apiGetFrom } from 'test/bracketFixtures';
 import { findDetailTerms } from 'test/eventDetails';
 
 const player = { type: 'player', username: 'Plays', public_id: 'playpub' };
@@ -155,5 +155,61 @@ describe("A hosted event's public page", () => {
         const terms = await findDetailTerms();
         expect(terms).toEqual(expect.arrayContaining(['Entry', 'Prize', 'Payout', 'Spots', 'Minimum']));
         expect(terms).not.toContain('Fees');
+    });
+});
+
+describe("A live event's page", () => {
+    // jsdom has no ResizeObserver, which the bracket uses to size itself.
+    beforeAll(() => {
+        global.ResizeObserver = class {
+            observe() {}
+            disconnect() {}
+        };
+    });
+    afterAll(() => delete global.ResizeObserver);
+
+    const live = (canAct) =>
+        bracketEvent({
+            id: 'evt-live',
+            stage: 'live',
+            registrationOpen: false,
+            entrants: [bracketEntrant('e1', 'Alpha'), bracketEntrant('e2', 'Bravo')],
+            viewerEntrantId: 'e1',
+            viewerCanAct: true,
+            bracket: {
+                status: 'published',
+                format: 'single_elim',
+                seeds: ['e1', 'e2'],
+                built: {
+                    rounds: [[builtMatch('r0m0', 0, 0, 'e1', 'e2')]],
+                    champion: null,
+                    placements: null,
+                    progress: { done: 0, total: 1 },
+                },
+                matches: { r0m0: { state: 'ready', reportedBy: [], issues: [], canAct, canReport: canAct } },
+            },
+        });
+    const openLive = async (event) => {
+        mockUser = { defaultProfile: player, profiles: [player] };
+        apiClient.get.mockImplementation(apiGetFrom({ '/brackets/evt-live': event, '/teams/me': [] }));
+        render(
+            <MemoryRouter initialEntries={['/brackets/evt-live']}>
+                <Routes>
+                    <Route path="/brackets/:eventId" element={<PublicBracket />} />
+                </Routes>
+            </MemoryRouter>,
+        );
+        await screen.findByRole('heading', { name: 'Your match' });
+    };
+
+    it('sends a picked player to their match to report', async () => {
+        await openLive(live(true));
+        expect(screen.getByRole('link', { name: 'Go to your match to report' })).toBeInTheDocument();
+    });
+
+    it("only offers a team's owner or captain who isn't picked a view of their match", async () => {
+        await openLive(live(false));
+        expect(screen.getByRole('link', { name: 'View your match' })).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Go to your match to report' })).toBeNull();
     });
 });
