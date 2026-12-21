@@ -3,12 +3,13 @@ import apiClient from './apiClient';
 import { getApiErrorMessage } from 'utils/apiError';
 import { allMatches } from 'utils/bracket';
 import { eventPoolBreakdown } from 'utils/eventPool';
+import { isListedLan } from 'utils/hostEvents';
 
 // Bracket hosting, backed by the backend's /brackets routes. The backend builds every bracket
 // and works out every rule (who can report, when a no-show unlocks, whether a result can still
 // be disputed); this file only fetches, caches and sends. A full event (GET /brackets/:id):
 // { id, name, eventType, game, gameTitle, gameMode, format, formatLabel, teamSize, bestOf,
-//   finalBestOf, startsAt, stage: 'registration' | 'closed' | 'seeding' | 'live' | 'complete',
+//   finalBestOf, startsAt, stage: 'registration' | 'seeding' | 'live' | 'complete' | 'paid_out' | 'cancelled',
 //   entrants: [{ id, name, captain, status: 'signed_up' | 'needs_players', teamId, teamName, players, rosterSize }],
 //   bracket: { status, format, seeds, built, matches: { [code]: view } } | null,
 //   canManage, isEventOwner, openIssues, viewerEntrantId, viewerCanAct, viewerActsFor: [entrant ids],
@@ -20,8 +21,8 @@ import { eventPoolBreakdown } from 'utils/eventPool';
 // captain pays for everyone; 'each': every player pays their own, needing Auto-Pay on). A
 // cancelled event (stage 'cancelled') is read-only; everyone was refunded. Entrants can share a
 // placement. An event with money pays out 24 hours after its standings last changed (as long as
-// nothing is open in its admin queue): prizeCents fills in and paidOutAt is set; after that the
-// event is read-only too.
+// nothing is open in its admin queue): prizeCents fills in, stage becomes 'paid_out' and paidOutAt
+// dates it; after that the event is read-only too.
 // Every entrant is a team's, and every entrant takes a spot (there's no waitlist). One that lost a
 // picked player is 'needs_players' until its captain picks someone else; still short when the
 // bracket is published, it's dropped. In a solo event (1v1) a team can enter several of its
@@ -226,7 +227,8 @@ export const rulesetsFor = (gameEntry, titleKey) =>
 
 // ---- reading an event ---------------------------------------------------------
 
-export const isArchived = (event) => event.stage === 'complete';
+// Every match is played: Completed, or Paid-Out once its prizes are paid.
+export const isFinished = (event) => event.stage === 'complete' || event.stage === 'paid_out';
 
 // Players a team needs for this event: '4v4' -> 4.
 export const teamSizeOf = (event) => Number(String(event.teamSize).split('v')[0]) || 1;
@@ -243,14 +245,20 @@ export const entrantsNeedingPlayers = (event) => event.entrants.filter((e) => e.
 // Every entrant takes a spot, signed up or not.
 export const isFull = (event) => event.maxEntrants != null && event.entrants.length >= event.maxEntrants;
 
-export const isLive = (event) => event.stage === 'live' || event.stage === 'complete';
+export const isLive = (event) => event.stage === 'live' || isFinished(event);
+
+export const isBeforeLive = (event) => ['registration', 'seeding'].includes(event.stage);
+
+// The server refuses a hosted event's delay once the bracket is live: entrants would get a
+// misleading notice. A listed LAN's bracket keeps its delay: its stages are #170's.
+export const canDelayStart = (event) => isListedLan(event) || isBeforeLive(event);
 
 export const STAGE_LABELS = {
     registration: 'Registration open',
-    closed: 'Registration closed',
     seeding: 'Seeding',
     live: 'Live',
     complete: 'Complete',
+    paid_out: 'Paid out',
     cancelled: 'Cancelled',
 };
 
@@ -270,7 +278,7 @@ export const currentEventPool = (event) => eventPoolBreakdown(eventMoneyInputs(e
 export const payoutStatus = (event) => {
     const money = event?.money;
     if (!money?.prizeFunding || event.stage === 'cancelled') return null;
-    if (money.paidOutAt) return { state: 'paid', at: money.paidOutAt };
+    if (event.stage === 'paid_out') return { state: 'paid', at: money.paidOutAt };
     if (money.payoutDueAt) return { state: 'due', at: money.payoutDueAt };
     return null;
 };

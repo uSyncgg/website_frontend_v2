@@ -9,11 +9,15 @@ import {
     deleteEvent,
     cancelEvent,
     delayStart,
+    canDelayStart,
     entrantsNeedingPlayers,
     inviteAdmin,
     removeAdmin,
     hasEntryFee,
     payoutStatus,
+    isBeforeLive,
+    isFinished,
+    isLive,
 } from 'services/brackets';
 import { refreshWallet } from 'services/wallet';
 import { formatMoney } from 'utils/moneyFormat';
@@ -129,14 +133,15 @@ export const ManageEvent = () => {
     );
 };
 
-// What the host should do next, based on where the event is.
+// What the host should do next, based on where the event is. Seeding's depends on whether
+// there's a draft yet: nextStep.
 const NEXT_STEPS = {
     registration: {
         text: "Sign-ups are open. Share the event to get players in. When you're ready to build the bracket, close registration and head to Seeding.",
         to: 'entrants',
         label: 'Review entrants',
     },
-    closed: {
+    seedingWithoutDraft: {
         text: 'Registration is closed. Set the seeding order and generate your bracket.',
         to: 'seeding',
         label: 'Set seeding',
@@ -156,12 +161,20 @@ const NEXT_STEPS = {
         to: 'bracket',
         label: 'See final bracket',
     },
+    paid_out: {
+        text: 'Every match is done. Congratulations to your champion! Prizes and your share have been paid out to wallets.',
+        to: 'bracket',
+        label: 'See final bracket',
+    },
     cancelled: {
         text: 'This event was cancelled. Every entry fee and guaranteed prize went back to the wallet it came from.',
         to: 'entrants',
         label: 'See entrants',
     },
 };
+
+const nextStep = (event) =>
+    event.stage === 'seeding' && !event.bracket ? NEXT_STEPS.seedingWithoutDraft : NEXT_STEPS[event.stage];
 
 // Whether money was ever paid into the event: then it can only be cancelled, never deleted.
 const heldMoney = (event) =>
@@ -317,8 +330,7 @@ const RulesetSection = ({ event }) => {
         event.gameTitleKey,
     );
     // A listed LAN's bracket keeps the ruleset it was created with (the server refuses a change).
-    const editable =
-        !isListedLan(event) && ['registration', 'closed', 'seeding'].includes(event.stage) && offered.length > 1;
+    const editable = !isListedLan(event) && isBeforeLive(event) && offered.length > 1;
     const choose = (key) => {
         if (key !== event.ruleset?.key) updateEvent(event.id, { ruleset: key });
     };
@@ -348,7 +360,7 @@ export const EventOverview = () => {
     const navigate = useNavigate();
     const [delaying, setDelaying] = useState(false);
     const stage = event.stage;
-    const next = NEXT_STEPS[stage];
+    const next = nextStep(event);
     const progress = event.bracket?.status && event.bracket.status !== 'draft' ? event.bracket.built.progress : null;
     const unit = unitLabel(event);
 
@@ -436,9 +448,7 @@ export const EventOverview = () => {
                             {next.text}
                             {stage === 'complete' &&
                                 payout &&
-                                (payout.state === 'paid'
-                                    ? ' Prizes and your share have been paid out to wallets.'
-                                    : ` Prizes and your share pay out ${formatDate(payout.at)}. Settle anything in your queue first: an open issue holds the payout.`)}
+                                ` Prizes and your share pay out ${formatDate(payout.at)}. Settle anything in your queue first: an open issue holds the payout.`}
                         </p>
                         <Link to={next.to} className={styles.primaryBtn}>
                             {next.label}
@@ -458,14 +468,16 @@ export const EventOverview = () => {
                                 ))}
                             </ul>
                         )}
-                        <button
-                            type="button"
-                            className={styles.secondaryBtn}
-                            disabled={stage === 'complete' || cancelled}
-                            onClick={() => setDelaying(true)}
-                        >
-                            <FaClock /> Delay start
-                        </button>
+                        {canDelayStart(event) && (
+                            <button
+                                type="button"
+                                className={styles.secondaryBtn}
+                                disabled={isFinished(event) || cancelled}
+                                onClick={() => setDelaying(true)}
+                            >
+                                <FaClock /> Delay start
+                            </button>
+                        )}
                     </section>
 
                     {/* A listed LAN's teams come from its passes: staff never open sign-ups or add admins. */}
@@ -476,7 +488,7 @@ export const EventOverview = () => {
                                 <p className={styles.blurb}>
                                     {cancelled
                                         ? 'The event was cancelled.'
-                                        : event.stage === 'live' || event.stage === 'complete'
+                                        : isLive(event)
                                           ? 'Registration closed automatically when the bracket was published.'
                                           : event.registrationOpen
                                             ? 'Players can currently sign up.'
@@ -486,13 +498,13 @@ export const EventOverview = () => {
                                     <button
                                         type="button"
                                         className={styles.secondaryBtn}
-                                        disabled={event.stage === 'live' || event.stage === 'complete' || cancelled}
+                                        disabled={isLive(event) || cancelled}
                                         onClick={toggleRegistration}
                                     >
                                         {event.registrationOpen ? 'Close registration' : 'Reopen registration'}
                                     </button>
                                     <ShareButton event={event} className={styles.ghostBtn} />
-                                    {event.isEventOwner && !cancelled && stage !== 'complete' && (
+                                    {event.isEventOwner && !cancelled && !isFinished(event) && (
                                         <button type="button" className={styles.dangerBtn} onClick={callOff}>
                                             Cancel event
                                         </button>
