@@ -9,6 +9,7 @@ import {
     deleteEvent,
     cancelEvent,
     delayStart,
+    canDelayStart,
     entrantsNeedingPlayers,
     inviteAdmin,
     removeAdmin,
@@ -467,14 +468,17 @@ export const EventOverview = () => {
                                 ))}
                             </ul>
                         )}
-                        <button
-                            type="button"
-                            className={styles.secondaryBtn}
-                            disabled={isFinished(event) || cancelled}
-                            onClick={() => setDelaying(true)}
-                        >
-                            <FaClock /> Delay start
-                        </button>
+                        {/* A listed LAN's bracket keeps its delay once live: its stages are #170's. */}
+                        {(isListedLan(event) || canDelayStart(event)) && (
+                            <button
+                                type="button"
+                                className={styles.secondaryBtn}
+                                disabled={isFinished(event) || cancelled}
+                                onClick={() => setDelaying(true)}
+                            >
+                                <FaClock /> Delay start
+                            </button>
+                        )}
                     </section>
 
                     {/* A listed LAN's teams come from its passes: staff never open sign-ups or add admins. */}

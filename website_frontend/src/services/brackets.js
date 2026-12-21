@@ -248,6 +248,9 @@ export const isFull = (event) => event.maxEntrants != null && event.entrants.len
 
 export const isLive = (event) => event.stage === 'live' || isFinished(event);
 
+// The server refuses a delay once the bracket is live: entrants would get a misleading notice.
+export const canDelayStart = (event) => ['registration', 'seeding'].includes(event.stage);
+
 export const STAGE_LABELS = {
     registration: 'Registration open',
     seeding: 'Seeding',
