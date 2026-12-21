@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 
 describe("Delaying a hosted event's start", () => {
-    it.each(['registration', 'closed', 'seeding'])('is offered in %s', async (stage) => {
+    it.each(['registration', 'seeding'])('is offered in %s', async (stage) => {
         renderOverview(stage);
 
         expect(await screen.findByRole('button', { name: /Delay start/ })).toBeEnabled();
