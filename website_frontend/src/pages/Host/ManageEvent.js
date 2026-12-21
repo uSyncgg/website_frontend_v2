@@ -15,6 +15,8 @@ import {
     removeAdmin,
     hasEntryFee,
     payoutStatus,
+    isFinished,
+    isLive,
 } from 'services/brackets';
 import { refreshWallet } from 'services/wallet';
 import { formatMoney } from 'utils/moneyFormat';
@@ -155,6 +157,11 @@ const NEXT_STEPS = {
     },
     complete: {
         text: 'Every match is done. Congratulations to your champion!',
+        to: 'bracket',
+        label: 'See final bracket',
+    },
+    paid_out: {
+        text: 'Every match is done. Congratulations to your champion! Prizes and your share have been paid out to wallets.',
         to: 'bracket',
         label: 'See final bracket',
     },
@@ -441,9 +448,7 @@ export const EventOverview = () => {
                             {next.text}
                             {stage === 'complete' &&
                                 payout &&
-                                (payout.state === 'paid'
-                                    ? ' Prizes and your share have been paid out to wallets.'
-                                    : ` Prizes and your share pay out ${formatDate(payout.at)}. Settle anything in your queue first: an open issue holds the payout.`)}
+                                ` Prizes and your share pay out ${formatDate(payout.at)}. Settle anything in your queue first: an open issue holds the payout.`}
                         </p>
                         <Link to={next.to} className={styles.primaryBtn}>
                             {next.label}
@@ -468,7 +473,7 @@ export const EventOverview = () => {
                             <button
                                 type="button"
                                 className={styles.secondaryBtn}
-                                disabled={stage === 'complete' || cancelled}
+                                disabled={isFinished(event) || cancelled}
                                 onClick={() => setDelaying(true)}
                             >
                                 <FaClock /> Delay start
@@ -484,7 +489,7 @@ export const EventOverview = () => {
                                 <p className={styles.blurb}>
                                     {cancelled
                                         ? 'The event was cancelled.'
-                                        : event.stage === 'live' || event.stage === 'complete'
+                                        : isLive(event)
                                           ? 'Registration closed automatically when the bracket was published.'
                                           : event.registrationOpen
                                             ? 'Players can currently sign up.'
@@ -494,13 +499,13 @@ export const EventOverview = () => {
                                     <button
                                         type="button"
                                         className={styles.secondaryBtn}
-                                        disabled={event.stage === 'live' || event.stage === 'complete' || cancelled}
+                                        disabled={isLive(event) || cancelled}
                                         onClick={toggleRegistration}
                                     >
                                         {event.registrationOpen ? 'Close registration' : 'Reopen registration'}
                                     </button>
                                     <ShareButton event={event} className={styles.ghostBtn} />
-                                    {event.isEventOwner && !cancelled && stage !== 'complete' && (
+                                    {event.isEventOwner && !cancelled && !isFinished(event) && (
                                         <button type="button" className={styles.dangerBtn} onClick={callOff}>
                                             Cancel event
                                         </button>
