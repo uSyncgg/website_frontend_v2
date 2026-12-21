@@ -9,6 +9,7 @@ import {
     deleteEvent,
     cancelEvent,
     delayStart,
+    canDelayStart,
     entrantsNeedingPlayers,
     inviteAdmin,
     removeAdmin,
@@ -458,14 +459,11 @@ export const EventOverview = () => {
                                 ))}
                             </ul>
                         )}
-                        <button
-                            type="button"
-                            className={styles.secondaryBtn}
-                            disabled={stage === 'complete' || cancelled}
-                            onClick={() => setDelaying(true)}
-                        >
-                            <FaClock /> Delay start
-                        </button>
+                        {canDelayStart(event) && (
+                            <button type="button" className={styles.secondaryBtn} onClick={() => setDelaying(true)}>
+                                <FaClock /> Delay start
+                            </button>
+                        )}
                     </section>
 
                     {/* A listed LAN's teams come from its passes: staff never open sign-ups or add admins. */}
