@@ -230,9 +230,6 @@
     color: var(--cyan);
     border-color: rgba(134, 234, 255, 0.4);
 }
-.stage_closed {
-    color: var(--ink-3);
-}
 .stage_seeding {
     color: var(--gold);
     border-color: rgba(224, 177, 94, 0.45);

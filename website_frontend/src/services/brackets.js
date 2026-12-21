@@ -8,7 +8,7 @@ import { eventPoolBreakdown } from 'utils/eventPool';
 // and works out every rule (who can report, when a no-show unlocks, whether a result can still
 // be disputed); this file only fetches, caches and sends. A full event (GET /brackets/:id):
 // { id, name, eventType, game, gameTitle, gameMode, format, formatLabel, teamSize, bestOf,
-//   finalBestOf, startsAt, stage: 'registration' | 'closed' | 'seeding' | 'live' | 'complete',
+//   finalBestOf, startsAt, stage: 'registration' | 'seeding' | 'live' | 'complete',
 //   entrants: [{ id, name, captain, status: 'signed_up' | 'needs_players', teamId, teamName, players, rosterSize }],
 //   bracket: { status, format, seeds, built, matches: { [code]: view } } | null,
 //   canManage, isEventOwner, openIssues, viewerEntrantId, viewerCanAct, viewerActsFor: [entrant ids],
@@ -247,7 +247,6 @@ export const isLive = (event) => event.stage === 'live' || event.stage === 'comp
 
 export const STAGE_LABELS = {
     registration: 'Registration open',
-    closed: 'Registration closed',
     seeding: 'Seeding',
     live: 'Live',
     complete: 'Complete',

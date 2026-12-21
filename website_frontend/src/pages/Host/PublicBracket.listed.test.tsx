@@ -172,7 +172,7 @@ describe("A listed LAN's bracket before staff publish it", () => {
     const draftEvent = (canManage: boolean) =>
         bracketEvent({
             ...listedEvent,
-            stage: 'closed',
+            stage: 'seeding',
             canManage,
             entrants: canManage ? listedEvent.entrants : [],
             bracket: null,
