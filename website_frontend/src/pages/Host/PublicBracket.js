@@ -147,7 +147,7 @@ const PublicHostedDetails = ({ event, prize }) => {
 const Standings = ({ event }) => {
     const names = Object.fromEntries(event.entrants.map((e) => [e.id, e.name]));
     const counts = event.standings.reduce((n, s) => ({ ...n, [s.placement]: (n[s.placement] ?? 0) + 1 }), {});
-    const paid = !!event.money?.paidOutAt;
+    const paid = event.stage === 'paid_out';
     return (
         <ol className={styles.standingsList}>
             {event.standings.map((s) => (
