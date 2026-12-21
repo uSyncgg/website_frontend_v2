@@ -3,6 +3,7 @@ import apiClient from './apiClient';
 import { getApiErrorMessage } from 'utils/apiError';
 import { allMatches } from 'utils/bracket';
 import { eventPoolBreakdown } from 'utils/eventPool';
+import { isListedLan } from 'utils/hostEvents';
 
 // Bracket hosting, backed by the backend's /brackets routes. The backend builds every bracket
 // and works out every rule (who can report, when a no-show unlocks, whether a result can still
@@ -229,8 +230,6 @@ export const rulesetsFor = (gameEntry, titleKey) =>
 // Every match is played: Completed, or Paid-Out once its prizes are paid.
 export const isFinished = (event) => event.stage === 'complete' || event.stage === 'paid_out';
 
-export const isArchived = isFinished;
-
 // Players a team needs for this event: '4v4' -> 4.
 export const teamSizeOf = (event) => Number(String(event.teamSize).split('v')[0]) || 1;
 
@@ -248,8 +247,11 @@ export const isFull = (event) => event.maxEntrants != null && event.entrants.len
 
 export const isLive = (event) => event.stage === 'live' || isFinished(event);
 
-// The server refuses a delay once the bracket is live: entrants would get a misleading notice.
-export const canDelayStart = (event) => ['registration', 'seeding'].includes(event.stage);
+export const isBeforeLive = (event) => ['registration', 'seeding'].includes(event.stage);
+
+// The server refuses a hosted event's delay once the bracket is live: entrants would get a
+// misleading notice. A listed LAN's bracket keeps its delay: its stages are #170's.
+export const canDelayStart = (event) => isListedLan(event) || isBeforeLive(event);
 
 export const STAGE_LABELS = {
     registration: 'Registration open',

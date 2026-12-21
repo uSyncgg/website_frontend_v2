@@ -15,6 +15,7 @@ import {
     removeAdmin,
     hasEntryFee,
     payoutStatus,
+    isBeforeLive,
     isFinished,
     isLive,
 } from 'services/brackets';
@@ -329,8 +330,7 @@ const RulesetSection = ({ event }) => {
         event.gameTitleKey,
     );
     // A listed LAN's bracket keeps the ruleset it was created with (the server refuses a change).
-    const editable =
-        !isListedLan(event) && ['registration', 'seeding'].includes(event.stage) && offered.length > 1;
+    const editable = !isListedLan(event) && isBeforeLive(event) && offered.length > 1;
     const choose = (key) => {
         if (key !== event.ruleset?.key) updateEvent(event.id, { ruleset: key });
     };
@@ -468,8 +468,7 @@ export const EventOverview = () => {
                                 ))}
                             </ul>
                         )}
-                        {/* A listed LAN's bracket keeps its delay once live: its stages are #170's. */}
-                        {(isListedLan(event) || canDelayStart(event)) && (
+                        {canDelayStart(event) && (
                             <button
                                 type="button"
                                 className={styles.secondaryBtn}
