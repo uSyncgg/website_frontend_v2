@@ -130,14 +130,15 @@ export const ManageEvent = () => {
     );
 };
 
-// What the host should do next, based on where the event is.
+// What the host should do next, based on where the event is. Seeding's depends on whether
+// there's a draft yet: nextStep.
 const NEXT_STEPS = {
     registration: {
         text: "Sign-ups are open. Share the event to get players in. When you're ready to build the bracket, close registration and head to Seeding.",
         to: 'entrants',
         label: 'Review entrants',
     },
-    closed: {
+    seedingWithoutDraft: {
         text: 'Registration is closed. Set the seeding order and generate your bracket.',
         to: 'seeding',
         label: 'Set seeding',
@@ -163,6 +164,9 @@ const NEXT_STEPS = {
         label: 'See entrants',
     },
 };
+
+const nextStep = (event) =>
+    event.stage === 'seeding' && !event.bracket ? NEXT_STEPS.seedingWithoutDraft : NEXT_STEPS[event.stage];
 
 // Whether money was ever paid into the event: then it can only be cancelled, never deleted.
 const heldMoney = (event) =>
@@ -319,7 +323,7 @@ const RulesetSection = ({ event }) => {
     );
     // A listed LAN's bracket keeps the ruleset it was created with (the server refuses a change).
     const editable =
-        !isListedLan(event) && ['registration', 'closed', 'seeding'].includes(event.stage) && offered.length > 1;
+        !isListedLan(event) && ['registration', 'seeding'].includes(event.stage) && offered.length > 1;
     const choose = (key) => {
         if (key !== event.ruleset?.key) updateEvent(event.id, { ruleset: key });
     };
@@ -349,7 +353,7 @@ export const EventOverview = () => {
     const navigate = useNavigate();
     const [delaying, setDelaying] = useState(false);
     const stage = event.stage;
-    const next = NEXT_STEPS[stage];
+    const next = nextStep(event);
     const progress = event.bracket?.status && event.bracket.status !== 'draft' ? event.bracket.built.progress : null;
     const unit = unitLabel(event);
 
