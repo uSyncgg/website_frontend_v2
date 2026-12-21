@@ -459,8 +459,14 @@ export const EventOverview = () => {
                                 ))}
                             </ul>
                         )}
-                        {canDelayStart(event) && (
-                            <button type="button" className={styles.secondaryBtn} onClick={() => setDelaying(true)}>
+                        {/* A listed LAN's bracket keeps its delay once live: its stages are #170's. */}
+                        {(isListedLan(event) || canDelayStart(event)) && (
+                            <button
+                                type="button"
+                                className={styles.secondaryBtn}
+                                disabled={stage === 'complete' || cancelled}
+                                onClick={() => setDelaying(true)}
+                            >
                                 <FaClock /> Delay start
                             </button>
                         )}
