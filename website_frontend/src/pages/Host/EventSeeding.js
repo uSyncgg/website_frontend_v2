@@ -10,6 +10,7 @@ import { entrantsById, isTeamEvent } from './hostShared';
 import styles from './Host.module.css';
 
 const SAVE_DELAY_MS = 400;
+const CLOSES_SIGN_UPS = 'Saving the draft closes sign-ups and tells entrants. Continue?';
 const MIN_PER_GROUP = 3;
 
 // Why publishing a group stage would be refused for this many entrants: the server only publishes
@@ -36,6 +37,7 @@ const groupSplitWarnings = (event, count) => {
 // /host/events/:eventId/seeding - order the field, preview the bracket, then publish.
 // The preview is the server's: each change to the order is saved as the draft (after a short
 // pause) and the bracket that comes back is what's drawn. Only the host and admins see drafts.
+// Saving the draft closes sign-ups, so while they're open nothing saves until the host confirms.
 export const EventSeeding = () => {
     const event = useManagedEvent();
     const navigate = useNavigate();
@@ -65,14 +67,15 @@ export const EventSeeding = () => {
     // Save the draft (and so refresh the preview) once the order settles.
     const saved = useRef(draft ? draft.seeds.join(',') : '');
     const live = !!event.bracket && event.bracket.status !== 'draft';
+    const signUpsOpen = event.registrationOpen;
     useEffect(() => {
-        if (tooFew || seedKey === saved.current || live) return undefined;
+        if (tooFew || seedKey === saved.current || live || signUpsOpen) return undefined;
         const t = setTimeout(() => {
             saved.current = seedKey;
             saveBracketDraft(event.id, seedKey.split(','));
         }, SAVE_DELAY_MS);
         return () => clearTimeout(t);
-    }, [seedKey, tooFew, event.id, live]);
+    }, [seedKey, tooFew, event.id, live, signUpsOpen]);
 
     const applyMethod = (key) => {
         setMethod(key);
@@ -104,11 +107,14 @@ export const EventSeeding = () => {
 
     const preview = draft && draft.seeds.join(',') === seedKey ? draft.built : null;
 
+    const saveDraft = async () => {
+        if (signUpsOpen && !window.confirm(CLOSES_SIGN_UPS)) return false;
+        saved.current = seedKey;
+        return !!(await saveBracketDraft(event.id, seeds));
+    };
+
     const publish = async () => {
-        if (seedKey !== saved.current) {
-            saved.current = seedKey;
-            if (!(await saveBracketDraft(event.id, seeds))) return;
-        }
+        if (seedKey !== saved.current && !(await saveDraft())) return;
         if (await publishBracket(event.id)) navigate(`/host/events/${event.id}/bracket`);
     };
 
@@ -220,7 +226,9 @@ export const EventSeeding = () => {
                     <div>
                         <h2 className={styles.sectionTitle}>Bracket preview</h2>
                         <p className={styles.muted} style={{ margin: '.25rem 0 0' }}>
-                            {!preview && !tooFew && 'Updating the preview…'}
+                            {!preview &&
+                                !tooFew &&
+                                (signUpsOpen ? 'Save the draft to preview the bracket.' : 'Updating the preview…')}
                             {tooFew && `Needs at least ${minimum} entrants.`}
                             {preview &&
                                 event.format === 'single_elim' &&
@@ -239,13 +247,21 @@ export const EventSeeding = () => {
                         </p>
                     </div>
                     <div className={styles.btnRow}>
+                        {signUpsOpen && (
+                            <button type="button" className={styles.secondaryBtn} disabled={tooFew} onClick={saveDraft}>
+                                Save draft
+                            </button>
+                        )}
                         <button type="button" className={styles.primaryBtn} disabled={tooFew} onClick={publish}>
                             Publish bracket
                         </button>
                     </div>
                 </div>
                 <p className={styles.fieldHint}>
-                    The order saves as a draft automatically. Publishing rechecks who's signed up.
+                    {signUpsOpen
+                        ? 'Sign-ups are open: saving the draft closes them, and you can reopen them from the overview.'
+                        : 'The order saves as a draft automatically.'}{' '}
+                    Publishing rechecks who's signed up.
                 </p>
                 {preview && <Bracket format={event.format} built={preview} entrants={byId} />}
             </section>

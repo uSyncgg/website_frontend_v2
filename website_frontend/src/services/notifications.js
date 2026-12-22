@@ -80,6 +80,17 @@ export const notificationText = ({ type, data }) => {
                 to: eventLink(data),
                 action: 'Go to event',
             };
+        case 'sign_ups_closed': {
+            const seeding = `Registration for ${data.event_name} has closed and the bracket is being seeded.`;
+            // team_name is only sent to the owner and captains of an entry still short of players.
+            return data.team_name
+                ? {
+                      text: `${seeding} ${data.team_name} still needs players to be seeded.`,
+                      to: eventLink(data),
+                      action: 'Pick players',
+                  }
+                : { text: seeding, to: eventLink(data), action: 'Go to event' };
+        }
         case 'event_delayed': {
             const when = new Date(data.starts_at).toLocaleString('en-US', {
                 weekday: 'short',

@@ -21,3 +21,26 @@ describe('notification money amounts', () => {
         expect(notificationText(notification).text).toBe(text);
     });
 });
+
+describe('sign-ups closed', () => {
+    test('tells picked players the bracket is being seeded', () => {
+        expect(notificationText({ type: 'sign_ups_closed', data: { event_id: 'abc', event_name: 'Cup' } })).toEqual({
+            text: 'Registration for Cup has closed and the bracket is being seeded.',
+            to: '/brackets/abc',
+            action: 'Go to event',
+        });
+    });
+
+    test("tells a short entry's owner and captains their team still needs players", () => {
+        expect(
+            notificationText({
+                type: 'sign_ups_closed',
+                data: { event_id: 'abc', event_name: 'Cup', team_name: 'Reds' },
+            }),
+        ).toEqual({
+            text: 'Registration for Cup has closed and the bracket is being seeded. Reds still needs players to be seeded.',
+            to: '/brackets/abc',
+            action: 'Pick players',
+        });
+    });
+});

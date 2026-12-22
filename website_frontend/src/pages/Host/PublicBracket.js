@@ -27,6 +27,7 @@ import {
     entrantsNeedingPlayers,
     teamSizeOf,
     matchState,
+    matchView,
     viewerMatch,
     hasEntryFee,
     eventMoneyInputs,
@@ -146,7 +147,7 @@ const PublicHostedDetails = ({ event, prize }) => {
 const Standings = ({ event }) => {
     const names = Object.fromEntries(event.entrants.map((e) => [e.id, e.name]));
     const counts = event.standings.reduce((n, s) => ({ ...n, [s.placement]: (n[s.placement] ?? 0) + 1 }), {});
-    const paid = !!event.money?.paidOutAt;
+    const paid = event.stage === 'paid_out';
     return (
         <ol className={styles.standingsList}>
             {event.standings.map((s) => (
@@ -661,9 +662,6 @@ export const PublicBracket = () => {
 
     if (!event) return <EventLoading event={event} backTo="/" backLabel="Back home" />;
 
-    // Your entrant (one you play for, or your team's). Only a team's owner or captain - or in a
-    // solo event the player - can change players, unregister or report (on the match page). In a
-    // solo event a captain can have several entrants: viewerActsFor lists them all.
     const viewerId = event.viewerEntrantId ?? '';
     const canAct = event.viewerCanAct;
     const solo = isSolo(event);
@@ -1024,7 +1022,9 @@ export const PublicBracket = () => {
                                     <p className={styles.blurb}>One side has reported a score.</p>
                                 )}
                                 <Link to={matchUrl(event.id, myMatch.id)} className={styles.primaryBtn}>
-                                    {canAct ? 'Go to your match to report' : 'View your match'}
+                                    {matchView(event, myMatch).canAct
+                                        ? 'Go to your match to report'
+                                        : 'View your match'}
                                 </Link>
                             </section>
                         )}

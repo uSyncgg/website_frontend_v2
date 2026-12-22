@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { FaCalendarAlt, FaPlus, FaSitemap } from 'react-icons/fa';
 import { useCurrentUser } from 'hooks';
-import { useHostEvents, useEnteredEvents, isArchived } from 'services/brackets';
+import { useHostEvents, useEnteredEvents, isFinished } from 'services/brackets';
 import { ordinal } from 'utils/placement';
 import { formatMoney } from 'utils/moneyFormat';
 import { EVENT_TYPES, gameDisplayName, matchUrl } from 'utils/hostEvents';
@@ -39,7 +39,7 @@ const LoadMore = ({ page }) =>
 // The events you're signed up for (any view), each linking to its public page.
 const EnteredTab = () => {
     const page = useEnteredEvents();
-    const entered = page.events.filter((e) => !isArchived(e));
+    const entered = page.events.filter((e) => !isFinished(e));
 
     if (!page.loading && entered.length === 0) {
         return (
@@ -110,8 +110,8 @@ const EnteredTab = () => {
 const HostingTab = () => {
     const { defaultProfile, profiles, switchProfile } = useCurrentUser();
     const page = useHostEvents();
-    const events = page.events.filter((e) => !isArchived(e));
-    const adminEvents = events.filter((e) => !e.isHost);
+    const events = page.events.filter((e) => !isFinished(e));
+    const adminEvents = events.filter((e) => !e.isEventOwner);
     const [switching, setSwitching] = useState(false);
     const [error, setError] = useState('');
 
@@ -208,7 +208,7 @@ const HostedGrid = ({ events }) => (
                                 </p>
                             </div>
                             <div className={styles.btnRow}>
-                                {!event.isHost && <span className={styles.chip}>Admin</span>}
+                                {!event.isEventOwner && <span className={styles.chip}>Admin</span>}
                                 <StageChip stage={event.stage} />
                             </div>
                         </div>
@@ -273,9 +273,9 @@ const ArchivedTab = () => {
 
     const rows = useMemo(() => {
         const byId = new Map();
-        for (const event of hosting.events.filter(isArchived))
+        for (const event of hosting.events.filter(isFinished))
             byId.set(event.id, { event, hosted: true, played: false });
-        for (const event of entered.events.filter(isArchived)) {
+        for (const event of entered.events.filter(isFinished)) {
             byId.set(event.id, { ...(byId.get(event.id) ?? { event, hosted: false }), event, played: true });
         }
         const list = [...byId.values()].filter((r) => filter === 'all' || (filter === 'hosted' ? r.hosted : r.played));
@@ -337,7 +337,9 @@ const ArchivedTab = () => {
                                     </div>
                                     <div className={styles.btnRow}>
                                         {hosted && (
-                                            <span className={styles.chip}>{event.isHost ? 'Hosted' : 'Admin'}</span>
+                                            <span className={styles.chip}>
+                                                {event.isEventOwner ? 'Hosted' : 'Admin'}
+                                            </span>
                                         )}
                                         {played && <span className={styles.chip}>Played</span>}
                                     </div>
@@ -379,7 +381,7 @@ const ArchivedTab = () => {
                                     Results
                                 </Link>
                                 {/* Duplicating creates a new event, which only the host's own host/venue profile can do. */}
-                                {hosted && event.isHost && (
+                                {hosted && event.isEventOwner && (
                                     <Link
                                         to={`/host/events/new?from=${encodeURIComponent(event.id)}`}
                                         className={`${styles.ghostBtn} ${styles.smallBtn}`}

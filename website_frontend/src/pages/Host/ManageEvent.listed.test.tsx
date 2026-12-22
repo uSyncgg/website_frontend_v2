@@ -64,7 +64,7 @@ const listedEvent = (overrides: Record<string, unknown> = {}) =>
         stage: 'seeding',
         listedLan: true,
         canManage: true,
-        isHost: false,
+        isEventOwner: false,
         viewerEntrantId: null,
         viewerCanAct: false,
         entrants: [lanTeam('e1', 'Alpha'), lanTeam('e2', 'Bravo'), lanTeam('e3', 'Charlie'), lanTeam('e4', 'Delta')],
@@ -339,7 +339,7 @@ describe("Managing a listed LAN's bracket", () => {
     });
 
     it("still shows a hosted event's restrictions, entry fee, prize, no-show timer and team limits", async () => {
-        serve(listedEvent({ listedLan: false, isHost: true, stage: 'closed', bracket: null }));
+        serve(listedEvent({ listedLan: false, isEventOwner: true, stage: 'seeding', bracket: null }));
 
         renderAt('/host/events/evt-lan');
 
@@ -358,7 +358,7 @@ describe("Managing a listed LAN's bracket", () => {
     });
 
     it('still offers a hosted event its host everything', async () => {
-        serve(listedEvent({ listedLan: false, isHost: true, stage: 'closed', bracket: null }));
+        serve(listedEvent({ listedLan: false, isEventOwner: true, stage: 'seeding', bracket: null }));
 
         renderAt('/host/events/evt-lan');
 
@@ -366,5 +366,36 @@ describe("Managing a listed LAN's bracket", () => {
         expect(screen.getByRole('button', { name: 'Reopen registration' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Admins' })).toBeInTheDocument();
         expect(await screen.findByText('Change ruleset')).toBeInTheDocument();
+    });
+});
+
+describe("A hosted event's next step in Seeding", () => {
+    const seeding = (bracket: ReturnType<typeof draftOf> | null) =>
+        listedEvent({ listedLan: false, isEventOwner: true, stage: 'seeding', bracket });
+
+    it('is to set the seeding order before there is a draft', async () => {
+        serve(seeding(null));
+
+        renderAt('/host/events/evt-lan');
+
+        expect(await screen.findByRole('link', { name: 'Set seeding' })).toHaveAttribute(
+            'href',
+            '/host/events/evt-lan/seeding',
+        );
+        expect(screen.getByText(/Set the seeding order and generate your bracket/)).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Review bracket' })).toBeNull();
+    });
+
+    it('is to review the bracket once there is a draft', async () => {
+        serve(seeding(draftOf(['e1', 'e2', 'e3', 'e4'])));
+
+        renderAt('/host/events/evt-lan');
+
+        expect(await screen.findByRole('link', { name: 'Review bracket' })).toHaveAttribute(
+            'href',
+            '/host/events/evt-lan/bracket',
+        );
+        expect(screen.getByText(/Your bracket draft is ready/)).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Set seeding' })).toBeNull();
     });
 });
