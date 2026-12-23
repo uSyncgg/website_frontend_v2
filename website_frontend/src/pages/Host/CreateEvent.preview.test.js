@@ -36,7 +36,7 @@ jest.mock('services/wallet', () => ({
 
 const renderWithEntryFee = (fee) => {
     render(
-        <MemoryRouter initialEntries={['/host/events/new?profile=hostpub&type=league&game=CS2']}>
+        <MemoryRouter initialEntries={['/host/events/new?profile=hostpub&type=lan&game=CS2']}>
             <CreateEvent />
         </MemoryRouter>,
     );

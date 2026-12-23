@@ -28,9 +28,16 @@ describe('AddYourEventButton', () => {
             null,
         ]) {
             mockView = view;
-            const { unmount } = renderAt('/games/halo/leagues');
+            const { unmount } = renderAt('/games/halo/lans');
             expect(screen.queryByRole('link')).toBeNull();
             unmount();
         }
+    });
+
+    it("is hidden on league pages, since leagues can't be posted", () => {
+        mockView = { type: 'host', public_id: 'hostpub', bracket_hosting: true };
+        renderAt('/games/halo/leagues');
+        renderAt('/leagues', { type: 'league' });
+        expect(screen.queryByRole('link')).toBeNull();
     });
 });

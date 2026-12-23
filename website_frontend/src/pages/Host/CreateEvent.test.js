@@ -103,12 +103,15 @@ const fillRequired = () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Free entry' }));
 };
 
+const fillVenue = () =>
+    fireEvent.change(screen.getByLabelText('Venue / address'), { target: { value: 'Columbus, OH' } });
+
 describe('CreateEvent', () => {
     beforeEach(() => createEvent.mockClear());
 
     it('pre-fills the event type and game from the page the host came from', () => {
-        renderAt('/host/events/new?profile=hostpub&type=league&game=Halo');
-        expect(screen.getByLabelText('Event type')).toHaveValue('league');
+        renderAt('/host/events/new?profile=hostpub&type=lan&game=Halo');
+        expect(screen.getByLabelText('Event type')).toHaveValue('lan');
         expect(picker('Game')).toHaveTextContent('Halo');
         expect(screen.getByText(/Posting as/)).toHaveTextContent('HostCo');
     });
@@ -122,7 +125,7 @@ describe('CreateEvent', () => {
     });
 
     it('makes everything else online, with PC allowed or console only', () => {
-        renderAt('/host/events/new?type=league&game=CS2');
+        renderAt('/host/events/new?type=tournament&game=CS2');
         expect(screen.getByText('Played online.')).toBeInTheDocument();
         expect(screen.queryByLabelText('Venue / address')).toBeNull();
         const platforms = screen.getByRole('radiogroup', { name: 'Platforms' });
@@ -131,10 +134,10 @@ describe('CreateEvent', () => {
         expect(within(platforms).getByRole('radio', { name: 'Console only' })).toHaveAttribute('aria-checked', 'true');
     });
 
-    it('only offers League, LAN and Tournament, ignoring other pre-filled types', () => {
-        renderAt('/host/events/new?type=wager');
+    it.each(['league', 'wager'])('only offers LAN and Tournament, ignoring a pre-filled %s', (type) => {
+        renderAt(`/host/events/new?type=${type}`);
         const types = [...screen.getByLabelText('Event type').options].map((o) => o.value).filter(Boolean);
-        expect(types).toEqual(['league', 'lan', 'tournament']);
+        expect(types).toEqual(['lan', 'tournament']);
         expect(screen.getByLabelText('Event type')).toHaveValue('');
     });
 
@@ -143,7 +146,7 @@ describe('CreateEvent', () => {
         expect(picker('Game')).toHaveTextContent('Call of Duty');
         expect(picker('Game')).toBeDisabled();
         expect(screen.getByText('Only Call of Duty tournaments for now.')).toBeInTheDocument();
-        fireEvent.change(screen.getByLabelText('Event type'), { target: { value: 'league' } });
+        fireEvent.change(screen.getByLabelText('Event type'), { target: { value: 'lan' } });
         expect(picker('Game')).toHaveTextContent('Halo');
         expect(picker('Game')).not.toBeDisabled();
     });
@@ -156,7 +159,7 @@ describe('CreateEvent', () => {
     });
 
     it('searches games, and ignores an unknown pre-filled game', () => {
-        renderAt('/host/events/new?type=league&game=Other');
+        renderAt('/host/events/new?type=lan&game=Other');
         fireEvent.click(picker('Game'));
         expect(within(screen.getByRole('listbox')).queryByRole('option', { name: 'Other' })).toBeNull();
         fireEvent.change(screen.getByLabelText('Search games'), { target: { value: 'rock' } });
@@ -168,7 +171,7 @@ describe('CreateEvent', () => {
     });
 
     it('asks which Call of Duty game, newest first, and requires one', () => {
-        renderAt('/host/events/new?type=league&game=Call%20of%20Duty');
+        renderAt('/host/events/new?type=tournament&game=Call%20of%20Duty');
         fireEvent.click(picker('Which Call of Duty game'));
         const titles = within(screen.getByRole('listbox'))
             .getAllByRole('option')
@@ -182,7 +185,7 @@ describe('CreateEvent', () => {
     });
 
     it('asks which Halo game, and clears the choice when the game changes', () => {
-        renderAt('/host/events/new?type=league&game=Halo');
+        renderAt('/host/events/new?type=lan&game=Halo');
         pick('Which Halo game', 'Halo Infinite');
         expect(picker('Which Halo game')).toHaveTextContent('Halo Infinite');
         pick('Game', 'CS2');
@@ -192,7 +195,7 @@ describe('CreateEvent', () => {
     });
 
     it("offers a game's modes, narrowed to the title, and requires one", () => {
-        renderAt('/host/events/new?type=league&game=Halo');
+        renderAt('/host/events/new?type=lan&game=Halo');
         pick('Which Halo game', 'Halo 2');
         fireEvent.click(picker('Game mode'));
         expect(
@@ -208,14 +211,14 @@ describe('CreateEvent', () => {
     });
 
     it('never shows a title, mode or ruleset picker for a game without them', () => {
-        renderAt('/host/events/new?type=league&game=CS2');
+        renderAt('/host/events/new?type=lan&game=CS2');
         expect(screen.queryByLabelText(/Which .* game/)).toBeNull();
         expect(screen.queryByLabelText('Game mode')).toBeNull();
         expect(screen.queryByLabelText('Ruleset')).toBeNull();
     });
 
     it("offers the game's general rulesets plus the title's own, and requires one", () => {
-        renderAt('/host/events/new?type=league&game=Call%20of%20Duty');
+        renderAt('/host/events/new?type=tournament&game=Call%20of%20Duty');
         pick('Which Call of Duty game', 'Black Ops 7');
         fireEvent.click(picker('Ruleset'));
         expect(
@@ -239,7 +242,7 @@ describe('CreateEvent', () => {
     });
 
     it("drops a title's own ruleset when the title changes, and links to the picked one", () => {
-        renderAt('/host/events/new?type=league&game=Call%20of%20Duty');
+        renderAt('/host/events/new?type=tournament&game=Call%20of%20Duty');
         pick('Which Call of Duty game', 'Modern Warfare 4');
         pick('Ruleset', 'CodAgent');
         expect(screen.getByRole('link', { name: /Read the CodAgent – Modern Warfare 4 rules/ })).toHaveAttribute(
@@ -251,12 +254,12 @@ describe('CreateEvent', () => {
     });
 
     it('has no free-text rules box', () => {
-        renderAt('/host/events/new?type=league&game=CS2');
+        renderAt('/host/events/new?type=lan&game=CS2');
         expect(screen.queryByLabelText('Rules')).toBeNull();
     });
 
     it('offers round robin and swiss, and a finals best of only for elimination formats', () => {
-        renderAt('/host/events/new?type=league&game=CS2');
+        renderAt('/host/events/new?type=lan&game=CS2');
         expect(screen.getByRole('radio', { name: /Round Robin/ })).toBeInTheDocument();
         expect(screen.getByRole('radio', { name: /Swiss/ })).toBeInTheDocument();
         fireEvent.click(screen.getByLabelText('Finals are a different best of'));
@@ -266,7 +269,7 @@ describe('CreateEvent', () => {
     });
 
     it('only asks players for Discord and Twitter / X beyond their gamertag', () => {
-        renderAt('/host/events/new?type=league&game=CS2');
+        renderAt('/host/events/new?type=lan&game=CS2');
         expect(screen.getByText('Gamertag (always)')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Discord' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Twitter / X' })).toBeInTheDocument();
@@ -276,7 +279,7 @@ describe('CreateEvent', () => {
     });
 
     it('sends the new options when the event is created', async () => {
-        renderAt('/host/events/new?profile=hostpub&type=league&game=Call%20of%20Duty');
+        renderAt('/host/events/new?profile=hostpub&type=tournament&game=Call%20of%20Duty');
         fillRequired();
         pick('Which Call of Duty game', 'Black Ops 7');
         pick('Ruleset', 'CDL Competitive Settings');
@@ -307,8 +310,9 @@ describe('CreateEvent', () => {
     });
 
     it('sends a wallet entry fee with a prize from the entry fees', async () => {
-        renderAt('/host/events/new?profile=hostpub&type=league&game=CS2');
+        renderAt('/host/events/new?profile=hostpub&type=lan&game=CS2');
         fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'Money Cup' } });
+        fillVenue();
         fireEvent.click(screen.getByRole('radio', { name: 'Entry fee (uSync wallets)' }));
         fireEvent.change(screen.getByLabelText('Entry fee per player'), { target: { value: '5' } });
         fireEvent.click(screen.getByRole('radio', { name: 'From entry fees' }));
@@ -330,8 +334,9 @@ describe('CreateEvent', () => {
     });
 
     it('lets a free event guarantee a prize, and checks the split adds up', async () => {
-        renderAt('/host/events/new?profile=hostpub&type=league&game=CS2');
+        renderAt('/host/events/new?profile=hostpub&type=lan&game=CS2');
         fillRequired();
+        fillVenue();
         fireEvent.click(screen.getByRole('radio', { name: 'Guaranteed by me' }));
         expect(screen.queryByRole('radio', { name: 'From entry fees' })).not.toBeInTheDocument();
         fireEvent.change(screen.getByLabelText('Guaranteed prize pool'), { target: { value: '100' } });
@@ -357,7 +362,7 @@ describe('CreateEvent', () => {
     });
 
     it("won't take a minimum above the maximum", () => {
-        renderAt('/host/events/new?type=league&game=CS2');
+        renderAt('/host/events/new?type=lan&game=CS2');
         fillRequired();
         fireEvent.click(screen.getByLabelText(/Set a minimum number/));
         fireEvent.change(screen.getByLabelText('Minimum players'), { target: { value: '20' } });

@@ -26,9 +26,10 @@ const META = {
     ],
 };
 
-const TEMPLATE = {
+const mockTemplate = {
     name: 'Money Cup',
-    eventType: 'league',
+    eventType: 'lan',
+    venue: 'Columbus, OH',
     gameKey: 'cs2',
     format: 'single_elim',
     teamSize: '1v1',
@@ -44,11 +45,13 @@ const TEMPLATE = {
     },
 };
 
+const mockOldLeague = { ...mockTemplate, eventType: 'league', venue: '' };
+
 jest.mock('services/brackets', () => ({
     ...jest.requireActual('services/brackets'),
     createEvent: jest.fn().mockResolvedValue(null),
     useBracketMeta: () => META,
-    useHostEvent: (id) => (id === 'old' ? TEMPLATE : null),
+    useHostEvent: (id) => ({ old: mockTemplate, 'old-league': mockOldLeague })[id] ?? null,
 }));
 
 jest.mock('services/wallet', () => ({
@@ -75,4 +78,14 @@ it('loads the entry fee and guaranteed prize as saved, and sends them back uncha
         }),
     );
     await settle();
+});
+
+it('asks for the event type when duplicating a league, since leagues can no longer be posted', () => {
+    render(
+        <MemoryRouter initialEntries={['/host/events/new?profile=hostpub&from=old-league']}>
+            <CreateEvent />
+        </MemoryRouter>,
+    );
+    expect(screen.getByLabelText('Event name')).toHaveValue('Money Cup');
+    expect(screen.getByLabelText('Event type')).toHaveValue('');
 });

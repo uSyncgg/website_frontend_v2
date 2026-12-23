@@ -89,6 +89,14 @@ describe('HostedEvents', () => {
         );
     });
 
+    it("doesn't invite hosts to post a league, since leagues can't be posted", async () => {
+        apiClient.get.mockResolvedValue({ data: { events: [], nextCursor: null } });
+        open('/games/warzone/leagues');
+
+        expect(await screen.findByText(/No hosted leagues for Warzone yet/)).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Host one →' })).toBeNull();
+    });
+
     it('renders nothing off a leagues, LANs or tournaments page', () => {
         const { container } = open('/games/halo/wagers');
         expect(container).toBeEmptyDOMElement();
