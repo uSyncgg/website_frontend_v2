@@ -194,6 +194,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/tournaments/{path}/information": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tournament Information
+         * @description A listed tournament's page. 404 for an unknown one, a hosted one or a scraped one.
+         */
+        get: operations["tournament_information_events_tournaments__path__information_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/lans/{path}/bracket": {
         parameters: {
             query?: never;
@@ -1259,6 +1279,68 @@ export interface paths {
          *     the token, never the form.
          */
         post: operations["createEventClaim_host_event_claims_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listeventdrafts */
+        get: operations["listEventDrafts_event_drafts_get"];
+        put?: never;
+        /** Starteventdraft */
+        post: operations["startEventDraft_event_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Geteventdraft */
+        get: operations["getEventDraft_event_drafts__draft_id__get"];
+        put?: never;
+        post?: never;
+        /** Deleteeventdraft */
+        delete: operations["deleteEventDraft_event_drafts__draft_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Saveeventdraft
+         * @description Saves the fields sent and keeps the rest. A null clears its field, and a list replaces the
+         *     whole one saved. Each field is only checked on its own until the draft is published.
+         */
+        patch: operations["saveEventDraft_event_drafts__draft_id__patch"];
+        trace?: never;
+    };
+    "/event-drafts/{draft_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publisheventdraft
+         * @description Publishes the draft as an event with the same id, and deletes the draft. A 422 lists every
+         *     problem with the draft in `errors`, each with the field it's on, and leaves the draft as it was.
+         */
+        post: operations["publishEventDraft_event_drafts__draft_id__publish_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3029,6 +3111,194 @@ export interface components {
             /** At */
             at: string;
         };
+        /**
+         * EventDraftFields
+         * @description Everything a draft's form can hold, for listed and hosted events together, so a draft can
+         *     switch between them without losing anything.
+         */
+        EventDraftFields: {
+            /** Hosting */
+            hosting?: ("listed" | "hosted") | null;
+            /** Eventtype */
+            eventType?: ("league" | "lan" | "tournament" | "convention") | null;
+            /** Hostprofile */
+            hostProfile?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Game */
+            game?: string | null;
+            /** Gametitle */
+            gameTitle?: string | null;
+            /** Gamemode */
+            gameMode?: string | null;
+            /** Platform */
+            platform?: string | null;
+            /** Teamsize */
+            teamSize?: string | null;
+            /** Bestof */
+            bestOf?: number | null;
+            /** Startsat */
+            startsAt?: string | null;
+            /** Headerimg */
+            headerImg?: string | null;
+            /** Bannerimg */
+            bannerImg?: string | null;
+            /** Entryfeecents */
+            entryFeeCents?: number | null;
+            /** Prizefunding */
+            prizeFunding?: ("guaranteed" | "entry_funded") | null;
+            /** Guaranteecents */
+            guaranteeCents?: number | null;
+            /** Hostcutbps */
+            hostCutBps?: number | null;
+            /** Payoutstructure */
+            payoutStructure?: number[] | null;
+            /** Admins */
+            admins?: string[] | null;
+            /** Format */
+            format?: string | null;
+            /** Ruleset */
+            ruleset?: string | null;
+            /** Finalbestof */
+            finalBestOf?: number | null;
+            /** Maxentrants */
+            maxEntrants?: number | null;
+            /** Minentrants */
+            minEntrants?: number | null;
+            /** Restrictions */
+            restrictions?: string[] | null;
+            /** Venue */
+            venue?: string | null;
+            /** Entryfee */
+            entryFee?: string | null;
+            /** Prize */
+            prize?: string | null;
+            /** Noshowminutes */
+            noShowMinutes?: number | null;
+            payments?: components["schemas"]["PaymentsData"] | null;
+            signupForm?: components["schemas"]["SignupForm"] | null;
+            /** Externalurl */
+            externalUrl?: string | null;
+            /** Prizecents */
+            prizeCents?: number | null;
+            /** Prizebasis */
+            prizeBasis?: ("guaranteed" | "entrant_based") | null;
+            /** Regions */
+            regions?: ("ALL" | "NA" | "USA" | "EU" | "UK" | "APAC" | "OCE" | "SA" | "ME")[] | null;
+            /** Skills */
+            skills?: string[] | null;
+            /** Location */
+            location?: string | null;
+            /** Enddate */
+            endDate?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+        };
+        /**
+         * EventDraftForm
+         * @description What a host saves. A key it doesn't know is refused, so a typo doesn't lose their work.
+         */
+        EventDraftForm: {
+            /** Hosting */
+            hosting?: ("listed" | "hosted") | null;
+            /** Eventtype */
+            eventType?: ("league" | "lan" | "tournament" | "convention") | null;
+            /** Hostprofile */
+            hostProfile?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Game */
+            game?: string | null;
+            /** Gametitle */
+            gameTitle?: string | null;
+            /** Gamemode */
+            gameMode?: string | null;
+            /** Platform */
+            platform?: string | null;
+            /** Teamsize */
+            teamSize?: string | null;
+            /** Bestof */
+            bestOf?: number | null;
+            /** Startsat */
+            startsAt?: string | null;
+            /** Headerimg */
+            headerImg?: string | null;
+            /** Bannerimg */
+            bannerImg?: string | null;
+            /** Entryfeecents */
+            entryFeeCents?: number | null;
+            /** Prizefunding */
+            prizeFunding?: ("guaranteed" | "entry_funded") | null;
+            /** Guaranteecents */
+            guaranteeCents?: number | null;
+            /** Hostcutbps */
+            hostCutBps?: number | null;
+            /** Payoutstructure */
+            payoutStructure?: number[] | null;
+            /** Admins */
+            admins?: string[] | null;
+            /** Format */
+            format?: string | null;
+            /** Ruleset */
+            ruleset?: string | null;
+            /** Finalbestof */
+            finalBestOf?: number | null;
+            /** Maxentrants */
+            maxEntrants?: number | null;
+            /** Minentrants */
+            minEntrants?: number | null;
+            /** Restrictions */
+            restrictions?: string[] | null;
+            /** Venue */
+            venue?: string | null;
+            /** Entryfee */
+            entryFee?: string | null;
+            /** Prize */
+            prize?: string | null;
+            /** Noshowminutes */
+            noShowMinutes?: number | null;
+            payments?: components["schemas"]["PaymentsData"] | null;
+            signupForm?: components["schemas"]["SignupForm"] | null;
+            /** Externalurl */
+            externalUrl?: string | null;
+            /** Prizecents */
+            prizeCents?: number | null;
+            /** Prizebasis */
+            prizeBasis?: ("guaranteed" | "entrant_based") | null;
+            /** Regions */
+            regions?: ("ALL" | "NA" | "USA" | "EU" | "UK" | "APAC" | "OCE" | "SA" | "ME")[] | null;
+            /** Skills */
+            skills?: string[] | null;
+            /** Location */
+            location?: string | null;
+            /** Enddate */
+            endDate?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+        };
+        /** EventDraftOut */
+        EventDraftOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            form: components["schemas"]["EventDraftFields"];
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /**
+             * Updatedat
+             * Format: date-time
+             */
+            updatedAt: string;
+        };
         /** EventMoney */
         EventMoney: {
             /** Entryfeecents */
@@ -4156,6 +4426,21 @@ export interface components {
             /** Tiers */
             tiers: components["schemas"]["PassTierView"][];
         };
+        /** PublishedEventOut */
+        PublishedEventOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Hosting
+             * @enum {string}
+             */
+            hosting: "listed" | "hosted";
+            /** Path */
+            path: string;
+        };
         /** QueueOut */
         QueueOut: {
             /** Open */
@@ -5024,6 +5309,59 @@ export interface components {
             /** Modes */
             modes: string[];
         };
+        /**
+         * TournamentOut
+         * @description A listed tournament's page.
+         */
+        TournamentOut: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            host: components["schemas"]["ProfileSummary"] | null;
+            /** Game */
+            game: string;
+            /** Game Title */
+            game_title: string | null;
+            /** Game Mode */
+            game_mode: string | null;
+            /** Platform */
+            platform: string;
+            /** Team Size */
+            team_size: string | null;
+            /** Best Of */
+            best_of: number;
+            /** Regions */
+            regions: ("ALL" | "NA" | "USA" | "EU" | "UK" | "APAC" | "OCE" | "SA" | "ME")[];
+            /** Skills */
+            skills: string[];
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Entry Fee Cents */
+            entry_fee_cents: number | null;
+            /** Prize Cents */
+            prize_cents: number | null;
+            /** Prize Basis */
+            prize_basis: ("guaranteed" | "entrant_based") | null;
+            /** Url */
+            url: string;
+            /** Header Img */
+            header_img: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Verified */
+            verified: boolean;
+            /** Path */
+            path: string;
+        };
         /** UndecidedMatchView */
         UndecidedMatchView: {
             /** Id */
@@ -5510,6 +5848,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeaguesOut"] | components["schemas"]["LansOut"] | components["schemas"]["WagersOut"] | components["schemas"]["XpsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tournament_information_events_tournaments__path__information_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentOut"];
                 };
             };
             /** @description Validation Error */
@@ -7133,6 +7502,185 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventClaimOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listEventDrafts_event_drafts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDraftOut"][];
+                };
+            };
+        };
+    };
+    startEventDraft_event_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EventDraftForm"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getEventDraft_event_drafts__draft_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteEventDraft_event_drafts__draft_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    saveEventDraft_event_drafts__draft_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventDraftForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publishEventDraft_event_drafts__draft_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedEventOut"];
                 };
             };
             /** @description Validation Error */
