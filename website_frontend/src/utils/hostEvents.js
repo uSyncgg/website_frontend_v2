@@ -3,13 +3,16 @@ import { GAMES } from 'data/games';
 // Games a host can run an event for: the site's supported titles, named as the API names them.
 export const HOST_GAMES = GAMES.map((game) => game.apiName);
 
-// The kinds of event a host can post. LANs are always in person. Wagers and head-to-head
-// aren't offered (for now), so those pages don't get the "Add your event" button.
+// The kinds of hosted event, by name. LANs are always in person. Wagers and head-to-head aren't
+// hosted (for now), so those pages don't get the "Add your event" button.
 export const EVENT_TYPES = {
     league: 'League',
     lan: 'LAN',
     tournament: 'Tournament',
 };
+
+// Hosts can't post leagues for now: the API refuses them. Leagues posted before still show.
+export const POSTABLE_EVENT_TYPES = ['lan', 'tournament'];
 
 // The Event Dashboard (everyone signed in): Entered and Hosting tabs.
 export const EVENT_DASHBOARD_PATH = '/dashboard';

@@ -6,7 +6,13 @@ import { createEvent, useHostEvent, useBracketMeta, rulesetsFor, teamSizeOf } fr
 import { useWallet } from 'services/wallet';
 import { formatMoney, parseMoneyInput, toMoneyInput } from 'utils/moneyFormat';
 import { PROFILE_LABELS, canHostBrackets, profileUrl } from 'utils/profiles';
-import { EVENT_TYPES, HOSTING_DASHBOARD_PATH, PLATFORMS, TOURNAMENT_GAME } from 'utils/hostEvents';
+import {
+    EVENT_TYPES,
+    HOSTING_DASHBOARD_PATH,
+    PLATFORMS,
+    POSTABLE_EVENT_TYPES,
+    TOURNAMENT_GAME,
+} from 'utils/hostEvents';
 import { ordinal } from 'utils/placement';
 import { PlayerPicker } from 'components/Teams/TeamParts';
 import { BEST_OF, BracketError, TEAM_SIZES } from './hostShared';
@@ -78,6 +84,9 @@ const prizeChoiceProblems = (mode, money) =>
         ? { prize: 'Choose how the prize is paid: guaranteed by you, or from the entry fees' }
         : {};
 
+// '' leaves the host to choose, as when duplicating a league from when they could be posted.
+const postableType = (type) => (POSTABLE_EVENT_TYPES.includes(type) ? type : '');
+
 // The form's fields filled from an earlier event (Duplicate on the Archived tab). The date moves
 // to next week; the time of day, settings, sign-up form, payments and admins carry over.
 const fromTemplate = (event, base) => {
@@ -85,7 +94,7 @@ const fromTemplate = (event, base) => {
     return {
         ...base,
         name: event.name,
-        eventType: event.eventType,
+        eventType: postableType(event.eventType),
         game: event.gameKey ?? base.game,
         gameTitle: event.gameTitleKey ?? '',
         gameMode: event.gameModeKey ?? '',
@@ -126,7 +135,7 @@ const PassPricePreview = ({ priceCents }) => {
 // /host/events/new, or /host/events/new?profile=<public_id> from a host or venue profile's
 // "Add event" button: the event is posted as that profile (or the one you're viewing as) and
 // listed on it. ?type= and ?game= pre-fill the form from the page the host came from (the
-// "Add your event" button on a game's Leagues page opens it as a league for that game).
+// "Add your event" button on a game's LANs page opens it as a LAN for that game).
 export const CreateEvent = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
@@ -140,7 +149,7 @@ export const CreateEvent = () => {
     const gameParam = searchParams.get('game');
     const [form, setForm] = useState({
         name: '',
-        eventType: EVENT_TYPES[typeParam] ? typeParam : '',
+        eventType: postableType(typeParam),
         game: '',
         gameTitle: '',
         gameMode: '',
@@ -442,9 +451,9 @@ export const CreateEvent = () => {
                                 <option value="" disabled>
                                     Choose a type
                                 </option>
-                                {Object.entries(EVENT_TYPES).map(([key, label]) => (
+                                {POSTABLE_EVENT_TYPES.map((key) => (
                                     <option key={key} value={key}>
-                                        {label}
+                                        {EVENT_TYPES[key]}
                                     </option>
                                 ))}
                             </select>

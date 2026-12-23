@@ -3,7 +3,7 @@ import { FaRegClock, FaGamepad, FaUsers, FaTrophy, FaMapMarkerAlt } from 'react-
 import { useCurrentUser } from 'hooks';
 import { useDiscoverEvents, STAGE_LABELS } from 'services/brackets';
 import { findGameByApiName } from 'data/games';
-import { eventContextFromPath, gameDisplayName, EVENT_TYPES, PLATFORMS } from 'utils/hostEvents';
+import { eventContextFromPath, gameDisplayName, EVENT_TYPES, PLATFORMS, POSTABLE_EVENT_TYPES } from 'utils/hostEvents';
 import { canHostBrackets, createEventUrl } from 'utils/profiles';
 import { formatMoney } from 'utils/moneyFormat';
 import card from 'components/TournamentCard/TournamentCard.module.css';
@@ -140,8 +140,13 @@ export const HostedEvents = () => {
             </h2>
             {events.length === 0 ? (
                 <p className={styles.empty}>
-                    No hosted {label === 'LAN' ? 'LANs' : `${label.toLowerCase()}s`} for {game} yet.{' '}
-                    <Link to={hostUrl}>Host one →</Link>
+                    No hosted {label === 'LAN' ? 'LANs' : `${label.toLowerCase()}s`} for {game} yet.
+                    {POSTABLE_EVENT_TYPES.includes(type) && (
+                        <>
+                            {' '}
+                            <Link to={hostUrl}>Host one →</Link>
+                        </>
+                    )}
                 </p>
             ) : (
                 <>
