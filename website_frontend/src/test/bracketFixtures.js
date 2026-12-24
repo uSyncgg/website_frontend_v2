@@ -54,6 +54,7 @@ export const bracketEvent = (overrides = {}) => ({
     host: { type: 'host', username: 'HostCo', public_id: 'hostpub', profile_picture: null },
     entrants: [entrant('e1', 'Zyphr')],
     canManage: false,
+    canDelete: false,
     isEventOwner: false,
     admins: [],
     openIssues: 0,

@@ -154,11 +154,11 @@ export interface paths {
         };
         /**
          * All Lans
-         * @description Calls functionality to return all non-archived lans.
+         * @description Calls functionality to return all lans but Past and Cancelled Events.
          *
          *     ::param db the asynchronous db session
          *
-         *     ::return the reponse model containing all non-archived lans
+         *     ::return the reponse model containing those lans
          */
         get: operations["all_lans_events_all_lans_get"];
         put?: never;
@@ -359,6 +359,53 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Event
+         * @description The event's owner cancels it, listed or hosted, with everything in it. Every entry fee and the
+         *     guaranteed prize are refunded. Final. A listed event can only be cancelled before it starts.
+         *
+         *     ::param event_id the event's own id, or its bracket's public id
+         */
+        post: operations["cancel_event_events__event_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Event
+         * @description Deletes an event that never held money, listed or hosted, with everything in it. Its owner has
+         *     to cancel it first, before it starts or goes Live. uSync staff can delete it at any stage,
+         *     audit logged.
+         *
+         *     ::param event_id the event's own id, or its bracket's public id
+         */
+        delete: operations["delete_event_events__event_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -831,7 +878,7 @@ export interface paths {
         };
         /**
          * Adminevents
-         * @description Every event listing, most recently updated first.
+         * @description Every event listing but Past Events, most recently updated first.
          */
         get: operations["adminEvents_admin_events_get"];
         put?: never;
@@ -871,7 +918,7 @@ export interface paths {
         };
         /**
          * Staffpassevents
-         * @description Every published, non-archived listed LAN that has at least one pass tier.
+         * @description Every listed LAN that has at least one pass tier and isn't a Past Event.
          */
         get: operations["staffPassEvents_admin_passes_events_get"];
         put?: never;
@@ -1012,7 +1059,7 @@ export interface paths {
         /**
          * Adminresetbracket
          * @description Support: throws a published bracket away so the host can reseed it, until any match has a
-         *     result. Hosts can only reset a draft.
+         *     result. Hosts can only reset a draft. Audit logged.
          */
         delete: operations["adminResetBracket_admin_events__event_id__bracket_delete"];
         options?: never;
@@ -1093,7 +1140,9 @@ export interface paths {
         put?: never;
         /**
          * Admincancelevent
-         * @description Cancels an event and refunds every entry fee and the guaranteed prize. Audit logged.
+         * @description Cancels a listed or hosted event (by its id, or its bracket's public id) with everything in it,
+         *     and refunds every entry fee and the guaranteed prize. Final. One that held money needs an admin
+         *     allowed to manage money. Audit logged.
          */
         post: operations["adminCancelEvent_admin_events__event_id__cancel_post"];
         delete?: never;
@@ -1699,7 +1748,11 @@ export interface paths {
         get: operations["getEvent_brackets__event_id__get"];
         put?: never;
         post?: never;
-        /** Deleteevent */
+        /**
+         * Deleteevent
+         * @description DELETE /events/{id} by a hosted event's public id. For a listed LAN's bracket, it deletes only
+         *     the bracket, and only for staff allowed to manage money.
+         */
         delete: operations["deleteEvent_brackets__event_id__delete"];
         options?: never;
         head?: never;
@@ -1735,7 +1788,8 @@ export interface paths {
         put?: never;
         /**
          * Cancelevent
-         * @description The host calls the event off: every entry fee and the guaranteed prize are refunded. Final.
+         * @description POST /events/{id}/cancel by a bracket's public id, returning the event. For a listed LAN's
+         *     bracket, it cancels the whole LAN.
          */
         post: operations["cancelEvent_brackets__event_id__cancel_post"];
         delete?: never;
@@ -3408,6 +3462,8 @@ export interface components {
             entrants: components["schemas"]["EntrantOut"][];
             /** Canmanage */
             canManage: boolean;
+            /** Candelete */
+            canDelete: boolean;
             /** Iseventowner */
             isEventOwner: boolean;
             /** Admins */
@@ -3867,6 +3923,11 @@ export interface components {
             banner_img: string;
             /** Verified */
             verified: boolean;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
             /** Archived */
             archived: boolean;
             /** Path */
@@ -3944,6 +4005,11 @@ export interface components {
             banner_img: string;
             /** Verified */
             verified: boolean;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
             /** Path */
             path: string;
             /** Group */
@@ -4931,7 +4997,7 @@ export interface components {
             };
             /**
              * Paid At
-             * @description Null until paid. Refunded pass orders keep theirs.
+             * @description Null until paid. Refunded pass orders keep theirs. An expired or canceled one has one if its payment landed after its slot was released.
              */
             paid_at: string | null;
             /** Price Cents */
@@ -5359,6 +5425,11 @@ export interface components {
             banner_img: string;
             /** Verified */
             verified: boolean;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
             /** Path */
             path: string;
         };
@@ -6072,6 +6143,66 @@ export interface operations {
                         [key: string]: (components["schemas"]["LeaguesOut"] | components["schemas"]["LeagueParentsOut"] | components["schemas"]["WagersOut"] | components["schemas"]["XpsOut"] | components["schemas"]["LansOut"])[];
                     };
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_event_events__event_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelledEvent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_event_events__event_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

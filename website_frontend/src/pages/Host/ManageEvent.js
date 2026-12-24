@@ -176,7 +176,7 @@ const NEXT_STEPS = {
 const nextStep = (event) =>
     event.stage === 'seeding' && !event.bracket ? NEXT_STEPS.seedingWithoutDraft : NEXT_STEPS[event.stage];
 
-// Whether money was ever paid into the event: then it can only be cancelled, never deleted.
+// Whether money was ever paid into the event, so cancelling it refunds someone.
 const heldMoney = (event) =>
     !!(event.money?.poolCents || event.money?.guaranteeFunded || event.entrants.some((e) => e.payMode));
 
@@ -509,16 +509,16 @@ export const EventOverview = () => {
                                             Cancel event
                                         </button>
                                     )}
-                                    {event.isEventOwner && !heldMoney(event) && (
+                                    {event.canDelete && (
                                         <button type="button" className={styles.dangerBtn} onClick={remove}>
                                             Delete event
                                         </button>
                                     )}
                                 </div>
-                                {event.isEventOwner && heldMoney(event) && !cancelled && (
+                                {event.isEventOwner && !event.canDelete && (
                                     <p className={styles.fieldHint}>
-                                        Money has been paid into this event, so it can be cancelled (everyone is
-                                        refunded) but not deleted.
+                                        You can only delete an event once it's cancelled, and only if it never went live
+                                        and never took any money.
                                     </p>
                                 )}
                             </section>

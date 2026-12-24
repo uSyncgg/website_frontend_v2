@@ -44,3 +44,11 @@ describe('sign-ups closed', () => {
         });
     });
 });
+
+test('a deleted event has no page to go to', () => {
+    expect(notificationText({ type: 'event_deleted', data: { event_id: 'abc', event_name: 'Cup' } })).toEqual({
+        text: 'Cup was deleted by uSync.',
+        to: null,
+        action: null,
+    });
+});
