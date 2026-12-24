@@ -162,6 +162,11 @@ export const notificationText = ({ type, data }) => {
                 action: 'View wallet',
             };
         case 'event_cancelled':
+            // A listed event without a bracket is named by its own id. No page is under that id, and its
+            // entry fees weren't taken on uSync.
+            if (!data.event_id.startsWith('evt-')) {
+                return { text: `${data.event_name} was cancelled.`, to: null, action: null };
+            }
             return {
                 text: `${data.event_name} was cancelled${data.reason === 'min_entrants' ? ': not enough teams signed up' : ''}. Any entry fees were refunded to wallets.`,
                 to: eventLink(data),
