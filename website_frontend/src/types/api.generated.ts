@@ -403,7 +403,8 @@ export interface paths {
          *     to cancel it first, before it starts or goes Live. uSync staff can delete it at any stage,
          *     audit logged.
          *
-         *     ::param event_id the event's own id, or its bracket's public id
+         *     ::param event_id the event's own id, or a hosted event's public id. The public id of a listed
+         *         LAN's bracket is Not Found here: DELETE /brackets/{event_id} deletes only that bracket
          */
         delete: operations["delete_event_events__event_id__delete"];
         options?: never;
@@ -1141,8 +1142,8 @@ export interface paths {
         /**
          * Admincancelevent
          * @description Cancels a listed or hosted event (by its id, or its bracket's public id) with everything in it,
-         *     and refunds every entry fee and the guaranteed prize. Final. One that held money needs an admin
-         *     allowed to manage money. Audit logged.
+         *     and refunds every entry fee and the guaranteed prize. Final. Only Money Staff can cancel one that
+         *     held money. Audit logged.
          */
         post: operations["adminCancelEvent_admin_events__event_id__cancel_post"];
         delete?: never;

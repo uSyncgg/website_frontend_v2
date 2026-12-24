@@ -800,7 +800,7 @@
           "Events"
         ],
         "summary": "Delete Event",
-        "description": "Deletes an event that never held money, listed or hosted, with everything in it. Its owner has\nto cancel it first, before it starts or goes Live. uSync staff can delete it at any stage,\naudit logged.\n\n::param event_id the event's own id, or its bracket's public id",
+        "description": "Deletes an event that never held money, listed or hosted, with everything in it. Its owner has\nto cancel it first, before it starts or goes Live. uSync staff can delete it at any stage,\naudit logged.\n\n::param event_id the event's own id, or a hosted event's public id. The public id of a listed\n    LAN's bracket is Not Found here: DELETE /brackets/{event_id} deletes only that bracket",
         "operationId": "delete_event_events__event_id__delete",
         "security": [
           {
@@ -2536,7 +2536,7 @@
           "Admin"
         ],
         "summary": "Admincancelevent",
-        "description": "Cancels a listed or hosted event (by its id, or its bracket's public id) with everything in it,\nand refunds every entry fee and the guaranteed prize. Final. One that held money needs an admin\nallowed to manage money. Audit logged.",
+        "description": "Cancels a listed or hosted event (by its id, or its bracket's public id) with everything in it,\nand refunds every entry fee and the guaranteed prize. Final. Only Money Staff can cancel one that\nheld money. Audit logged.",
         "operationId": "adminCancelEvent_admin_events__event_id__cancel_post",
         "security": [
           {
