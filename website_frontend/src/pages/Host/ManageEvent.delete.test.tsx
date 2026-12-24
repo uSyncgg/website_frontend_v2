@@ -16,8 +16,8 @@ jest.mock('services/apiClient', () => ({
     default: { get: jest.fn(), put: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() },
 }));
 
-const get = apiClient.get as jest.Mock;
-const remove = apiClient.delete as jest.Mock;
+const get = jest.mocked(apiClient.get);
+const remove = jest.mocked(apiClient.delete);
 
 const HINT = /only delete an event once it's cancelled/;
 
