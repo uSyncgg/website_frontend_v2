@@ -274,7 +274,7 @@
           "Events"
         ],
         "summary": "All Lans",
-        "description": "Calls functionality to return all non-archived lans.\n\n::param db the asynchronous db session\n\n::return the reponse model containing all non-archived lans",
+        "description": "Calls functionality to return all lans but Past and Cancelled Events.\n\n::param db the asynchronous db session\n\n::return the reponse model containing those lans",
         "operationId": "all_lans_events_all_lans_get",
         "responses": {
           "200": {
@@ -732,6 +732,95 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/{event_id}/cancel": {
+      "post": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Cancel Event",
+        "description": "The event's owner cancels it, listed or hosted, with everything in it. Every entry fee and the\nguaranteed prize are refunded. Final. A listed event can only be cancelled before it starts.\n\n::param event_id the event's own id, or its bracket's public id",
+        "operationId": "cancel_event_events__event_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelledEvent"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/{event_id}": {
+      "delete": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Delete Event",
+        "description": "Deletes an event that never held money, listed or hosted, with everything in it. Its owner has\nto cancel it first, before it starts or goes Live. uSync staff can delete it at any stage,\naudit logged.\n\n::param event_id the event's own id, or its bracket's public id",
+        "operationId": "delete_event_events__event_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -1732,7 +1821,7 @@
           "Admin"
         ],
         "summary": "Adminevents",
-        "description": "Every event listing, most recently updated first.",
+        "description": "Every event listing but Past Events, most recently updated first.",
         "operationId": "adminEvents_admin_events_get",
         "responses": {
           "200": {
@@ -1786,7 +1875,7 @@
           "Admin"
         ],
         "summary": "Staffpassevents",
-        "description": "Every published, non-archived listed LAN that has at least one pass tier.",
+        "description": "Every listed LAN that has at least one pass tier and isn't a Past Event.",
         "operationId": "staffPassEvents_admin_passes_events_get",
         "responses": {
           "200": {
@@ -2198,7 +2287,7 @@
           "Admin"
         ],
         "summary": "Adminresetbracket",
-        "description": "Support: throws a published bracket away so the host can reseed it, until any match has a\nresult. Hosts can only reset a draft.",
+        "description": "Support: throws a published bracket away so the host can reseed it, until any match has a\nresult. Hosts can only reset a draft. Audit logged.",
         "operationId": "adminResetBracket_admin_events__event_id__bracket_delete",
         "security": [
           {
@@ -2447,7 +2536,7 @@
           "Admin"
         ],
         "summary": "Admincancelevent",
-        "description": "Cancels an event and refunds every entry fee and the guaranteed prize. Audit logged.",
+        "description": "Cancels a listed or hosted event (by its id, or its bracket's public id) with everything in it,\nand refunds every entry fee and the guaranteed prize. Final. One that held money needs an admin\nallowed to manage money. Audit logged.",
         "operationId": "adminCancelEvent_admin_events__event_id__cancel_post",
         "security": [
           {
@@ -4465,6 +4554,7 @@
           "Brackets"
         ],
         "summary": "Deleteevent",
+        "description": "DELETE /events/{id} by a hosted event's public id. For a listed LAN's bracket, it deletes only\nthe bracket, and only for staff allowed to manage money.",
         "operationId": "deleteEvent_brackets__event_id__delete",
         "security": [
           {
@@ -4551,7 +4641,7 @@
           "Brackets"
         ],
         "summary": "Cancelevent",
-        "description": "The host calls the event off: every entry fee and the guaranteed prize are refunded. Final.",
+        "description": "POST /events/{id}/cancel by a bracket's public id, returning the event. For a listed LAN's\nbracket, it cancels the whole LAN.",
         "operationId": "cancelEvent_brackets__event_id__cancel_post",
         "security": [
           {
@@ -10332,6 +10422,10 @@
             "type": "boolean",
             "title": "Canmanage"
           },
+          "canDelete": {
+            "type": "boolean",
+            "title": "Candelete"
+          },
           "isEventOwner": {
             "type": "boolean",
             "title": "Iseventowner"
@@ -10429,6 +10523,7 @@
           "standings",
           "entrants",
           "canManage",
+          "canDelete",
           "isEventOwner",
           "admins",
           "openIssues",
@@ -11880,6 +11975,16 @@
             "type": "boolean",
             "title": "Verified"
           },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "underway",
+              "complete",
+              "cancelled"
+            ],
+            "title": "Stage"
+          },
           "archived": {
             "type": "boolean",
             "title": "Archived"
@@ -11938,6 +12043,7 @@
           "header_img",
           "banner_img",
           "verified",
+          "stage",
           "archived",
           "path",
           "lat",
@@ -12103,6 +12209,16 @@
             "type": "boolean",
             "title": "Verified"
           },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "underway",
+              "complete",
+              "cancelled"
+            ],
+            "title": "Stage"
+          },
           "path": {
             "type": "string",
             "title": "Path"
@@ -12165,6 +12281,7 @@
           "header_img",
           "banner_img",
           "verified",
+          "stage",
           "path",
           "group",
           "is_hs",
@@ -14687,7 +14804,7 @@
               }
             ],
             "title": "Paid At",
-            "description": "Null until paid. Refunded pass orders keep theirs."
+            "description": "Null until paid. Refunded pass orders keep theirs. An expired or canceled one has one if its payment landed after its slot was released."
           },
           "price_cents": {
             "type": "integer",
@@ -15634,6 +15751,16 @@
             "type": "boolean",
             "title": "Verified"
           },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "underway",
+              "complete",
+              "cancelled"
+            ],
+            "title": "Stage"
+          },
           "path": {
             "type": "string",
             "title": "Path"
@@ -15661,6 +15788,7 @@
           "header_img",
           "banner_img",
           "verified",
+          "stage",
           "path"
         ],
         "title": "TournamentOut",

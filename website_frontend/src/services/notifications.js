@@ -167,6 +167,9 @@ export const notificationText = ({ type, data }) => {
                 to: eventLink(data),
                 action: 'Go to event',
             };
+        case 'event_deleted':
+            // Its page is gone, so there's nowhere to go.
+            return { text: `${data.event_name} was deleted by uSync.`, to: null, action: null };
         case 'prize_paid':
             return {
                 text: `You won ${amountText(data)} in ${data.event_name}${data.placement ? ` (${ordinal(data.placement)})` : ''}. It's in your Earnings.`,
