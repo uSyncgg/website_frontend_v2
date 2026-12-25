@@ -44,3 +44,35 @@ describe('sign-ups closed', () => {
         });
     });
 });
+
+test('a deleted event has no page to go to', () => {
+    expect(notificationText({ type: 'event_deleted', data: { event_id: 'abc', event_name: 'Cup' } })).toEqual({
+        text: 'Cup was deleted by uSync.',
+        to: null,
+        action: null,
+    });
+});
+
+describe('event cancelled', () => {
+    test('links a hosted event and says entry fees were refunded', () => {
+        const data = { event_id: 'evt-abc', event_name: 'Cup', reason: 'min_entrants' };
+        expect(notificationText({ type: 'event_cancelled', data })).toEqual({
+            text: 'Cup was cancelled: not enough teams signed up. Any entry fees were refunded to wallets.',
+            to: '/brackets/evt-abc',
+            action: 'Go to event',
+        });
+    });
+
+    test('only says a listed event without a bracket was cancelled', () => {
+        const data = {
+            event_id: '7f0c9a52-6d0e-4f0b-9a39-1f2f6c1f7e11',
+            event_name: 'Frag Fest',
+            reason: 'admin',
+        };
+        expect(notificationText({ type: 'event_cancelled', data })).toEqual({
+            text: 'Frag Fest was cancelled.',
+            to: null,
+            action: null,
+        });
+    });
+});
