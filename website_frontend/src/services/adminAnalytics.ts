@@ -235,9 +235,8 @@ function buildMockAccounts(): AdminAccountsOut {
             is_venue: isVenue,
             profile_complete: complete,
             games: complete ? MOCK_ACCOUNT_GAMES.filter(() => rand() < 0.25) : [],
-            // @ts-expect-error -- the mock sends unlinked platforms as null, where the API leaves them out
             linked: Object.fromEntries(
-                LINK_PLATFORMS.map((p) => [p.key, rand() < linkOdds ? `${p.key}_user${i}` : null]),
+                LINK_PLATFORMS.filter(() => rand() < linkOdds).map((p) => [p.key, `${p.key}_user${i}`]),
             ),
         };
     });
