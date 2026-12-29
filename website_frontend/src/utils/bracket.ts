@@ -8,7 +8,7 @@ type MaybeBuilt = BuiltBracket | null | undefined;
 
 export type SeedingMethod = {
     label: string;
-    sort: <Entrant extends Pick<ApiSchema<'EntrantOut'>, 'registeredAt'>>(list: Entrant[]) => Entrant[];
+    sort: <Registered extends Pick<ApiSchema<'EntrantOut'>, 'registeredAt'>>(list: Registered[]) => Registered[];
 };
 
 type EventWithPlayoff = {
