@@ -2,7 +2,7 @@
 // display-friendly label, e.g. "shirt_size" -> "Shirt Size". Used where the
 // backend only sends back a flat key -> value dict with no label metadata
 // (e.g. a registration's custom_fields on the receipt).
-export function humanizeKey(key) {
+export function humanizeKey(key: string) {
     return String(key)
         .replace(/[_-]+/g, ' ')
         .replace(/([a-z])([A-Z])/g, '$1 $2')
@@ -14,7 +14,7 @@ export function humanizeKey(key) {
 }
 
 // "Just now", "5m ago", "3h ago", "2d ago" for an ISO timestamp.
-export function timeAgo(iso) {
+export function timeAgo(iso: string) {
     const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
     if (minutes < 1) return 'Just now';
     if (minutes < 60) return `${minutes}m ago`;

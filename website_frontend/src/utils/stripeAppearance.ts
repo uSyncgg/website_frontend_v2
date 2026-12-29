@@ -1,4 +1,6 @@
-export const stripeAppearance = {
+import type { Appearance } from '@stripe/stripe-js';
+
+export const stripeAppearance: Appearance = {
     theme: 'night',
     variables: {
         fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',

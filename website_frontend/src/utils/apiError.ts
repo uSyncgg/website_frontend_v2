@@ -1,4 +1,7 @@
-const STATUS_FALLBACKS = {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- a caught error can be anything
+type CaughtError = any;
+
+const STATUS_FALLBACKS: Record<number, string> = {
     400: 'This pass is no longer available.',
     404: 'This event or pass could not be found.',
     409: 'This pass is no longer available.',
@@ -7,16 +10,17 @@ const STATUS_FALLBACKS = {
 
 export const RATE_LIMIT_MESSAGE = "You're making requests too quickly. Please wait a minute and try again.";
 
-export const isRateLimited = (err) => err?.response?.status === 429;
+export const isRateLimited = (err: CaughtError): boolean => err?.response?.status === 429;
 
-export const isNotFound = (err) => err?.response?.status === 404;
+export const isNotFound = (err: CaughtError): boolean => err?.response?.status === 404;
 
 // For "couldn't load" screens: the rate-limit message on a 429, otherwise the page's own fallback text.
-export const getLoadErrorMessage = (err, fallback) => (isRateLimited(err) ? RATE_LIMIT_MESSAGE : fallback);
+export const getLoadErrorMessage = (err: CaughtError, fallback: string): string =>
+    isRateLimited(err) ? RATE_LIMIT_MESSAGE : fallback;
 
-export function getApiErrorMessage(err) {
+export function getApiErrorMessage(err: CaughtError): string {
     const status = err?.response?.status;
-    const detail = err?.response?.data?.detail;
+    const detail: unknown = err?.response?.data?.detail;
 
     // Checked first so slowapi's raw "Rate limit exceeded: ..." body is never shown.
     if (isRateLimited(err)) {

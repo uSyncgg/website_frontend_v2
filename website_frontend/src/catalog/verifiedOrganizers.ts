@@ -1,6 +1,19 @@
+import type { Game, GameSectionKey } from 'data/games';
+import type { ApiResponse } from 'types/api';
 import { buildEventPath } from 'utils/eventPaths';
 
-const SECTION_TAG_SUFFIX = {
+export type VerifiedEvents = ApiResponse<'/events/{game}/verified', 'get'>;
+export type VerifiedEventsByType = ApiResponse<'/events/{event_type}/verified/event/type', 'get'>;
+
+export type VerifiedRow = {
+    name: string;
+    tag: string;
+    path: string;
+};
+
+type VerifiedBoardEntry = Pick<Game, 'name' | 'apiName' | 'sections'>;
+
+const SECTION_TAG_SUFFIX: Record<GameSectionKey, string> = {
     leagues: 'league',
     lans: 'LAN',
     tournaments: 'tournament',
@@ -9,7 +22,7 @@ const SECTION_TAG_SUFFIX = {
 };
 
 // Which /events/{game}/verified response buckets feed which catalog section.
-const SECTION_EVENT_BUCKETS = {
+const SECTION_EVENT_BUCKETS: Partial<Record<GameSectionKey, string[]>> = {
     leagues: ['league_parent_events', 'league_events'],
     wagers: ['wager_events'],
     headToHead: ['xp_events'],
@@ -22,7 +35,12 @@ const SECTION_EVENT_BUCKETS = {
 // field is matched back to the catalog entry with that `apiName`, to find the
 // right link prefix and to build the tag; an event with no matching `game`
 // (or a game not in this catalog) is skipped rather than guessed at.
-export const liveVerifiedRowsForType = (payload, entries, section, { tagSection = true } = {}) => {
+export const liveVerifiedRowsForType = (
+    payload: VerifiedEventsByType | null | undefined,
+    entries: readonly VerifiedBoardEntry[],
+    section: GameSectionKey,
+    { tagSection = true }: { tagSection?: boolean } = {},
+): VerifiedRow[] => {
     if (!payload) return [];
 
     const buckets = SECTION_EVENT_BUCKETS[section] ?? [];
@@ -46,7 +64,11 @@ export const liveVerifiedRowsForType = (payload, entries, section, { tagSection 
 
 // Rows for a verifiedBoard built from live /events/{game}/verified data
 // (see useVerifiedBoardRows, which samples and caches from the full result).
-export const liveVerifiedRowsFor = (sections, entries, eventsByGame) => {
+export const liveVerifiedRowsFor = (
+    sections: GameSectionKey | GameSectionKey[],
+    entries: readonly VerifiedBoardEntry[],
+    eventsByGame: Record<string, VerifiedEvents | null> | null | undefined,
+): VerifiedRow[] => {
     const wanted = Array.isArray(sections) ? sections : [sections];
     if (!eventsByGame) return [];
 

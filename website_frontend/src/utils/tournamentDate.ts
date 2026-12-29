@@ -1,5 +1,5 @@
 // Add ordinal suffix to the day (e.g. 21 -> "21st")
-export function getOrdinalSuffix(n) {
+export function getOrdinalSuffix(n: number): string {
     if (n >= 11 && n <= 13) return `${n}th`;
     switch (n % 10) {
         case 1:
@@ -18,10 +18,10 @@ export function getOrdinalSuffix(n) {
 // Chrome but returns an Invalid Date on Safari/iOS, which then throws when
 // formatted and blanks the whole page. We parse the pieces into numbers and
 // build the date explicitly, which every browser handles the same way.
-export function parseEstDate(dateStr, timeStr) {
+export function parseEstDate(dateStr: string | null | undefined, timeStr: string | null | undefined): Date | null {
     if (!dateStr || !timeStr) return null;
 
-    const MONTHS = {
+    const MONTHS: Partial<Record<string, number>> = {
         jan: 0,
         feb: 1,
         mar: 2,

@@ -6,7 +6,7 @@
  * repeats the same slugs, and useCatalogFilter looks them up from here
  * rather than each catalog carrying its own copy.
  */
-export const GAME_ALIASES = {
+export const GAME_ALIASES: Partial<Record<string, string[]>> = {
     'call-of-duty': ['cod'],
     warzone: ['wz'],
     'league-of-legends': ['lol'],
