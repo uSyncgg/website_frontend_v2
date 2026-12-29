@@ -1,4 +1,4 @@
-import { eventContextFromPath, HOST_GAMES, statedPrize } from './hostEvents';
+import { eventContextFromPath, statedPrize } from './hostEvents';
 import { createEventUrl } from './profiles';
 
 describe('eventContextFromPath', () => {
@@ -31,23 +31,6 @@ describe('eventContextFromPath', () => {
     it("doesn't offer wagers or head-to-head", () => {
         expect(eventContextFromPath('/games/CS2/wagers')).toEqual({});
         expect(eventContextFromPath('/games/Valorant/head-to-head/some-site')).toEqual({});
-    });
-});
-
-describe('HOST_GAMES', () => {
-    it('is the supported titles, without "Other"', () => {
-        expect(HOST_GAMES).toEqual(
-            expect.arrayContaining([
-                'Call of Duty',
-                'Warzone',
-                'Halo',
-                'League of Legends',
-                'Rocket League',
-                'Valorant',
-                'CS2',
-            ]),
-        );
-        expect(HOST_GAMES).not.toContain('Other');
     });
 });
 

@@ -1,7 +1,3 @@
-// NOT IN USE
-// import GameIcon from "./GameIcon/GameIcon";
-// import GameChildrenIcon from "./GameChildrenIcon/GameChildrenIcon";
-
 // Navbar & Footer
 import Navbar from './Navbar/Navbar';
 import Footer from './Footer/Footer';
@@ -52,7 +48,6 @@ import { LanMap } from './LanMap/LanMap';
 import { TwitterEmbed } from './TwitterEmbed/TwitterEmbed';
 import { EmailIcon } from './EmailIcon/EmailIcon';
 import { TeamPhoto } from './TeamPhoto/TeamPhoto';
-import { VerifiedImage } from './VerifiedImage/VerifiedImage';
 import { VerifiedText } from './VerifiedText/VerifiedText';
 
 // Tournaments
@@ -158,7 +153,6 @@ export {
     HomeTournaments,
     ArticleLayout,
     VerifiedText,
-    VerifiedImage,
     ChooseYourGame,
     CatalogIndex,
     CatalogHero,

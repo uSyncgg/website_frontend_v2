@@ -35,7 +35,7 @@ export const ComingSoon = () => {
                 <h2 className="white comingSoonTitle">Event Types</h2>
                 <img className={'underlineImg'} src={underline} alt="underline" />
 
-                <EventTypeImages page={'Coming Soon'} />
+                <EventTypeImages />
             </div>
 
             <div className="comingSoonContainer">

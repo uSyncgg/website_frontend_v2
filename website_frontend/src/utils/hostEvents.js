@@ -1,8 +1,5 @@
 import { GAMES } from 'data/games';
 
-// Games a host can run an event for: the site's supported titles, named as the API names them.
-export const HOST_GAMES = GAMES.map((game) => game.apiName);
-
 // The kinds of hosted event, by name. LANs are always in person. Wagers and head-to-head aren't
 // hosted (for now), so those pages don't get the "Add your event" button.
 export const EVENT_TYPES = {

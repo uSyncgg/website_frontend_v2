@@ -20,80 +20,12 @@
     width: 30%;
 }
 
-.imageArticleContainer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 40px;
-    justify-content: center;
-    max-width: 100%;
-    margin: 0 auto;
-    padding-bottom: 2rem;
-}
-
-.imageArticleContainer img {
-    border-radius: 1.563rem;
-    height: auto;
-    margin: auto;
-    transition: box-shadow 0.3s ease-in-out;
-    width: 100%;
-}
-
-.imageArticleContainer a {
-    width: 22%;
-}
-
-.moreArticlesWrap {
-    display: flex;
-    justify-content: center;
-    padding-bottom: 2.5rem;
-}
-
-.moreArticlesBtn {
-    display: inline-block;
-    background-color: transparent;
-    border: 0.19rem solid #8e6ace;
-    border-radius: 999px;
-    color: #8e6ace;
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    padding: 0.6rem 2rem;
-    text-decoration: none;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.moreArticlesBtn:hover {
-    background-color: #8e6ace;
-    color: #ffffff;
-}
-
 @media only screen and (max-width: 768px) {
     .imageEventContainer a {
-        width: 65%;
-    }
-
-    .imageArticleContainer a {
         width: 65%;
     }
 }
 
 .imageEventContainer img:hover {
     box-shadow: 0 0 1.563rem 0.188rem rgba(255, 255, 255, 0.8);
-}
-
-.soloImage {
-    padding-bottom: 3rem;
-}
-
-.articlePageImg {
-    /* width: 24rem !important; */
-    max-width: 24rem;
-    width: 100%;
-    margin: 0 auto !important;
-}
-
-.articlePageImg:hover {
-    box-shadow: 0 0 1.563rem 0.188rem rgba(0, 0, 0, 0.8) !important;
 }

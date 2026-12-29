@@ -1,21 +1,9 @@
-.gamesPage {
-    --bg-image: url('../../assets/images/headers/header-games-page_9.6.26.webp');
-}
-
 .lansPage {
     --bg-image: url('../../assets/images/headers/header-lans-page_9.6.26.webp');
 }
 
 .articlesPage {
     --bg-image: url('../../assets/images/headers/header-articles-page_9.6.26.webp');
-}
-
-.leaguesPage {
-    --bg-image: url('../../assets/images/headers/header-leagues-page_9.6.26.webp');
-}
-
-.tournamentsPage {
-    --bg-image: url('../../assets/images/headers/header-tournaments-page_9.6.26.webp');
 }
 
 .comingSoonPage {
@@ -106,111 +94,8 @@
     --bg-image: url('../../assets/images/game_event_headers/Warzone Leagues Header (9.13.26).webp');
 }
 
-.nonVerifiedPage {
-    --bg-image: linear-gradient(#00000080, #00000080), url('https://i.imgur.com/UDHxFWg.png');
-}
-
 .verificationPage {
     --bg-image: url('../../assets/images/headers/header-verification-page_9.6.26.webp');
     background-position: 50%;
     background-size: 120% 100%;
-}
-
-/* Verified Leagues */
-.lockdownCODLeagues {
-    --bg-image: url('https://i.imgur.com/tVzNJBC.png');
-}
-
-.titanLOLLeagues {
-    --bg-image: url('https://i.imgur.com/ZK40Aqp.png');
-}
-
-.risenLOLLeagues {
-    --bg-image: url('https://i.imgur.com/YEjzUC1.png');
-}
-
-.aegisLOLLeagues {
-    --bg-image: url('https://i.imgur.com/KszKSRJ.png');
-}
-
-.rlpcRLLeagues {
-    --bg-image: url('https://i.imgur.com/z6csqy2.png');
-}
-
-.lplVALLeagues {
-    --bg-image: url('https://i.imgur.com/PGxAVgC.png');
-}
-
-.eventPage {
-    --bg-image: url('https://i.imgur.com/i23FQEB.png');
-}
-
-.faceitEseaPage {
-    --bg-image: url('https://i.imgur.com/wprrdO0.png');
-}
-
-.hrlPage {
-    --bg-image: url('https://i.imgur.com/ROC6rFa.png');
-}
-
-.CLOLPage {
-    --bg-image: url('https://i.imgur.com/53cm9uk.png');
-}
-
-.playflyPage {
-    --bg-image: url('https://i.imgur.com/zzdeU7G.png');
-}
-
-.ccaPage {
-    --bg-image: url('https://i.imgur.com/oa7VbOF.png');
-}
-
-.cvalPage {
-    --bg-image: url('https://i.imgur.com/UP2XYrg.png');
-}
-
-/* Verified Head To Head Hosts */
-.cmgPage {
-    --bg-image: url('https://i.imgur.com/J6GvHPh.png');
-}
-
-.ugcPage {
-    --bg-image: url('https://imgur.com/JeMuXtx.png');
-}
-
-.ganksterPage {
-    --bg-image: url('https://i.imgur.com/eey54pw.png');
-}
-
-.faceitPage {
-    --bg-image: url('https://i.imgur.com/SnIBAoc.png');
-}
-
-.eagentPage {
-    --bg-image: url('https://i.imgur.com/vS99I8m.png');
-}
-
-.nemesisRLLeagues {
-    --bg-image: url('https://imgur.com/octp6aT.png');
-}
-
-/* Verified LAN Hosts */
-.charlestonCrownPage {
-    --bg-image: url('https://i.imgur.com/24AyrUR.jpg');
-}
-
-.caliTier1 {
-    --bg-image: url('https://imgur.com/Nbiw0cn.png');
-}
-
-.caliTier2 {
-    --bg-image: url('https://imgur.com/L4FbRGw.png');
-}
-
-.caliTier3 {
-    --bg-image: url('https://imgur.com/DejQHgR.png');
-}
-
-.caliTier4 {
-    --bg-image: url('https://imgur.com/ByDuxt6.png');
 }

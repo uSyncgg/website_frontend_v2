@@ -40,7 +40,7 @@ Copy the keys into `website_frontend/.env` (not committed). Code reads them thro
 
 ## Tech stack
 
-React 19 (react-scripts 5) · React Router 7 · CoreUI React 5 · Stripe · Auth0 · Supabase · Axios · react-hook-form · react-leaflet · CSS Modules
+React 19 (react-scripts 5) · React Router 7 · Stripe · Auth0 · Supabase · Axios · react-hook-form · react-leaflet · CSS Modules
 
 ## Structure
 
