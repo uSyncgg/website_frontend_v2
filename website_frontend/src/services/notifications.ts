@@ -7,7 +7,8 @@ import type { NotificationRow } from 'types/realtime';
 
 type Notification = ApiSchema<'NotificationOut'>;
 type NotificationData = Notification['data'];
-type NotificationListener = (notification: NotificationRow) => void;
+// Whatever a listener returns is ignored, so one that starts a request (the chat list's refresh) can return its promise.
+type NotificationListener = (notification: NotificationRow) => unknown;
 
 type NotificationText = { text: string; to: string | null; action: string | null };
 
