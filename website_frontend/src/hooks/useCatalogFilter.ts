@@ -1,14 +1,14 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { GAME_ALIASES } from 'catalog/gameAliases';
-import type { Game, GameSectionKey } from 'data/games';
+import type { CatalogSection, Game } from 'data/games';
 
 type FacetField = { [Field in keyof Game]: Game[Field] extends string ? Field : never }[keyof Game];
 
 type FilterableCatalog = {
     search?: { param: string };
     facet?: { param: string; field: FacetField };
-    sections: { key: GameSectionKey; label: string }[];
+    sections: CatalogSection[];
     entries: readonly Game[];
 };
 

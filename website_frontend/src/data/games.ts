@@ -40,6 +40,8 @@ interface GameSections {
 
 export type GameSectionKey = keyof GameSections;
 
+export type CatalogSection = { key: GameSectionKey; label: string };
+
 export const SECTION_LABELS: Record<GameSectionKey, string> = {
     leagues: 'Leagues',
     lans: 'LANs',

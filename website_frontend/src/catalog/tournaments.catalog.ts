@@ -12,11 +12,9 @@
  * shape, deliberately.
  */
 
-import { gamesInSection, SECTION_LABELS, type GameSectionKey } from 'data/games';
+import { gamesInSection, SECTION_LABELS, type CatalogSection } from 'data/games';
 
-export const SECTIONS: { key: GameSectionKey; label: string }[] = [
-    { key: 'tournaments', label: SECTION_LABELS.tournaments },
-];
+export const SECTIONS: CatalogSection[] = [{ key: 'tournaments', label: SECTION_LABELS.tournaments }];
 
 export const tournamentsCatalog = {
     key: 'tournaments',
