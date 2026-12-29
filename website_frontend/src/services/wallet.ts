@@ -2,14 +2,12 @@ import { useEffect, useSyncExternalStore } from 'react';
 import apiClient from './apiClient';
 import { formatMoney } from 'utils/moneyFormat';
 import type { ApiResponse, ApiSchema } from 'types/api';
+import { apiErrorStatus } from 'utils/apiErrorStatus';
 
 export type Wallet = ApiSchema<'WalletOut'>;
 export type WalletState = { wallet: Wallet | null; loading: boolean; error: string };
 export type WithdrawalChoice = Partial<Pick<ApiSchema<'WithdrawalIn'>, 'amountCents' | 'all'>>;
 export type WalletAdjustment = ApiSchema<'ManualMoveIn'>;
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- a caught error can be anything
-type CaughtError = any;
 
 // The signed in account's wallet, backed by the backend's /wallet routes. Money is always integer
 // cents. A wallet has two balances: Deposited Funds (spendable on entry fees, never withdrawable)
@@ -61,9 +59,9 @@ export const refreshWallet = async (): Promise<Wallet | null> => {
         const { data } = await apiClient.get<ApiResponse<'/wallet', 'get'>>('/wallet');
         set({ wallet: data, loading: false, error: '' });
         return data;
-    } catch (err: CaughtError) {
+    } catch (err) {
         // 404: no profile yet, so no wallet. Anything else: keep the last copy we had.
-        set({ loading: false, error: err?.response?.status === 404 ? '' : 'Could not load your wallet.' });
+        set({ loading: false, error: apiErrorStatus(err) === 404 ? '' : 'Could not load your wallet.' });
         return null;
     }
 };
@@ -104,7 +102,10 @@ export const newIdempotencyKey = (): string =>
         ? window.crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 
-const transient = (err: CaughtError): boolean => !err?.response || err.response.status >= 500;
+const transient = (err: unknown): boolean => {
+    const status = apiErrorStatus(err);
+    return status === undefined || status >= 500;
+};
 
 const retrying = async <T>(
     call: () => Promise<T>,
