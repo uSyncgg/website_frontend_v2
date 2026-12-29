@@ -12,14 +12,98 @@ import {
     copyPictureField,
     pictureField,
     usernameField,
+    type ProfileType,
 } from './profiles';
+import type { ApiSchema } from 'types/api';
+
+type ProfileSettings = ApiSchema<'ProfileSettingsOut'>;
+type ProfileUpdate = ApiSchema<'ProfileUpdate'>;
+type Venue = ApiSchema<'VenueOut'>;
+type YesNo = 'yes' | 'no';
+
+// A settings response only has its own type's details. This is what reading any type's fields gives.
+type AnyProfileDetails = Partial<
+    ApiSchema<'PlayerSettings'> & ApiSchema<'HostSettings'> & ApiSchema<'VenueSettings'> & ApiSchema<'OrgSettings'>
+>;
+
+// The settings form's values. Fields of the other profile types are there too, blank.
+export type ProfileSettingsFormValues = {
+    username: string;
+    bio: string;
+    bracket_hosting: YesNo;
+    other_roles: string[];
+    other_role_detail: string;
+    first_name: string;
+    last_name: string;
+    phone_number: string;
+    gender: string;
+    date_of_birth: string;
+    country: string;
+    interests: string[];
+    other_games: string;
+    organization: string;
+    host_country: string;
+    hosted_games: string[];
+    other_hosted_games: string;
+    event_types: string[];
+    org_country: string;
+    org_games: string[];
+    other_org_games: string;
+    website: string;
+    contact_email: string;
+    venues: Venue[];
+};
+
+type OrgTeamRow = { name?: string; games?: string[] };
+
+// What the sign-up, add-a-profile and settings forms can hold between them. Each fills in its own part.
+export type ProfileFormValues = Partial<ProfileSettingsFormValues> & {
+    org_teams?: OrgTeamRow[];
+    signup_path?: (ProfileType | 'other')[];
+    default_profile?: ProfileType;
+    default_bio?: string;
+    tos_accepted?: boolean;
+} & Partial<Record<ReturnType<typeof usernameField | typeof bioField>, string>> &
+    Partial<Record<ReturnType<typeof bracketField>, YesNo>> &
+    Partial<Record<ReturnType<typeof pictureField>, ArrayLike<File> | null>> &
+    Partial<Record<ReturnType<typeof copyPictureField | typeof copyBioField>, boolean>>;
+
+// The form fields a profile update can save.
+export type ProfileFormField = Exclude<keyof ProfileSettingsFormValues, 'username'> | 'org_teams';
+
+export type PictureSource = 'upload' | 'copy_default' | null;
+
+// One profile in the `data` JSON of POST /register or POST /me/profiles. Written by hand: the schema only has
+// `data` as a string.
+export type ProfileEntry = {
+    type: ProfileType;
+    username: string;
+    picture: PictureSource;
+    bio: string | null;
+    details: Record<string, unknown>;
+    bracket_hosting?: boolean;
+    other_roles?: string[];
+    other_role_detail?: string | null;
+};
+
+export type SignUpData = {
+    default_profile: ProfileType;
+    profiles: ProfileEntry[];
+    tos_accepted: boolean;
+    tos_version: string;
+};
+
+export type ProfileRequest<Data> = {
+    data: Data;
+    files: Record<string, File>;
+};
 
 // Fields stored on the profile itself (shared by every type).
-const PROFILE_FIELDS = ['bio', 'bracket_hosting', 'other_roles', 'other_role_detail'];
+const PROFILE_FIELDS: ProfileFormField[] = ['bio', 'bracket_hosting', 'other_roles', 'other_role_detail'];
 
 // Fields stored in `details`, per type. The form's `venues` is sent as `details.locations`.
 // Game accounts (battlenet, steam, ...) will be linked by signing in to the platform, not typed in.
-const DETAIL_FIELDS = {
+const DETAIL_FIELDS: Record<ProfileType, ProfileFormField[]> = {
     player: [
         'first_name',
         'last_name',
@@ -37,11 +121,16 @@ const DETAIL_FIELDS = {
 };
 
 // The org form fields are prefixed so they can't clash with a host's on a combined sign-up.
-const DETAIL_KEY = { venues: 'locations', org_games: 'games', other_org_games: 'other_games', org_teams: 'teams' };
+const DETAIL_KEY: Partial<Record<ProfileFormField, string>> = {
+    venues: 'locations',
+    org_games: 'games',
+    other_org_games: 'other_games',
+    org_teams: 'teams',
+};
 
 // Optional text columns: a cleared input is saved as null rather than "" (date_of_birth is a
 // DATE, so "" would be rejected).
-const NULLABLE_FIELDS = new Set([
+const NULLABLE_FIELDS = new Set<ProfileFormField>([
     'bio',
     'other_role_detail',
     'phone_number',
@@ -55,19 +144,30 @@ const NULLABLE_FIELDS = new Set([
     'contact_email',
 ]);
 
-const EMPTY_VENUE = { name: '', location: '' };
+const EMPTY_VENUE: Venue = { name: '', location: '' };
 
-export function toApiValue(field, value) {
+export function toApiValue(field: 'bracket_hosting', value: YesNo | undefined): boolean;
+export function toApiValue(field: 'bio' | 'other_role_detail', value: string): string | null;
+export function toApiValue(field: ProfileFormField, value: ProfileFormValues[ProfileFormField]): unknown;
+export function toApiValue(field: ProfileFormField, value: ProfileFormValues[ProfileFormField]): unknown {
     if (field === 'bracket_hosting') return value === 'yes';
     // Blank venue rows (like the default empty one) aren't real venues.
     if (field === 'venues') {
-        return (value ?? [])
-            .map((v) => ({ name: v.name.trim(), location: v.location.trim() }))
-            .filter((v) => v.name && v.location);
+        return (
+            (value ?? [])
+                // @ts-expect-error -- only the venues field holds venues, but checking `field` doesn't narrow `value`
+                .map((v: Venue) => ({ name: v.name.trim(), location: v.location.trim() }))
+                .filter((v: Venue) => v.name && v.location)
+        );
     }
     // Teams named at sign-up; blank rows are skipped.
     if (field === 'org_teams') {
-        return (value ?? []).map((t) => ({ name: (t.name ?? '').trim(), games: t.games ?? [] })).filter((t) => t.name);
+        return (
+            (value ?? [])
+                // @ts-expect-error -- only org_teams holds team rows, but checking `field` doesn't narrow `value`
+                .map((t: OrgTeamRow) => ({ name: (t.name ?? '').trim(), games: t.games ?? [] }))
+                .filter((t: OrgTeamRow) => t.name)
+        );
     }
     if (typeof value === 'string') {
         const trimmed = value.trim();
@@ -79,8 +179,8 @@ export function toApiValue(field, value) {
 
 // `details` for one profile type from the form values. Only fields that have a value are
 // included, so the backend's own defaults apply to the rest.
-function detailsFor(type, values) {
-    const details = {};
+function detailsFor(type: ProfileType, values: ProfileFormValues) {
+    const details: Record<string, unknown> = {};
     for (const field of DETAIL_FIELDS[type]) {
         if (values[field] === undefined) continue;
         details[DETAIL_KEY[field] ?? field] = toApiValue(field, values[field]);
@@ -92,9 +192,18 @@ function detailsFor(type, values) {
 // - picture: "upload", "copy_default" or null (see the backend's ProfileBase).
 // - bio: the bio text to save (already resolved from "same as my default").
 // - includeOtherRoles: the Get Started step's "Other" sub-roles; only sign-up asks for them.
-export function buildProfileEntry(type, values, { picture = null, bio = '', includeOtherRoles = false } = {}) {
-    const entry = {
+export function buildProfileEntry(
+    type: ProfileType,
+    values: ProfileFormValues,
+    {
+        picture = null,
+        bio = '',
+        includeOtherRoles = false,
+    }: { picture?: PictureSource; bio?: string | null; includeOtherRoles?: boolean } = {},
+): ProfileEntry {
+    const entry: ProfileEntry = {
         type,
+        // @ts-expect-error -- the forms can't be submitted without a username for each profile being created
         username: values[usernameField(type)].trim(),
         picture,
         bio: toApiValue('bio', bio ?? ''),
@@ -123,11 +232,16 @@ export function buildProfileEntry(type, values, { picture = null, bio = '', incl
     return entry;
 }
 
-const pickedFile = (values, type) => values[pictureField(type)]?.[0] ?? null;
+const pickedFile = (values: ProfileFormValues, type: ProfileType): File | null =>
+    values[pictureField(type)]?.[0] ?? null;
 
 // Where one non-default profile's photo comes from. "Same as my default" wins over a file
 // picked earlier, but only when the default actually has a photo to copy.
-function otherPicture(values, type, defaultHasPicture) {
+function otherPicture(
+    values: ProfileFormValues,
+    type: ProfileType,
+    defaultHasPicture: boolean,
+): { picture: PictureSource; file: File | null } {
     if (values[copyPictureField(type)] && defaultHasPicture) return { picture: 'copy_default', file: null };
     const file = pickedFile(values, type);
     return file ? { picture: 'upload', file } : { picture: null, file: null };
@@ -136,15 +250,16 @@ function otherPicture(values, type, defaultHasPicture) {
 // Sign-up's multipart body. Every profile has its own photo and bio; a profile other than the
 // default can reuse the default's instead (the photo as a server-side copy, the bio as text).
 // Returns { data, files }: `data` is the JSON for the `data` field, `files` maps field name -> File.
-export function buildSignUpRequest(values) {
+export function buildSignUpRequest(values: ProfileFormValues): ProfileRequest<SignUpData> {
     const types = PROFILE_TYPES.filter((type) => (values.signup_path ?? []).includes(type));
-    const defaultProfile = types.includes(values.default_profile) ? values.default_profile : types[0];
+    // @ts-expect-error -- includes() doesn't take undefined, but with no default picked it's just false
+    const defaultProfile: ProfileType = types.includes(values.default_profile) ? values.default_profile : types[0];
     const defaultFile = pickedFile(values, defaultProfile);
     const defaultBio = values[bioField(defaultProfile)] ?? '';
-    const files = {};
+    const files: Record<string, File> = {};
 
     const profiles = types.map((type) => {
-        let picture;
+        let picture: PictureSource;
         if (type === defaultProfile) {
             picture = defaultFile ? 'upload' : null;
             if (defaultFile) files[`profile_picture_${type}`] = defaultFile;
@@ -167,7 +282,11 @@ export function buildSignUpRequest(values) {
 // POST /me/profiles: one profile. "Same as my default" copies the account's default profile's
 // photo (server-side) or bio (`default_bio`, read from its public profile).
 // defaultHasPicture: whether the default profile has a photo to copy.
-export function buildAddProfileRequest(type, values, { defaultHasPicture = false } = {}) {
+export function buildAddProfileRequest(
+    type: ProfileType,
+    values: ProfileFormValues,
+    { defaultHasPicture = false }: { defaultHasPicture?: boolean } = {},
+): ProfileRequest<ProfileEntry> {
     const { picture, file } = otherPicture(values, type, defaultHasPicture);
     const bio = values[copyBioField(type)] ? values.default_bio : values[bioField(type)];
 
@@ -178,7 +297,7 @@ export function buildAddProfileRequest(type, values, { defaultHasPicture = false
 }
 
 // The FormData both multipart endpoints take.
-export function toFormData({ data, files }) {
+export function toFormData({ data, files }: ProfileRequest<SignUpData | ProfileEntry>): FormData {
     const payload = new FormData();
     payload.append('data', JSON.stringify(data));
     for (const [name, file] of Object.entries(files)) {
@@ -188,9 +307,9 @@ export function toFormData({ data, files }) {
 }
 
 // GET /me/profiles/{type} -> the settings form's values.
-export function toFormValues(settings) {
-    const text = (value) => value ?? '';
-    const details = settings.details ?? {};
+export function toFormValues(settings: ProfileSettings): ProfileSettingsFormValues {
+    const text = (value: string | null | undefined) => value ?? '';
+    const details: AnyProfileDetails = settings.details ?? {};
     const isOrg = settings.type === 'org';
 
     return {
@@ -223,20 +342,27 @@ export function toFormValues(settings) {
         contact_email: settings.type === 'org' ? text(details.contact_email) : '',
 
         venues:
+            // @ts-expect-error -- `undefined > 0` is false, so having no locations gives the blank row
             details.locations?.length > 0
-                ? details.locations.map((v) => ({ name: v.name, location: v.location }))
+                ? // @ts-expect-error -- the length check above means there are locations, but `?.length > 0` can't narrow
+                  details.locations.map((v) => ({ name: v.name, location: v.location }))
                 : [EMPTY_VENUE],
     };
 }
 
 // PATCH /me/profiles/{type} body for the changed fields. Fields that don't belong to this
 // profile type are dropped. Returns null when there's nothing to send.
-export function buildProfileUpdate(type, changedFields, values) {
-    const update = {};
-    const details = {};
+export function buildProfileUpdate(
+    type: ProfileType,
+    changedFields: ProfileFormField[],
+    values: ProfileFormValues,
+): ProfileUpdate | null {
+    const update: ProfileUpdate = {};
+    const details: Record<string, unknown> = {};
 
     for (const field of changedFields) {
         if (PROFILE_FIELDS.includes(field)) {
+            // @ts-expect-error -- PROFILE_FIELDS are all ProfileUpdate's own fields, but includes() can't narrow `field`
             update[field] = toApiValue(field, values[field]);
         } else if (DETAIL_FIELDS[type].includes(field)) {
             details[DETAIL_KEY[field] ?? field] = toApiValue(field, values[field]);
