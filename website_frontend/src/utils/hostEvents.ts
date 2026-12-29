@@ -26,8 +26,9 @@ export const EVENT_DASHBOARD_PATH = '/dashboard';
 export const HOSTING_DASHBOARD_PATH = `${EVENT_DASHBOARD_PATH}?tab=hosting`;
 
 // Tournaments can only be posted for Call of Duty for now (the only title with a tournaments page).
-// @ts-expect-error -- find() can return undefined, but Call of Duty always has a tournaments section
-export const TOURNAMENT_GAME: string = GAMES.find((game) => game.sections.tournaments).apiName;
+const tournamentGame = GAMES.find((game) => game.sections.tournaments);
+if (!tournamentGame) throw new Error('No game has a tournaments section.');
+export const TOURNAMENT_GAME: string = tournamentGame.apiName;
 
 // Game Section key -> event type.
 const SECTION_TYPES: Partial<Record<string, EventType>> = { leagues: 'league', lans: 'lan', tournaments: 'tournament' };

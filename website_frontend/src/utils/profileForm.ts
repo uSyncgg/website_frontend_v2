@@ -201,10 +201,11 @@ export function buildProfileEntry(
         includeOtherRoles = false,
     }: { picture?: PictureSource; bio?: string | null; includeOtherRoles?: boolean } = {},
 ): ProfileEntry {
+    const username = values[usernameField(type)];
+    if (username === undefined) throw new Error(`Missing username for the ${type} profile.`);
     const entry: ProfileEntry = {
         type,
-        // @ts-expect-error -- the forms can't be submitted without a username for each profile being created
-        username: values[usernameField(type)].trim(),
+        username: username.trim(),
         picture,
         bio: toApiValue('bio', bio ?? ''),
         details: detailsFor(type, values),
@@ -252,8 +253,8 @@ function otherPicture(
 // Returns { data, files }: `data` is the JSON for the `data` field, `files` maps field name -> File.
 export function buildSignUpRequest(values: ProfileFormValues): ProfileRequest<SignUpData> {
     const types = PROFILE_TYPES.filter((type) => (values.signup_path ?? []).includes(type));
-    // @ts-expect-error -- includes() doesn't take undefined, but with no default picked it's just false
-    const defaultProfile: ProfileType = types.includes(values.default_profile) ? values.default_profile : types[0];
+    const picked = values.default_profile;
+    const defaultProfile: ProfileType = picked && types.includes(picked) ? picked : types[0];
     const defaultFile = pickedFile(values, defaultProfile);
     const defaultBio = values[bioField(defaultProfile)] ?? '';
     const files: Record<string, File> = {};
@@ -341,12 +342,9 @@ export function toFormValues(settings: ProfileSettings): ProfileSettingsFormValu
         website: settings.type === 'org' ? text(details.website) : '',
         contact_email: settings.type === 'org' ? text(details.contact_email) : '',
 
-        venues:
-            // @ts-expect-error -- `undefined > 0` is false, so having no locations gives the blank row
-            details.locations?.length > 0
-                ? // @ts-expect-error -- the length check above means there are locations, but `?.length > 0` can't narrow
-                  details.locations.map((v) => ({ name: v.name, location: v.location }))
-                : [EMPTY_VENUE],
+        venues: details.locations?.length
+            ? details.locations.map((v) => ({ name: v.name, location: v.location }))
+            : [EMPTY_VENUE],
     };
 }
 
