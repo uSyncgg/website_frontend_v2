@@ -7,13 +7,15 @@ import { canHostBrackets } from 'utils/profiles';
 // a host. Anyone who can't post yet gets a notice at the top of the page saying what to do
 // instead. The notice is shared state so the navbar can show it whichever link was used.
 
-let notice = null;
-const listeners = new Set();
-const setNotice = (next) => {
+type HostNotice = 'signed_out' | 'no_host' | 'hosting_off';
+
+let notice: HostNotice | null = null;
+const listeners = new Set<() => void>();
+const setNotice = (next: HostNotice | null) => {
     notice = next;
     listeners.forEach((fn) => fn());
 };
-const subscribe = (fn) => {
+const subscribe = (fn: () => void) => {
     listeners.add(fn);
     return () => listeners.delete(fn);
 };
@@ -36,7 +38,7 @@ export const usePostYourEvent = () => {
     const navigate = useNavigate();
 
     return useCallback(
-        async ({ replace = false } = {}) => {
+        async ({ replace = false }: { replace?: boolean } = {}) => {
             const host = profiles.find((p) => p.type === 'host');
             const blocked =
                 status !== 'complete'
@@ -52,10 +54,10 @@ export const usePostYourEvent = () => {
             }
 
             setNotice(null);
-            if (defaultProfile?.public_id !== host.public_id) {
+            if (defaultProfile?.public_id !== host?.public_id) {
                 await switchProfile('host');
             }
-            navigate('/host/events/new', { replace });
+            void navigate('/host/events/new', { replace });
             return true;
         },
         [status, profiles, defaultProfile, switchProfile, navigate],

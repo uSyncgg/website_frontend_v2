@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type DependencyList } from 'react';
 import {
     getLeagueEvents,
     getLanEvents,
@@ -15,10 +15,14 @@ import {
 import { LAN_GROUPS } from 'data/lanMarkers';
 import { useAuth } from './UseAuth/useAuth';
 
-export function useAsync(fetchFn, deps, { skip = false } = {}) {
-    const [data, setData] = useState(null);
+export function useAsync<T>(
+    fetchFn: () => Promise<T>,
+    deps: DependencyList,
+    { skip = false }: { skip?: boolean } = {},
+) {
+    const [data, setData] = useState<T | null>(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<unknown>(null);
 
     useEffect(() => {
         // Stay in the loading state until the caller is ready to fetch.
@@ -34,7 +38,7 @@ export function useAsync(fetchFn, deps, { skip = false } = {}) {
             .then((result) => {
                 if (!cancelled) setData(result);
             })
-            .catch((err) => {
+            .catch((err: unknown) => {
                 if (!cancelled) setError(err);
             })
             .finally(() => {
@@ -53,16 +57,16 @@ export function useAsync(fetchFn, deps, { skip = false } = {}) {
 // session to resolve before fetching (otherwise signed-in users fetch twice and
 // briefly see the locked state), and refetch when the signed-in user changes.
 // Keyed on the user id, not the token, so token refreshes don't refetch.
-function useEventsAsync(fetchFn, deps) {
+function useEventsAsync<T>(fetchFn: () => Promise<T>, deps: DependencyList) {
     const { session, loading: authLoading } = useAuth();
     return useAsync(fetchFn, [...deps, session?.user?.id], { skip: authLoading });
 }
 
-export function useLeagueEvents(game) {
+export function useLeagueEvents(game: string) {
     return useEventsAsync(() => getLeagueEvents({ game }), [game]);
 }
 
-export function useLanEvents(game) {
+export function useLanEvents(game: string) {
     return useEventsAsync(() => getLanEvents({ game }), [game]);
 }
 
@@ -88,35 +92,35 @@ export function useAllLanEvents() {
     );
 }
 
-export function useWagerEvents(game) {
+export function useWagerEvents(game: string) {
     return useEventsAsync(() => getWagerEvents({ game }), [game]);
 }
 
-export function useXpEvents(game) {
+export function useXpEvents(game: string) {
     return useEventsAsync(() => getXpEvents({ game }), [game]);
 }
 
-export function useEventByPath(eventType, game, path) {
+export function useEventByPath(eventType: string, game: string, path: string) {
     return useEventsAsync(() => getEventByPath({ event_type: eventType, game, path }), [eventType, game, path]);
 }
 
-export function useLanInfo(path) {
+export function useLanInfo(path: string) {
     return useEventsAsync(() => getLanInformation({ path }), [path]);
 }
 
-export function useLeagueInfo(game, path) {
+export function useLeagueInfo(game: string, path: string) {
     return useEventsAsync(() => getLeagueInformation({ game, path }), [game, path]);
 }
 
-export function useLeagueChildren(game, parent) {
+export function useLeagueChildren(game: string, parent: string) {
     return useEventsAsync(() => getLeagueChildren({ game, parent }), [game, parent]);
 }
 
-export function useVerifiedEvents(game) {
+export function useVerifiedEvents(game: string) {
     return useEventsAsync(() => getVerifiedEvents({ game }), [game]);
 }
 
-export function useVerifiedEventsByType(event_type) {
+export function useVerifiedEventsByType(event_type: string) {
     return useEventsAsync(() => getVerifiedEventsByType({ event_type }), [event_type]);
 }
 
@@ -125,7 +129,7 @@ export function useVerifiedEventsByType(event_type) {
 // drops that game's data rather than blanking the rest. `games` should be a
 // stable reference (e.g. derived from a static catalog) since it's used as
 // the effect dependency.
-export function useVerifiedEventsByGame(games) {
+export function useVerifiedEventsByGame(games: readonly string[]) {
     return useEventsAsync(
         () =>
             Promise.all(games.map((game) => getVerifiedEvents({ game }).catch(() => null))).then((results) =>

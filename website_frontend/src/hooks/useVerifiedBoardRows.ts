@@ -1,21 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAsync, useVerifiedEventsByGame } from './useEvents';
 import { getVerifiedEventsByType } from 'services/events';
-import { liveVerifiedRowsFor, liveVerifiedRowsForType } from 'catalog/verifiedOrganizers';
+import { liveVerifiedRowsFor, liveVerifiedRowsForType, type VerifiedRow } from 'catalog/verifiedOrganizers';
+import type { Game, GameSectionKey } from 'data/games';
 
 const SAMPLE_SIZE = 5;
-const NO_GAMES = [];
+const NO_GAMES: string[] = [];
 
-const pickRandom = (items, count) => {
+const pickRandom = <Item>(items: readonly Item[], count: number) => {
     const pool = [...items];
-    const picked = [];
+    const picked: Item[] = [];
     while (pool.length && picked.length < count) {
         picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     }
     return picked;
 };
 
-const readCache = (storageKey) => {
+const readCache = (storageKey: string): VerifiedRow[] | null => {
     try {
         const cached = sessionStorage.getItem(storageKey);
         return cached ? JSON.parse(cached) : null;
@@ -24,7 +25,7 @@ const readCache = (storageKey) => {
     }
 };
 
-const writeCache = (storageKey, rows) => {
+const writeCache = (storageKey: string, rows: VerifiedRow[]) => {
     try {
         sessionStorage.setItem(storageKey, JSON.stringify(rows));
     } catch {
@@ -40,8 +41,12 @@ const writeCache = (storageKey, rows) => {
  *
  * For a catalog fetching one request per game (see games.catalog.ts).
  */
-export const useVerifiedBoardRows = (cacheKey, sections, entries) => {
-    const enabled = sections?.length > 0;
+export const useVerifiedBoardRows = (
+    cacheKey: string,
+    sections: GameSectionKey[] | undefined,
+    entries: readonly Game[],
+) => {
+    const enabled = !!sections && sections.length > 0;
     const storageKey = `verifiedBoard:${cacheKey}`;
 
     const [rows, setRows] = useState(() => (enabled ? readCache(storageKey) : null));
@@ -76,8 +81,14 @@ export const useVerifiedBoardRows = (cacheKey, sections, entries) => {
  *
  * For a catalog fetching by event type (see leagues.catalog.ts).
  */
-export const useVerifiedBoardRowsByType = (cacheKey, eventType, entries, section, { tagSection = true } = {}) => {
-    const enabled = Boolean(eventType);
+export const useVerifiedBoardRowsByType = (
+    cacheKey: string,
+    eventType: string | null | undefined,
+    entries: readonly Game[],
+    section: GameSectionKey | null,
+    { tagSection = true }: { tagSection?: boolean } = {},
+) => {
+    const enabled = !!eventType;
     const storageKey = `verifiedBoard:${cacheKey}`;
 
     const [rows, setRows] = useState(() => (enabled ? readCache(storageKey) : null));
@@ -89,7 +100,7 @@ export const useVerifiedBoardRowsByType = (cacheKey, eventType, entries, section
     );
 
     useEffect(() => {
-        if (!needsFetch || !events) return;
+        if (!needsFetch || !events || !section) return;
 
         const sample = pickRandom(liveVerifiedRowsForType(events, entries, section, { tagSection }), SAMPLE_SIZE);
         // Don't pin an empty result for the whole session -- an empty payload
