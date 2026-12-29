@@ -111,4 +111,4 @@ export const respondToInvite = (inviteId: string, accept: boolean, token: Token)
 
 export const teamUrl = (t: Pick<Team, 'public_id'>) => `/teams/${encodeURIComponent(t.public_id)}`;
 
-export const ROLE_LABELS: Record<string, string> = { owner: 'Owner', captain: 'Captain', player: 'Player' };
+export const ROLE_LABELS: Partial<Record<string, string>> = { owner: 'Owner', captain: 'Captain', player: 'Player' };
