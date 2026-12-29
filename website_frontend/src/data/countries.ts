@@ -210,8 +210,7 @@ export const COUNTRIES: CountryOption[] = [
 export const COUNTRY_DIVIDER: CountryOption = { label: '──────────', value: '', disabled: true };
 
 export const COUNTRIES_US_FIRST: CountryOption[] = [
-    // @ts-expect-error -- find() can return undefined, but the US is always in the list above
-    COUNTRIES.find((c) => c.value === 'us'),
+    ...COUNTRIES.filter((c) => c.value === 'us'),
     COUNTRY_DIVIDER,
     ...COUNTRIES,
 ];
