@@ -8,13 +8,10 @@ export type CodTournament = ApiSchema<'CodTournamentOut'>;
 export function pickHomepageTournaments(tournaments: CodTournament[] | null | undefined): CodTournament[] {
     const now = new Date();
 
-    return (
-        (tournaments || [])
-            .map((tournament) => ({ tournament, startDate: parseEstDate(tournament.date, tournament.time) }))
-            .filter(({ startDate }) => startDate && startDate > now)
-            // @ts-expect-error -- the filter above drops null dates, and subtracting two Dates compares their timestamps
-            .sort((a, b) => a.startDate - b.startDate)
-            .slice(0, 4)
-            .map(({ tournament }) => tournament)
-    );
+    return (tournaments || [])
+        .map((tournament) => ({ tournament, startDate: parseEstDate(tournament.date, tournament.time) }))
+        .filter(({ startDate }) => startDate && startDate > now)
+        .sort((a, b) => Number(a.startDate) - Number(b.startDate))
+        .slice(0, 4)
+        .map(({ tournament }) => tournament);
 }
