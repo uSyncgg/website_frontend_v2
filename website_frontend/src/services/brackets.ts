@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import apiClient from './apiClient';
 import { getApiErrorMessage } from 'utils/apiError';
+import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { allMatches, type BuiltBracket, type BuiltMatch } from 'utils/bracket';
 import { eventPoolBreakdown, type EventMoneyInputs, type EventPoolBreakdown } from 'utils/eventPool';
 import { isListedLan, type EventType } from 'utils/hostEvents';
@@ -14,8 +15,6 @@ export type HostedEventCard = ApiSchema<'HostedEventCard'>;
 export type BracketMeta = ApiSchema<'MetaOut'>;
 export type Ruleset = ApiSchema<'RulesetMeta'>;
 export type MatchView = ApiSchema<'MatchView'>;
-export type EventQueue = ApiSchema<'QueueOut'>;
-export type AdminInvite = ApiSchema<'AdminInviteOut'>;
 
 // The generated types require request fields that have a default, but the backend lets a request leave them out.
 type WithOptional<Fields, Defaulted extends keyof Fields> = Omit<Fields, Defaulted> & Partial<Pick<Fields, Defaulted>>;
@@ -56,9 +55,6 @@ type BracketState = {
     error: string;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- a caught error can be anything
-type CaughtError = any;
-
 // Bracket hosting, backed by the backend's /brackets routes. The backend builds every bracket
 // and works out every rule (who can report, when a no-show unlocks, whether a result can still
 // be disputed); this file only fetches, caches and sends. A full event (GET /brackets/:id):
@@ -85,7 +81,7 @@ type CaughtError = any;
 //   disputeClosesAt, canAct, canReport, canReportNoShow, canDispute, chatId? }. canAct: the
 //   viewer may act in this match (any picked player of a side); reports (event owners, event
 //   admins, uSync staff and anyone on a side); chatId (event owners, event admins, uSync staff
-//   and the chat's members): the match's open chat, see services/chats.js.
+//   and the chat's members): the match's open chat, see services/chats.ts.
 //
 // Lists (hosting, entered, a profile's events) are pages of summaries, not full events.
 //
@@ -163,8 +159,8 @@ export const fetchEvent = (id: string) =>
     apiClient
         .get<ApiResponse<'/brackets/{event_id}', 'get'>>(url(id))
         .then((res) => put(res.data))
-        .catch((err: CaughtError) => {
-            if (err.response?.status === 404) set((s) => ({ events: { ...s.events, [id]: null } }));
+        .catch((err: unknown) => {
+            if (apiErrorStatus(err) === 404) set((s) => ({ events: { ...s.events, [id]: null } }));
         });
 
 // One event: undefined while loading, null if it doesn't exist. Refreshes every 30 seconds while
