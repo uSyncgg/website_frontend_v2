@@ -1,6 +1,12 @@
+export type CountryOption = {
+    label: string;
+    value: string;
+    disabled?: boolean;
+};
+
 // Standard country list (ISO 3166-1 country names), used by any signup/profile
 // select field that needs a full list of countries.
-export const COUNTRIES = [
+export const COUNTRIES: CountryOption[] = [
     { label: 'Afghanistan', value: 'af' },
     { label: 'Albania', value: 'al' },
     { label: 'Algeria', value: 'dz' },
@@ -201,6 +207,10 @@ export const COUNTRIES = [
 
 // The US is pinned to the top for quick access and also kept in its alphabetical
 // spot, so it shows up twice. A disabled divider separates the pinned entry.
-export const COUNTRY_DIVIDER = { label: '──────────', value: '', disabled: true };
+export const COUNTRY_DIVIDER: CountryOption = { label: '──────────', value: '', disabled: true };
 
-export const COUNTRIES_US_FIRST = [COUNTRIES.find((c) => c.value === 'us'), COUNTRY_DIVIDER, ...COUNTRIES];
+export const COUNTRIES_US_FIRST: CountryOption[] = [
+    ...COUNTRIES.filter((c) => c.value === 'us'),
+    COUNTRY_DIVIDER,
+    ...COUNTRIES,
+];
