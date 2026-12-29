@@ -26,7 +26,7 @@ type AnyProfileDetails = Partial<
     ApiSchema<'PlayerSettings'> & ApiSchema<'HostSettings'> & ApiSchema<'VenueSettings'> & ApiSchema<'OrgSettings'>
 >;
 
-// The settings form's values. Fields of the other profile types are there too, blank.
+// Every profile type's fields are here, because the form fills the other types' fields with blanks.
 export type ProfileSettingsFormValues = {
     username: string;
     bio: string;
@@ -56,7 +56,7 @@ export type ProfileSettingsFormValues = {
 
 type OrgTeamRow = { name?: string; games?: string[] };
 
-// What the sign-up, add-a-profile and settings forms can hold between them. Each fills in its own part.
+// All optional, because the sign-up, add-a-profile and settings forms share this and each fills in only its own part.
 export type ProfileFormValues = Partial<ProfileSettingsFormValues> & {
     org_teams?: OrgTeamRow[];
     signup_path?: (ProfileType | 'other')[];
@@ -68,7 +68,6 @@ export type ProfileFormValues = Partial<ProfileSettingsFormValues> & {
     Partial<Record<ReturnType<typeof pictureField>, ArrayLike<File> | null>> &
     Partial<Record<ReturnType<typeof copyPictureField | typeof copyBioField>, boolean>>;
 
-// The form fields a profile update can save.
 export type ProfileFormField = Exclude<keyof ProfileSettingsFormValues, 'username'> | 'org_teams';
 
 export type PictureSource = 'upload' | 'copy_default' | null;

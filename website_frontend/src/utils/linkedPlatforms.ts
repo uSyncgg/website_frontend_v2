@@ -293,7 +293,7 @@ export const linkedAccounts = (profile: LinkableProfile): LinkedAccount[] =>
             platform,
             handle: platform.group === 'game' ? profile.details?.[platform.key] : profile.links?.[platform.key],
         }))
-        .filter((account): account is LinkedAccount => Boolean(account.handle));
+        .filter((account): account is LinkedAccount => typeof account.handle === 'string' && account.handle !== '');
 
 // The profile's `links` for a set of link inputs ({ platform key: typed value }), each reduced
 // by toHandle. `links` replaces the whole set when saved, so coming-soon links saved before (which
