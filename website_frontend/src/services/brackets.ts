@@ -5,7 +5,6 @@ import { allMatches, type BuiltBracket, type BuiltMatch } from 'utils/bracket';
 import { eventPoolBreakdown, type EventMoneyInputs, type EventPoolBreakdown } from 'utils/eventPool';
 import { isListedLan, type EventType } from 'utils/hostEvents';
 import type { AxiosResponse } from 'axios';
-import type { StaffPlayoffEventOut } from './staffPasses';
 import type { ApiResponse, ApiSchema } from 'types/api';
 
 export type HostedEvent = ApiSchema<'EventOut'>;
@@ -38,6 +37,8 @@ type PageResponses = {
     [discoverKey: `discover:${string}`]: ApiResponse<'/brackets/discover', 'get'>;
 };
 type PageKey = keyof PageResponses;
+const isPageKey = (key: string): key is PageKey =>
+    key === 'hosting' || key === 'entered' || key.startsWith('profile:') || key.startsWith('discover:');
 type EventPage<Key extends PageKey> = {
     path?: string;
     events: PageResponses[Key]['events'][number][];
@@ -135,8 +136,7 @@ const cacheEvent = (event: HostedEvent) => {
 };
 
 // An event a write outside this module returned (e.g. a staff endpoint under /admin), so pages showing it refresh.
-// @ts-expect-error -- the playoff endpoints return the full event, but staffPasses only types the fields it checks
-export const showEvent = (event: StaffPlayoffEventOut): HostedEvent => cacheEvent(event);
+export const showEvent = (event: HostedEvent): HostedEvent => cacheEvent(event);
 
 const eventCall = async (request: Promise<AxiosResponse<HostedEvent>>): Promise<HostedEvent | null> => {
     const event = await run(request);
@@ -224,8 +224,7 @@ const loadPage = async <Key extends PageKey>(key: Key, path: string, more = fals
 
 // Reload the first page of every list on screen (after a write that may have changed them).
 const refreshPages = () => {
-    // @ts-expect-error -- every key in pages is a PageKey, but Object.entries() types keys as plain strings
-    Object.entries(state.pages).forEach(([key, page]) => page?.path && void loadPage(key, page.path));
+    Object.entries(state.pages).forEach(([key, page]) => isPageKey(key) && page?.path && void loadPage(key, page.path));
 };
 
 const usePage = <Key extends PageKey>(key: Key, path: string | null): ListedPage<Key> => {
@@ -253,8 +252,8 @@ export const useProfileBracketEvents = (publicId: string | undefined) =>
 // entryFeeCents, prizeFunding, guaranteeCents, poolCents, signedUp, maxEntrants, stage }.
 export const DISCOVER_PAGE_SIZE = 6;
 export const useDiscoverEvents = (gameKey: string | null | undefined, type: EventType | undefined) => {
-    // @ts-expect-error -- URLSearchParams turns the number into text, but its type only takes strings
-    const params = gameKey && type ? new URLSearchParams({ game: gameKey, type, limit: DISCOVER_PAGE_SIZE }) : null;
+    const params =
+        gameKey && type ? new URLSearchParams({ game: gameKey, type, limit: String(DISCOVER_PAGE_SIZE) }) : null;
     return usePage(`discover:${gameKey}:${type}`, params ? `/brackets/discover?${params}` : null);
 };
 

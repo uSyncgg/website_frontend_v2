@@ -236,7 +236,7 @@ const isPlayoffPreview = (value: unknown): value is StaffPlayoffPreviewOut =>
 const isPlayoffCheck = (value: unknown): value is StaffPlayoffCheckOut =>
     isObject(value) && isArrayOf(isPlayoffRematch)(value.rematches);
 
-const checked = <T>(isExpected: Guard<T>, what: string, value: unknown): T => {
+const checked = <T, Value>(isExpected: Guard<T>, what: string, value: Value): Value & T => {
     if (!isExpected(value)) throw new Error(`The backend sent ${what} in an unexpected shape.`);
     return value;
 };
