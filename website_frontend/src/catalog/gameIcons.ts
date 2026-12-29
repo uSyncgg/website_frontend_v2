@@ -8,7 +8,7 @@ import cs2 from 'assets/images/game_icons/game-icon-counter-strike-2_9.6.26.webp
 
 /**
  * Game icon art, keyed by the entry `slug` every catalog shares -- see
- * gameAliases.js for the same pattern applied to search aliases.
+ * gameAliases.ts for the same pattern applied to search aliases.
  */
 export const GAME_ICONS = {
     'call-of-duty': callOfDuty,
