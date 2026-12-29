@@ -64,12 +64,17 @@ export const losersRoundName = (round: number, totalRounds: number): string =>
 // What a match is called on its own page: "Semifinals", "Losers Round 2", "Grand Final", "Round 3",
 // "Group A · Round 1".
 export const matchRoundLabel = (format: string, built: BuiltBracket, match: BuiltMatch): string => {
-    // @ts-expect-error -- a match only has a group in a bracket with groups, but isInteger() can't narrow it
-    if (Number.isInteger(match.group)) return `Group ${built.groups[match.group].name} · Round ${match.round + 1}`;
+    if (typeof match.group === 'number' && Number.isInteger(match.group)) {
+        const group = built.groups?.[match.group];
+        if (!group) throw new Error(`Match ${match.id} is in group ${match.group}, which the bracket doesn't have.`);
+        return `Group ${group.name} · Round ${match.round + 1}`;
+    }
     if (format === 'round_robin' || format === 'swiss') return `Round ${match.round + 1}`;
     if (match.bracket === 'grand') return match.round === 0 ? 'Grand Final' : 'Grand Final Reset';
-    // @ts-expect-error -- a losers bracket match only comes in a bracket that has losersRounds
-    if (match.bracket === 'losers') return losersRoundName(match.round, built.losersRounds.length);
+    if (match.bracket === 'losers') {
+        if (!built.losersRounds) throw new Error(`Match ${match.id} is in a losers bracket the bracket doesn't have.`);
+        return losersRoundName(match.round, built.losersRounds.length);
+    }
     const doubleElim = format === 'double_elim' || format === GROUPS_DOUBLE_ELIM;
     return roundName(match.round, built.rounds.length, doubleElim ? 'Winners' : '');
 };
