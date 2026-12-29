@@ -8,7 +8,7 @@
  * "All LANs" cta rather than a `verifiedBoard` — LANs are inherently
  * cross-title events, so the most useful thing to put next to a per-title
  * grid is a way off of it: the site's existing cross-title map view
- * (EventTypeImages page="All LANs" -> /lans/all), giving visitors a shortcut
+ * (/lans/all), giving visitors a shortcut
  * straight to every upcoming LAN across every game on one map.
  */
 
