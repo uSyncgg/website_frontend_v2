@@ -14,6 +14,7 @@
 // "https://anything.com/name" all save "name" and link to https://x.com/name - a link can never
 // point people off to another site. See toHandle below.
 
+import type { IconType } from 'react-icons';
 import { FaFacebook, FaGlobe, FaInstagram, FaYoutube } from 'react-icons/fa';
 import { SiLinktree, SiTiktok } from 'react-icons/si';
 import twitterIcon from 'assets/images/social_icons/social-icon-x-purple_9.6.26.webp';
@@ -29,15 +30,45 @@ import cmgIcon from 'assets/images/linked_platforms/cmg_logo_09-17-26.webp';
 import ganksterIcon from 'assets/images/linked_platforms/gankster_logo_09-17-26.webp';
 import faceitIcon from 'assets/images/linked_platforms/faceit_logo_09-17-26.webp';
 import battlefyIcon from 'assets/images/linked_platforms/battefly_logo_09-17-26.webp';
+import type { ApiSchema } from 'types/api';
+import type { ProfileType } from './profiles';
+
+export type PlatformGroup = 'social' | 'competitive' | 'brand' | 'game';
+
+export type LinkedPlatform = {
+    key: string;
+    label: string;
+    group: PlatformGroup;
+    types: ProfileType[];
+    icon?: string;
+    Icon?: IconType;
+    url?: (handle: string) => string;
+    comingSoon?: boolean;
+    iconOnly?: boolean;
+    invite?: boolean;
+};
+
+export type LinkedAccount = {
+    platform: LinkedPlatform;
+    handle: string;
+};
+
+// What's typed into the link inputs, or the handles saved from them, by platform key.
+export type LinkValues = Partial<Record<string, string>>;
+
+type LinkableProfile = Pick<ApiSchema<'Profile'>, 'type'> & {
+    links?: LinkValues;
+    details?: Partial<Record<string, unknown>>;
+};
 
 const enc = encodeURIComponent;
-const ALL = ['player', 'host', 'venue', 'org'];
-const ORGS = ['host', 'venue', 'org'];
+const ALL: ProfileType[] = ['player', 'host', 'venue', 'org'];
+const ORGS: ProfileType[] = ['host', 'venue', 'org'];
 
 // LinkedIn pages live under a section ("company/usync", "in/jake"), which is kept with the name.
 const LINKEDIN_SECTIONS = ['company', 'in', 'school', 'showcase'];
 
-export const LINKED_PLATFORMS = [
+export const LINKED_PLATFORMS: LinkedPlatform[] = [
     {
         key: 'twitch',
         label: 'Twitch',
@@ -163,28 +194,29 @@ const ORG_ORDER = [
 
 // An org links its Discord server: only the invite code is kept, and the link is always built on
 // discord.gg, like every other platform's.
-const DISCORD_SERVER = {
+const DISCORD_SERVER: Partial<LinkedPlatform> = {
     label: 'Discord server',
     invite: true,
     iconOnly: false,
     url: (code) => `https://discord.gg/${enc(code)}`,
 };
 
-export const platformsFor = (type) => {
+export const platformsFor = (type: ProfileType): LinkedPlatform[] => {
     const platforms = LINKED_PLATFORMS.filter((p) => p.types.includes(type));
     if (!ORGS.includes(type)) {
-        const rank = (p) => (PLAYER_ORDER.includes(p.key) ? PLAYER_ORDER.indexOf(p.key) : PLAYER_ORDER.length);
+        const rank = (p: LinkedPlatform) =>
+            PLAYER_ORDER.includes(p.key) ? PLAYER_ORDER.indexOf(p.key) : PLAYER_ORDER.length;
         return platforms.sort((a, b) => rank(a) - rank(b));
     }
     return platforms
-        .map((p) => (p.group === 'social' ? { ...p, group: 'brand' } : p))
-        .map((p) => (p.key === 'discord' ? { ...p, ...DISCORD_SERVER } : p))
+        .map((p): LinkedPlatform => (p.group === 'social' ? { ...p, group: 'brand' } : p))
+        .map((p): LinkedPlatform => (p.key === 'discord' ? { ...p, ...DISCORD_SERVER } : p))
         .sort((a, b) => ORG_ORDER.indexOf(a.key) - ORG_ORDER.indexOf(b.key));
 };
 
 // Splits whatever was typed or pasted into path segments, dropping the scheme, any
 // "domain.tld" in front, the query string and the #fragment.
-const pathSegments = (input) => {
+const pathSegments = (input: string) => {
     const parts = input
         .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
         .split(/[?#]/)[0]
@@ -203,7 +235,7 @@ const cleanHandle = (value = '') => value.replace(/^@+/, '').replace(/[^\w.-]/g,
 // What gets stored for a typed or pasted value: just the handle for that platform, with any
 // domain thrown away. Game IDs are kept as typed (Riot "Name#TAG", Battle.net "Name#1234").
 // Returns '' when there's no handle in it.
-export function toHandle(platform, input) {
+export function toHandle(platform: LinkedPlatform, input: string | null | undefined): string {
     const raw = (input ?? '').trim();
     if (!raw) return '';
     if (platform.group === 'game') return raw;
@@ -254,21 +286,24 @@ export function toHandle(platform, input) {
 // A profile's linked accounts as [{ platform, handle }] in display order. Socials and brand
 // links come from `links`; game IDs from `details` (player only). Coming-soon platforms aren't
 // shown yet even if a handle was saved before.
-export const linkedAccounts = (profile) =>
+export const linkedAccounts = (profile: LinkableProfile): LinkedAccount[] =>
     platformsFor(profile.type)
         .filter((platform) => !platform.comingSoon)
         .map((platform) => ({
             platform,
             handle: platform.group === 'game' ? profile.details?.[platform.key] : profile.links?.[platform.key],
         }))
-        .filter(({ handle }) => handle);
+        .filter((account): account is LinkedAccount => typeof account.handle === 'string' && account.handle !== '');
 
 // The profile's `links` for a set of link inputs ({ platform key: typed value }), each reduced
 // by toHandle. `links` replaces the whole set when saved, so coming-soon links saved before (which
 // can't be edited) are carried over from `existing`. Game accounts aren't typed in, so they're
 // never part of it (and a save leaves them alone).
-export function linkChanges({ type, links: existing = {} }, values = {}) {
-    const links = {};
+export function linkChanges(
+    { type, links: existing = {} }: LinkableProfile,
+    values: LinkValues = {},
+): Record<string, string> {
+    const links: Record<string, string> = {};
     for (const p of platformsFor(type)) {
         if (p.group === 'game') continue;
         const value = p.comingSoon ? existing?.[p.key] : toHandle(p, values[p.key]);
