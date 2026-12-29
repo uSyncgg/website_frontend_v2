@@ -27,8 +27,7 @@ export const CONVENTIONS = 'Conventions';
 // What the LAN map groups LANs by, in legend order: each game with a LANs section, then conventions.
 // `name` is the API's, and `path` is the page listing that group's LANs.
 export const LAN_GROUPS: LanGroup[] = [
-    // @ts-expect-error -- a type predicate must return a boolean, but filter() only needs a truthy value
-    ...GAMES.filter((game): game is GameWithLans => game.sections.lans).map(
+    ...GAMES.filter((game): game is GameWithLans => Boolean(game.sections.lans)).map(
         ({ apiName, name, sections: { lans } }) => ({
             name: apiName,
             label: name,
