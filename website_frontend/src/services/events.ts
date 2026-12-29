@@ -1,0 +1,65 @@
+import apiClient from './apiClient';
+import type { ApiResponse } from 'types/api';
+
+export const getLeagueEvents = ({ game }: { game: string }) =>
+    apiClient
+        .get<ApiResponse<'/events/leagues/{game}', 'get'>>(`/events/leagues/${encodeURIComponent(game)}`)
+        .then((res) => res.data);
+
+export const getLanEvents = ({ game }: { game: string }) =>
+    apiClient
+        .get<ApiResponse<'/events/lans/{game}', 'get'>>(`/events/lans/${encodeURIComponent(game)}`)
+        .then((res) => res.data);
+
+export const getAllLans = () =>
+    apiClient.get<ApiResponse<'/events/all_lans', 'get'>>('/events/all_lans').then((res) => res.data);
+
+export const getWagerEvents = ({ game }: { game: string }) =>
+    apiClient
+        .get<ApiResponse<'/events/wagers/{game}', 'get'>>(`/events/wagers/${encodeURIComponent(game)}`)
+        .then((res) => res.data);
+
+export const getXpEvents = ({ game }: { game: string }) =>
+    apiClient
+        .get<ApiResponse<'/events/head-to-head/{game}', 'get'>>(`/events/head-to-head/${encodeURIComponent(game)}`)
+        .then((res) => res.data);
+
+export const getLeagueChildren = ({ game, parent }: { game: string; parent: string }) =>
+    apiClient
+        .get<ApiResponse<'/events/leagues/{game}/{parent}/children', 'get'>>(
+            `/events/leagues/${encodeURIComponent(game)}/${encodeURIComponent(parent)}/children`,
+        )
+        .then((res) => res.data);
+
+export const getEventByPath = ({ event_type, game, path }: { event_type: string; game: string; path: string }) =>
+    apiClient
+        .get<ApiResponse<'/events/{event_type}/{game}/{path}', 'get'>>(
+            `/events/${encodeURIComponent(event_type)}/${encodeURIComponent(game)}/${encodeURIComponent(path)}`,
+        )
+        .then((res) => res.data);
+
+export const getLanInformation = ({ path }: { path: string }) =>
+    apiClient
+        .get<ApiResponse<'/events/lans/{path}/information', 'get'>>(
+            `/events/lans/${encodeURIComponent(path)}/information`,
+        )
+        .then((res) => res.data);
+
+export const getLeagueInformation = ({ game, path }: { game: string; path: string }) =>
+    apiClient
+        .get<ApiResponse<'/events/leagues/{game}/{path}/information', 'get'>>(
+            `/events/leagues/${encodeURIComponent(game)}/${encodeURIComponent(path)}/information`,
+        )
+        .then((res) => res.data);
+
+export const getVerifiedEvents = ({ game }: { game: string }) =>
+    apiClient
+        .get<ApiResponse<'/events/{game}/verified', 'get'>>(`/events/${encodeURIComponent(game)}/verified`)
+        .then((res) => res.data);
+
+export const getVerifiedEventsByType = ({ event_type }: { event_type: string }) =>
+    apiClient
+        .get<ApiResponse<'/events/{event_type}/verified/event/type', 'get'>>(
+            `/events/${encodeURIComponent(event_type)}/verified/event/type`,
+        )
+        .then((res) => res.data);

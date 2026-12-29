@@ -1,5 +1,12 @@
 import { environment } from 'config/environment';
 import apiClient from './apiClient';
+import type { ApiResponse, ApiSchema } from 'types/api';
+
+type AdminAnalyticsOut = ApiSchema<'AdminAnalyticsOut'>;
+type SignupDay = ApiSchema<'SignupDay'>;
+type RoleTotals = ApiSchema<'RoleTotals'>;
+type AdminEventsOut = ApiSchema<'AdminEventsOut'>;
+type AdminAccountsOut = ApiSchema<'AdminAccountsOut'>;
 
 // Read-only admin analytics. Nothing here writes to the database.
 //
@@ -18,7 +25,9 @@ const USE_MOCK = environment.REACT_APP_ADMIN_ANALYTICS_MOCK;
 // }
 export const getAdminAnalytics = () => {
     if (USE_MOCK) return Promise.resolve(buildMockAnalytics());
-    return apiClient.get(`/admin/analytics`).then((res) => ({ ...res.data, signups: fillDays(res.data.signups) }));
+    return apiClient
+        .get<ApiResponse<'/admin/analytics', 'get'>>(`/admin/analytics`)
+        .then((res) => ({ ...res.data, signups: fillDays(res.data.signups) }));
 };
 
 // Response shape:
@@ -30,7 +39,7 @@ export const getAdminAnalytics = () => {
 // updated_by is always null until the backend records who made each edit.
 export const getAdminEvents = () => {
     if (USE_MOCK) return Promise.resolve(buildMockEvents());
-    return apiClient.get(`/admin/events`).then((res) => res.data);
+    return apiClient.get<ApiResponse<'/admin/events', 'get'>>(`/admin/events`).then((res) => res.data);
 };
 
 export const LINK_PLATFORMS = [
@@ -52,15 +61,15 @@ export const LINK_PLATFORMS = [
 
 export const getAdminAccounts = () => {
     if (USE_MOCK) return Promise.resolve(buildMockAccounts());
-    return apiClient.get(`/admin/accounts`).then((res) => res.data);
+    return apiClient.get<ApiResponse<'/admin/accounts', 'get'>>(`/admin/accounts`).then((res) => res.data);
 };
 
-export const isoDay = (d) =>
+export const isoDay = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // The backend only returns days that had sign-ups; the charts slice by day count, so add
 // zero rows for every missing day, covering at least the last year up to today.
-function fillDays(rows) {
+function fillDays(rows: SignupDay[]) {
     const byDate = new Map(rows.map((r) => [r.date, r]));
     const day = new Date();
     day.setHours(0, 0, 0, 0);
@@ -69,7 +78,7 @@ function fillDays(rows) {
         day.setTime(new Date(`${rows[0].date}T00:00:00`).getTime());
 
     const today = isoDay(new Date());
-    const filled = [];
+    const filled: SignupDay[] = [];
     for (let iso = isoDay(day); iso <= today; day.setDate(day.getDate() + 1), iso = isoDay(day)) {
         filled.push(byDate.get(iso) ?? { date: iso, total: 0, unfinished: 0, players: 0, hosts: 0, venues: 0 });
     }
@@ -83,7 +92,7 @@ export const isMockAnalytics = USE_MOCK;
 const MOCK_DAYS = 365;
 
 // Small seeded PRNG so the mock is the same on every load.
-const seeded = (seed) => () => {
+const seeded = (seed: number) => () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
 };
@@ -111,12 +120,12 @@ const MOCK_GAME_WEIGHTS = {
     },
 };
 
-function buildMockAnalytics() {
+function buildMockAnalytics(): AdminAnalyticsOut {
     const rand = seeded(42);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const signups = [];
+    const signups: SignupDay[] = [];
     for (let i = MOCK_DAYS - 1; i >= 0; i--) {
         const day = new Date(today);
         day.setDate(today.getDate() - i);
@@ -139,7 +148,7 @@ function buildMockAnalytics() {
         });
     }
 
-    const sum = (key) => signups.reduce((n, d) => n + d[key], 0);
+    const sum = (key: keyof RoleTotals) => signups.reduce((n, d) => n + d[key], 0);
     const totals = {
         total: sum('total'),
         unfinished: sum('unfinished'),
@@ -149,7 +158,7 @@ function buildMockAnalytics() {
     };
 
     // Spread each role's accounts across games by weight; people pick ~1.6 games on average.
-    const spread = (weights, accounts) => {
+    const spread = (weights: Record<string, number>, accounts: number) => {
         const weightTotal = Object.values(weights).reduce((a, b) => a + b, 0);
         return Object.fromEntries(
             Object.entries(weights).map(([game, w]) => [
@@ -172,7 +181,7 @@ function buildMockAnalytics() {
 
 const MOCK_EVENT_TYPES = ['LAN', 'LEAGUE', 'LEAGUE', 'LEAGUE', 'LEAGUE_GROUP', 'WAGER', 'XP'];
 
-function buildMockEvents() {
+function buildMockEvents(): AdminEventsOut {
     const rand = seeded(7);
     const games = Object.keys(MOCK_GAME_WEIGHTS.players).filter((g) => g !== 'Other');
     const events = Array.from({ length: 60 }, (_, i) => {
@@ -205,9 +214,9 @@ const MOCK_ACCOUNT_GAMES = [
     'Halo',
 ];
 
-function buildMockAccounts() {
+function buildMockAccounts(): AdminAccountsOut {
     const rand = seeded(11);
-    const accounts = Array.from({ length: 120 }, (_, i) => {
+    const accounts = Array.from({ length: 120 }, (_, i): ApiSchema<'AdminAccount'> => {
         const created = new Date();
         created.setDate(created.getDate() - Math.floor(rand() * 365));
         const isHost = rand() < 0.2;
@@ -227,7 +236,7 @@ function buildMockAccounts() {
             profile_complete: complete,
             games: complete ? MOCK_ACCOUNT_GAMES.filter(() => rand() < 0.25) : [],
             linked: Object.fromEntries(
-                LINK_PLATFORMS.map((p) => [p.key, rand() < linkOdds ? `${p.key}_user${i}` : null]),
+                LINK_PLATFORMS.filter(() => rand() < linkOdds).map((p) => [p.key, `${p.key}_user${i}`]),
             ),
         };
     });
