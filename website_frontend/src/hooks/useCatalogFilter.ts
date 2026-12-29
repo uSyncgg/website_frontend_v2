@@ -1,6 +1,16 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { GAME_ALIASES } from 'catalog/gameAliases';
+import type { CatalogSection, Game } from 'data/games';
+
+type FacetField = { [Field in keyof Game]: Game[Field] extends string ? Field : never }[keyof Game];
+
+type FilterableCatalog = {
+    search?: { param: string };
+    facet?: { param: string; field: FacetField };
+    sections: CatalogSection[];
+    entries: readonly Game[];
+};
 
 /**
  * Filter state for a catalog, persisted in the URL so a filtered view is
@@ -18,7 +28,7 @@ import { GAME_ALIASES } from 'catalog/gameAliases';
  * matters for prerendering: react-snap crawls the default state, so every
  * entry's link must be in the initial HTML.
  */
-export const useCatalogFilter = (catalog) => {
+export const useCatalogFilter = (catalog: FilterableCatalog) => {
     const [searchParams, setSearchParams] = useSearchParams();
 
     const searchKey = catalog.search?.param ?? 'q';
@@ -30,7 +40,7 @@ export const useCatalogFilter = (catalog) => {
 
     // Replace rather than push so filtering doesn't stack up history entries.
     const commit = useCallback(
-        (mutate) => {
+        (mutate: (next: URLSearchParams) => void) => {
             setSearchParams(
                 (prev) => {
                     const next = new URLSearchParams(prev);
@@ -48,7 +58,7 @@ export const useCatalogFilter = (catalog) => {
     // through the URL into the input. Matching already trims its own copy
     // (see `needle` below), so this doesn't affect what matches.
     const setQuery = useCallback(
-        (value) =>
+        (value: string) =>
             commit((next) => {
                 if (value.trim()) {
                     next.set(searchKey, value);
@@ -60,7 +70,7 @@ export const useCatalogFilter = (catalog) => {
     );
 
     const toggleFacet = useCallback(
-        (value) =>
+        (value: string) =>
             commit((next) => {
                 const current = next.getAll(facetKey);
                 const updated = current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
@@ -96,7 +106,7 @@ export const useCatalogFilter = (catalog) => {
 
     // Chip options: the distinct values present, in the order entries declare them.
     const facetOptions = useMemo(() => {
-        const seen = [];
+        const seen: string[] = [];
         catalog.entries.forEach((entry) => {
             const value = entry[facetField];
             if (value && !seen.includes(value)) seen.push(value);

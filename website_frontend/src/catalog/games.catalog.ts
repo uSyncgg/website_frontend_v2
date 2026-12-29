@@ -38,9 +38,9 @@
  *             section is "available" iff the entry's `sections` has it.
  */
 
-import { GAMES, SECTION_LABELS, type GameSectionKey } from 'data/games';
+import { GAMES, SECTION_LABELS, type CatalogSection } from 'data/games';
 
-export const SECTIONS: { key: GameSectionKey; label: string }[] = [
+export const SECTIONS: CatalogSection[] = [
     { key: 'leagues', label: SECTION_LABELS.leagues },
     { key: 'lans', label: SECTION_LABELS.lans },
     { key: 'tournaments', label: SECTION_LABELS.tournaments },

@@ -9,9 +9,9 @@
  * not to the game hub).
  */
 
-import { gamesInSection, SECTION_LABELS, type GameSectionKey } from 'data/games';
+import { gamesInSection, SECTION_LABELS, type CatalogSection } from 'data/games';
 
-export const SECTIONS: { key: GameSectionKey; label: string }[] = [{ key: 'leagues', label: SECTION_LABELS.leagues }];
+export const SECTIONS: CatalogSection[] = [{ key: 'leagues', label: SECTION_LABELS.leagues }];
 
 export const leaguesCatalog = {
     key: 'leagues',
