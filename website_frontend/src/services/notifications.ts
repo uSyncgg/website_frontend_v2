@@ -2,6 +2,14 @@ import apiClient from './apiClient';
 import { supabase } from './supabaseClient';
 import { ordinal } from 'utils/placement';
 import { formatMoney } from 'utils/moneyFormat';
+import type { ApiResponse, ApiSchema } from 'types/api';
+import type { NotificationRow } from 'types/realtime';
+
+type Notification = ApiSchema<'NotificationOut'>;
+type NotificationData = Notification['data'];
+type NotificationListener = (notification: NotificationRow) => void;
+
+type NotificationText = { text: string; to: string | null; action: string | null };
 
 // The navbar bell's notifications. Each is { id, type, data, read, created_at } - see
 // notificationText. A notification stays in the bell until you act on it ("Go to ...") or
@@ -9,17 +17,20 @@ import { formatMoney } from 'utils/moneyFormat';
 // Team and admin invites aren't notifications: the invite itself is the bell item.
 
 // Unread notifications, newest first.
-export const getNotifications = () => apiClient.get('/notifications').then((res) => res.data.filter((n) => !n.read));
+export const getNotifications = () =>
+    apiClient
+        .get<ApiResponse<'/notifications', 'get'>>('/notifications')
+        .then((res) => res.data.filter((n) => !n.read));
 
 // Marks the given ids read (or all of them).
-export const markNotificationsRead = (ids = null) =>
-    apiClient.post('/notifications/read', { ids }).then((res) => res.data);
+export const markNotificationsRead = (ids: ApiSchema<'NotificationsRead'>['ids'] = null) =>
+    apiClient.post<ApiResponse<'/notifications/read', 'post'>>('/notifications/read', { ids }).then((res) => res.data);
 
 // Other parts of the site that react to new notifications (the chat list reloads on
 // match_ready) listen here instead of opening a second Realtime subscription. Returns an
 // unsubscribe function.
-const listeners = new Set();
-export const onNotification = (fn) => {
+const listeners = new Set<NotificationListener>();
+export const onNotification = (fn: NotificationListener) => {
     listeners.add(fn);
     return () => listeners.delete(fn);
 };
@@ -28,10 +39,10 @@ export const onNotification = (fn) => {
 // notifications table only lets a signed-in user read their own rows, so the subscription only
 // ever delivers this account's notifications (the filter just saves Supabase some work).
 // Returns an unsubscribe function.
-export const subscribeToNotifications = (accountId, onNew) => {
+export const subscribeToNotifications = (accountId: string, onNew: NotificationListener) => {
     const channel = supabase
         .channel(`notifications:${accountId}`)
-        .on(
+        .on<NotificationRow>(
             'postgres_changes',
             { event: 'INSERT', schema: 'public', table: 'notifications', filter: `account_id=eq.${accountId}` },
             (payload) => {
@@ -41,24 +52,27 @@ export const subscribeToNotifications = (accountId, onNew) => {
         )
         .subscribe();
     return () => {
-        supabase.removeChannel(channel);
+        void supabase.removeChannel(channel);
     };
 };
 
-const teamLink = (data) => `/teams/${encodeURIComponent(data.team_id)}`;
-const eventLink = (data) => `/brackets/${encodeURIComponent(data.event_id)}`;
-const matchLink = (data) =>
+// @ts-expect-error -- every data field is optional in the API types, but team notifications always have a team_id
+const teamLink = (data: NotificationData) => `/teams/${encodeURIComponent(data.team_id)}`;
+// @ts-expect-error -- every data field is optional in the API types, but event notifications always have an event_id
+const eventLink = (data: NotificationData) => `/brackets/${encodeURIComponent(data.event_id)}`;
+const matchLink = (data: NotificationData) =>
     data.match_id ? `${eventLink(data)}/matches/${encodeURIComponent(data.match_id)}` : eventLink(data);
 // Your wallet lives on your own profile; /profile sends you to it.
 const walletLink = () => '/profile#wallet';
-const queueLink = (data) => `/host/events/${encodeURIComponent(data.event_id)}/queue`;
+// @ts-expect-error -- every data field is optional in the API types, but issue_opened always has an event_id
+const queueLink = (data: NotificationData) => `/host/events/${encodeURIComponent(data.event_id)}/queue`;
 // The wording carries the direction ("added" / "removed", "taken from"), so the amount is always
 // shown without a sign.
-const amountText = (data) => formatMoney(Math.abs(data.amount_cents ?? 0));
+const amountText = (data: NotificationData) => formatMoney(Math.abs(data.amount_cents ?? 0));
 
 // { text, to, action } for one notification: what it says, where its button goes and what the
 // button says.
-export const notificationText = ({ type, data }) => {
+export const notificationText = ({ type, data }: Pick<Notification, 'type' | 'data'>): NotificationText => {
     switch (type) {
         case 'team_joined':
             return { text: `${data.who} joined ${data.team_name}.`, to: teamLink(data), action: 'View team' };
@@ -92,6 +106,7 @@ export const notificationText = ({ type, data }) => {
                 : { text: seeding, to: eventLink(data), action: 'Go to event' };
         }
         case 'event_delayed': {
+            // @ts-expect-error -- every data field is optional in the API types, but event_delayed always has a starts_at
             const when = new Date(data.starts_at).toLocaleString('en-US', {
                 weekday: 'short',
                 month: 'short',
@@ -145,6 +160,7 @@ export const notificationText = ({ type, data }) => {
             };
         case 'wallet_adjusted':
             return {
+                // @ts-expect-error -- every data field is optional in the API types, but wallet_adjusted always has an amount
                 text: `uSync ${data.amount_cents >= 0 ? 'added' : 'removed'} ${amountText(data)} ${data.amount_cents >= 0 ? 'to' : 'from'} your wallet${data.reason ? `: ${data.reason}` : '.'}`,
                 to: walletLink(),
                 action: 'View wallet',
@@ -164,6 +180,7 @@ export const notificationText = ({ type, data }) => {
         case 'event_cancelled':
             // A listed event without a bracket is named by its own id. No page is under that id, and its
             // entry fees weren't taken on uSync.
+            // @ts-expect-error -- every data field is optional in the API types, but event_cancelled always has an event_id
             if (!data.event_id.startsWith('evt-')) {
                 return { text: `${data.event_name} was cancelled.`, to: null, action: null };
             }
@@ -222,6 +239,7 @@ export const notificationText = ({ type, data }) => {
         case 'admin_joined':
             return {
                 text: `${data.player} is now an admin for ${data.event_name}.`,
+                // @ts-expect-error -- every data field is optional in the API types, but admin_joined always has an event_id
                 to: `/host/events/${encodeURIComponent(data.event_id)}`,
                 action: 'Go to event',
             };
