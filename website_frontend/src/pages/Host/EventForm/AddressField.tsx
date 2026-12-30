@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { US_STATES, US_TIMEZONES } from 'data/unitedStates';
+import { US_STATES } from 'data/unitedStates';
 import { searchAddresses } from 'services/addresses';
 import type { AddressMatch } from 'services/addresses';
 import { pickDraftAddress } from 'services/eventDrafts';
 import { getApiErrorMessage, isRateLimited } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
-import { timezoneLabel } from 'utils/zonedTime';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 import { useEventForm } from './EventFormContext';
 import { MAX_ADDRESS_LENGTH, MAX_CITY_LENGTH, pickedMatch, startTimezone } from './eventForm';
 import { focusField, SelectField, TextField, useFieldProblem } from './fields';
+import { TimezoneField } from './TimezoneField';
 
 type Search =
     | { state: 'none' }
@@ -267,11 +267,6 @@ const Matches = ({ matches, picking, onPick }: MatchesProps) => (
 
 const PlaceByHand = () => {
     const { form, edit } = useEventForm();
-    // One from a match picked earlier can be missing from the list.
-    const timezones =
-        form.venueTimezone && !US_TIMEZONES.includes(form.venueTimezone)
-            ? [form.venueTimezone, ...US_TIMEZONES]
-            : US_TIMEZONES;
     return (
         <div className={`${hostStyles.fieldRow} ${styles.byHand}`}>
             <TextField
@@ -289,14 +284,7 @@ const PlaceByHand = () => {
                 placeholder="Choose a state"
                 options={US_STATES.map(({ code, name }) => ({ value: code, label: name }))}
             />
-            <SelectField
-                field="timezone"
-                label="Timezone"
-                value={form.venueTimezone}
-                onChange={(venueTimezone) => edit({ venueTimezone })}
-                placeholder="Choose a timezone"
-                options={timezones.map((timezone) => ({ value: timezone, label: timezoneLabel(timezone) }))}
-            />
+            <TimezoneField value={form.venueTimezone} onChange={(venueTimezone) => edit({ venueTimezone })} />
         </div>
     );
 };

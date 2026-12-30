@@ -120,6 +120,7 @@ let imageChanges: ImageChange[];
 let players: ProfileSummary[];
 let lookUps: string[];
 let wallet: Wallet;
+let unknownTimezones: string[];
 
 beforeEach(() => {
     account = { profiles: [hostProfile] };
@@ -142,6 +143,7 @@ beforeEach(() => {
     imageChanges = [];
     players = [];
     lookUps = [];
+    unknownTimezones = [];
     haveWallet({ depositedCents: 0 });
 });
 
@@ -326,11 +328,27 @@ const pickAddress = async (path: string, pick: AddressPick) => {
     return { data: draftEvent(id, form) };
 };
 
+/** Browsers can know a timezone the API doesn't. It refuses to save these, along with any that isn't one at all. */
+export const haveUnknownTimezones = (...timezones: string[]) => {
+    unknownTimezones = timezones;
+};
+const isTimezone = (name: string): boolean => {
+    try {
+        new Intl.DateTimeFormat('en-US', { timeZone: name });
+        return !unknownTimezones.includes(name);
+    } catch {
+        return false;
+    }
+};
+
 const save = async (method: Method, path: string, body: DraftFields, id: string) => {
     requests.push({ method, path, body });
     await heldSaves;
     const error = saveErrors.shift();
     if (error) throw error;
+    if (body.timezone && !isTimezone(body.timezone)) {
+        throw fieldRefused('timezone', 'Pick a timezone, such as America/New_York.');
+    }
     const saved = method === 'post' ? {} : drafts.get(id);
     if (!saved) throw notFound();
     const form = withoutNulls({ ...withoutOldMatch(saved, body), ...body });
