@@ -321,3 +321,44 @@ test.each(Object.keys(everyType).filter(isType))('%s', (type) => {
 test.each(variants)('%s', (_, type, data, expected) => {
     expect(shown({ type, data })).toEqual(expected);
 });
+
+describe('a notification the catalog cannot show', () => {
+    const generic = { text: 'You have a new notification.', to: null, action: null };
+    let consoleError: jest.SpyInstance;
+    beforeEach(() => {
+        consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    });
+    afterEach(() => consoleError.mockRestore());
+
+    test.each(['prize_doubled', '', 'constructor', '__proto__'])('has the unknown type "%s"', (type) => {
+        expect(notificationText({ type, data: cup })).toEqual(generic);
+    });
+
+    test.each<[string, NotificationType, unknown, string]>([
+        ['lacks its event', 'event_cancelled', { event_name: 'Cup', reason: 'host' }, 'event_id'],
+        ['has a null name', 'match_ready', { ...match, event_name: null }, 'event_name'],
+        ['has no start', 'event_delayed', { ...cup, starts_at: null }, 'starts_at'],
+        ["doesn't say if money was added or removed", 'wallet_adjusted', { reason: 'Paid twice' }, 'amount_cents'],
+        ['has no data', 'team_joined', null, 'not an object'],
+        ['has text for its data', 'team_joined', 'Reds', 'not an object'],
+        ['has a list for its data', 'team_joined', [], 'not an object'],
+        ['has a number for its id', 'event_cancelled', { ...cup, event_id: 7 }, ''],
+    ])('%s, and logs why', (_, type, data, reason) => {
+        expect(notificationText({ type, data })).toEqual(generic);
+        expect(consoleError).toHaveBeenCalledTimes(1);
+        const [message, error] = consoleError.mock.calls[0];
+        expect(message).toContain(type);
+        expect(String(error)).toContain(reason);
+    });
+
+    // A template prints a missing field as "undefined" without a type error, so an entry could forget to name one.
+    test.each(Object.keys(everyType).filter(isType))('%s never prints a missing field', (type) => {
+        const [data] = everyType[type];
+        for (const missing of Object.keys(data)) {
+            for (const value of [undefined, null]) {
+                const { text, to } = notificationText({ type, data: { ...data, [missing]: value } });
+                expect(`${text} ${to ?? ''}`).not.toMatch(/undefined|null|NaN|Invalid/);
+            }
+        }
+    });
+});
