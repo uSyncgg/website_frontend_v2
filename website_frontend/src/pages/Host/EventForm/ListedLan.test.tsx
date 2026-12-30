@@ -440,6 +440,14 @@ describe('switching between a tournament and a LAN', () => {
         expect(savedDraft('draft-1')).not.toHaveProperty('timezone');
     });
 
+    it("doesn't take a tournament's game as picked, after a reload", async () => {
+        await openLan(savedTournament);
+        pick(/LAN/);
+        expect(screen.getByLabelText('Game')).toHaveValue('');
+        await passSeconds(5);
+        expect(savedDraft('draft-1')).not.toHaveProperty('game');
+    });
+
     it("drops the venue's timezone for a tournament, and has it again for a LAN", async () => {
         await openLan({ ...lanInDayton, addressMatch: savedPick(sanFrancisco), startsAt: '2027-03-06T03:00:00Z' });
         pick(/Tournament/);

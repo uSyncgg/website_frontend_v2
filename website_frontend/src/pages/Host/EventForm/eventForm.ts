@@ -182,7 +182,8 @@ export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
         eventType: saved.eventType ?? '',
         name: saved.name ?? '',
         externalUrl: saved.externalUrl ?? '',
-        game: saved.game ?? '',
+        // A tournament's was never picked, so it can't become a LAN's.
+        game: saved.eventType === 'tournament' ? '' : (saved.game ?? ''),
         teamSize: saved.teamSize ?? '',
         startDate: start.date,
         startTime: start.time,

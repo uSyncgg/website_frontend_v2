@@ -360,6 +360,7 @@ describe('where a LAN or convention is, and its start there', () => {
     it("never starts a LAN in a tournament's timezone: the start isn't saved until the venue is known", () => {
         expect(changesTo(listedTournament, { eventType: 'lan' })).toEqual({
             eventType: 'lan',
+            game: null,
             startsAt: null,
             timezone: null,
         });
