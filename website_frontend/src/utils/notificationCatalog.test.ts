@@ -17,7 +17,7 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
     team_signed_up: [
         { ...cup, team_name: 'Reds' },
         {
-            text: 'Reds has a full roster again and is signed up for Cup.',
+            text: 'Reds has a full roster for Cup.',
             to: '/brackets/evt-1',
             action: 'Go to event',
         },
@@ -74,7 +74,7 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
     score_disputed: [
         match,
         {
-            text: 'Your score vs Blues in Cup is disputed. An admin will decide.',
+            text: 'Your match result vs Blues in Cup is disputed. The host or an event admin will decide.',
             to: '/brackets/evt-1/matches/r0m0',
             action: 'Go to match',
         },
@@ -82,7 +82,7 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
     no_show_reported: [
         match,
         {
-            text: 'Blues reported you as a no-show in Cup. An admin will review it.',
+            text: 'Blues reported you as a no-show in Cup. The host or an event admin will review it.',
             to: '/brackets/evt-1/matches/r0m0',
             action: 'Go to match',
         },
@@ -103,7 +103,7 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
     ],
     admin_joined: [
         { ...cup, player: 'Ace' },
-        { text: 'Ace is now an admin for Cup.', to: '/host/events/evt-1', action: 'Go to event' },
+        { text: 'Ace is now an event admin for Cup.', to: '/host/events/evt-1', action: 'Go to event' },
     ],
     team_ownership: [
         { team_id: 'team-1', team_name: 'Reds' },
@@ -124,7 +124,7 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
     auto_pay_requested: [
         { ...cup, team_name: 'Reds', from: 'Ace', amount_cents: 1250 },
         {
-            text: 'Ace wants to sign Reds up for Cup ($12.50 entry fee each). Turn on Auto-Pay so they can take your fee.',
+            text: 'Ace wants to register Reds for Cup ($12.50 entry fee each). Turn on Auto-Pay so they can take your fee.',
             to: '/profile#wallet',
             action: 'Turn on Auto-Pay',
         },
@@ -165,7 +165,7 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
     wallet_frozen: [
         { amount_cents: 500 },
         {
-            text: 'A deposit was disputed with your bank, so your wallet is frozen until it is back to $0 or more.',
+            text: 'A deposit was charged back by your bank, so your wallet is frozen until it is back to $0 or more.',
             to: '/profile#wallet',
             action: 'View wallet',
         },
@@ -254,7 +254,7 @@ const variants: [string, NotificationType, NotificationData, Shown][] = [
         'auto_pay_requested',
         { ...cup, team_name: 'Reds', from: '', amount_cents: null },
         {
-            text: 'Your captain wants to sign Reds up for Cup ($0.00 entry fee each). Turn on Auto-Pay so they can take your fee.',
+            text: 'Your team captain wants to register Reds for Cup ($0.00 entry fee each). Turn on Auto-Pay so they can take your fee.',
             to: '/profile#wallet',
             action: 'Turn on Auto-Pay',
         },
@@ -264,7 +264,7 @@ const variants: [string, NotificationType, NotificationData, Shown][] = [
         'event_cancelled',
         { ...cup, reason: 'min_entrants' },
         {
-            text: 'Cup was cancelled: not enough teams signed up. Any entry fees were refunded to wallets.',
+            text: 'Cup was cancelled: too few entrants. Any entry fees were refunded to wallets.',
             to: '/brackets/evt-1',
             action: 'Go to event',
         },

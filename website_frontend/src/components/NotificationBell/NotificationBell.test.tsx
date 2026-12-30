@@ -5,7 +5,7 @@ import apiClient from 'services/apiClient';
 import { sendLiveRow } from 'test/fakeLogin';
 import { renderPages } from 'test/renderPages';
 import { settleAll } from 'test/settle';
-import type { ApiResponse } from 'types/api';
+import type { ApiResponse, ApiSchema } from 'types/api';
 import { NotificationBell } from './NotificationBell';
 
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
@@ -39,10 +39,11 @@ const matchReady = row('ready', 'match_ready', {
     opponent: 'Blues',
 });
 
-const openBell = async (notifications: ReturnType<typeof row>[]) => {
+const openBell = async (notifications: ReturnType<typeof row>[], adminInvites: ApiSchema<'AdminInviteOut'>[] = []) => {
     get.mockImplementation((path: string) => {
         if (path === '/users/me') return Promise.resolve({ data: me });
         if (path === '/notifications') return Promise.resolve({ data: notifications });
+        if (path === '/brackets/admin-invites') return Promise.resolve({ data: adminInvites });
         return Promise.resolve({ data: [] });
     });
     post.mockResolvedValue({ data: [] });
@@ -103,4 +104,22 @@ test.each([
     expect(screen.getByRole('button', { name: 'Notifications, 2 new' })).toBeInTheDocument();
     expect(screen.getByText('You have a new notification.')).toBeInTheDocument();
     expect(buttons()).toEqual(['Dismiss', 'Go to match', 'Dismiss']);
+});
+
+test('invites a player to be an event admin', async () => {
+    await openBell(
+        [],
+        [
+            {
+                id: 'invite-1',
+                eventId: 'evt-1',
+                eventName: 'Cup',
+                game: 'mw3',
+                startsAt: null,
+                host: { type: 'player', username: 'Hosty', public_id: 'hostpub', profile_picture: null },
+            },
+        ],
+    );
+
+    expect(screen.getByText(/invited you/)).toHaveTextContent('Hosty invited you to be an event admin for Cup.');
 });

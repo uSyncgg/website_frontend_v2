@@ -171,7 +171,7 @@ export const NotificationBell = () => {
                             {adminInvites.map((inv) => (
                                 <div key={inv.id} className={`${styles.item} ${styles.unread}`}>
                                     <p className={styles.text}>
-                                        <strong>{inv.host.username}</strong> invited you to be an admin for{' '}
+                                        <strong>{inv.host.username}</strong> invited you to be an event admin for{' '}
                                         <Link
                                             to={`/brackets/${encodeURIComponent(inv.eventId)}`}
                                             className={styles.link}

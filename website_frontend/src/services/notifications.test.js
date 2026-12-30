@@ -57,7 +57,7 @@ describe('event cancelled', () => {
     test('links a hosted event and says entry fees were refunded', () => {
         const data = { event_id: 'evt-abc', event_name: 'Cup', reason: 'min_entrants' };
         expect(notificationText({ type: 'event_cancelled', data })).toEqual({
-            text: 'Cup was cancelled: not enough teams signed up. Any entry fees were refunded to wallets.',
+            text: 'Cup was cancelled: too few entrants. Any entry fees were refunded to wallets.',
             to: '/brackets/evt-abc',
             action: 'Go to event',
         });

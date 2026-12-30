@@ -55,7 +55,7 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
         ...viewTeam(data.team_id),
     })),
     team_signed_up: entry(['event_id', 'event_name', 'team_name'], (data) => ({
-        text: `${data.team_name} has a full roster again and is signed up for ${data.event_name}.`,
+        text: `${data.team_name} has a full roster for ${data.event_name}.`,
         ...goToEvent(data.event_id),
     })),
     team_pending: entry(['event_id', 'event_name', 'team_name', 'have', 'need'], (data) => ({
@@ -89,7 +89,7 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
             ...goToEvent(data.event_id),
         };
     }),
-    // Nobody has decided what this one says yet.
+    // Issue #175 owns this one's text. Until then it says what an unknown type does.
     event_moved: () => GENERIC,
     match_ready: entry(['event_id', 'event_name'], (data) => ({
         text: `You have a match in ${data.event_name}${data.opponent ? ` vs ${data.opponent}` : ''}.`,
@@ -100,11 +100,11 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
         ...goToMatch(data),
     })),
     score_disputed: entry(['event_id', 'event_name', 'opponent'], (data) => ({
-        text: `Your score vs ${data.opponent} in ${data.event_name} is disputed. An admin will decide.`,
+        text: `Your match result vs ${data.opponent} in ${data.event_name} is disputed. The host or an event admin will decide.`,
         ...goToMatch(data),
     })),
     no_show_reported: entry(['event_id', 'event_name', 'opponent'], (data) => ({
-        text: `${data.opponent} reported you as a no-show in ${data.event_name}. An admin will review it.`,
+        text: `${data.opponent} reported you as a no-show in ${data.event_name}. The host or an event admin will review it.`,
         ...goToMatch(data),
     })),
     issue_opened: entry(['event_id', 'event_name', 'label'], (data) => ({
@@ -113,7 +113,7 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
         action: 'Go to queue',
     })),
     admin_joined: entry(['event_id', 'event_name', 'player'], (data) => ({
-        text: `${data.player} is now an admin for ${data.event_name}.`,
+        text: `${data.player} is now an event admin for ${data.event_name}.`,
         to: manageEventUrl(data.event_id),
         action: 'Go to event',
     })),
@@ -130,7 +130,7 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
         ...VIEW_WALLET,
     })),
     auto_pay_requested: entry(['event_name', 'team_name'], (data) => ({
-        text: `${data.from || 'Your captain'} wants to sign ${data.team_name} up for ${data.event_name} (${amountText(data)} entry fee each). Turn on Auto-Pay so they can take your fee.`,
+        text: `${data.from || 'Your team captain'} wants to register ${data.team_name} for ${data.event_name} (${amountText(data)} entry fee each). Turn on Auto-Pay so they can take your fee.`,
         to: walletUrl(),
         action: 'Turn on Auto-Pay',
     })),
@@ -149,11 +149,11 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
             return { text: `${data.event_name} was cancelled.`, ...NO_BUTTON };
         }
         return {
-            text: `${data.event_name} was cancelled${data.reason === 'min_entrants' ? ': not enough teams signed up' : ''}. Any entry fees were refunded to wallets.`,
+            text: `${data.event_name} was cancelled${data.reason === 'min_entrants' ? ': too few entrants' : ''}. Any entry fees were refunded to wallets.`,
             ...goToEvent(data.event_id),
         };
     }),
-    // Nobody has decided what this one says yet.
+    // Issue #175 owns this one's text. Until then it says what an unknown type does.
     staff_changed_event: () => GENERIC,
     // Its page is gone, so there's nowhere to go.
     event_deleted: entry(['event_name'], (data) => ({
@@ -165,7 +165,7 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
         ...VIEW_WALLET,
     })),
     wallet_frozen: entry([], () => ({
-        text: 'A deposit was disputed with your bank, so your wallet is frozen until it is back to $0 or more.',
+        text: 'A deposit was charged back by your bank, so your wallet is frozen until it is back to $0 or more.',
         ...VIEW_WALLET,
     })),
     wallet_adjusted: entry(['amount_cents'], (data) => {
