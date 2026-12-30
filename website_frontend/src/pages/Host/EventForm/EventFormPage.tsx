@@ -4,17 +4,20 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
 import { useCurrentUser } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
-import { getEventDraft } from 'services/eventDrafts';
+import { getEventDraft, listEventDrafts } from 'services/eventDrafts';
 import type { DraftEvent } from 'services/eventDrafts';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
+import { canStartAnother } from 'utils/draftEvents';
 import { eventFormUrl, readEventFormParams } from 'utils/eventFormUrl';
+import { HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 import { addProfileUrl } from 'utils/profiles';
 import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
 import { EventFormSteps } from './EventFormSteps';
 import { blankEventForm, eventFormFromSaved } from './eventForm';
 import { EventFormSession } from './eventFormSession';
+import { ResumeOffer } from './ResumeOffer';
 
 /** The event form, for any account with a host profile, whether or not its bracket hosting is on. */
 export const EventFormPage = () => {
@@ -88,7 +91,28 @@ const useOpenedForm = (inUrl: string | null) => {
 
 type OpenFormProps = { host: OwnProfileSummary; onStarted: (draftId: string) => void };
 
-const NewEvent = ({ host, onStarted }: OpenFormProps) => {
+const NewEvent = (props: OpenFormProps) => {
+    const [params] = useSearchParams();
+    const { data: drafts, error } = useAsync(listEventDrafts, []);
+    const isStarted = readEventFormParams(params).draftId !== null;
+
+    if (!drafts && !error) return <p className={hostStyles.muted}>Loading your Draft Events…</p>;
+    // The dashboard says to publish or delete one.
+    if (drafts && !canStartAnother(drafts)) return <Navigate to={HOSTING_DASHBOARD_PATH} replace />;
+    return (
+        <>
+            {!isStarted && drafts && drafts.length > 0 && <ResumeOffer drafts={drafts} />}
+            {!isStarted && !drafts && (
+                <p className={hostStyles.muted} role="alert">
+                    {getLoadErrorMessage(error, "We couldn't load your Draft Events.")} You can still start a new event.
+                </p>
+            )}
+            <BlankEvent {...props} />
+        </>
+    );
+};
+
+const BlankEvent = ({ host, onStarted }: OpenFormProps) => {
     const [params] = useSearchParams();
     const { eventType, game } = readEventFormParams(params);
     const [session] = useState(
