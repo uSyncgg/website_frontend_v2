@@ -13,7 +13,8 @@ import { publishedTournamentState } from '../PublishedEventNotice';
 import styles from './EventForm.module.css';
 import { EventFormContext } from './EventFormContext';
 import type { EventFormSession } from './eventFormSession';
-import { guaranteeToPay, isInPerson } from './eventForm';
+import { isInPerson } from './eventForm';
+import { guaranteeToPay } from './eventFormMoney';
 import { focusField } from './fields';
 import { LeaveGuard } from './LeaveGuard';
 import { publishProblems } from './publishProblems';
@@ -36,7 +37,7 @@ type EventFormStepsProps = {
     /** The hosted event it's a copy of, if it is one. */
     from: string | null;
     /** The step in the URL. One this event doesn't have opens the first. */
-    stepName: string | null;
+    stepName: StepName | null;
 };
 
 /** The form's frame: the steps, the one that's open, and moving between them. */

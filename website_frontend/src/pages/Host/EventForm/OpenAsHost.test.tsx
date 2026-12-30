@@ -13,7 +13,7 @@ import {
     switchesSent,
 } from 'test/fakeEventApi';
 import { refreshLoginToken } from 'test/fakeLogin';
-import { settle } from 'test/settle';
+import { settle, settleAll } from 'test/settle';
 import { HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
@@ -25,7 +25,7 @@ const venueProfile = { ...hostProfile, type: 'venue' as const, username: 'The Ha
 const COULDNT_SWITCH = "We couldn't switch to your host profile";
 const openAndSettle = async (search?: string) => {
     const view = await openForm(search);
-    for (let load = 0; load < 3; load += 1) await settle();
+    await settleAll();
     return view;
 };
 const eventName = () => screen.getByLabelText('Event name');

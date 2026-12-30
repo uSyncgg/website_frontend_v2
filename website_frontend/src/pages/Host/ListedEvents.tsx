@@ -4,15 +4,12 @@ import { FaCalendarAlt } from 'react-icons/fa';
 import { findGameByApiName } from 'data/games';
 import type { OwnListedEvent, OwnListedEvents } from 'hooks/useOwnListedEvents';
 import { buildEventPath } from 'utils/eventPaths';
+import { EVENT_TYPES } from 'utils/hostEvents';
+import { localStartIn } from 'utils/zonedTime';
 import { formatDate } from './hostShared';
 import styles from './Host.module.css';
 
-const TYPE_LABELS: Record<OwnListedEvent['eventType'], string> = {
-    league: 'League',
-    lan: 'LAN',
-    tournament: 'Tournament',
-    convention: 'Convention',
-};
+const TYPE_LABELS: Record<OwnListedEvent['eventType'], string> = { ...EVENT_TYPES, convention: 'Convention' };
 
 const STAGE_LABELS: Record<OwnListedEvent['stage'], string> = {
     upcoming: 'Upcoming',
@@ -31,22 +28,11 @@ const eventPageUrl = ({ eventType, game, path }: OwnListedEvent): string | null 
 // Both days are read as UTC midnights, so the viewer's own timezone can't move them.
 const DAYS = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-const dayIn = (timezone: string, startsAt: string): string => {
-    const parts = new Intl.DateTimeFormat('en-US', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        timeZone: timezone,
-    }).formatToParts(new Date(startsAt));
-    const valueOf = (type: 'year' | 'month' | 'day') => parts.find((part) => part.type === type)?.value;
-    return `${valueOf('year')}-${valueOf('month')}-${valueOf('day')}`;
-};
-
 // A tournament is played online, so its start is in the viewer's own time. The others are days where the event is.
 const dateText = ({ eventType, startsAt, endDate, timezone }: OwnListedEvent): string => {
     if (startsAt === null || timezone === null) return 'No dates set';
     if (eventType === 'tournament') return formatDate(startsAt);
-    const firstDay = dayIn(timezone, startsAt);
+    const firstDay = localStartIn(startsAt, timezone).date;
     return DAYS.formatRange(new Date(firstDay), new Date(endDate ?? firstDay));
 };
 
@@ -83,7 +69,6 @@ const ListedEventCard = ({ event }: { event: OwnListedEvent }) => {
     );
 };
 
-// The Hosting tab's "Listed events" section. It's left out for a host who has none.
 export const ListedEvents = ({ list }: { list: OwnListedEvents }) => {
     const titleId = useId();
     const { events, loading, error, hasMore, loadMore } = list;

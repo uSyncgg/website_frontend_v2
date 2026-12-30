@@ -1,21 +1,19 @@
-import type { HostedEvent } from 'services/brackets';
 import type { DraftFields, OwnImages, SavedDraftFields } from 'services/eventDrafts';
-import type { FieldError } from 'utils/apiError';
-import { blankPrizeMoney, eventMoneyProblems } from 'utils/eventPool';
-import type { EventMoneyForm, EventMoneyProblems } from 'utils/eventPool';
-import { POSTABLE_EVENT_TYPES, TOURNAMENT_GAME_KEY } from 'utils/hostEvents';
-import { formatMoney, parseMoneyInput, toMoneyInput } from 'utils/moneyFormat';
+import type { EventMoneyForm } from 'utils/eventPool';
+import { TOURNAMENT_GAME_KEY } from 'utils/hostEvents';
 import { browserTimezone, localStartIn, startAt } from 'utils/zonedTime';
-import { HOSTED_DEFAULTS, PLAYER_FIELD_OPTIONS } from '../hostedEventDefaults';
+import { HOSTED_DEFAULTS } from '../hostedEventDefaults';
 import type { SignupForm } from '../hostedEventDefaults';
+import { ASKED_MONEY, defaultPrizeMoney, hostedPrizeMoneyFromSaved, moneyFromSaved, readMoney } from './eventFormMoney';
+import { pickFields } from './savedFields';
+import type { EventFormReading, SavedField, UnsavedFields } from './savedFields';
 
-// Turns a saved form into the event form's state and back. Everything a saved field needs to be
-// shown and typed into is decided here, so the steps never see the API's shapes.
+// The event form's state, and turning a saved form into it and back. The steps name fields as the API
+// does, to show its problems beside them, but how each value is saved is only decided here. The entry
+// fee and prize are in eventFormMoney, and copying an earlier event in duplicatedEvent.
 
-export type SavedField = keyof DraftFields;
 export type EventHosting = NonNullable<DraftFields['hosting']>;
 export type DraftEventType = NonNullable<DraftFields['eventType']>;
-export type Platform = 'pc_allowed' | 'console_only';
 export type Region = NonNullable<DraftFields['regions']>[number];
 export type SkillLevel = NonNullable<DraftFields['skills']>[number];
 type AddressMatch = NonNullable<SavedDraftFields['addressMatch']>;
@@ -46,6 +44,8 @@ export type EventForm = {
     hostProfile: string;
     hosting: EventHosting | '';
     eventType: DraftEventType | '';
+    /** Whether switching to hosted took its type, which is explained until the host picks another. Isn't saved. */
+    hasLostConvention: boolean;
     name: string;
     externalUrl: string;
     /** What the host picked. A tournament's game is fixed, so this only counts for other types. */
@@ -101,25 +101,16 @@ export type EventForm = {
     headerImg: string;
 };
 
-/** Why something in the form can't be saved. Only a value the API would refuse is refused. */
-export type UnsavedField = { reason: string; isRefused: boolean };
-export type UnsavedFields = Partial<Record<SavedField, UnsavedField>>;
-
-/** Fields in neither are kept as they're saved. */
-export type EventFormReading = { values: DraftFields; unsaved: UnsavedFields };
-
 // The API's limits (its schemas/brackets.py and schemas/event_drafts.py), so a value it would
 // refuse is explained without sending it. It still checks everything itself.
 export const MAX_NAME_LENGTH = 80;
 export const MAX_DESCRIPTION_LENGTH = 5000;
 export const MAX_ADDRESS_LENGTH = 300;
 export const MAX_CITY_LENGTH = 100;
-export const MAX_PRIZE_DESCRIPTION_LENGTH = 200;
 export const MAX_EVENT_ADMINS = 10;
 const ENTRANT_LIMIT = { min: 2, max: 1024 };
 const NO_SHOW_MINUTES = { min: 0, max: 240 };
 const MAX_LINK_LENGTH = 2048;
-const MAX_CENTS = 2_147_483_647;
 const FIRST_YEAR = 2000;
 const LAST_YEAR = 2100;
 
@@ -131,6 +122,7 @@ export const blankEventForm = ({
     hostProfile,
     hosting: '',
     eventType,
+    hasLostConvention: false,
     name: '',
     externalUrl: '',
     game,
@@ -180,9 +172,11 @@ export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
         hostProfile: saved.hostProfile ?? '',
         hosting: saved.hosting ?? '',
         eventType: saved.eventType ?? '',
+        hasLostConvention: false,
         name: saved.name ?? '',
         externalUrl: saved.externalUrl ?? '',
-        game: saved.game ?? '',
+        // A tournament's was never picked, so it can't become a LAN's.
+        game: saved.eventType === 'tournament' ? '' : (saved.game ?? ''),
         teamSize: saved.teamSize ?? '',
         startDate: start.date,
         startTime: start.time,
@@ -205,81 +199,9 @@ export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
         restrictions: saved.restrictions ?? [],
         admins: saved.admins ?? [],
         hosted: hostedFromSaved(saved),
-        pricing: savedPricing(saved),
-        entryFee: saved.entryFeeCents ? toMoneyInput(saved.entryFeeCents) : '',
-        prizeKind: saved.prizeCents === 0 ? 'none' : (saved.prizeBasis ?? ''),
-        prize: saved.prizeCents ? toMoneyInput(saved.prizeCents) : '',
-        prizeDescription: saved.prize ?? '',
+        ...moneyFromSaved(saved),
         ...imagesFromSaved(saved),
     };
-};
-
-/**
- * A new event's form, filled in from one hosted before. The date and images are left out, and so is
- * anything a new event can't have. `address` is the event's own as its host typed it, if it has one.
- */
-export const eventFormFromHosted = (
-    event: HostedEvent,
-    { hostProfile, address }: { hostProfile: string; address: string | null },
-): EventForm => {
-    const eventType = POSTABLE_EVENT_TYPES.find((type) => type === event.eventType) ?? null;
-    // Older tournaments can be for another game, and the form has no field to change its picks in.
-    const hasOtherGame = eventType === 'tournament' && event.gameKey !== TOURNAMENT_GAME_KEY;
-    const { playerFields = [], questions = [] } = event.signupForm;
-    const { prizeFunding, guaranteeCents, hostCutBps, payoutStructure } = event.money;
-    const form = eventFormFromSaved({
-        hostProfile,
-        hosting: 'hosted',
-        eventType,
-        name: event.name,
-        description: event.description,
-        game: event.gameKey,
-        gameTitle: hasOtherGame ? null : event.gameTitleKey,
-        gameMode: hasOtherGame ? null : event.gameModeKey,
-        ruleset: hasOtherGame ? null : event.ruleset?.key,
-        teamSize: event.teamSize,
-        platform: event.platform,
-        restrictions: event.restrictions,
-        format: event.format,
-        bestOf: event.bestOf,
-        finalBestOf: event.finalBestOf,
-        maxEntrants: event.maxEntrants,
-        minEntrants: event.minEntrants,
-        noShowMinutes: event.noShowMinutes,
-        signupForm: { playerFields: playerFields.filter((field) => PLAYER_FIELD_OPTIONS.includes(field)), questions },
-        admins: event.admins.filter(({ status }) => status === 'accepted').map(({ public_id }) => public_id),
-        address,
-        // A LAN's comes with the match picked for its address.
-        timezone: eventType === 'tournament' ? event.timezone : null,
-        entryFeeCents: whyFeeNotCopied(event) ? null : (event.money.entryFeeCents ?? 0),
-        prizeFunding: PRIZE_FUNDINGS.find((funding) => funding === prizeFunding),
-        guaranteeCents,
-        hostCutBps,
-        payoutStructure,
-        prize: event.prize,
-    });
-    const timezone = localTimezoneOf(event);
-    return { ...form, startTime: timezone ? localStartIn(event.startsAt, timezone).time : '' };
-};
-
-const PRIZE_FUNDINGS = ['guaranteed', 'entry_funded'] as const;
-
-/**
- * The timezone a hosted event's time of day is in, or null if nobody can say: an older LAN's venue has
- * none, and the browser can be anywhere.
- */
-export const localTimezoneOf = ({ timezone, eventType }: Pick<HostedEvent, 'timezone' | 'eventType'>): string | null =>
-    timezone ?? (eventType === 'lan' ? null : browserTimezone());
-
-/** Why a new event can't start with an earlier one's entry fee, or null if it can. */
-export const whyFeeNotCopied = ({
-    payments,
-    money,
-    entryFee,
-}: Pick<HostedEvent, 'payments' | 'money' | 'entryFee'>): 'sold passes' | 'only text' | null => {
-    if (payments.enabled) return 'sold passes';
-    // As text it's one uSync didn't collect, and only "Free" says there was none.
-    return !money.entryFeeCents && !['', 'Free'].includes(entryFee.trim()) ? 'only text' : null;
 };
 
 /**
@@ -297,7 +219,7 @@ const optionalNumber = (saved: number | null | undefined, whenOff: number): Opti
 });
 
 const hostedFromSaved = (saved: SavedDraftFields): Partial<HostedSettings> => {
-    const settled: Partial<HostedSettings> = {};
+    const settled: Partial<HostedSettings> = hostedPrizeMoneyFromSaved(saved);
     if (saved.format) settled.format = saved.format;
     if (saved.finalBestOf) settled.finalBestOf = optionalNumber(saved.finalBestOf, HOSTED_DEFAULTS.finalBestOf);
     if (saved.minEntrants) settled.minEntrants = optionalNumber(saved.minEntrants, HOSTED_DEFAULTS.minEntrants);
@@ -311,14 +233,8 @@ const hostedFromSaved = (saved: SavedDraftFields): Partial<HostedSettings> => {
         const { playerFields = [], questions = [] } = saved.signupForm;
         settled.signupForm = { playerFields, questions };
     }
-    if (saved.prizeFunding) settled.prizeFunding = saved.prizeFunding;
-    if (saved.guaranteeCents) settled.guaranteeCents = toMoneyInput(saved.guaranteeCents, { wholeDollars: true });
-    if (typeof saved.hostCutBps === 'number') settled.hostCutBps = percentText(saved.hostCutBps);
-    if (saved.payoutStructure) settled.payoutStructure = saved.payoutStructure.map(percentText);
     return settled;
 };
-
-const percentText = (basisPoints: number): string => String(basisPoints / 100);
 
 /** What a hosted event has: what's settled, and the defaults for the rest. */
 export const hostedSettings = ({ hosted }: Pick<EventForm, 'hosted'>): HostedSettings => ({
@@ -332,62 +248,6 @@ export const hostedSettings = ({ hosted }: Pick<EventForm, 'hosted'>): HostedSet
     ...hosted,
 });
 
-const defaultPrizeMoney = (): Pick<
-    HostedSettings,
-    'prizeFunding' | 'guaranteeCents' | 'hostCutBps' | 'payoutStructure'
-> => {
-    const { prize, guarantee, hostCut, split } = blankPrizeMoney();
-    return { prizeFunding: prize, guaranteeCents: guarantee, hostCutBps: hostCut, payoutStructure: split };
-};
-
-/** A hosted event's entry fee and prize money, as typed. */
-export const hostedMoney = (form: EventForm): EventMoneyForm => {
-    const { prizeFunding, guaranteeCents, hostCutBps, payoutStructure } = hostedSettings(form);
-    return {
-        fee: form.entryFee,
-        // A free event has no entry fees to pay a prize from.
-        prize: prizeFunding === 'entry_funded' && form.pricing === 'free' ? 'none' : prizeFunding,
-        guarantee: guaranteeCents,
-        hostCut: hostCutBps,
-        split: payoutStructure,
-    };
-};
-
-const hostedMoneyProblems = (form: EventForm): EventMoneyProblems =>
-    eventMoneyProblems(hostedMoney(form), { chargesEntryFee: form.pricing === 'paid' });
-
-/**
- * What's wrong with the amounts typed for a hosted event, saveable or not, so the host knows at once
- * why there's no preview. One that's still empty isn't wrong yet.
- */
-export const hostedMoneyWarnings = (form: EventForm): Partial<Record<SavedField, string>> => {
-    if (form.hosting !== 'hosted') return {};
-    const { guarantee, split } = hostedMoney(form);
-    const problems = hostedMoneyProblems(form);
-    return {
-        entryFeeCents: form.entryFee.trim() ? problems.fee : undefined,
-        guaranteeCents: guarantee.trim() ? problems.guarantee : undefined,
-        hostCutBps: problems.hostCut,
-        payoutStructure: split.every((share) => share.trim()) ? problems.split : undefined,
-    };
-};
-
-/** What publishing takes from the host's wallet, or null if that's nothing or isn't known yet. */
-export const guaranteeToPay = (form: EventForm): number | null => {
-    const { prize, guarantee } = hostedMoney(form);
-    if (form.hosting !== 'hosted' || prize !== 'guaranteed' || hostedMoneyProblems(form).guarantee) return null;
-    return parseMoneyInput(guarantee);
-};
-
-/**
- * Why a saved form can't be published that the API doesn't say: it publishes a hosted event without
- * an entry fee as free, though its host never picked that.
- */
-export const unpickedEntryFee = ({ hosting, entryFeeCents }: SavedDraftFields): FieldError | null =>
-    hosting === 'hosted' && typeof entryFeeCents !== 'number'
-        ? { field: 'entryFeeCents', message: "Pick Free or Paid, and add the entry fee if it's paid." }
-        : null;
-
 /** The best of its matches have, '' while a listed event has none. */
 export const bestOfFor = ({ hosting, bestOf }: Pick<EventForm, 'hosting' | 'bestOf'>): string =>
     bestOf || (hosting === 'hosted' ? String(HOSTED_DEFAULTS.bestOf) : '');
@@ -399,11 +259,6 @@ export const platformFor = ({ hosting, platform }: Pick<EventForm, 'hosting' | '
 export const gameOf = ({ eventType, game }: Pick<EventForm, 'eventType' | 'game'>): string =>
     eventType === 'tournament' ? TOURNAMENT_GAME_KEY : game;
 
-const savedPricing = ({ entryFeeCents }: SavedDraftFields): EventForm['pricing'] => {
-    if (entryFeeCents === undefined || entryFeeCents === null) return '';
-    return entryFeeCents === 0 ? 'free' : 'paid';
-};
-
 /** Whether it's held somewhere: it then has an address, and starts in that place's timezone. */
 export const isInPerson = ({ eventType }: Pick<EventForm, 'eventType'>): boolean =>
     eventType === 'lan' || eventType === 'convention';
@@ -413,6 +268,45 @@ export const isInPerson = ({ eventType }: Pick<EventForm, 'eventType'>): boolean
  * hosted: until the host picks another type, its start and timezone have to stay the venue's.
  */
 const startsAtVenue = (form: Pick<EventForm, 'eventType'>): boolean => isInPerson(form) || form.eventType === '';
+
+/** Whether this kind and type of event asks for a field, by the API's name. */
+export const isAsked = (form: EventForm, field: string): boolean =>
+    new Map<string, (form: EventForm) => boolean>(Object.entries(ASKED_WHEN)).get(field)?.(form) ?? true;
+
+const isListed = ({ hosting }: EventForm): boolean => hosting === 'listed';
+const isHosted = ({ hosting }: EventForm): boolean => hosting === 'hosted';
+const isTournament = ({ eventType }: EventForm): boolean => eventType === 'tournament';
+const isListedTournament = (form: EventForm): boolean => isListed(form) && isTournament(form);
+const hasStart = (form: EventForm): boolean => isTournament(form) || isInPerson(form);
+
+/** The fields not every event has. */
+const ASKED_WHEN: Partial<Record<SavedField, (form: EventForm) => boolean>> = {
+    externalUrl: isListed,
+    game: ({ eventType }) => eventType === 'lan',
+    teamSize: (form) => isTournament(form) || form.eventType === 'lan',
+    address: isInPerson,
+    city: isInPerson,
+    state: isInPerson,
+    startsAt: hasStart,
+    timezone: hasStart,
+    endDate: (form) => isListed(form) && (isInPerson(form) || (isTournament(form) && form.runsSeveralDays)),
+    gameTitle: (form) => isHosted(form) || isListedTournament(form),
+    gameMode: (form) => isHosted(form) || isListedTournament(form),
+    bestOf: (form) => isHosted(form) || isListedTournament(form),
+    platform: (form) => isTournament(form) && form.hosting !== '',
+    regions: isListedTournament,
+    skills: isListedTournament,
+    ruleset: isHosted,
+    restrictions: isHosted,
+    format: isHosted,
+    finalBestOf: isHosted,
+    maxEntrants: isHosted,
+    minEntrants: isHosted,
+    noShowMinutes: isHosted,
+    signupForm: isHosted,
+    admins: isHosted,
+    ...ASKED_MONEY,
+};
 
 /** The match picked for the address, or null once the address is another one. */
 export const pickedMatch = ({ address, addressPick }: EventForm): AddressMatch | null =>
@@ -425,8 +319,8 @@ export const startTimezone = (form: EventForm): string => {
 };
 
 export const readEventForm = (form: EventForm): EventFormReading => {
-    const isTournament = form.eventType === 'tournament';
-    const isHosted = form.hosting === 'hosted';
+    const hosted = readHostedSettings(form);
+    const money = readMoney(form);
     const restrictions = form.restrictions.map((restriction) => restriction.trim()).filter(Boolean);
     const values: DraftFields = {
         hostProfile: form.hostProfile || null,
@@ -445,10 +339,11 @@ export const readEventForm = (form: EventForm): EventFormReading => {
         skills: form.skills.length > 0 ? form.skills : null,
         restrictions: restrictions.length > 0 ? restrictions : null,
         admins: form.admins.length > 0 ? form.admins : null,
-        prize: hostedMoney(form).prize === 'none' ? form.prizeDescription.trim() || null : null,
         address: form.address.trim() || null,
+        ...hosted.values,
+        ...money.values,
     };
-    const unsaved: UnsavedFields = {};
+    const unsaved: UnsavedFields = { ...hosted.unsaved, ...money.unsaved };
     const refuse = (field: SavedField, reason: string) => {
         unsaved[field] = { reason, isRefused: true };
     };
@@ -456,45 +351,17 @@ export const readEventForm = (form: EventForm): EventFormReading => {
         unsaved[field] = { reason, isRefused: false };
     };
 
-    // What the other kind of event hides is saved too, as it may have been typed just before the switch.
-    // Only a problem with it is left out: it could never be seen or fixed.
-    const refuseListed = isHosted ? () => {} : refuse;
     const link = form.externalUrl.trim();
     const problem = link && linkProblem(link);
-    if (problem) refuseListed('externalUrl', problem);
+    if (problem) refuse('externalUrl', problem);
     else values.externalUrl = link || null;
-
-    if (form.prizeKind === 'none') {
-        values.prizeCents = 0;
-        values.prizeBasis = null;
-    } else if (form.prizeKind) {
-        values.prizeBasis = form.prizeKind;
-        const { cents, problem: prizeProblem } = readAmount(form.prize, 'None');
-        if (prizeProblem) refuseListed('prizeCents', prizeProblem);
-        else values.prizeCents = cents;
-    }
-
-    const hosted = readHostedSettings(form);
-    keysIn(hosted.values)
-        .filter((field) => isHosted || field in form.hosted)
-        .forEach((field) => copyField(hosted.values, values, field));
-    if (isHosted) Object.assign(unsaved, hosted.unsaved);
-
-    if (form.pricing === 'free') {
-        values.entryFeeCents = 0;
-    } else if (form.pricing === 'paid') {
-        // A blank fee is cleared, or one saved as free earlier would stay free.
-        const { cents, problem } = readAmount(form.entryFee, 'Free');
-        if (problem) refuse('entryFeeCents', (isHosted && hostedMoneyProblems(form).fee) || problem);
-        else values.entryFeeCents = cents;
-    }
 
     const isAtVenue = startsAtVenue(form);
     // The API keeps a match's own city, state and timezone.
     if (!pickedMatch(form)) {
         const city = form.city.trim();
         if (!/[\d,]/.test(city)) values.city = city || null;
-        else if (isInPerson(form)) refuse('city', 'Enter only the city, without numbers or commas.');
+        else refuse('city', 'Enter only the city, without numbers or commas.');
         values.state = form.state || null;
         if (isAtVenue) values.timezone = form.venueTimezone || null;
     }
@@ -517,15 +384,24 @@ export const readEventForm = (form: EventForm): EventFormReading => {
         if (!isAtVenue) values.timezone = timezone;
     }
 
-    if (isTournament && !form.runsSeveralDays) values.endDate = null;
+    if (isTournament(form) && !form.runsSeveralDays) values.endDate = null;
     else if (dayProblem(form.lastDay)) refuse('endDate', dayProblem(form.lastDay));
-    else if (isTournament && !form.lastDay) leaveOut('endDate', 'Add the last day.');
+    else if (isTournament(form) && !form.lastDay) leaveOut('endDate', 'Add the last day.');
     else values.endDate = form.lastDay || null;
 
-    return { values, unsaved };
+    // What this kind of event doesn't ask for is saved too, as it may have been typed just before a switch.
+    // Only a problem with it is left out: it could never be seen or fixed.
+    return {
+        values: pickFields(values, (field) => isSettled(form, field)),
+        unsaved: pickFields(unsaved, (field) => isAsked(form, field)),
+    };
 };
 
-/** Every hosted setting, whether or not it's settled. */
+/** Whether a field is the host's own, or a default of the kind of event it is. */
+const isSettled = (form: EventForm, field: SavedField): boolean =>
+    isHosted(form) || field in form.hosted || !(field in hostedSettings(form));
+
+/** Every hosted setting but the prize money, whether or not it's settled. */
 const readHostedSettings = (form: EventForm): EventFormReading => {
     const settings = hostedSettings(form);
     const values: DraftFields = {
@@ -563,90 +439,8 @@ const readHostedSettings = (form: EventForm): EventFormReading => {
         const reason = 'Pick a different best of for the finals, or untick the box.';
         unsaved.finalBestOf = { reason, isRefused: true };
     }
-    const prizeMoney = readPrizeMoney(form);
-    return { values: { ...values, ...prizeMoney.values }, unsaved: { ...unsaved, ...prizeMoney.unsaved } };
-};
-
-/**
- * The prize money, and what's settled for the ways to pay it that aren't picked: the API ignores those.
- * A problem with one of them is left out, as it can't be seen or fixed.
- */
-const readPrizeMoney = (form: EventForm): EventFormReading => {
-    const money = hostedMoney(form);
-    const { prize, guarantee, hostCut, split } = money;
-    const values: DraftFields = { prizeFunding: prize === 'none' ? null : prize };
-    const unsaved: UnsavedFields = {};
-    const read = <Field extends 'guaranteeCents' | 'hostCutBps' | 'payoutStructure'>(
-        field: Field,
-        isAsked: boolean,
-        problem: UnsavedField | null,
-        value: DraftFields[Field],
-    ) => {
-        if (!isAsked && !(field in form.hosted)) return;
-        if (!problem) values[field] = value;
-        else if (isAsked) unsaved[field] = problem;
-    };
-    const refusal = (reason: string | undefined): UnsavedField | null => (reason ? { reason, isRefused: true } : null);
-    const problemIf = (paidBy: EventMoneyForm['prize']) =>
-        eventMoneyProblems({ ...money, prize: paidBy }, { chargesEntryFee: false });
-
-    const hasGuarantee = guarantee.trim() !== '';
-    read(
-        'guaranteeCents',
-        prize === 'guaranteed',
-        hasGuarantee ? refusal(problemIf('guaranteed').guarantee) : null,
-        hasGuarantee ? parseMoneyInput(guarantee) : null,
-    );
-    read('hostCutBps', prize === 'entry_funded', refusal(problemIf('entry_funded').hostCut), Number(hostCut) * 100);
-    read(
-        'payoutStructure',
-        prize !== 'none',
-        shareProblem(split),
-        split.map((share) => Number(share) * 100),
-    );
     return { values, unsaved };
 };
-
-/** Shares that only don't add up or go down yet can be saved: publishing checks that. */
-const shareProblem = (split: string[]): UnsavedField | null => {
-    const isPercent = (share: string) => Number.isInteger(Number(share)) && Number(share) >= 0 && Number(share) <= 100;
-    if (split.every((share) => share.trim() && isPercent(share))) return null;
-    return {
-        reason: 'Every paid placement gets a whole percent, at least 1%',
-        isRefused: !split.every(isPercent),
-    };
-};
-
-/** The values that differ from what's saved, with a null for each one that was emptied. */
-export const changedFields = (values: DraftFields, saved: SavedDraftFields): DraftFields => {
-    const changed = pickFields(values, (field) => !isSameValue(field, values[field], saved[field]));
-    // Alone, the timezone would make the saved start another time of day.
-    if ('timezone' in changed && !('startsAt' in values) && saved.startsAt) delete changed.timezone;
-    // Together, or the local time couldn't be worked out again on another device.
-    return 'startsAt' in changed && 'timezone' in values ? { ...changed, timezone: values.timezone } : changed;
-};
-
-export const keysIn = <Fields extends object>(fields: Fields): Extract<keyof Fields, string>[] =>
-    Object.keys(fields).filter((key): key is Extract<keyof Fields, string> => key in fields);
-
-/** Copies one field, so both sides keep its own type. */
-export const copyField = <Fields, Field extends keyof Fields>(from: Fields, to: Fields, field: Field): void => {
-    to[field] = from[field];
-};
-
-export const pickFields = (fields: DraftFields, isPicked: (field: SavedField) => boolean): DraftFields => {
-    const picked: DraftFields = {};
-    keysIn(fields)
-        .filter(isPicked)
-        .forEach((field) => copyField(fields, picked, field));
-    return picked;
-};
-
-export const isSameValue = (field: SavedField, one: unknown, other: unknown): boolean =>
-    // The API writes the same moment differently than toISOString does.
-    field === 'startsAt' && typeof one === 'string' && typeof other === 'string'
-        ? Date.parse(one) === Date.parse(other)
-        : JSON.stringify(one ?? null) === JSON.stringify(other ?? null);
 
 const isFullHttpsLink = (link: string): boolean => {
     try {
@@ -659,15 +453,6 @@ const isFullHttpsLink = (link: string): boolean => {
 const linkProblem = (link: string): string => {
     if (!isFullHttpsLink(link)) return 'Enter a full link that starts with https://.';
     return link.length > MAX_LINK_LENGTH ? `Use a link of up to ${MAX_LINK_LENGTH} characters.` : '';
-};
-
-/** `insteadOfZero` is the choice that says the amount is $0. */
-const readAmount = (text: string, insteadOfZero: string): { cents: number | null; problem: string } => {
-    if (!text.trim()) return { cents: null, problem: '' };
-    const cents = parseMoneyInput(text);
-    if (cents === null) return { cents, problem: 'Enter an amount in dollars, like 25 or 25.50.' };
-    if (cents === 0) return { cents, problem: `Enter an amount above $0, or pick ${insteadOfZero}.` };
-    return { cents, problem: cents > MAX_CENTS ? `Enter an amount of up to ${formatMoney(MAX_CENTS)}.` : '' };
 };
 
 const dayProblem = (day: string): string => {

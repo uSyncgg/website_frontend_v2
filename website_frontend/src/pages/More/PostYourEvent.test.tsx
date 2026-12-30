@@ -6,8 +6,8 @@ import { CurrentUserProvider } from 'hooks';
 import { dismissHostNotice } from 'hooks/usePostYourEvent';
 import { EventFormPage } from 'pages/Host/EventForm/EventFormPage';
 import { ProfileSettings } from 'pages/Accounts/Settings/ProfileSettings';
-import { supabase } from 'services/supabaseClient';
 import apiClient from 'services/apiClient';
+import { beSignedOut } from 'test/fakeLogin';
 import { renderPages } from 'test/renderPages';
 import { settle } from 'test/settle';
 import type { ApiResponse, ApiSchema } from 'types/api';
@@ -15,21 +15,13 @@ import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
 import { PostYourEventEntry } from './PostYourEventEntry';
 
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn(), patch: jest.fn() } }));
-jest.mock('services/supabaseClient', () => ({
-    supabase: {
-        auth: {
-            getSession: jest.fn(),
-            onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
-        },
-    },
-}));
+jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
 
 type Me = ApiResponse<'/users/me', 'get'>;
 type OwnProfile = Me['profiles'][number];
 
 const get = apiClient.get as jest.Mock;
 const patch = apiClient.patch as jest.Mock;
-const getSession = supabase.auth.getSession as jest.Mock;
 
 const host: OwnProfile = {
     type: 'host',
@@ -45,10 +37,6 @@ const viewingAs = (profile: OwnProfile, ...others: OwnProfile[]): Me => ({
     default_profile: profile,
     profiles: [profile, ...others],
 });
-
-const signedIn = () =>
-    getSession.mockResolvedValue({ data: { session: { access_token: 'token', user: { id: 'account' } } } });
-const signedOut = () => getSession.mockResolvedValue({ data: { session: null } });
 
 const accountAnswers = (answer: () => Promise<Me>) =>
     get.mockImplementation((path: string) =>
@@ -92,7 +80,6 @@ const fromTheOldAddress = () => openSite('/more/eventhost');
 beforeEach(() => {
     get.mockReset();
     patch.mockReset();
-    signedIn();
 });
 afterEach(() => act(() => dismissHostNotice()));
 
@@ -142,7 +129,7 @@ describe.each([
     });
 
     test('asks a signed-out visitor to log in', async () => {
-        signedOut();
+        beSignedOut();
         await postYourEvent();
 
         expect(screen.getByRole('alert')).toHaveTextContent('Posting an event needs a host account.');

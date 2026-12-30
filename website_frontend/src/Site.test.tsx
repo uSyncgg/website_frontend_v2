@@ -1,9 +1,9 @@
 import { screen } from '@testing-library/react';
-import { click, next, openStep, pick, setUpEventFormPage, stepTitle, type } from 'test/eventFormPage';
+import { click, next, openStep, pick, setUpEventFormPage, stepTitle, type, publish } from 'test/eventFormPage';
 import { haveFullEvent, playerProfile, hostProfile, savedDraft, signInAs, switchesSent } from 'test/fakeEventApi';
 import { hostedEvent } from 'test/hostedEvent';
 import { renderPages } from 'test/renderPages';
-import { settle } from 'test/settle';
+import { settleAll } from 'test/settle';
 import { Site } from './Site';
 
 // Posting an event the way a host does: from the navbar, through the site's own routes, to where they land.
@@ -17,9 +17,6 @@ setUpEventFormPage();
 // jsdom can't scroll.
 beforeEach(() => jest.spyOn(window, 'scrollTo').mockImplementation(() => {}));
 
-const settleAll = async () => {
-    for (let load = 0; load < 6; load += 1) await settle();
-};
 const postYourEvent = async () => {
     const view = renderPages(<Site />, ['/more/FAQ']);
     await settleAll();
@@ -35,11 +32,10 @@ const fillInBasics = (hosting: RegExp) => {
     type('Start date', '2027-03-05');
     type('Start time', '19:00');
 };
-const publish = async () => {
+const reviewAndPublish = async () => {
     await openStep(/Review/);
     await settleAll();
-    await click('button', 'Publish');
-    await settleAll();
+    await publish();
 };
 
 it('posts a listed tournament, and lands on the dashboard saying it is live', async () => {
@@ -52,7 +48,7 @@ it('posts a listed tournament, and lands on the dashboard saying it is live', as
     await next();
     pick(/Free/);
     pick(/None/);
-    await publish();
+    await reviewAndPublish();
 
     expect(view.address()).toBe('/dashboard?tab=hosting');
     expect(screen.getByRole('status')).toHaveTextContent('Friday Cup is live.');
@@ -72,7 +68,7 @@ it("posts a hosted event from a player's view, and lands on its manage page", as
     type('Ruleset', 'cdl');
     await openStep(/Entry fee/);
     pick(/Free/);
-    await publish();
+    await reviewAndPublish();
 
     expect(view.address()).toBe('/host/events/bracket-1');
     expect(screen.getByRole('heading', { level: 1, name: 'Friday Cup' })).toBeInTheDocument();

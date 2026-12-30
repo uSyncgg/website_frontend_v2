@@ -18,7 +18,8 @@ import { addProfileUrl, canPostEvents, postingProfile } from 'utils/profiles';
 import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
 import { EventFormSteps } from './EventFormSteps';
-import { blankEventForm, eventFormFromHosted, eventFormFromSaved } from './eventForm';
+import { eventFormFromHosted } from './duplicatedEvent';
+import { blankEventForm, eventFormFromSaved } from './eventForm';
 import { DuplicateNotice } from './DuplicateNotice';
 import { EventFormSession } from './eventFormSession';
 import { ResumeOffer } from './ResumeOffer';
@@ -260,16 +261,13 @@ const OpenForm = ({ session, host, from = null, onStarted }: OpenFormProps & Ope
             session.onDraftStarted((draftId) => {
                 onStarted(draftId);
                 // Replaced, so going back from the next step finds the Draft Event and not a new form.
-                void navigate({ search: withDraft(draftId, step) }, { replace: true });
+                void navigate(eventFormUrl({ draftId, step }), { replace: true });
             }),
         [session, onStarted, navigate, step],
     );
 
     return <EventFormSteps session={session} host={host} from={from} stepName={step} />;
 };
-
-const withDraft = (draftId: string, step: string | null): string =>
-    new URLSearchParams({ draft: draftId, ...(step ? { step } : {}) }).toString();
 
 const Page = ({ children }: { children: ReactNode }) => (
     <div className={`standardContainer ${hostStyles.page}`}>

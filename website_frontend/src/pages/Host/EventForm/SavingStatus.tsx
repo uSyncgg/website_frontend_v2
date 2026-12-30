@@ -3,7 +3,7 @@ import { eventFormUrl } from 'utils/eventFormUrl';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 import { useEventForm } from './EventFormContext';
-import { stepsFor } from './steps';
+import { FailedNotice } from './FailedNotice';
 
 /** Whether the host's latest edits are saved, always in view above the steps. */
 export const SavingStatus = ({ onTryAgain }: { onTryAgain: () => void }) => {
@@ -12,7 +12,7 @@ export const SavingStatus = ({ onTryAgain }: { onTryAgain: () => void }) => {
 
     if (saving.state === 'gone') {
         return (
-            <div className={styles.saveFailed} role="alert">
+            <div className={styles.failed} role="alert">
                 <p>
                     This Draft Event is gone, so your changes can't be saved. It may have been published or deleted
                     somewhere else.
@@ -25,15 +25,10 @@ export const SavingStatus = ({ onTryAgain }: { onTryAgain: () => void }) => {
     }
     if (saving.state === 'failed') {
         return (
-            <div className={styles.saveFailed} role="alert">
-                <p>
-                    Your latest changes aren't saved.{' '}
-                    {saving.willRetry ? "We'll keep trying, so leave this page open." : saving.message}
-                </p>
-                <button type="button" className={`${hostStyles.ghostBtn} ${hostStyles.smallBtn}`} onClick={onTryAgain}>
-                    Try again now
-                </button>
-            </div>
+            <FailedNotice onTryAgain={onTryAgain}>
+                Your latest changes aren't saved.{' '}
+                {saving.willRetry ? "We'll keep trying, so leave this page open." : saving.message}
+            </FailedNotice>
         );
     }
     return (
@@ -44,9 +39,10 @@ export const SavingStatus = ({ onTryAgain }: { onTryAgain: () => void }) => {
 };
 
 const useSavedText = (): string => {
-    const { form, draftId, hasUnsavedEdits, problems } = useEventForm();
+    const { steps, draftId, hasUnsavedEdits, problems } = useEventForm();
     if (!draftId) return 'Nothing is saved until you press Next.';
-    const steps = stepsFor(form).filter(({ fields }) => fields.some((field) => problems[field]));
-    if (steps.length > 0) return `Not everything in ${steps.map(({ title }) => title).join(' and ')} is saved yet.`;
+    const unsavedSteps = steps.filter(({ fields }) => fields.some((field) => problems[field]));
+    if (unsavedSteps.length > 0)
+        return `Not everything in ${unsavedSteps.map(({ title }) => title).join(' and ')} is saved yet.`;
     return hasUnsavedEdits ? 'Unsaved changes' : 'All changes saved';
 };

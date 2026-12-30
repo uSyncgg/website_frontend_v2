@@ -72,7 +72,7 @@ export const defaultSplit = (placements: number): string[] => {
     const each = Math.floor(100 / placements);
     const shares =
         SPLIT_PRESETS[placements] ??
-        Array.from({ length: placements }, (_, i) => (i === 0 ? 100 - each * (placements - 1) : each));
+        Array.from({ length: placements }, (_, index) => (index === 0 ? 100 - each * (placements - 1) : each));
     return shares.map(String);
 };
 
@@ -123,6 +123,11 @@ const GUARANTEE_MAX_DOLLARS = 100_000;
 // paid" select offers exactly these, so there's no separate placements check.
 export const MAX_PLACEMENTS = 16;
 
+export const SHARE_PROBLEM = 'Every paid placement gets a whole percent, at least 1%';
+
+export const isWholePercent = (typed: string): boolean =>
+    Number.isInteger(Number(typed)) && Number(typed) >= 0 && Number(typed) <= 100;
+
 // Money form values { fee, prize, guarantee, hostCut, split } (strings as typed: dollars, whole
 // percents) -> { fee?, guarantee?, hostCut?, split? } messages. The Entry Fee is only checked
 // when the event charges one.
@@ -139,18 +144,16 @@ export const eventMoneyProblems = (
         problems.guarantee = 'Enter the guaranteed prize in whole dollars';
     else if (money.prize === 'guaranteed' && Number(money.guarantee) > GUARANTEE_MAX_DOLLARS)
         problems.guarantee = 'A guaranteed prize can be up to $100,000';
-    const hostCutPercent = Number(money.hostCut);
     if (
         money.prize === 'entry_funded' &&
-        !(Number.isInteger(hostCutPercent) && hostCutPercent >= 0 && hostCutPercent <= HOST_CUT_MAX_PERCENT)
+        !(isWholePercent(money.hostCut) && Number(money.hostCut) <= HOST_CUT_MAX_PERCENT)
     )
         problems.hostCut = 'Your cut is a whole percent from 0 to 50';
     if (money.prize !== 'none') {
         // Payout Structure: whole percents of at least 1%, never increasing, summing to 100.
         const shares = money.split.map(Number);
         const total = shares.reduce((sum, share) => sum + share, 0);
-        if (shares.some((share) => !Number.isInteger(share) || share < 1))
-            problems.split = 'Every paid placement gets a whole percent, at least 1%';
+        if (shares.some((share) => !Number.isInteger(share) || share < 1)) problems.split = SHARE_PROBLEM;
         else if (shares.some((share, i) => i > 0 && share > shares[i - 1]))
             problems.split = "A placement can't be paid more than the placement above it";
         else if (total !== 100) problems.split = `The percentages add up to ${total}%, not 100%`;

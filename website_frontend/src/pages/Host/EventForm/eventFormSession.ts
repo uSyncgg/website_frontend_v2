@@ -14,21 +14,15 @@ import type {
     PublishedDraft,
     SavedDraftFields,
 } from 'services/eventDrafts';
-import { getApiErrorMessage, getFieldErrors, isNotFound, isRateLimited } from 'utils/apiError';
+import { getApiErrorMessage, getFieldErrors, getRefusedFields, isNotFound, isRateLimited } from 'utils/apiError';
 import type { FieldError } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
-import {
-    changedFields,
-    copyField,
-    eventFormFromSaved,
-    imagesFromSaved,
-    isSameValue,
-    keysIn,
-    pickFields,
-    readEventForm,
-    unpickedEntryFee,
-} from './eventForm';
-import type { EventForm, EventFormReading, SavedField, UnsavedFields } from './eventForm';
+import { eventFormFromSaved, imagesFromSaved, isAsked, readEventForm } from './eventForm';
+import type { EventForm } from './eventForm';
+import { unpickedEntryFee } from './eventFormMoney';
+import { changedFields, copyField, isSameValue, keysIn, pickFields } from './savedFields';
+import type { EventFormReading, SavedField, UnsavedFields } from './savedFields';
+import { formField } from './publishProblems';
 
 // One event being filled in: its form, saving it as a Draft Event, and publishing that. Everything that touches the
 // saved Draft Event goes through its queue, so saves arrive one at a time and in order.
@@ -120,8 +114,10 @@ export class EventFormSession {
     };
 
     edit = (changes: Partial<EventForm>): void => {
-        this.form = { ...this.form, ...changes };
+        const before = this.form;
+        this.form = { ...before, ...changes };
         this.isEdited = true;
+        this.dropProblemsHiddenSince(before);
         const { unsaved } = this.read();
         this.noticed = new Set([...this.noticed].filter((field) => field in unsaved));
         if (this.draftId) this.saveAfter(SAVE_AFTER_MS);
@@ -142,7 +138,7 @@ export class EventFormSession {
         this.enqueue(async () => {
             await this.saveChanges(true);
             if (this.saving.state === 'failed') throw new Error(this.saving.message);
-            if (this.saving.state === 'gone' || !this.draftId) throw new Error('This draft event is gone.');
+            if (this.saving.state === 'gone' || !this.draftId) throw new Error('This Draft Event is gone.');
             return action(this.draftId);
         });
 
@@ -297,7 +293,10 @@ export class EventFormSession {
 
     /** Whether the API refused some of the values sent, so the rest can still be saved without them. */
     private refuse(error: unknown, sent: DraftFields): boolean {
-        const refusals = refusedFields(error, sent);
+        const errors = getRefusedFields(error);
+        const refusals = keysIn(sent).flatMap((field) =>
+            errors.filter((refusal) => refusal.field === field).map(({ message }) => ({ field, reason: message })),
+        );
         refusals.forEach(({ field, reason }) => this.refused.set(field, { value: sent[field], reason }));
         return refusals.length > 0;
     }
@@ -337,6 +336,14 @@ export class EventFormSession {
             errors: this.withUnpickedEntryFee([...answer.errors, ...this.foundByPublishing.map(({ error }) => error)]),
             refusals: answer.refusals,
         });
+    }
+
+    /** The next check answers for the new kind of event, but until then nothing says these are about the old one. */
+    private dropProblemsHiddenSince(before: EventForm): void {
+        const isStillAsked = ({ field }: FieldError) =>
+            !isAsked(before, formField(field)) || isAsked(this.form, formField(field));
+        this.checked = { ...this.checked, errors: this.checked.errors.filter(isStillAsked) };
+        this.foundByPublishing = this.foundByPublishing.filter(({ error }) => isStillAsked(error));
     }
 
     private withUnpickedEntryFee(errors: FieldError[]): FieldError[] {
@@ -398,13 +405,16 @@ export class EventFormSession {
 
     private read(): EventFormReading {
         const { values, unsaved } = readEventForm(this.form);
-        for (const field of keysIn(values)) {
+        const isRefused = (field: SavedField) => {
             const refusal = this.refused.get(field);
-            if (refusal && isSameValue(field, values[field], refusal.value)) {
-                unsaved[field] = { reason: refusal.reason, isRefused: true };
+            return !!refusal && isSameValue(field, values[field], refusal.value);
+        };
+        for (const [field, { reason }] of this.refused) {
+            if (field in values && isRefused(field) && isAsked(this.form, field)) {
+                unsaved[field] = { reason, isRefused: true };
             }
         }
-        return { values: pickFields(values, (field) => !(field in unsaved)), unsaved };
+        return { values: pickFields(values, (field) => !(field in unsaved) && !isRefused(field)), unsaved };
     }
 
     private hasUnsaved(): boolean {
@@ -470,30 +480,3 @@ const canPass = (error: unknown): boolean => {
     const status = apiErrorStatus(error);
     return status === undefined || status >= 500 || status === 401 || isRateLimited(error);
 };
-
-/** FastAPI names a field it refuses as the second part of its `loc`: ["body", "externalUrl"]. */
-const refusedFields = (error: unknown, sent: DraftFields): { field: SavedField; reason: string }[] => {
-    if (apiErrorStatus(error) !== 422) return [];
-    return problemsIn(error).flatMap(({ name, reason }) => {
-        const field = keysIn(sent).find((sentField) => sentField === name);
-        return field ? [{ field, reason }] : [];
-    });
-};
-
-type ValidationError = { response: { data: { detail: { loc: unknown[]; msg: string }[] } } };
-
-const isValidationError = (error: unknown): error is ValidationError => {
-    if (typeof error !== 'object' || error === null || !('response' in error)) return false;
-    const { response } = error;
-    if (typeof response !== 'object' || response === null || !('data' in response)) return false;
-    const { data } = response;
-    return typeof data === 'object' && data !== null && 'detail' in data && Array.isArray(data.detail);
-};
-
-const problemsIn = (error: unknown): { name: unknown; reason: string }[] =>
-    isValidationError(error)
-        ? error.response.data.detail.map(({ loc, msg }) => ({
-              name: loc[1],
-              reason: msg.replace(/^Value error, /, ''),
-          }))
-        : [];

@@ -6,12 +6,24 @@ import { useEventForm } from './EventFormContext';
 import { startTimezone } from './eventForm';
 import type { EventForm } from './eventForm';
 import { useFieldProblem } from './fields';
+import { TimezoneField } from './TimezoneField';
 
-/** When an online event starts, in the host's own timezone. */
+/** When an online event starts, in the host's own timezone. They only pick it if the API refuses their browser's. */
 export const OnlineStart = () => {
-    const { form } = useEventForm();
-    const fieldProblem = useFieldProblem('startsAt', 'timezone');
-    return <StartInputs {...fieldProblem} hint={`In ${timezoneLabel(startTimezone(form))}`} />;
+    const { form, edit, problems } = useEventForm();
+    // Stays once they've picked one, so they can still change it.
+    const [isOffered, setIsOffered] = useState(false);
+    if (problems.timezone && !isOffered) setIsOffered(true);
+    const fieldProblem = useFieldProblem('startsAt', ...(isOffered ? [] : ['timezone' as const]));
+    const timezone = startTimezone(form);
+    return (
+        <>
+            <StartInputs {...fieldProblem} hint={`In ${timezoneLabel(timezone)}`} />
+            {isOffered && (
+                <TimezoneField value={timezone} onChange={(picked) => edit({ timezone: picked })} others={['UTC']} />
+            )}
+        </>
+    );
 };
 
 /** When a LAN or convention starts, as the clocks there show it. It needs an AddressField, which gives the timezone. */

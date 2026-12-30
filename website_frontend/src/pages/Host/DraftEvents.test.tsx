@@ -16,7 +16,7 @@ import {
     signInAs,
 } from 'test/fakeEventApi';
 import { renderPages } from 'test/renderPages';
-import { settle } from 'test/settle';
+import { settleAll } from 'test/settle';
 import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
 import { EVENT_DASHBOARD_PATH, HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 import { EventDashboard } from './EventDashboard';
@@ -42,18 +42,14 @@ const open = async (address: string) => {
     await settleAll();
     return view;
 };
-// The account, then the page's lists, then the page they send the host to.
-const settleAll = async () => {
-    for (let load = 0; load < 5; load += 1) await settle();
-};
 const openDashboard = () => open(HOSTING_DASHBOARD_PATH);
 const click = async (role: 'button' | 'link', name: string) => {
     fireEvent.click(screen.getByRole(role, { name }));
     await settleAll();
 };
 
-const section = () => screen.getByRole('region', { name: 'Draft events' });
-const querySection = () => screen.queryByRole('region', { name: 'Draft events' });
+const section = () => screen.getByRole('region', { name: 'Draft Events' });
+const querySection = () => screen.queryByRole('region', { name: 'Draft Events' });
 const cards = () => within(section()).getAllByRole('listitem');
 const draftNames = () =>
     within(section())
@@ -67,7 +63,7 @@ const haveTwoDrafts = () => {
 const haveDrafts = (count: number) =>
     Array.from({ length: count }, (_, index) => haveDraft(`draft-${index + 1}`, { name: `Cup ${index + 1}` }));
 
-describe('Draft events on the Event Dashboard', () => {
+describe('Draft Events on the Event Dashboard', () => {
     it('lists them above the hosted events, newest edit first, with their last edit and days left', async () => {
         haveTwoDrafts();
         haveHostedEvents(bracketSummary({ name: 'Hosted Cup', isEventOwner: true }));
@@ -122,7 +118,7 @@ describe('Draft events on the Event Dashboard', () => {
         expect(savedDraft('draft-2')).toBeDefined();
 
         await click('button', 'Delete Newer Cup');
-        await click('button', 'Delete draft event');
+        await click('button', 'Delete Draft Event');
         expect(screen.queryByRole('dialog')).toBeNull();
         expect(savedDraft('draft-2')).toBeUndefined();
         expect(draftNames()).toEqual(['Older Cup']);
@@ -132,7 +128,7 @@ describe('Draft events on the Event Dashboard', () => {
         haveDrafts(1);
         await openDashboard();
         await click('button', 'Delete Cup 1');
-        await click('button', 'Delete draft event');
+        await click('button', 'Delete Draft Event');
         expect(querySection()).toBeNull();
     });
 
@@ -141,7 +137,7 @@ describe('Draft events on the Event Dashboard', () => {
         await openDashboard();
         deleteDraft('draft-2');
         await click('button', 'Delete Newer Cup');
-        await click('button', 'Delete draft event');
+        await click('button', 'Delete Draft Event');
         expect(draftNames()).toEqual(['Older Cup']);
     });
 
@@ -150,11 +146,11 @@ describe('Draft events on the Event Dashboard', () => {
         await openDashboard();
         failNext('delete', '/event-drafts/draft-1', apiError(500, 'Internal Server Error'));
         await click('button', 'Delete Cup 1');
-        await click('button', 'Delete draft event');
+        await click('button', 'Delete Draft Event');
         expect(screen.getByRole('alert')).toHaveTextContent('Internal Server Error');
         expect(draftNames()).toEqual(['Cup 1']);
 
-        await click('button', 'Delete draft event');
+        await click('button', 'Delete Draft Event');
         expect(querySection()).toBeNull();
     });
 
@@ -236,7 +232,7 @@ describe('starting an event with Draft Events saved', () => {
         expect(within(section()).getByRole('status')).toHaveTextContent('Publish or delete one to start another');
 
         await click('button', 'Delete Cup 3');
-        await click('button', 'Delete draft event');
+        await click('button', 'Delete Draft Event');
         expect(within(section()).queryByRole('status')).toBeNull();
         await click('link', 'Start an event');
         expect(view.address()).toBe(EVENT_FORM_PATH);

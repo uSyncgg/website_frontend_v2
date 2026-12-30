@@ -4,7 +4,6 @@ import { clearWallet } from 'services/wallet';
 import {
     click,
     next,
-    NEW_YORK,
     openForm,
     openStep,
     pick,
@@ -12,18 +11,12 @@ import {
     setUpEventFormPage,
     stepTitle,
     type,
+    openAt,
+    publish,
 } from 'test/eventFormPage';
-import {
-    failNext,
-    haveDraft,
-    haveWallet,
-    offline,
-    publishesSent,
-    savedDraft,
-    savesSent,
-    walletTotal,
-} from 'test/fakeEventApi';
+import { failNext, haveWallet, offline, publishesSent, savedDraft, savesSent, walletTotal } from 'test/fakeEventApi';
 import { passSeconds, settle } from 'test/settle';
+import { unpricedHostedTournament } from 'test/savedEvents';
 
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
 jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
@@ -32,52 +25,21 @@ setUpEventFormPage();
 // Every part of the site shares one copy of it.
 beforeEach(() => clearWallet());
 
-const unpriced: SavedDraftFields = {
-    format: 'single_elim',
-    platform: 'pc_allowed',
-    bestOf: 3,
-    maxEntrants: 16,
-    noShowMinutes: 10,
-    signupForm: { playerFields: ['Discord'], questions: [] },
-    hostProfile: 'hostpub',
-    hosting: 'hosted',
-    eventType: 'tournament',
-    name: 'Friday Cup',
-    game: 'call_of_duty',
-    teamSize: '4v4',
-    startsAt: '2027-03-06T00:00:00Z',
-    timezone: NEW_YORK,
-    gameTitle: 'black_ops_7',
-    gameMode: 'hardpoint',
-    ruleset: 'cdl',
-};
 const guaranteed: SavedDraftFields = {
-    ...unpriced,
+    ...unpricedHostedTournament,
     entryFeeCents: 0,
     prizeFunding: 'guaranteed',
     guaranteeCents: 10_000,
     payoutStructure: [5000, 3000, 2000],
 };
 const entryFunded: SavedDraftFields = {
-    ...unpriced,
+    ...unpricedHostedTournament,
     entryFeeCents: 1234,
     prizeFunding: 'entry_funded',
     hostCutBps: 1500,
     payoutStructure: [7000, 3000],
 };
 
-const openAt = async (step: string, form: SavedDraftFields) => {
-    haveDraft('draft-1', form);
-    const view = await openForm(`?draft=draft-1&step=${step}`);
-    await settle();
-    await settle();
-    return view;
-};
-const publish = async () => {
-    await click('button', 'Publish');
-    await settle();
-    await settle();
-};
 const review = async () => {
     await openStep(/Review/);
     await settle();
@@ -106,7 +68,7 @@ const typePrize = ({ prize, guarantee, hostCut, placements, shares = [] }: Setti
 };
 const openWithMoney = async (settings: Settings) => {
     await openAt('entry-fee', {
-        ...unpriced,
+        ...unpricedHostedTournament,
         teamSize: settings.teamSize,
         maxEntrants: settings.maxEntrants === null ? undefined : Number(settings.maxEntrants),
     });
@@ -224,7 +186,7 @@ describe('the prize pool preview', () => {
 });
 
 it('posts a paid event with a prize from its entry fees', async () => {
-    const view = await openAt('entry-fee', unpriced);
+    const view = await openAt('entry-fee', unpricedHostedTournament);
     expect(screen.getByRole('radio', { name: 'Free' })).not.toBeChecked();
     expect(screen.getByRole('radio', { name: 'Paid' })).not.toBeChecked();
     pick(/Paid/);
@@ -246,7 +208,7 @@ it('posts a paid event with a prize from its entry fees', async () => {
 
 it('posts a guaranteed prize, and takes what Review says from the wallet', async () => {
     haveWallet({ depositedCents: 6000, earningsCents: 9000 });
-    const view = await openAt('entry-fee', { ...unpriced, prize: 'A trophy' });
+    const view = await openAt('entry-fee', { ...unpricedHostedTournament, prize: 'A trophy' });
     pick(/Free/);
     expect(screen.queryByRole('radio', { name: 'From entry fees' })).not.toBeInTheDocument();
     pick(/Guaranteed by me/);
@@ -258,6 +220,7 @@ it('posts a guaranteed prize, and takes what Review says from the wallet', async
     await settle();
 
     expect(savedDraft('draft-1')).toEqual(guaranteed);
+    expect(screen.getByText('$100.00, guaranteed by you')).toBeInTheDocument();
     expect(screen.getByText(/Publishing takes \$100\.00 from your uSync wallet/)).toBeInTheDocument();
     await publish();
     expect(view.address()).toBe('/host/events/bracket-1');
@@ -266,7 +229,7 @@ it('posts a guaranteed prize, and takes what Review says from the wallet', async
 
 describe('an event whose host picked neither Free nor Paid', () => {
     it.each<[string, SavedDraftFields]>([
-        ['with no prize', unpriced],
+        ['with no prize', unpricedHostedTournament],
         ['with a guaranteed prize', { ...guaranteed, entryFeeCents: undefined }],
     ])("can't be published, though the API would post it as free: %s", async (_kind, saved) => {
         haveWallet({ depositedCents: 50_000 });
@@ -288,7 +251,7 @@ describe('an event whose host picked neither Free nor Paid', () => {
 
     it("can't be published when the check couldn't be made either", async () => {
         failNext('get', '/event-drafts/draft-1/problems', offline);
-        await openAt('review', unpriced);
+        await openAt('review', unpricedHostedTournament);
         expect(screen.queryByText(NOT_PICKED)).not.toBeInTheDocument();
         await publish();
         expect(publishesSent()).toEqual([]);
@@ -296,7 +259,7 @@ describe('an event whose host picked neither Free nor Paid', () => {
     });
 
     it("can't be published as paid without an amount, whatever it was before", async () => {
-        await openAt('entry-fee', { ...unpriced, entryFeeCents: 0 });
+        await openAt('entry-fee', { ...unpricedHostedTournament, entryFeeCents: 0 });
         pick(/Paid/);
         await review();
         expect(screen.getByRole('link', { name: NOT_PICKED })).toBeInTheDocument();
@@ -308,7 +271,7 @@ describe('an event whose host picked neither Free nor Paid', () => {
 describe('the wallet', () => {
     it('is short: the step and Review say so, and adding funds saves everything first', async () => {
         haveWallet({ depositedCents: 4000 });
-        const view = await openAt('entry-fee', { ...unpriced, entryFeeCents: 0 });
+        const view = await openAt('entry-fee', { ...unpricedHostedTournament, entryFeeCents: 0 });
         pick(/Guaranteed by me/);
         type('Guaranteed prize pool', '100');
         type('Placements paid', '2');

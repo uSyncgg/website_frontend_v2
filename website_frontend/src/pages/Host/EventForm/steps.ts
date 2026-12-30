@@ -6,7 +6,8 @@ import { DetailsStep, DetailsSummary } from './DetailsStep';
 import { EntryFeeStep, EntryFeeSummary } from './EntryFeeStep';
 import { FormatStep, FormatSummary } from './FormatStep';
 import { ReviewStep } from './ReviewStep';
-import type { EventForm, SavedField } from './eventForm';
+import type { EventForm } from './eventForm';
+import type { SavedField } from './savedFields';
 
 export type Step = {
     name: StepName;

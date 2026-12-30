@@ -13,12 +13,13 @@ import {
     setUpEventFormPage,
     stepTitle,
     type,
+    openAt,
+    publish,
 } from 'test/eventFormPage';
 import {
     apiError,
     failNext,
     failSaves,
-    haveDraft,
     havePlaces,
     haveProblems,
     holdPicks,
@@ -92,10 +93,7 @@ const lanByHand: SavedDraftFields = {
     timezone: NEW_YORK,
 };
 
-const openLan = (form: SavedDraftFields = lanWithoutPlace, step = 'basics') => {
-    haveDraft('draft-1', form);
-    return openForm(`?draft=draft-1&step=${step}`);
-};
+const openLan = (form: SavedDraftFields = lanWithoutPlace) => openAt('basics', form);
 const find = async (address: string) => {
     type('Address', address);
     await click('button', 'Find');
@@ -161,8 +159,7 @@ describe('posting', () => {
                 'Last day: Sunday, March 7, 2027',
             ]),
         );
-        await click('button', 'Publish');
-        await settle();
+        await publish();
         expect(publishesSent()).toHaveLength(1);
         expect(view.address()).toBe('/lans/friday-cup');
     });
@@ -188,8 +185,7 @@ describe('posting', () => {
         expect(reviewed()).toContain('Price: $25 per person');
         expect(reviewed().join()).not.toMatch(/Game|Team size|per team/);
 
-        await click('button', 'Publish');
-        await settle();
+        await publish();
         expect(view.address()).toBe('/lans/friday-cup');
     });
 
@@ -200,8 +196,7 @@ describe('posting', () => {
                 { field: 'endDate', message: "Pick the event's last day." },
             ],
         }));
-        await openLan(lanWithoutPlace, 'review');
-        await settle();
+        await openAt('review', lanWithoutPlace);
         await click('link', 'Add when the event starts.');
         expect(screen.getByLabelText('Address')).toHaveFocus();
         await openStep(/Review/);
@@ -278,8 +273,7 @@ describe('finding the address', () => {
 
         expect(savedDraft('draft-1')).toEqual({ ...lanByHand, startsAt: '2027-03-06T00:00:00.000Z' });
         expect(reviewed()).toContain('On the map: Dayton, OH');
-        await click('button', 'Publish');
-        await settle();
+        await publish();
         expect(publishesSent()).toHaveLength(1);
     });
 
@@ -438,6 +432,14 @@ describe('switching between a tournament and a LAN', () => {
         expectStart('2027-03-05', '19:00');
         expect(savedDraft('draft-1')).toMatchObject({ startsAt: '2027-03-06T03:00:00.000Z' });
         expect(savedDraft('draft-1')).not.toHaveProperty('timezone');
+    });
+
+    it("doesn't take a tournament's game as picked, after a reload", async () => {
+        await openLan(savedTournament);
+        pick(/LAN/);
+        expect(screen.getByLabelText('Game')).toHaveValue('');
+        await passSeconds(5);
+        expect(savedDraft('draft-1')).not.toHaveProperty('game');
     });
 
     it("drops the venue's timezone for a tournament, and has it again for a LAN", async () => {

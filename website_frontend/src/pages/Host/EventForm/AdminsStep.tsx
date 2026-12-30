@@ -1,8 +1,8 @@
 import { PlayerPicker } from 'components/Teams/TeamParts';
-import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 import { useEventForm } from './EventFormContext';
 import { MAX_EVENT_ADMINS } from './eventForm';
+import { FailedNotice } from './FailedNotice';
 import { FieldGroup } from './fields';
 import { SummaryRow } from './SummaryRow';
 import type { EventAdmin } from './useEventAdmins';
@@ -31,16 +31,9 @@ export const AdminsStep = () => {
                 max={MAX_EVENT_ADMINS}
             />
             {admins.hasFailed && (
-                <div className={styles.saveFailed} role="alert">
-                    <p>We couldn't load the name of everyone you picked.</p>
-                    <button
-                        type="button"
-                        className={`${hostStyles.ghostBtn} ${hostStyles.smallBtn}`}
-                        onClick={admins.lookUpAgain}
-                    >
-                        Try again
-                    </button>
-                </div>
+                <FailedNotice onTryAgain={admins.lookUpAgain}>
+                    We couldn't load the name of everyone you picked.
+                </FailedNotice>
             )}
         </FieldGroup>
     );

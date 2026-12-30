@@ -1,4 +1,5 @@
 import { GAMES } from 'data/games';
+import { POSTABLE_EVENT_TYPES } from './hostEvents';
 
 // The event form's address. The open Draft Event and step are in its query, so refresh and the
 // back button keep a host's place. Links people saved to the form before this one are at the same address.
@@ -8,12 +9,13 @@ import { GAMES } from 'data/games';
 export const EVENT_FORM_PATH = '/host/events/new';
 
 /** A step keeps its name in the URL when the step numbers change. */
-export type StepName = 'basics' | 'format' | 'details' | 'admins' | 'entry-fee' | 'review';
+const STEP_NAMES = ['basics', 'format', 'details', 'admins', 'entry-fee', 'review'] as const;
+export type StepName = (typeof STEP_NAMES)[number];
 
 type EventFormAddress = {
     draftId?: string | null;
     from?: string | null;
-    step?: StepName;
+    step?: StepName | null;
     field?: string;
     type?: string | null;
     game?: string | null;
@@ -34,9 +36,10 @@ export const eventFormUrl = ({ draftId, from, step, field, type, game }: EventFo
     return `${EVENT_FORM_PATH}${query ? `?${query}` : ''}${field ? `#${field}` : ''}`;
 };
 
-const POSTABLE_TYPES = ['tournament', 'lan', 'convention'] as const;
+// No page of the site is about conventions only, but they can be posted.
+const POSTABLE_TYPES = [...POSTABLE_EVENT_TYPES, 'convention'] as const;
 
-/** What an address to the form says, with a type or game nothing can be posted for left out. */
+/** What an address to the form says, without a step it doesn't have, or a type or game nothing can be posted for. */
 export const readEventFormParams = (params: URLSearchParams) => {
     const draftId = params.get('draft');
     const type = params.get('type');
@@ -44,7 +47,7 @@ export const readEventFormParams = (params: URLSearchParams) => {
     return {
         draftId,
         from: draftId ? null : params.get('from') || null,
-        step: params.get('step'),
+        step: STEP_NAMES.find((name) => name === params.get('step')) ?? null,
         eventType: POSTABLE_TYPES.find((postable) => postable === type),
         game: GAMES.find(({ apiName, name }) => [apiName.toLowerCase(), name.toLowerCase()].includes(game ?? ''))
             ?.bracketKey,

@@ -3,6 +3,7 @@ import { teamSizeOf } from 'services/brackets';
 import { entryCostCents, eventPoolPreview } from 'utils/eventPool';
 import { formatMoney, parseMoneyInput } from 'utils/moneyFormat';
 import { ordinal } from 'utils/placement';
+import { unitLabel } from '../hostShared';
 import hostStyles from '../Host.module.css';
 import {
     GuaranteePreview,
@@ -12,11 +13,12 @@ import {
     prizeChoices,
 } from '../PrizeMoney';
 import { useEventForm } from './EventFormContext';
-import { MAX_PRIZE_DESCRIPTION_LENGTH, guaranteeToPay, hostedMoney, hostedSettings } from './eventForm';
+import { hostedSettings, isAsked } from './eventForm';
 import type { EventForm, PrizeKind } from './eventForm';
+import { canPayFromEntryFees, MAX_PRIZE_DESCRIPTION_LENGTH, guaranteeToPay, hostedMoney } from './eventFormMoney';
 import { ChoiceField, FieldGroup, TextField } from './fields';
 import type { Choice } from './fields';
-import { useHostedSettings, useUnit } from './FormatStep';
+import { useHostedSettings } from './FormatStep';
 import { SummaryRow } from './SummaryRow';
 import { WalletCover } from './WalletCover';
 
@@ -30,14 +32,7 @@ export const EntryFeeStep = () => {
                     You collect entry fees and pay the prize yourself. uSync doesn't handle this money.
                 </p>
             )}
-            <ChoiceField
-                field="entryFeeCents"
-                label="Is it free or paid?"
-                value={form.pricing}
-                onChange={(pricing) => edit({ pricing })}
-                choices={PRICINGS}
-                input={form.pricing === 'paid' ? <EntryFeeInput /> : undefined}
-            />
+            <PricingField />
             <ChoiceField
                 field="prizeBasis"
                 label="Is there a prize?"
@@ -45,7 +40,7 @@ export const EntryFeeStep = () => {
                 onChange={(prizeKind) => edit({ prizeKind })}
                 choices={PRIZE_KINDS}
             />
-            {hasPrize(form) && (
+            {isAsked(form, 'prizeCents') && (
                 <TextField
                     field="prizeCents"
                     label="Prize pool"
@@ -80,7 +75,9 @@ const HostedPrizeRows = () => {
     return (
         <>
             <SummaryRow label="Prize">
-                {prize === 'entry_funded' ? 'From entry fees' : guarantee && `${dollars(guarantee)}, guaranteed by you`}
+                {prize === 'entry_funded'
+                    ? 'From entry fees'
+                    : guarantee && `${formatMoney(guarantee)}, guaranteed by you`}
             </SummaryRow>
             {prize === 'entry_funded' && (
                 <SummaryRow label="Your cut">{`${hostCut.trim() || 0}% of the entry fees after uSync's`}</SummaryRow>
@@ -98,21 +95,14 @@ const HostedEntryFee = () => {
     const { prize } = hostedMoney(form);
     return (
         <>
-            <ChoiceField
-                field="entryFeeCents"
-                label="Is it free or paid?"
-                value={form.pricing}
-                onChange={(pricing) => edit({ pricing })}
-                choices={PRICINGS}
-                input={form.pricing === 'paid' ? <EntryFeeInput /> : undefined}
-            />
+            <PricingField />
             <ChoiceField
                 field="prizeFunding"
                 label="Prize money"
                 hint={form.pricing === 'paid' ? 'An event with an entry fee needs prize money.' : undefined}
                 value={prize}
                 onChange={(prizeFunding) => editSettings({ prizeFunding })}
-                choices={prizeChoices({ hasEntryFees: form.pricing !== 'free' })}
+                choices={prizeChoices({ hasEntryFees: canPayFromEntryFees(form) })}
             />
             {prize === 'none' ? (
                 <TextField
@@ -133,7 +123,7 @@ const HostedEntryFee = () => {
 const PrizeMoney = () => {
     const { form, stepUrl } = useEventForm();
     const { editSettings } = useHostedSettings();
-    const unit = useUnit();
+    const unit = unitLabel(form);
     const money = hostedMoney(form);
     const { maxEntrants } = hostedSettings(form);
     const isPaid = form.pricing === 'paid';
@@ -150,7 +140,7 @@ const PrizeMoney = () => {
                     <TextField
                         field="guaranteeCents"
                         label="Guaranteed prize pool"
-                        hint={`In whole US dollars. Taken from your uSync wallet when sign-ups open (as soon as you publish this event) and held for the event; it comes back if you cancel.${isPaid ? ` You keep the entry fees after uSync's ${PLATFORM_FEE_PERCENT}%.` : ''}`}
+                        hint={`In whole US dollars. Taken from your uSync wallet when registration opens (as soon as you publish this event) and held for the event; it comes back if you cancel.${isPaid ? ` You keep the entry fees after uSync's ${PLATFORM_FEE_PERCENT}%.` : ''}`}
                         inputMode="numeric"
                         value={money.guarantee}
                         onChange={(guaranteeCents) => editSettings({ guaranteeCents })}
@@ -193,6 +183,20 @@ const PrizeMoney = () => {
     );
 };
 
+const PricingField = () => {
+    const { form, edit } = useEventForm();
+    return (
+        <ChoiceField
+            field="entryFeeCents"
+            label="Is it free or paid?"
+            value={form.pricing}
+            onChange={(pricing) => edit({ pricing })}
+            choices={PRICINGS}
+            input={form.pricing === 'paid' ? <EntryFeeInput /> : undefined}
+        />
+    );
+};
+
 const EntryFeeInput = () => {
     const { form, edit } = useEventForm();
     return (
@@ -214,7 +218,7 @@ const EntryFeeInput = () => {
 };
 
 const HOSTED_FEE_HINT =
-    "In US dollars. Paid from players' uSync wallets when their team signs up. Refunded if they unregister before the bracket is posted, or if you cancel.";
+    "In US dollars. Paid from players' uSync wallets when their team registers. Refunded if they pull out before the bracket is posted, or if you cancel.";
 
 const PRICINGS: Choice<'free' | 'paid'>[] = [
     { value: 'free', label: 'Free' },
@@ -226,8 +230,6 @@ const PRIZE_KINDS: Choice<PrizeKind>[] = [
     { value: 'guaranteed', label: 'Guaranteed', description: "It won't change with the number of entrants." },
     { value: 'entrant_based', label: 'Based on entrants', description: 'It depends on how many entrants you get.' },
 ];
-
-const hasPrize = ({ prizeKind }: EventForm): boolean => prizeKind !== '' && prizeKind !== 'none';
 
 const dollars = (cents: number): string => formatMoney(cents, { wholeDollars: true });
 
@@ -246,7 +248,7 @@ const feeText = (form: EventForm): string => {
 
 const prizeText = (form: EventForm): string => {
     // Not picking one publishes the event without a prize.
-    if (!hasPrize(form)) return 'None';
+    if (!isAsked(form, 'prizeCents')) return 'None';
     const cents = parseMoneyInput(form.prize);
     const kind = PRIZE_KINDS.find(({ value }) => value === form.prizeKind);
     return cents && kind ? `${dollars(cents)}, ${kind.label.toLowerCase()}` : '';

@@ -12,7 +12,7 @@ import { Modal, formatDate } from './hostShared';
 import styles from './DraftEvents.module.css';
 import hostStyles from './Host.module.css';
 
-/** The Hosting tab's "Draft events", for a host profile. Nothing when there are none. */
+/** The Hosting tab's "Draft Events", for a host profile. Nothing when there are none. */
 export const DraftEvents = () => {
     const { defaultProfile } = useCurrentUser();
     return canPostEvents(defaultProfile) ? <DraftEventsSection /> : null;
@@ -44,7 +44,7 @@ const DraftEventsSection = () => {
                     tabIndex={-1}
                     className={`${hostStyles.sectionTitle} ${styles.heading}`}
                 >
-                    Draft events
+                    Draft Events
                 </h2>
                 {error ? (
                     <div role="alert">
@@ -67,7 +67,7 @@ const DraftEventsSection = () => {
                                 start another.
                             </p>
                         )}
-                        <ul className={`${hostStyles.eventGrid} ${styles.cards}`}>
+                        <ul className={`${hostStyles.eventGrid} ${hostStyles.plainList}`}>
                             {drafts.map((draft) => (
                                 <DraftEventCard key={draft.id} draft={draft} onDelete={() => setDeleting(draft)} />
                             ))}
@@ -162,7 +162,7 @@ const DeleteDraftEvent = ({ draft, onClose, onDeleted }: DeleteDraftEventProps) 
                     disabled={isDeleting}
                     onClick={() => void confirm()}
                 >
-                    {isDeleting ? 'Deleting…' : 'Delete draft event'}
+                    {isDeleting ? 'Deleting…' : 'Delete Draft Event'}
                 </button>
             </div>
         </Modal>

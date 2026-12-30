@@ -77,16 +77,16 @@ export const PayoutStructureEditor = ({
                 value={split.length}
                 onChange={(event) => onChange(defaultSplit(Number(event.target.value)))}
             >
-                {Array.from({ length: MAX_PLACEMENTS }, (_, i) => i + 1).map((placements) => (
+                {Array.from({ length: MAX_PLACEMENTS }, (_, index) => index + 1).map((placements) => (
                     <option key={placements} value={placements}>
                         {placements === 1 ? 'Winner takes all' : `Top ${placements}`}
                     </option>
                 ))}
             </select>
             <div style={{ marginTop: '.6rem' }}>
-                {split.map((share, i) => (
-                    <div key={i} className={styles.payoutRow}>
-                        <span>{ordinal(i + 1)}</span>
+                {split.map((share, position) => (
+                    <div key={position} className={styles.payoutRow}>
+                        <span>{ordinal(position + 1)}</span>
                         <input
                             className={styles.input}
                             type="number"
@@ -95,13 +95,13 @@ export const PayoutStructureEditor = ({
                             step={1}
                             value={share}
                             onChange={(event) =>
-                                onChange(split.map((other, j) => (j === i ? event.target.value : other)))
+                                onChange(split.map((other, index) => (index === position ? event.target.value : other)))
                             }
-                            aria-label={`${ordinal(i + 1)} placement percent`}
+                            aria-label={`${ordinal(position + 1)} placement percent`}
                         />
                         <span className={styles.muted}>%</span>
-                        {paid?.placements[i] && (
-                            <span className={styles.muted}>{formatMoney(paid.placements[i].cents)}</span>
+                        {paid?.placements[position] && (
+                            <span className={styles.muted}>{formatMoney(paid.placements[position].cents)}</span>
                         )}
                     </div>
                 ))}

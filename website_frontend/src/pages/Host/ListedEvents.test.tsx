@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { CurrentUserProvider } from 'hooks';
-import { supabase } from 'services/supabaseClient';
 import apiClient from 'services/apiClient';
 import { bracketSummary, page } from 'test/bracketFixtures';
 import { settle } from 'test/settle';
@@ -9,14 +8,7 @@ import type { ApiResponse, ApiSchema } from 'types/api';
 import { EventDashboard } from './EventDashboard';
 
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn() } }));
-jest.mock('services/supabaseClient', () => ({
-    supabase: {
-        auth: {
-            getSession: jest.fn(),
-            onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
-        },
-    },
-}));
+jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
 
 type Me = ApiResponse<'/users/me', 'get'>;
 type OwnProfile = Me['profiles'][number];
@@ -24,7 +16,6 @@ type Listing = ApiSchema<'OwnListingOut'>;
 type ListingsPage = ApiResponse<'/events/listed', 'get'>;
 
 const get = apiClient.get as jest.Mock;
-const getSession = supabase.auth.getSession as jest.Mock;
 
 const host: OwnProfile = {
     type: 'host',
@@ -131,10 +122,7 @@ const namesShown = async () =>
         .map((heading) => heading.textContent);
 const listedRequests = () => get.mock.calls.filter(([path]) => path === '/events/listed');
 
-beforeEach(() => {
-    get.mockReset();
-    getSession.mockResolvedValue({ data: { session: { access_token: 'token', user: { id: 'account' } } } });
-});
+beforeEach(() => get.mockReset());
 
 test('lists the events in the order the API gives, each with its type, game and stage', async () => {
     await openHosting({ answers: [listings([lan, convention, league, tournament])] });

@@ -23,6 +23,7 @@ export const renderPages = (pages: ReactNode, history: string[]) => {
     return {
         unmount,
         address: () => `${router.state.location.pathname}${router.state.location.search}`,
+        hash: () => router.state.location.hash,
         goTo: (address: string) => act(() => router.navigate(address)),
         goBack: () => act(() => router.navigate(-1)),
     };

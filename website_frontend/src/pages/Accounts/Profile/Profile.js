@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useNavigate, Link, Navigate } from 'react-router';
+import { useParams, useNavigate, useLocation, Link, Navigate } from 'react-router';
 import { TeamCard } from 'components/Teams/TeamParts';
 import teamStyles from 'components/Teams/Teams.module.css';
 import { EVENT_DASHBOARD_PATH } from 'utils/hostEvents';
@@ -369,6 +369,8 @@ export const Profile = ({ stats = false }) => {
 // RequireCompleteProfile has already sent logged-out users to /login.
 export const MyProfile = () => {
     const { status, defaultProfile } = useCurrentUser();
+    // Links to the wallet are /profile#wallet.
+    const { hash } = useLocation();
 
     if (status === 'loading' || status === 'anonymous') {
         return (
@@ -379,7 +381,7 @@ export const MyProfile = () => {
     }
 
     if (status === 'complete' && defaultProfile) {
-        return <Navigate to={profileUrl(defaultProfile)} replace />;
+        return <Navigate to={`${profileUrl(defaultProfile)}${hash}`} replace />;
     }
 
     if (status === 'error') {

@@ -11,6 +11,7 @@ import {
     setUpEventFormPage,
     stepTitle,
     type,
+    openAt,
 } from 'test/eventFormPage';
 import {
     apiError,
@@ -26,6 +27,7 @@ import {
 } from 'test/fakeEventApi';
 import { applyCrop, crops, failToOpenPhoto, imageFile, openPhoto, pickFile, setUpImageFiles } from 'test/imageFiles';
 import { passSeconds, settle } from 'test/settle';
+import type { StepName } from 'utils/eventFormUrl';
 
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
 jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
@@ -55,10 +57,7 @@ const uploadBanner = async (name: string) => {
 };
 
 const withImages = { ...savedTournament, bannerImg: imageUrl('old.png'), headerImg: imageUrl('wide.png') };
-const openWithImages = (step: string) => {
-    haveDraft('draft-1', withImages);
-    return openForm(`?draft=draft-1&step=${step}`);
-};
+const openWithImages = (step: StepName) => openAt(step, withImages);
 
 it('crops a Banner Image to a square, uploads it, replaces it and removes it', async () => {
     await openSaved('&step=details');

@@ -12,14 +12,14 @@ export type EventContext = {
 
 // The kinds of hosted event, by name. LANs are always in person. Wagers and head-to-head aren't
 // hosted (for now), so those pages don't get the "Add your event" button.
-export const EVENT_TYPES: Partial<Record<string, string>> = {
+export const EVENT_TYPES: Record<EventType, string> = {
     league: 'League',
     lan: 'LAN',
     tournament: 'Tournament',
 };
 
 // Hosts can't post leagues for now: the API refuses them. Leagues posted before still show.
-export const POSTABLE_EVENT_TYPES: EventType[] = ['lan', 'tournament'];
+export const POSTABLE_EVENT_TYPES = ['lan', 'tournament'] as const satisfies EventType[];
 
 // The Event Dashboard (everyone signed in): Entered and Hosting tabs.
 export const EVENT_DASHBOARD_PATH = '/dashboard';
@@ -73,7 +73,7 @@ export const statedPrize = (event: { prize?: string | null }): string => {
     return amount !== '' && Number(amount) === 0 ? '' : text;
 };
 
-export const PLATFORMS: Partial<Record<string, string>> = { pc_allowed: 'PC allowed', console_only: 'Console only' };
+export const PLATFORMS = { pc_allowed: 'PC allowed', console_only: 'Console only' };
 
 // A match's own page (who you play, rules, maps, reporting).
 export const matchUrl = (eventId: string, matchId: string): string =>

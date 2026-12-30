@@ -11,12 +11,14 @@ import {
     setUpEventFormPage,
     stepTitle,
     type,
+    openAt,
+    check,
+    publish,
 } from 'test/eventFormPage';
 import {
     apiError,
     failNext,
     failPublishing,
-    haveDraft,
     havePlaces,
     havePlayers,
     haveProblems,
@@ -30,35 +32,14 @@ import {
     signInAs,
 } from 'test/fakeEventApi';
 import { passSeconds, settle } from 'test/settle';
+import { hostedDefaults, unpricedHostedTournament } from 'test/savedEvents';
 
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
 jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
 
 setUpEventFormPage();
 
-const defaults: SavedDraftFields = {
-    format: 'single_elim',
-    platform: 'pc_allowed',
-    bestOf: 3,
-    maxEntrants: 16,
-    noShowMinutes: 10,
-    signupForm: { playerFields: ['Discord'], questions: [] },
-};
-const hostedTournament: SavedDraftFields = {
-    ...defaults,
-    hostProfile: 'hostpub',
-    hosting: 'hosted',
-    eventType: 'tournament',
-    name: 'Friday Cup',
-    game: 'call_of_duty',
-    teamSize: '4v4',
-    startsAt: '2027-03-06T00:00:00Z',
-    timezone: NEW_YORK,
-    gameTitle: 'black_ops_7',
-    gameMode: 'hardpoint',
-    ruleset: 'cdl',
-    entryFeeCents: 0,
-};
+const hostedTournament: SavedDraftFields = { ...unpricedHostedTournament, entryFeeCents: 0 };
 const everySetting: SavedDraftFields = {
     ...hostedTournament,
     format: 'double_elim',
@@ -76,21 +57,8 @@ const everySetting: SavedDraftFields = {
     prize: 'A trophy',
 };
 
-const openAt = async (step: string, form: SavedDraftFields = hostedTournament) => {
-    haveDraft('draft-1', form);
-    const view = await openForm(`?draft=draft-1&step=${step}`);
-    await settle();
-    await settle();
-    return view;
-};
 const goToStep = async (name: RegExp) => {
     await openStep(name);
-    await settle();
-};
-const check = (name: string) => fireEvent.click(screen.getByRole('checkbox', { name }));
-const publish = async () => {
-    await click('button', 'Publish');
-    await settle();
     await settle();
 };
 const pickPlayer = async (search: string, username: string) => {
@@ -203,7 +171,7 @@ it('posts a hosted LAN at an address the host picks', async () => {
     pick(/Free/);
     await goToStep(/Review/);
     expect(savedDraft('draft-1')).toMatchObject({
-        ...defaults,
+        ...hostedDefaults,
         game: 'halo',
         startsAt: '2027-03-06T00:00:00.000Z',
         addressMatch: { city: 'Dayton' },
@@ -221,7 +189,7 @@ describe('Format', () => {
         expect(screen.getByLabelText('Max teams')).toHaveValue(16);
         expect(screen.getByLabelText('No-show timer in minutes (optional)')).toHaveValue(10);
         await next();
-        expect(savedDraft('draft-1')).toMatchObject(defaults);
+        expect(savedDraft('draft-1')).toMatchObject(hostedDefaults);
     });
 
     it('has everything as it was left, and saves nothing by itself', async () => {
@@ -249,7 +217,7 @@ describe('Format', () => {
     });
 
     it('takes no cap and no timer, and still has them after a reload', async () => {
-        await openAt('format');
+        await openAt('format', hostedTournament);
         check('No cap');
         check("Don't use a no-show timer");
         expect(screen.getByLabelText('Max teams')).toBeDisabled();
@@ -266,7 +234,7 @@ describe('Format', () => {
     });
 
     it("explains a limit that can't be saved beside it, and stays on the step", async () => {
-        await openAt('format');
+        await openAt('format', hostedTournament);
         type('Max teams', '1');
         await next();
         expect(stepTitle()).toBe('Format');
@@ -323,7 +291,7 @@ describe('Format', () => {
 });
 
 it('only asks players for their gamertag, Discord and Twitter / X', async () => {
-    await openAt('details');
+    await openAt('details', hostedTournament);
     expect(screen.getByText('Gamertag (always)')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { pressed: true })).toEqual([screen.getByRole('button', { name: 'Discord' })]);
     expect(screen.getAllByRole('button', { pressed: false })).toEqual([
@@ -346,7 +314,7 @@ describe('Event admins', () => {
     it("never offers the host's own player profile, and doesn't look up someone just picked", async () => {
         signInAs({ profiles: [hostProfile, playerProfile] });
         havePlayers('Plays', 'Playmaker');
-        await openAt('admins');
+        await openAt('admins', hostedTournament);
         type('Search players', 'play');
         await passSeconds(1);
         expect(screen.queryByRole('button', { name: /Plays/ })).not.toBeInTheDocument();
@@ -417,7 +385,7 @@ describe('switching between hosted and listed', () => {
     });
 
     it('leaves the best of of a listed event for the host to pick', async () => {
-        await openAt('basics');
+        await openAt('basics', hostedTournament);
         pick(/Listed on uSync/);
         await openStep(/Details/);
         expect(screen.getByLabelText('Matches are best of')).toHaveValue('');
@@ -431,6 +399,10 @@ describe('switching between hosted and listed', () => {
         expect(screen.queryByRole('radio', { name: /Convention/ })).not.toBeInTheDocument();
         await passSeconds(5);
         expect(sent()).toMatchObject({ hosting: 'hosted', eventType: null });
+
+        await openStep(/Format/);
+        await openStep(/Basics/);
+        expect(screen.getByText(/uSync can't host a convention/)).toBeInTheDocument();
         pick(/LAN/);
         expect(screen.queryByText(/uSync can't host a convention/)).not.toBeInTheDocument();
     });
@@ -492,7 +464,7 @@ describe('Review', () => {
     it('links to turning bracket hosting on when that is why it was refused', async () => {
         signInAs({ profiles: [{ ...hostProfile, bracket_hosting: false }] });
         haveProblems(() => ({ refusals: ['Bracket hosting is turned off for this profile.'] }));
-        await openAt('review');
+        await openAt('review', hostedTournament);
         expect(screen.getByRole('link', { name: 'Turn on bracket hosting' })).toHaveAttribute(
             'href',
             '/settings/profile/host',
@@ -504,12 +476,12 @@ describe('Review', () => {
 
     it("doesn't blame bracket hosting for another refusal", async () => {
         haveProblems(() => ({ refusals: ['You already have 20 events.'] }));
-        await openAt('review');
+        await openAt('review', hostedTournament);
         expect(screen.queryByRole('link', { name: 'Turn on bracket hosting' })).not.toBeInTheDocument();
     });
 
     it('stays when publishing is refused, with the Draft Event as it was', async () => {
-        const view = await openAt('review');
+        const view = await openAt('review', hostedTournament);
         failPublishing(apiError(409, 'Your wallet is frozen.'));
         await publish();
         expect(screen.getByRole('alert')).toHaveTextContent('Your wallet is frozen.');
