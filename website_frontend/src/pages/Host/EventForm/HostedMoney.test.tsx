@@ -242,9 +242,10 @@ describe.each([
 ])('the prize pool preview on %s', (_form, open) => {
     it.each(PREVIEWS)('%s', async (_case, settings, { says, places }) => {
         await open(settings);
-        const preview = screen.queryByText(/players entered:|teams entered:|fixed however many/);
-        if (says === null) expect(preview).not.toBeInTheDocument();
-        else expect(preview).toHaveTextContent(says);
+        const previews = screen.queryAllByText(/players entered:|teams entered:|fixed however many/);
+        expect(previews.map((preview) => preview.textContent)).toEqual(
+            says === null ? [] : [expect.stringContaining(says)],
+        );
         expect(screen.queryAllByText(/^\$[\d,]+\.\d\d$/).map((amount) => amount.textContent)).toEqual(places);
     });
 });
