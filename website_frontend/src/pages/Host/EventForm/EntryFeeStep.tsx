@@ -12,7 +12,7 @@ import {
     prizeChoices,
 } from '../PrizeMoney';
 import { useEventForm } from './EventFormContext';
-import { MAX_PRIZE_DESCRIPTION_LENGTH, guaranteeToPay, hostedMoney, hostedSettings } from './eventForm';
+import { MAX_PRIZE_DESCRIPTION_LENGTH, guaranteeToPay, hostedMoney, hostedSettings, isAsked } from './eventForm';
 import type { EventForm, PrizeKind } from './eventForm';
 import { ChoiceField, FieldGroup, TextField } from './fields';
 import type { Choice } from './fields';
@@ -45,7 +45,7 @@ export const EntryFeeStep = () => {
                 onChange={(prizeKind) => edit({ prizeKind })}
                 choices={PRIZE_KINDS}
             />
-            {hasPrize(form) && (
+            {isAsked(form, 'prizeCents') && (
                 <TextField
                     field="prizeCents"
                     label="Prize pool"
@@ -227,8 +227,6 @@ const PRIZE_KINDS: Choice<PrizeKind>[] = [
     { value: 'entrant_based', label: 'Based on entrants', description: 'It depends on how many entrants you get.' },
 ];
 
-const hasPrize = ({ prizeKind }: EventForm): boolean => prizeKind !== '' && prizeKind !== 'none';
-
 const dollars = (cents: number): string => formatMoney(cents, { wholeDollars: true });
 
 /** A convention has no teams, and not everyone there plays. */
@@ -246,7 +244,7 @@ const feeText = (form: EventForm): string => {
 
 const prizeText = (form: EventForm): string => {
     // Not picking one publishes the event without a prize.
-    if (!hasPrize(form)) return 'None';
+    if (!isAsked(form, 'prizeCents')) return 'None';
     const cents = parseMoneyInput(form.prize);
     const kind = PRIZE_KINDS.find(({ value }) => value === form.prizeKind);
     return cents && kind ? `${dollars(cents)}, ${kind.label.toLowerCase()}` : '';

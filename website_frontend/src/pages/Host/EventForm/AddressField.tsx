@@ -165,7 +165,7 @@ const searchProblem = (error: unknown): SearchProblem => {
 };
 
 const useAddressSearch = () => {
-    const { form, withDraft, adopt } = useEventForm();
+    const { form, edit, withDraft, adopt } = useEventForm();
     const [search, setSearch] = useState<Search>({ state: 'none' });
     const [pickProblem, setPickProblem] = useState<SearchProblem | null>(null);
     /** The reference of the match being saved. */
@@ -205,6 +205,8 @@ const useAddressSearch = () => {
         const problem = await withDraft(async (draftId) => {
             try {
                 adopt(await pickDraftAddress(draftId, { address, reference }));
+                // The API replaced what was entered by hand, but doesn't know of a city it was never sent.
+                edit({ city: '', state: '' });
                 return null;
             } catch (error) {
                 return searchProblem(error);

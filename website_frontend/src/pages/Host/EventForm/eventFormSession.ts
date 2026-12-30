@@ -22,6 +22,7 @@ import {
     copyField,
     eventFormFromSaved,
     imagesFromSaved,
+    isAsked,
     isSameValue,
     keysIn,
     pickFields,
@@ -29,6 +30,7 @@ import {
     unpickedEntryFee,
 } from './eventForm';
 import type { EventForm, EventFormReading, SavedField, UnsavedFields } from './eventForm';
+import { formField } from './publishProblems';
 
 // One event being filled in: its form, saving it as a Draft Event, and publishing that. Everything that touches the
 // saved Draft Event goes through its queue, so saves arrive one at a time and in order.
@@ -120,8 +122,10 @@ export class EventFormSession {
     };
 
     edit = (changes: Partial<EventForm>): void => {
-        this.form = { ...this.form, ...changes };
+        const before = this.form;
+        this.form = { ...before, ...changes };
         this.isEdited = true;
+        this.dropProblemsHiddenSince(before);
         const { unsaved } = this.read();
         this.noticed = new Set([...this.noticed].filter((field) => field in unsaved));
         if (this.draftId) this.saveAfter(SAVE_AFTER_MS);
@@ -339,6 +343,14 @@ export class EventFormSession {
         });
     }
 
+    /** The next check answers for the new kind of event, but until then nothing says these are about the old one. */
+    private dropProblemsHiddenSince(before: EventForm): void {
+        const isStillAsked = ({ field }: FieldError) =>
+            !isAsked(before, formField(field)) || isAsked(this.form, formField(field));
+        this.checked = { ...this.checked, errors: this.checked.errors.filter(isStillAsked) };
+        this.foundByPublishing = this.foundByPublishing.filter(({ error }) => isStillAsked(error));
+    }
+
     private withUnpickedEntryFee(errors: FieldError[]): FieldError[] {
         const unpicked = unpickedEntryFee(this.saved);
         // It says what to do about any other problem with the fee too.
@@ -398,13 +410,16 @@ export class EventFormSession {
 
     private read(): EventFormReading {
         const { values, unsaved } = readEventForm(this.form);
-        for (const field of keysIn(values)) {
+        const isRefused = (field: SavedField) => {
             const refusal = this.refused.get(field);
-            if (refusal && isSameValue(field, values[field], refusal.value)) {
-                unsaved[field] = { reason: refusal.reason, isRefused: true };
+            return !!refusal && isSameValue(field, values[field], refusal.value);
+        };
+        for (const [field, { reason }] of this.refused) {
+            if (field in values && isRefused(field) && isAsked(this.form, field)) {
+                unsaved[field] = { reason, isRefused: true };
             }
         }
-        return { values: pickFields(values, (field) => !(field in unsaved)), unsaved };
+        return { values: pickFields(values, (field) => !(field in unsaved) && !isRefused(field)), unsaved };
     }
 
     private hasUnsaved(): boolean {

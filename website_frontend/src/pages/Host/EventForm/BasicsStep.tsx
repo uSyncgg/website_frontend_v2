@@ -9,7 +9,7 @@ import hostStyles from '../Host.module.css';
 import { AddressField } from './AddressField';
 import { BracketHostingOff } from './BracketHostingOff';
 import { useEventForm } from './EventFormContext';
-import { isInPerson, MAX_NAME_LENGTH, pickedMatch, startTimezone } from './eventForm';
+import { isAsked, isInPerson, MAX_NAME_LENGTH, pickedMatch, startTimezone } from './eventForm';
 import type { DraftEventType, EventForm, EventHosting } from './eventForm';
 import { ChoiceField, SelectField, TextField } from './fields';
 import type { Choice } from './fields';
@@ -47,7 +47,7 @@ export const BasicsStep = () => {
                 placeholder="e.g. Friday Night 4v4s"
                 maxLength={MAX_NAME_LENGTH}
             />
-            {isListed && (
+            {isAsked(form, 'externalUrl') && (
                 <TextField
                     field="externalUrl"
                     label="Link to your event"
@@ -88,7 +88,9 @@ export const BasicsStep = () => {
                 <>
                     <AddressField />
                     <VenueStart />
-                    {isListed && <LastDayField hint="If it only runs for a day, pick the start date again." />}
+                    {isAsked(form, 'endDate') && (
+                        <LastDayField hint="If it only runs for a day, pick the start date again." />
+                    )}
                 </>
             )}
         </>
@@ -97,7 +99,6 @@ export const BasicsStep = () => {
 
 export const BasicsSummary = () => {
     const { form, host } = useEventForm();
-    const isListed = form.hosting === 'listed';
     const isTournament = form.eventType === 'tournament';
     const hosting = HOSTING_CHOICES.find(({ value }) => value === form.hosting);
     const type = [...HOSTED_TYPES, CONVENTION].find(({ value }) => value === form.eventType);
@@ -107,20 +108,20 @@ export const BasicsSummary = () => {
             <SummaryRow label="Hosting">{hosting?.label}</SummaryRow>
             <SummaryRow label="Type">{type?.label}</SummaryRow>
             <SummaryRow label="Name">{form.name.trim()}</SummaryRow>
-            {isListed && <SummaryRow label="Link">{form.externalUrl.trim()}</SummaryRow>}
+            {isAsked(form, 'externalUrl') && <SummaryRow label="Link">{form.externalUrl.trim()}</SummaryRow>}
             {isTournament && <SummaryRow label="Game">{TOURNAMENT_GAME}</SummaryRow>}
             {form.eventType === 'lan' && (
                 <SummaryRow label="Game">{GAMES.find(({ bracketKey }) => bracketKey === form.game)?.name}</SummaryRow>
             )}
-            {(isTournament || form.eventType === 'lan') && <SummaryRow label="Team size">{form.teamSize}</SummaryRow>}
+            {isAsked(form, 'teamSize') && <SummaryRow label="Team size">{form.teamSize}</SummaryRow>}
             {isInPerson(form) && (
                 <>
                     <SummaryRow label="Address">{form.address.trim()}</SummaryRow>
                     <SummaryRow label="On the map">{mapText(form)}</SummaryRow>
                 </>
             )}
-            {(isTournament || isInPerson(form)) && <SummaryRow label="Starts">{startText(form)}</SummaryRow>}
-            {isListed && (isInPerson(form) || (isTournament && form.runsSeveralDays)) && (
+            {isAsked(form, 'startsAt') && <SummaryRow label="Starts">{startText(form)}</SummaryRow>}
+            {isAsked(form, 'endDate') && (
                 <SummaryRow label="Last day">{form.lastDay && longDay(form.lastDay)}</SummaryRow>
             )}
         </>
@@ -230,7 +231,7 @@ const TournamentLastDay = () => {
                 />
                 Does it run more than one day?
             </label>
-            {form.runsSeveralDays && <LastDayField />}
+            {isAsked(form, 'endDate') && <LastDayField />}
         </>
     );
 };

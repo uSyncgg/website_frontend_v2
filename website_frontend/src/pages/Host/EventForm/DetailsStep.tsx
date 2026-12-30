@@ -3,8 +3,8 @@ import hostStyles from '../Host.module.css';
 import { SignupFormEditor } from '../SignupFormEditor';
 import styles from './EventForm.module.css';
 import { useEventForm } from './EventFormContext';
-import { hostedSettings, MAX_DESCRIPTION_LENGTH } from './eventForm';
-import type { EventForm, Region, SkillLevel } from './eventForm';
+import { hostedSettings, isAsked, MAX_DESCRIPTION_LENGTH } from './eventForm';
+import type { Region, SkillLevel } from './eventForm';
 import { CheckboxField, FieldGroup, TextAreaField } from './fields';
 import {
     BestOfField,
@@ -32,8 +32,8 @@ export const DetailsStep = () => {
                 maxLength={MAX_DESCRIPTION_LENGTH}
             />
             <EventImages />
-            {isListedTournament(form) && <TournamentDetails />}
-            {form.hosting === 'hosted' && <SignupFormField />}
+            {isAsked(form, 'regions') && <TournamentDetails />}
+            {isAsked(form, 'signupForm') && <SignupFormField />}
         </>
     );
 };
@@ -46,14 +46,11 @@ export const DetailsSummary = () => {
                 {form.description.trim() && <span className={styles.asTyped}>{form.description}</span>}
             </SummaryRow>
             <EventImagesSummary />
-            {isListedTournament(form) && <TournamentSummary />}
-            {form.hosting === 'hosted' && <SignupFormSummary />}
+            {isAsked(form, 'regions') && <TournamentSummary />}
+            {isAsked(form, 'signupForm') && <SignupFormSummary />}
         </>
     );
 };
-
-const isListedTournament = ({ hosting, eventType }: EventForm): boolean =>
-    hosting === 'listed' && eventType === 'tournament';
 
 const SignupFormField = () => {
     const { form, edit } = useEventForm();
