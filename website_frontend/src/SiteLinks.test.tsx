@@ -263,6 +263,22 @@ describe('A profile', () => {
         ]);
     });
 
+    // A convention is a LAN too, and has no game.
+    it.each(['Call of Duty', 'Conventions'])("opens a host's listed LAN: %s", async (game) => {
+        const view = await open('/profile/otherpub/Other', {
+            '/users/profiles/otherpub': publicProfile({ ...host, public_id: 'otherpub', username: 'Other' }, []),
+            '/users/profiles/otherpub/events': [
+                { kind: 'lan', name: 'Big LAN', game, path: '/series/big-lan', verified: false },
+            ],
+            '/brackets/profile/otherpub': page([]),
+            '/events/lans/series%2Fbig-lan/information': { ...lan, game },
+        });
+        fireEvent.click(main().getByRole('link', { name: 'View event' }));
+        await settleAll();
+        expectLink('Join Now', '/passes/series/big-lan');
+        expect(view.address()).toBe('/lans/series/big-lan');
+    });
+
     it('goes to the current name, and to the other profiles of the account', async () => {
         const view = await open('/profile/playpub/Old');
         expect(view.address()).toBe('/profile/playpub/Ace%20%26%20Co');
