@@ -258,6 +258,7 @@ it('posts a guaranteed prize, and takes what Review says from the wallet', async
     await settle();
 
     expect(savedDraft('draft-1')).toEqual(guaranteed);
+    expect(screen.getByText('$100.00, guaranteed by you')).toBeInTheDocument();
     expect(screen.getByText(/Publishing takes \$100\.00 from your uSync wallet/)).toBeInTheDocument();
     await publish();
     expect(view.address()).toBe('/host/events/bracket-1');

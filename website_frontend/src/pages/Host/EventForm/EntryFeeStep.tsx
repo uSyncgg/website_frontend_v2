@@ -75,7 +75,9 @@ const HostedPrizeRows = () => {
     return (
         <>
             <SummaryRow label="Prize">
-                {prize === 'entry_funded' ? 'From entry fees' : guarantee && `${dollars(guarantee)}, guaranteed by you`}
+                {prize === 'entry_funded'
+                    ? 'From entry fees'
+                    : guarantee && `${formatMoney(guarantee)}, guaranteed by you`}
             </SummaryRow>
             {prize === 'entry_funded' && (
                 <SummaryRow label="Your cut">{`${hostCut.trim() || 0}% of the entry fees after uSync's`}</SummaryRow>
@@ -138,7 +140,7 @@ const PrizeMoney = () => {
                     <TextField
                         field="guaranteeCents"
                         label="Guaranteed prize pool"
-                        hint={`In whole US dollars. Taken from your uSync wallet when sign-ups open (as soon as you publish this event) and held for the event; it comes back if you cancel.${isPaid ? ` You keep the entry fees after uSync's ${PLATFORM_FEE_PERCENT}%.` : ''}`}
+                        hint={`In whole US dollars. Taken from your uSync wallet when registration opens (as soon as you publish this event) and held for the event; it comes back if you cancel.${isPaid ? ` You keep the entry fees after uSync's ${PLATFORM_FEE_PERCENT}%.` : ''}`}
                         inputMode="numeric"
                         value={money.guarantee}
                         onChange={(guaranteeCents) => editSettings({ guaranteeCents })}
@@ -216,7 +218,7 @@ const EntryFeeInput = () => {
 };
 
 const HOSTED_FEE_HINT =
-    "In US dollars. Paid from players' uSync wallets when their team signs up. Refunded if they unregister before the bracket is posted, or if you cancel.";
+    "In US dollars. Paid from players' uSync wallets when their team registers. Refunded if they pull out before the bracket is posted, or if you cancel.";
 
 const PRICINGS: Choice<'free' | 'paid'>[] = [
     { value: 'free', label: 'Free' },

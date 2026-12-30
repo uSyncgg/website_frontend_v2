@@ -8,12 +8,6 @@
     outline: none;
 }
 
-.cards {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
 .name {
     overflow-wrap: anywhere;
 }
