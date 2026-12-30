@@ -4,7 +4,6 @@ export type ProfileSummary = ApiSchema<'ProfileSummary'>;
 /** One of the account's own profiles, as only its owner sees it. */
 export type OwnProfileSummary = ApiSchema<'OwnProfileSummary'>;
 export type ProfileType = ProfileSummary['type'];
-type ProfileLink = Pick<ProfileSummary, 'public_id' | 'username'>;
 type WithProfileType = Pick<ProfileSummary, 'type'>;
 
 // Profile types in display order. An account has at most one profile of each.
@@ -34,17 +33,6 @@ export const bracketField = (type: ProfileType): `bracket_hosting_${ProfileType}
 // The profile's linked accounts on sign-up/add-a-profile: { platform: typed value }.
 export const linksField = (type: ProfileType): `links_${ProfileType}` => `links_${type}`;
 
-// Public profile link. The public_id finds the profile; the username is only there so the
-// URL reads well, and the page fixes it up if the profile has been renamed since.
-export const profileUrl = (profile: ProfileLink) =>
-    `/profile/${encodeURIComponent(profile.public_id)}/${encodeURIComponent(profile.username)}`;
-
-// A player's stats page: every linked game, or one game by its slug. Shareable like the profile.
-export const statsUrl = (profile: ProfileLink, gameSlug?: string | null) =>
-    `${profileUrl(profile)}/stats${gameSlug ? `/${encodeURIComponent(gameSlug)}` : ''}`;
-
-export const settingsUrl = (type: ProfileType) => `/settings/profile/${type}`;
-
 export const isHostingProfile = (profile: WithProfileType | null | undefined): boolean =>
     !!profile && !NO_BRACKET_TYPES.includes(profile.type);
 
@@ -61,8 +49,6 @@ export const postingProfile = <Profile extends WithProfileType>(profiles: Profil
 
 /** Links to post an event also show to visitors and players, who are told what they need. Venues aren't offered any. */
 export const isOfferedPosting = (viewingAs: WithProfileType | null | undefined): boolean => viewingAs?.type !== 'venue';
-
-export const addProfileUrl = (type: ProfileType) => `/settings/profile/add/${type}`;
 
 // Sorts profiles (or anything with a `type`) into PROFILE_TYPES order.
 export const byProfileType = (a: WithProfileType, b: WithProfileType) =>

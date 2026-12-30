@@ -17,8 +17,6 @@ import {
 } from 'test/fakeEventApi';
 import { renderPages } from 'test/renderPages';
 import { settleAll } from 'test/settle';
-import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
-import { EVENT_DASHBOARD_PATH, HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 import { EventDashboard } from './EventDashboard';
 import { EventFormPage } from './EventForm/EventFormPage';
 
@@ -31,10 +29,10 @@ afterEach(() => jest.useRealTimers());
 const open = async (address: string) => {
     const view = renderPages(
         <CurrentUserProvider>
-            <Link to={EVENT_FORM_PATH}>Start an event</Link>
+            <Link to="/host/events/new">Start an event</Link>
             <Routes>
-                <Route path={EVENT_DASHBOARD_PATH} element={<EventDashboard />} />
-                <Route path={EVENT_FORM_PATH} element={<EventFormPage />} />
+                <Route path="/dashboard" element={<EventDashboard />} />
+                <Route path="/host/events/new" element={<EventFormPage />} />
             </Routes>
         </CurrentUserProvider>,
         [address],
@@ -42,7 +40,7 @@ const open = async (address: string) => {
     await settleAll();
     return view;
 };
-const openDashboard = () => open(HOSTING_DASHBOARD_PATH);
+const openDashboard = () => open('/dashboard?tab=hosting');
 const click = async (role: 'button' | 'link', name: string) => {
     fireEvent.click(screen.getByRole(role, { name }));
     await settleAll();
@@ -94,7 +92,7 @@ describe('Draft Events on the Event Dashboard', () => {
         const view = await openDashboard();
         await click('link', 'Resume Friday Cup');
 
-        expect(view.address()).toBe(`${EVENT_FORM_PATH}?draft=draft-1`);
+        expect(view.address()).toBe('/host/events/new?draft=draft-1');
         expect(screen.getByLabelText('Event name')).toHaveValue('Friday Cup');
         expect(screen.getByRole('radio', { name: /Listed on uSync/ })).toBeChecked();
         expect(screen.getByRole('radio', { name: /Tournament/ })).toBeChecked();
@@ -104,7 +102,7 @@ describe('Draft Events on the Event Dashboard', () => {
         haveDraft('draft-1', { hosting: 'listed' });
         const view = await openDashboard();
         await click('link', 'Untitled event');
-        expect(view.address()).toBe(`${EVENT_FORM_PATH}?draft=draft-1`);
+        expect(view.address()).toBe('/host/events/new?draft=draft-1');
     });
 
     it('asks before deleting one, then takes it off the list', async () => {
@@ -193,7 +191,7 @@ describe('Draft Events on the Event Dashboard', () => {
 describe('starting an event with Draft Events saved', () => {
     it('offers to resume one', async () => {
         haveTwoDrafts();
-        const view = await open(EVENT_FORM_PATH);
+        const view = await open('/host/events/new');
         expect(screen.getByLabelText('Event name')).toHaveValue('');
 
         const offer = screen.getByRole('region', { name: 'Finish a Draft Event instead?' });
@@ -204,14 +202,14 @@ describe('starting an event with Draft Events saved', () => {
         ).toEqual(['Newer Cup', 'Older Cup']);
         await click('link', 'Older Cup');
 
-        expect(view.address()).toBe(`${EVENT_FORM_PATH}?draft=draft-1`);
+        expect(view.address()).toBe('/host/events/new?draft=draft-1');
         expect(screen.getByLabelText('Event name')).toHaveValue('Older Cup');
         expect(screen.queryByText('Finish a Draft Event instead?')).toBeNull();
     });
 
     it('stops offering once the new event is saved', async () => {
         haveDrafts(1);
-        await open(EVENT_FORM_PATH);
+        await open('/host/events/new');
         fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'Saturday Cup' } });
         await click('button', 'Next');
         expect(savesSent()).toHaveLength(1);
@@ -219,15 +217,15 @@ describe('starting an event with Draft Events saved', () => {
     });
 
     it('offers nothing without any', async () => {
-        await open(EVENT_FORM_PATH);
+        await open('/host/events/new');
         expect(screen.getByLabelText('Event name')).toBeInTheDocument();
         expect(screen.queryByText('Finish a Draft Event instead?')).toBeNull();
     });
 
     it('sends a host with 10 to them, and says to publish or delete one', async () => {
         haveDrafts(10);
-        const view = await open(EVENT_FORM_PATH);
-        expect(view.address()).toBe(HOSTING_DASHBOARD_PATH);
+        const view = await open('/host/events/new');
+        expect(view.address()).toBe('/dashboard?tab=hosting');
         expect(cards()).toHaveLength(10);
         expect(within(section()).getByRole('status')).toHaveTextContent('Publish or delete one to start another');
 
@@ -235,21 +233,21 @@ describe('starting an event with Draft Events saved', () => {
         await click('button', 'Delete Draft Event');
         expect(within(section()).queryByRole('status')).toBeNull();
         await click('link', 'Start an event');
-        expect(view.address()).toBe(EVENT_FORM_PATH);
+        expect(view.address()).toBe('/host/events/new');
         expect(screen.getByLabelText('Event name')).toBeInTheDocument();
     });
 
     it('still opens a Draft Event for a host with 10', async () => {
         haveDrafts(10);
-        const view = await open(`${EVENT_FORM_PATH}?draft=draft-4`);
-        expect(view.address()).toBe(`${EVENT_FORM_PATH}?draft=draft-4`);
+        const view = await open('/host/events/new?draft=draft-4');
+        expect(view.address()).toBe('/host/events/new?draft=draft-4');
         expect(screen.getByLabelText('Event name')).toHaveValue('Cup 4');
     });
 
     it('still starts an event when they could not be loaded, and says so', async () => {
         haveDrafts(1);
         failNext('get', '/event-drafts', offline);
-        await open(EVENT_FORM_PATH);
+        await open('/host/events/new');
         expect(screen.getByRole('alert')).toHaveTextContent("We couldn't load your Draft Events.");
         expect(screen.getByLabelText('Event name')).toBeInTheDocument();
     });

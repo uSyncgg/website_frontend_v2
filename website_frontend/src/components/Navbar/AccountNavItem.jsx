@@ -2,8 +2,8 @@ import { Link } from 'react-router';
 import { useEffect, useRef, useState } from 'react';
 import { FaCheck, FaChevronDown, FaUserCircle } from 'react-icons/fa';
 import { useCurrentUser } from 'hooks';
-import { PROFILE_LABELS, profileUrl } from 'utils/profiles';
-import { EVENT_DASHBOARD_PATH } from 'utils/hostEvents';
+import { eventDashboardUrl, profileUrl } from 'routes/routePaths';
+import { PROFILE_LABELS } from 'utils/profiles';
 import { getApiErrorMessage } from 'utils/apiError';
 import { NotificationBell } from 'components/NotificationBell/NotificationBell';
 import { ChatButton } from 'components/Chat/ChatButton';
@@ -102,7 +102,7 @@ const AccountLinks = ({ itemClass, buttonClass, onNavigate }) => {
             </Link>
             {/* Events you've entered, and (viewing as a host) the ones you run. Needs a finished sign-up. */}
             {defaultProfile && (
-                <Link to={EVENT_DASHBOARD_PATH} className={itemClass} role="menuitem" onClick={onNavigate}>
+                <Link to={eventDashboardUrl()} className={itemClass} role="menuitem" onClick={onNavigate}>
                     Event Dashboard
                 </Link>
             )}

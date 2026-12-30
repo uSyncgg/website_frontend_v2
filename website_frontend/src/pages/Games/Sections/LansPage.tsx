@@ -3,8 +3,8 @@ import { AddYourEventButton, HostedEvents, LanMap, NoEvents, SeoData } from 'com
 import type { Game, LansSection } from 'data/games';
 import { toLanMarkers } from 'data/lanMarkers';
 import { useLanEvents } from 'hooks';
+import { lanUrl } from 'routes/routePaths';
 import type { ApiResponse } from 'types/api';
-import { buildEventPath } from 'utils/eventPaths';
 import { getStateFromLocation } from 'utils/location';
 import { ListingBanner, SectionList, type Listing } from './SectionList';
 
@@ -18,7 +18,7 @@ interface LanListing extends Listing {
 // A LAN's own page is under /lans, whichever game it's for.
 const toListing = (lan: Lan): LanListing => ({
     name: lan.name,
-    path: buildEventPath('/lans', lan.path),
+    path: lanUrl(lan.path),
     imageUrl: lan.banner_img,
     verified: !!lan.verified,
     location: lan.location,

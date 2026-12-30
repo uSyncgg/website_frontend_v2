@@ -8,11 +8,11 @@ import { FormTextInput } from 'components/FormTextInput/FormTextInput';
 import { SECTION_LABELS } from 'data/games';
 import { useCurrentUser, useObjectUrl } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
+import { addProfileUrl } from 'routes/routePaths';
 import { getClaimTarget, submitEventClaim } from 'services/eventClaims';
 import { isSameSitePath } from 'services/authServices';
 import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
 import { ACCEPTED_IMAGE_TYPES, IMAGE_TYPES_LABEL, imageFileRules } from 'utils/imageUpload';
-import { addProfileUrl } from 'utils/profiles';
 import styles from './ClaimEvent.module.css';
 
 // Keys match the backend's ClaimRole / ContactMethod; it re-checks all of these.

@@ -1,5 +1,4 @@
 import { GAMES } from 'data/games';
-import { createEventUrl, ROUTE_PATHS } from 'routes/routePaths';
 import { POSTABLE_EVENT_TYPES } from './hostEvents';
 
 // The event form's address. The open Draft Event and step are in its query, so refresh and the
@@ -7,14 +6,9 @@ import { POSTABLE_EVENT_TYPES } from './hostEvents';
 // They can also name a `profile`, which nothing reads: an account has one host profile, and events are
 // posted from it.
 
-export const EVENT_FORM_PATH = ROUTE_PATHS.createEvent;
-
 /** A step keeps its name in the URL when the step numbers change. */
 const STEP_NAMES = ['basics', 'format', 'details', 'admins', 'entry-fee', 'review'] as const;
 export type StepName = (typeof STEP_NAMES)[number];
-
-/** Links still using this move to `createEventUrl`. */
-export const eventFormUrl = createEventUrl;
 
 // No page of the site is about conventions only, but they can be posted.
 const POSTABLE_TYPES = [...POSTABLE_EVENT_TYPES, 'convention'] as const;

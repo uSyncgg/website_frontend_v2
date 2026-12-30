@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { FaBell } from 'react-icons/fa';
 import { useAuth, useCurrentUser } from 'hooks';
+import { bracketUrl, eventDashboardUrl } from 'routes/routePaths';
 import { getApiErrorMessage } from 'utils/apiError';
-import { EVENT_DASHBOARD_PATH } from 'utils/hostEvents';
 import { getMyInvites, respondToInvite } from 'services/teams';
 import {
     getNotifications,
@@ -176,11 +176,7 @@ export const NotificationBell = () => {
                                 <div key={inv.id} className={`${styles.item} ${styles.unread}`}>
                                     <p className={styles.text}>
                                         <strong>{inv.host.username}</strong> invited you to be an admin for{' '}
-                                        <Link
-                                            to={`/brackets/${encodeURIComponent(inv.eventId)}`}
-                                            className={styles.link}
-                                            onClick={close}
-                                        >
+                                        <Link to={bracketUrl(inv.eventId)} className={styles.link} onClick={close}>
                                             {inv.eventName}
                                         </Link>
                                         .
@@ -235,10 +231,10 @@ export const NotificationBell = () => {
                         </div>
                     )}
                     <div className={styles.foot}>
-                        <Link to={`${EVENT_DASHBOARD_PATH}?tab=teams`} className={styles.link} onClick={close}>
+                        <Link to={eventDashboardUrl('teams')} className={styles.link} onClick={close}>
                             Your teams
                         </Link>
-                        <Link to={EVENT_DASHBOARD_PATH} className={styles.link} onClick={close}>
+                        <Link to={eventDashboardUrl()} className={styles.link} onClick={close}>
                             Your events
                         </Link>
                     </div>

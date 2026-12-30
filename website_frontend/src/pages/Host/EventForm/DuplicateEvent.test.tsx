@@ -28,8 +28,6 @@ import {
 } from 'test/fakeEventApi';
 import { eventAdmin, hostedEvent, hostedEventMoney } from 'test/hostedEvent';
 import { passSeconds, settle } from 'test/settle';
-import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
-import { HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
 jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
@@ -128,7 +126,7 @@ it('starts a new event from one the host ran, and saves nothing until they press
         guaranteeCents: 4000,
         payoutStructure: [7000, 3000],
     });
-    expect(view.address()).toBe(`${EVENT_FORM_PATH}?draft=draft-1&step=format`);
+    expect(view.address()).toBe('/host/events/new?draft=draft-1&step=format');
     expect(notice()).toBeInTheDocument();
 });
 
@@ -136,7 +134,7 @@ describe('moving around before anything is saved', () => {
     it('keeps the event it copies in the address, so a refresh starts from it again', async () => {
         const view = await openCopy();
         await openStep(/Format/);
-        expect(view.address()).toBe(`${EVENT_FORM_PATH}${FROM}&step=format`);
+        expect(view.address()).toBe(`/host/events/new${FROM}&step=format`);
         view.unmount();
 
         await openCopy({}, null, '&step=format');
@@ -150,7 +148,7 @@ describe('moving around before anything is saved', () => {
         type('Event name', 'Money Cup 2');
         await openStep(/Format/);
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-        await view.goTo(EVENT_FORM_PATH);
+        await view.goTo('/host/events/new');
         await click('button', 'Leave without saving');
         await settle();
         expect(screen.getByLabelText('Event name')).toHaveValue('');
@@ -167,7 +165,7 @@ it('opens the Draft Event after a refresh, with its own changes and not another 
     const address = view.address();
     view.unmount();
 
-    await openForm(address.replace(EVENT_FORM_PATH, ''));
+    await openForm(address.replace('/host/events/new', ''));
     expect(screen.getByLabelText('Event name')).toHaveValue('Money Cup 2');
     expect(screen.getByLabelText('Start time')).toHaveValue('19:00');
     expect(savesSent().map(({ method }) => method)).toEqual(['post', 'patch']);
@@ -265,7 +263,7 @@ describe("an event that can't be duplicated", () => {
         expect(screen.getByRole('alert')).toHaveTextContent("This event can't be duplicated");
         await click('link', 'Start a new event');
         await settle();
-        expect(view.address()).toBe(EVENT_FORM_PATH);
+        expect(view.address()).toBe('/host/events/new');
         expect(screen.getByLabelText('Event name')).toHaveValue('');
         expect(savesSent()).toEqual([]);
     });
@@ -291,7 +289,7 @@ describe('with Draft Events saved', () => {
         expect(screen.getByLabelText('Event name')).toHaveValue('Money Cup');
         await click('link', 'Older Cup');
         await settle();
-        expect(view.address()).toBe(`${EVENT_FORM_PATH}?draft=draft-1`);
+        expect(view.address()).toBe('/host/events/new?draft=draft-1');
         expect(screen.getByLabelText('Event name')).toHaveValue('Older Cup');
         expect(screen.queryByRole('region', { name: 'Duplicated event' })).not.toBeInTheDocument();
     });
@@ -299,7 +297,7 @@ describe('with Draft Events saved', () => {
     it('sends a host with 10 to them', async () => {
         Array.from({ length: 10 }, (_, index) => haveDraft(`draft-${index + 1}`, { name: `Cup ${index + 1}` }));
         const view = await openCopy();
-        expect(view.address()).toBe(HOSTING_DASHBOARD_PATH);
+        expect(view.address()).toBe('/dashboard?tab=hosting');
         expect(savesSent()).toEqual([]);
     });
 });

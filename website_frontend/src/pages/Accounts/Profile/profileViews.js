@@ -1,4 +1,5 @@
-import { PROFILE_LABELS, byProfileType, profileUrl } from 'utils/profiles';
+import { profileUrl } from 'routes/routePaths';
+import { PROFILE_LABELS, byProfileType } from 'utils/profiles';
 
 // Each profile is its own page; the toggle switches between the account's profiles.
 // Views come from the profile being shown plus `others` (the same account's other

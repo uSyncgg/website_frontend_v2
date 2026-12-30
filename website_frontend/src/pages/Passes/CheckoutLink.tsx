@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { passesUrl } from 'routes/routePaths';
 import paymentStyles from 'components/PaymentComponent/PaymentComponent.module.css';
 
 export const CheckoutLink = ({ to, children }: { to: string; children: ReactNode }) => (
@@ -14,7 +15,7 @@ export const CheckoutLink = ({ to, children }: { to: string; children: ReactNode
 
 export const BackToPassesLink = ({ eventPath }: { eventPath: string | null | undefined }) =>
     eventPath ? (
-        <CheckoutLink to={`/passes${eventPath}`}>Back to passes</CheckoutLink>
+        <CheckoutLink to={passesUrl(eventPath)}>Back to passes</CheckoutLink>
     ) : (
         <CheckoutLink to="/lans">Back to events</CheckoutLink>
     );

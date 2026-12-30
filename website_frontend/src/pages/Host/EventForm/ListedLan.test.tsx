@@ -33,7 +33,6 @@ import {
 } from 'test/fakeEventApi';
 import type { FoundPlace } from 'test/fakeEventApi';
 import { passSeconds, settle } from 'test/settle';
-import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
 
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
 jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
@@ -131,7 +130,7 @@ describe('posting', () => {
         await find('1 Example Plaza');
         await pickMatch(dayton);
 
-        expect(view.address()).toBe(`${EVENT_FORM_PATH}?draft=draft-1`);
+        expect(view.address()).toBe('/host/events/new?draft=draft-1');
         expect(screen.getByLabelText('Start date')).toBeEnabled();
         expect(screen.getByText('The local time at the venue, in Eastern Time (America/New_York)')).toBeInTheDocument();
         type('Start date', '2027-03-05');

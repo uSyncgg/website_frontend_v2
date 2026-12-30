@@ -4,9 +4,7 @@ import { CurrentUserProvider } from 'hooks';
 import { EventDashboard } from 'pages/Host/EventDashboard';
 import { EventFormPage } from 'pages/Host/EventForm/EventFormPage';
 import type { SavedDraftFields } from 'services/eventDrafts';
-import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
 import type { StepName } from 'utils/eventFormUrl';
-import { EVENT_DASHBOARD_PATH } from 'utils/hostEvents';
 import { inBrowserTimezone } from './browserTimezone';
 import { haveDraft, savesSent } from './fakeEventApi';
 import { renderPages } from './renderPages';
@@ -36,12 +34,12 @@ export const openForm = async (search = '') => {
         <CurrentUserProvider>
             <Link to="/lans">LANs</Link>
             <Routes>
-                <Route path={EVENT_FORM_PATH} element={<EventFormPage />} />
-                <Route path={EVENT_DASHBOARD_PATH} element={<EventDashboard />} />
+                <Route path="/host/events/new" element={<EventFormPage />} />
+                <Route path="/dashboard" element={<EventDashboard />} />
                 <Route path="*" element={<p>Another page</p>} />
             </Routes>
         </CurrentUserProvider>,
-        ['/', `${EVENT_FORM_PATH}${search}`],
+        ['/', `/host/events/new${search}`],
     );
     // The account, then the Draft Event.
     await settle();

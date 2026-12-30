@@ -1,14 +1,17 @@
 import { VerifiedEvents } from 'components';
 import { useVerifiedEvents } from 'hooks';
+import { lanUrl } from 'routes/routePaths';
 import { buildEventPath } from 'utils/eventPaths';
 
-const mapBucket = (items, { prefix, section, buttonTitle }) => {
+const inSection = (gameSection) => gameSection && ((path) => buildEventPath(gameSection.path, path));
+
+const mapBucket = (items, { urlOf, section, buttonTitle }) => {
     // Without the Game Section, the event has no page to link to.
-    if (!prefix) return [];
+    if (!urlOf) return [];
 
     return (items || []).map((item) => ({
         name: item.name,
-        path: buildEventPath(prefix, item.path),
+        path: urlOf(item.path),
         imgUrl: item.banner_img,
         alt: item.name,
         buttonTitle,
@@ -33,26 +36,26 @@ export const VerifiedEventsShowcase = ({ game }) => {
             ? []
             : [
                   ...mapBucket(data.league_parent_events, {
-                      prefix: leagues?.path,
+                      urlOf: inSection(leagues),
                       section: 'leagues',
                       buttonTitle: 'All Leagues',
                   }),
                   ...mapBucket(data.league_events, {
-                      prefix: leagues?.path,
+                      urlOf: inSection(leagues),
                       section: 'leagues',
                       buttonTitle: 'More Info',
                   }),
                   ...mapBucket(data.wager_events, {
-                      prefix: wagers?.path,
+                      urlOf: inSection(wagers),
                       section: 'wagers',
                       buttonTitle: 'More Info',
                   }),
                   ...mapBucket(data.xp_events, {
-                      prefix: headToHead?.path,
+                      urlOf: inSection(headToHead),
                       section: 'headToHead',
                       buttonTitle: 'More Info',
                   }),
-                  ...mapBucket(data.lan_events, { prefix: '/lans', section: 'lans', buttonTitle: 'More Info' }),
+                  ...mapBucket(data.lan_events, { urlOf: lanUrl, section: 'lans', buttonTitle: 'More Info' }),
               ];
 
     return <VerifiedEvents events={events} />;
