@@ -144,7 +144,7 @@ const openNewForm = async (settings: Settings) => {
 
 // Worked out by hand: the fees paid in, 5% of that for uSync, the host's cut of what's left, and the
 // rest split by placement, each rounded half up to the cent.
-const PREVIEWS: [string, Settings, { says: string | null; places: string[] }][] = [
+const PREVIEWS: [string, Settings, { says: string; places: string[] }][] = [
     [
         'from entry fees',
         { teamSize: '1v1', maxEntrants: '16', fee: '5', prize: 'From entry fees' },
@@ -222,17 +222,17 @@ const PREVIEWS: [string, Settings, { says: string | null; places: string[] }][] 
     [
         'a fee that is not an amount',
         { teamSize: '1v1', maxEntrants: '16', fee: 'abc', prize: 'Guaranteed by me', guarantee: '100' },
-        { says: null, places: [] },
+        { says: '', places: [] },
     ],
     [
         'a fee below the lowest',
         { teamSize: '1v1', maxEntrants: '16', fee: '0.50', prize: 'From entry fees' },
-        { says: null, places: [] },
+        { says: '', places: [] },
     ],
     [
         'a cut above the highest',
         { teamSize: '1v1', maxEntrants: '16', fee: '5', prize: 'From entry fees', hostCut: '60' },
-        { says: null, places: [] },
+        { says: '', places: [] },
     ],
 ];
 
@@ -243,9 +243,8 @@ describe.each([
     it.each(PREVIEWS)('%s', async (_case, settings, { says, places }) => {
         await open(settings);
         const previews = screen.queryAllByText(/players entered:|teams entered:|fixed however many/);
-        expect(previews.map((preview) => preview.textContent)).toEqual(
-            says === null ? [] : [expect.stringContaining(says)],
-        );
+        expect(previews).toHaveLength(says ? 1 : 0);
+        expect(previews.map((preview) => preview.textContent).join()).toContain(says);
         expect(screen.queryAllByText(/^\$[\d,]+\.\d\d$/).map((amount) => amount.textContent)).toEqual(places);
     });
 });
