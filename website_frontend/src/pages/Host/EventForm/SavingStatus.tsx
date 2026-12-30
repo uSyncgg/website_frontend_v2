@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { eventFormUrl } from 'utils/eventFormUrl';
+import { createEventUrl } from 'routes/routePaths';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 import { useEventForm } from './EventFormContext';
@@ -17,7 +17,7 @@ export const SavingStatus = ({ onTryAgain }: { onTryAgain: () => void }) => {
                     This Draft Event is gone, so your changes can't be saved. It may have been published or deleted
                     somewhere else.
                 </p>
-                <Link to={eventFormUrl()} className={hostStyles.externalLink}>
+                <Link to={createEventUrl()} className={hostStyles.externalLink}>
                     Start a new event
                 </Link>
             </div>

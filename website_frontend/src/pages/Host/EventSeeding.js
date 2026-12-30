@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { FaArrowDown, FaArrowUp, FaGripVertical, FaRandom } from 'react-icons/fa';
 import { Bracket } from 'components/Bracket/Bracket';
+import { eventBracketUrl } from 'routes/routePaths';
 import { saveBracketDraft, publishBracket, signedUpEntrants, entrantsNeedingPlayers } from 'services/brackets';
 import { SEEDING_METHODS, firstRoundByes } from 'utils/bracket';
 import { GROUPS_DOUBLE_ELIM } from 'utils/bracketFormats';
@@ -98,7 +99,7 @@ export const EventSeeding = () => {
                 <p className={styles.muted}>
                     Seeding is locked once a bracket is published. Reset the bracket from the Bracket tab to reseed.
                 </p>
-                <Link to="../bracket" relative="path" className={styles.secondaryBtn}>
+                <Link to={eventBracketUrl(event.id)} className={styles.secondaryBtn}>
                     Go to bracket
                 </Link>
             </div>
@@ -115,7 +116,7 @@ export const EventSeeding = () => {
 
     const publish = async () => {
         if (seedKey !== saved.current && !(await saveDraft())) return;
-        if (await publishBracket(event.id)) navigate(`/host/events/${event.id}/bracket`);
+        if (await publishBracket(event.id)) navigate(eventBracketUrl(event.id));
     };
 
     return (

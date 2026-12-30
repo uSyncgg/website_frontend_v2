@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
 import { useCurrentUser } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
+import { addProfileUrl, createEventUrl, eventDashboardUrl } from 'routes/routePaths';
 import { getEventAddress } from 'services/addresses';
 import { getHostedEvent } from 'services/brackets';
 import type { HostedEvent } from 'services/brackets';
@@ -12,9 +13,8 @@ import type { DraftEvent } from 'services/eventDrafts';
 import { getApiErrorMessage, getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { canStartAnother } from 'utils/draftEvents';
-import { eventFormUrl, readEventFormParams } from 'utils/eventFormUrl';
-import { HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
-import { addProfileUrl, canPostEvents, postingProfile } from 'utils/profiles';
+import { readEventFormParams } from 'utils/eventFormUrl';
+import { canPostEvents, postingProfile } from 'utils/profiles';
 import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
 import { EventFormSteps } from './EventFormSteps';
@@ -144,7 +144,7 @@ const NewEvent = ({ from, ...props }: OpenFormProps & { from: string | null }) =
 
     if (!drafts && !error) return <p className={hostStyles.muted}>Loading your Draft Events…</p>;
     // The dashboard says to publish or delete one.
-    if (drafts && !canStartAnother(drafts)) return <Navigate to={HOSTING_DASHBOARD_PATH} replace />;
+    if (drafts && !canStartAnother(drafts)) return <Navigate to={eventDashboardUrl('hosting')} replace />;
     return (
         <>
             {!isStarted && drafts && drafts.length > 0 && <ResumeOffer drafts={drafts} />}
@@ -186,7 +186,7 @@ const DuplicatedEvent = ({ from, ...props }: OpenFormProps & { from: string }) =
         return (
             <EmptyState title="This event can't be duplicated">
                 <p className={hostStyles.muted}>It may have been deleted, or it isn't one you hosted on uSync.</p>
-                <Link to={eventFormUrl()} className={hostStyles.secondaryBtn}>
+                <Link to={createEventUrl()} className={hostStyles.secondaryBtn}>
                     Start a new event
                 </Link>
             </EmptyState>
@@ -228,7 +228,7 @@ const SavedEvent = ({ draftId, ...props }: OpenFormProps & { draftId: string }) 
                     It may have been published or deleted, or it belongs to another account. Draft Events are deleted
                     after 30 days without edits.
                 </p>
-                <Link to={eventFormUrl()} className={hostStyles.secondaryBtn}>
+                <Link to={createEventUrl()} className={hostStyles.secondaryBtn}>
                     Start a new event
                 </Link>
             </EmptyState>
@@ -261,7 +261,7 @@ const OpenForm = ({ session, host, from = null, onStarted }: OpenFormProps & Ope
             session.onDraftStarted((draftId) => {
                 onStarted(draftId);
                 // Replaced, so going back from the next step finds the Draft Event and not a new form.
-                void navigate(eventFormUrl({ draftId, step }), { replace: true });
+                void navigate(createEventUrl({ draftId, step }), { replace: true });
             }),
         [session, onStarted, navigate, step],
     );

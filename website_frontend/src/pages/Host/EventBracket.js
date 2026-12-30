@@ -12,6 +12,7 @@ import {
     matchState,
     matchView,
 } from 'services/brackets';
+import { bracketUrl, eventIssueQueueUrl, eventSeedingUrl } from 'routes/routePaths';
 import { LOCKED_GROUP_RESULT, allMatches, groupResultLocked } from 'utils/bracket';
 import { useManagedEvent } from './ManageEvent';
 import { entrantsById } from './hostShared';
@@ -56,7 +57,7 @@ export const EventBracket = () => {
             <div className={styles.emptyState}>
                 <h2 className={styles.sectionTitle}>No bracket yet</h2>
                 <p className={styles.muted}>Set the seeding order to generate the bracket.</p>
-                <Link to={`/host/events/${event.id}/seeding`} className={styles.primaryBtn}>
+                <Link to={eventSeedingUrl(event.id)} className={styles.primaryBtn}>
                     Set seeding
                 </Link>
             </div>
@@ -115,7 +116,7 @@ export const EventBracket = () => {
                     <p className={styles.blurb}>
                         Disputes, no-shows and unanswered reports wait in the queue for you or another admin.
                     </p>
-                    <Link to={`/host/events/${event.id}/queue`} className={styles.primaryBtn}>
+                    <Link to={eventIssueQueueUrl(event.id)} className={styles.primaryBtn}>
                         Open the queue
                     </Link>
                 </section>
@@ -142,7 +143,7 @@ export const EventBracket = () => {
                     </div>
                     <div className={styles.btnRow}>
                         {!live && (
-                            <Link to={`/host/events/${event.id}/seeding`} className={styles.ghostBtn}>
+                            <Link to={eventSeedingUrl(event.id)} className={styles.ghostBtn}>
                                 Edit seeding
                             </Link>
                         )}
@@ -161,7 +162,7 @@ export const EventBracket = () => {
                             </button>
                         )}
                         {live && (
-                            <Link to={`/brackets/${event.id}`} className={styles.secondaryBtn}>
+                            <Link to={bracketUrl(event.id)} className={styles.secondaryBtn}>
                                 Player view
                             </Link>
                         )}

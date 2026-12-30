@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { FaCalendarAlt } from 'react-icons/fa';
 import { findGameByApiName } from 'data/games';
 import type { OwnListedEvent, OwnListedEvents } from 'hooks/useOwnListedEvents';
+import { lanUrl } from 'routes/routePaths';
 import { buildEventPath } from 'utils/eventPaths';
 import { EVENT_TYPES } from 'utils/hostEvents';
 import { localStartIn } from 'utils/zonedTime';
@@ -20,7 +21,7 @@ const STAGE_LABELS: Record<OwnListedEvent['stage'], string> = {
 
 // Null for a listed tournament, which has no page yet (home-repository#175).
 const eventPageUrl = ({ eventType, game, path }: OwnListedEvent): string | null => {
-    if (eventType === 'lan' || eventType === 'convention') return buildEventPath('/lans', path);
+    if (eventType === 'lan' || eventType === 'convention') return lanUrl(path);
     const leagues = eventType === 'league' && game ? findGameByApiName(game)?.sections.leagues : undefined;
     return leagues ? buildEventPath(leagues.path, path) : null;
 };

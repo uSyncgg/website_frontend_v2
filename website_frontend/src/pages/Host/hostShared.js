@@ -3,6 +3,7 @@ import { FaTimes } from 'react-icons/fa';
 import { ShareButton as SiteShareButton } from 'components/ShareButton/ShareButton';
 import { EVENT_TYPES, PLATFORMS, gameDisplayName, isListedLan, statedPrize } from 'utils/hostEvents';
 import { DismissibleError } from 'components/DismissibleError/DismissibleError';
+import { bracketUrl } from 'routes/routePaths';
 import { useBracketError, clearBracketError, STAGE_LABELS } from 'services/brackets';
 import styles from './Host.module.css';
 
@@ -68,7 +69,7 @@ export const capacityLabel = (event) => {
     return event.maxEntrants == null ? `${count} (no cap)` : `${count} / ${event.maxEntrants}`;
 };
 
-export const publicEventUrl = (event) => `${window.location.origin}/brackets/${event.id}`;
+export const publicEventUrl = (event) => `${window.location.origin}${bracketUrl(event.id)}`;
 
 export const StageChip = ({ stage }) => (
     <span className={`${styles.chip} ${styles[`stage_${stage}`]}`}>{STAGE_LABELS[stage]}</span>

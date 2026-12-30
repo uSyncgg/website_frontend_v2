@@ -37,11 +37,12 @@ import {
     clearBracketError,
     payoutStatus,
 } from 'services/brackets';
+import { eventDashboardUrl, matchUrl, walletUrl } from 'routes/routePaths';
 import { useWallet, refreshWallet } from 'services/wallet';
 import { formatMoney, parseMoneyInput } from 'utils/moneyFormat';
 import { getMyTeams, getTeam } from 'services/teams';
 import { getApiErrorMessage } from 'utils/apiError';
-import { EVENT_TYPES, isListedLan, matchUrl, statedPrize } from 'utils/hostEvents';
+import { EVENT_TYPES, isListedLan, statedPrize } from 'utils/hostEvents';
 import { ordinal } from 'utils/placement';
 import { groupStageDone } from 'utils/bracket';
 import {
@@ -383,13 +384,15 @@ const RegisterDialog = ({ event, onClose }) => {
                         !loadError &&
                         (signupAs === 'org' && org ? (
                             <p className={styles.fieldHint}>
-                                {org.username} has no teams yet. <Link to="/dashboard?tab=teams">Make a team</Link>,
-                                invite players, then come back.
+                                {org.username} has no teams yet.{' '}
+                                <Link to={eventDashboardUrl('teams')}>Make a team</Link>, invite players, then come
+                                back.
                             </p>
                         ) : (
                             <p className={styles.fieldHint}>
                                 You need a team to enter, even for 1v1 events.{' '}
-                                <Link to="/dashboard?tab=teams">Make a team</Link>, invite players, then come back.
+                                <Link to={eventDashboardUrl('teams')}>Make a team</Link>, invite players, then come
+                                back.
                             </p>
                         ))}
                     {myTeams?.length > 0 && (
@@ -519,8 +522,7 @@ const RegisterDialog = ({ event, onClose }) => {
                                         "It's frozen, so it can't pay entry fees right now."
                                     ) : (
                                         <>
-                                            That's not enough. <Link to="/profile#wallet">Add funds</Link>, then sign
-                                            up.
+                                            That's not enough. <Link to={walletUrl()}>Add funds</Link>, then sign up.
                                         </>
                                     ))}
                             </p>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { settingsUrl } from 'utils/profiles';
+import { settingsUrl } from 'routes/routePaths';
 import hostStyles from '../Host.module.css';
 
 export const BracketHostingOff = () => (
