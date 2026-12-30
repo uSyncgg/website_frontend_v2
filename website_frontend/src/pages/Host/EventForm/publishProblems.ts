@@ -1,0 +1,31 @@
+import type { FieldError } from 'utils/apiError';
+import { keysIn } from './eventForm';
+import type { EventFormSnapshot } from './eventFormSession';
+import type { Step } from './steps';
+
+/** Something that stops the event from being published, and the step to fix it on if it has one. */
+export type PublishProblem = FieldError & { step: Step | undefined };
+
+/** The form's field in a problem's: one with an event admin is on `admins.<profile id>`. */
+export const formField = (problemField: string): string => problemField.split('.')[0];
+
+/** Everything known to be wrong with the event, in the order of the steps. */
+export const publishProblems = (
+    steps: Step[],
+    { problems, check }: Pick<EventFormSnapshot, 'problems' | 'check'>,
+): PublishProblem[] => {
+    const unsaved = keysIn(problems).flatMap((field) => {
+        const problem = problems[field];
+        return problem ? [{ field, message: problem.reason }] : [];
+    });
+    // The API only knows an older value of a field that couldn't be saved.
+    const found = check.errors.filter(({ field }) => !(formField(field) in problems));
+    const placed = [...unsaved, ...found].map((problem) => ({
+        ...problem,
+        step: steps.find(({ fields }) => fields.some((field) => field === formField(problem.field))),
+    }));
+    return [
+        ...steps.flatMap((step) => placed.filter((problem) => problem.step === step)),
+        ...placed.filter(({ step }) => !step),
+    ];
+};

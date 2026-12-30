@@ -1,12 +1,24 @@
 import { act, fireEvent, screen } from '@testing-library/react';
-import { Link, Route, Routes } from 'react-router';
-import { CurrentUserProvider } from 'hooks';
+import {
+    NEW_YORK,
+    click,
+    inBrowserTimezone,
+    next,
+    openForm,
+    openSaved,
+    openStep,
+    pick,
+    savedTournament,
+    saveBodies,
+    setUpEventFormPage,
+    stepTitle,
+    type,
+} from 'test/eventFormPage';
 import {
     apiError,
     deleteDraft,
     failSaves,
     fieldRefused,
-    haveDraft,
     holdSaves,
     hostProfile,
     offline,
@@ -16,80 +28,15 @@ import {
     signInAs,
 } from 'test/fakeEventApi';
 import { refreshLoginToken } from 'test/fakeLogin';
-import { renderPages } from 'test/renderPages';
 import { passSeconds, settle } from 'test/settle';
 import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
-import { EventFormPage } from './EventFormPage';
 
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
 jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
 
-const NEW_YORK = 'America/New_York';
 const LINK_REASON = 'Enter a full link that starts with https://.';
 
-// The machine running the tests can be anywhere.
-const inBrowserTimezone = (timezone: string) => {
-    const options = new Intl.DateTimeFormat('en-US', { timeZone: timezone }).resolvedOptions();
-    jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue(options);
-};
-
-beforeEach(() => {
-    jest.useFakeTimers();
-    inBrowserTimezone(NEW_YORK);
-});
-afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
-});
-
-const openForm = async (search = '') => {
-    const view = renderPages(
-        <CurrentUserProvider>
-            <Link to="/lans">LANs</Link>
-            <Routes>
-                <Route path={EVENT_FORM_PATH} element={<EventFormPage />} />
-                <Route path="*" element={<p>Another page</p>} />
-            </Routes>
-        </CurrentUserProvider>,
-        ['/', `${EVENT_FORM_PATH}${search}`],
-    );
-    // The account, then the Draft Event.
-    await settle();
-    await settle();
-    await settle();
-    return view;
-};
-
-const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
-const pick = (name: RegExp) => fireEvent.click(screen.getByRole('radio', { name }));
-const click = async (role: 'button' | 'link', name: string) => {
-    fireEvent.click(screen.getByRole(role, { name }));
-    await settle();
-};
-const next = () => click('button', 'Next');
-const openStep = async (name: RegExp) => {
-    fireEvent.click(screen.getByRole('link', { name }));
-    await settle();
-};
-const stepTitle = () => screen.getByRole('heading', { level: 2 }).textContent;
-const saveBodies = () => savesSent().map(({ body }) => body);
-
-const savedTournament = {
-    hostProfile: 'hostpub',
-    hosting: 'listed',
-    eventType: 'tournament',
-    name: 'Friday Cup',
-    externalUrl: 'https://example.gg/friday-cup',
-    game: 'call_of_duty',
-    teamSize: '4v4',
-    startsAt: '2027-03-06T00:00:00Z',
-    timezone: NEW_YORK,
-    endDate: '2027-03-07',
-} as const;
-const openSaved = (search = '') => {
-    haveDraft('draft-1', savedTournament);
-    return openForm(`?draft=draft-1${search}`);
-};
+setUpEventFormPage();
 
 describe('starting an event', () => {
     it('takes a listed tournament from an empty form to a Draft Event', async () => {

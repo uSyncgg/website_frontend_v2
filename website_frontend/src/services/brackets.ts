@@ -271,6 +271,16 @@ export const useBracketMeta = () => {
     return useSyncExternalStore(subscribe, () => state.meta);
 };
 
+// The modes a host can pick for a game (an entry from meta.games) and title: the title's own, or
+// all of the game's until a title is picked.
+export const modesFor = (
+    gameEntry: Pick<ApiSchema<'GameMeta'>, 'modes' | 'titles'> | null | undefined,
+    titleKey: string | null | undefined,
+): ApiSchema<'ModeMeta'>[] => {
+    const title = gameEntry?.titles.find(({ key }) => key === titleKey);
+    return (gameEntry?.modes ?? []).filter(({ key }) => !title || title.modes.includes(key));
+};
+
 // The rulesets a host can pick for a game (an entry from meta.games) and title: the game's
 // general ones plus the title's own. Once there are any, the event has to pick one.
 export const rulesetsFor = (

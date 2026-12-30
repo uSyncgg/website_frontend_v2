@@ -63,4 +63,15 @@ describe('an action that needs the Draft Event', () => {
         expect(savesSent().at(-1)?.body).toEqual({ name: 'Saturday Cup' });
         session.dispose();
     });
+
+    it("keeps a list edited meanwhile, which the API's answer has as it was", async () => {
+        const session = newEvent();
+        session.edit({ regions: ['NA'] });
+        await session.withDraft(async (draftId) => {
+            session.edit({ regions: ['NA', 'EU'] });
+            session.adopt(draftWith(draftId, { timezone: 'America/Los_Angeles' }));
+        });
+        expect(session.getSnapshot().form.regions).toEqual(['NA', 'EU']);
+        session.dispose();
+    });
 });

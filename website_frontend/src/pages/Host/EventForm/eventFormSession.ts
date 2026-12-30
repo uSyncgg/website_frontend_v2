@@ -1,6 +1,7 @@
-import { saveEventDraft, startEventDraft } from 'services/eventDrafts';
-import type { DraftEvent, DraftFields, SavedDraftFields } from 'services/eventDrafts';
-import { getApiErrorMessage, isNotFound, isRateLimited } from 'utils/apiError';
+import { checkEventDraft, publishEventDraft, saveEventDraft, startEventDraft } from 'services/eventDrafts';
+import type { DraftEvent, DraftFields, DraftProblems, PublishedDraft, SavedDraftFields } from 'services/eventDrafts';
+import { getApiErrorMessage, getFieldErrors, isNotFound, isRateLimited } from 'utils/apiError';
+import type { FieldError } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import {
     changedFields,
@@ -13,7 +14,7 @@ import {
 } from './eventForm';
 import type { EventForm, EventFormReading, SavedField, UnsavedFields } from './eventForm';
 
-// One event being filled in: its form, and saving it as a Draft Event. Everything that touches the
+// One event being filled in: its form, saving it as a Draft Event, and publishing that. Everything that touches the
 // saved Draft Event goes through its queue, so saves arrive one at a time and in order.
 
 const SAVE_AFTER_MS = 3000;
@@ -27,6 +28,19 @@ export type Saving =
     /** The Draft Event was published or deleted somewhere else, so nothing can be saved any more. */
     | { state: 'gone' };
 
+/**
+ * What would stop the event from being published, by the API's last answer about the saved form.
+ * `state` is how the latest check is going: the answer before it stays until there's a new one.
+ */
+export type PublishCheck = DraftProblems & { state: 'none' | 'checking' | 'checked' | 'failed' };
+
+export type Publishing =
+    | { state: 'idle' }
+    | { state: 'publishing' }
+    | { state: 'published' }
+    /** The Draft Event is as it was. */
+    | { state: 'refused'; message: string };
+
 export type EventFormSnapshot = {
     form: EventForm;
     draftId: string | null;
@@ -34,6 +48,8 @@ export type EventFormSnapshot = {
     hasUnsavedEdits: boolean;
     /** What a save had to leave out and why, by field. Only what it has already come across. */
     problems: UnsavedFields;
+    check: PublishCheck;
+    publishing: Publishing;
 };
 
 export class EventFormSession {
@@ -51,6 +67,11 @@ export class EventFormSession {
     private noticed = new Set<SavedField>();
     private readonly listeners = new Set<() => void>();
     private readonly startListeners = new Set<(draftId: string) => void>();
+    private checked: PublishCheck = { state: 'none', errors: [], refusals: [] };
+    private checksStarted = 0;
+    private publishing: Publishing = { state: 'idle' };
+    /** What only publishing finds, such as a name refused by moderation, and the value it was about. */
+    private foundByPublishing: { error: FieldError; value: unknown }[] = [];
     private snapshot: EventFormSnapshot;
 
     /** `draft` is the Draft Event the form came from, or null for one that isn't saved yet. */
@@ -82,7 +103,7 @@ export class EventFormSession {
         const { unsaved } = this.read();
         this.noticed = new Set([...this.noticed].filter((field) => field in unsaved));
         if (this.draftId) this.saveAfter(SAVE_AFTER_MS);
-        this.publish();
+        this.notify();
     };
 
     /**
@@ -112,10 +133,46 @@ export class EventFormSession {
         const after = eventFormFromSaved(draft.form);
         this.form = { ...this.form };
         keysIn(after)
-            .filter((key) => after[key] !== before[key])
+            // As text, since a list read twice is never the same list.
+            .filter((key) => JSON.stringify(after[key]) !== JSON.stringify(before[key]))
             .forEach((key) => copyField(after, this.form, key));
         this.saved = draft.form;
-        this.publish();
+        this.notify();
+    };
+
+    /**
+     * Saves what changed, then asks the API what would stop the event from being published. Never
+     * throws: the snapshot has the answer. Does nothing more while there's no Draft Event.
+     */
+    check = async (): Promise<void> => {
+        if (this.publishing.state === 'refused') this.publishing = { state: 'idle' };
+        await this.save();
+        await this.checkSaved();
+    };
+
+    /**
+     * Saves everything and publishes it. Null if it wasn't, and then the snapshot says why. Another
+     * call while it's on its way, or once it's published, does nothing.
+     */
+    publish = async (): Promise<PublishedDraft | null> => {
+        if (this.publishing.state === 'publishing' || this.publishing.state === 'published') return null;
+        this.setPublishing({ state: 'publishing' });
+        try {
+            return await this.withDraft(async (draftId) => {
+                // Publishing would post what was saved before instead.
+                if (this.hasUnsaved()) {
+                    this.setPublishing({ state: 'refused', message: UNSAVED_VALUES });
+                    return null;
+                }
+                const published = await publishEventDraft(draftId);
+                this.clearTimer();
+                this.setPublishing({ state: 'published' });
+                return published;
+            });
+        } catch (error) {
+            await this.explainRefusal(error);
+            return null;
+        }
     };
 
     /** Stops saving by itself. A save already on its way still finishes. */
@@ -131,6 +188,7 @@ export class EventFormSession {
     }
 
     private async saveChanges(start: boolean): Promise<void> {
+        if (this.publishing.state === 'published') return;
         this.isWanted ||= start;
         this.clearTimer();
         const { values, unsaved } = this.read();
@@ -141,12 +199,12 @@ export class EventFormSession {
             if (this.saving.state === 'failed') this.saving = { state: 'idle' };
             this.failures = 0;
             if (this.draftId && keysIn(unsaved).length === 0) this.isEdited = false;
-            this.publish();
+            this.notify();
             return;
         }
 
         this.saving = { state: 'saving' };
-        this.publish();
+        this.notify();
         try {
             await this.send(changes);
         } catch (error) {
@@ -163,7 +221,7 @@ export class EventFormSession {
         // Edits made while this save was on its way.
         this.isEdited = this.hasUnsaved();
         if (this.isEdited) this.saveAfter(SAVE_AFTER_MS);
-        this.publish();
+        this.notify();
     }
 
     private async send(changes: DraftFields): Promise<void> {
@@ -174,7 +232,7 @@ export class EventFormSession {
         const { id } = await startEventDraft(changes);
         this.draftId = id;
         // First, as a listener puts it in the URL and the leave guard compares the two.
-        this.publish();
+        this.notify();
         this.startListeners.forEach((listener) => listener(id));
     }
 
@@ -196,7 +254,68 @@ export class EventFormSession {
                 this.failures += 1;
             }
         }
-        this.publish();
+        this.notify();
+    }
+
+    private async checkSaved(): Promise<void> {
+        if (!this.draftId || this.saving.state === 'gone' || this.publishing.state === 'published') return;
+        this.checksStarted += 1;
+        const thisCheck = this.checksStarted;
+        this.setChecked({ ...this.checked, state: 'checking' });
+        // The API would answer for an older form.
+        const answer = this.saving.state === 'failed' ? null : await checkEventDraft(this.draftId).catch(() => null);
+        if (thisCheck !== this.checksStarted) return;
+        if (!answer) {
+            this.setChecked({ ...this.checked, state: 'failed' });
+            return;
+        }
+        this.foundByPublishing = this.foundByPublishing.filter(
+            ({ error, value }) =>
+                isSame(value, this.savedValue(error.field)) && !answer.errors.some((found) => isSame(found, error)),
+        );
+        this.setChecked({
+            state: 'checked',
+            errors: [...answer.errors, ...this.foundByPublishing.map(({ error }) => error)],
+            refusals: answer.refusals,
+        });
+    }
+
+    private async explainRefusal(error: unknown): Promise<void> {
+        if (this.saving.state === 'failed' || this.saving.state === 'gone') {
+            this.setPublishing({
+                state: 'refused',
+                message: `${NOT_PUBLISHED} Your latest changes have to be saved first.`,
+            });
+            return;
+        }
+        const errors = getFieldErrors(error);
+        this.setPublishing({
+            state: 'refused',
+            message:
+                errors.length > 0
+                    ? `${NOT_PUBLISHED} Fix what's listed above, then try again.`
+                    : whyNotPublished(error),
+        });
+        if (errors.length > 0) {
+            this.foundByPublishing = errors.map((found) => ({ error: found, value: this.savedValue(found.field) }));
+            this.setChecked({ state: 'checked', errors, refusals: [] });
+        }
+        // A refusal can hide other problems, and only a check tells which ones it finds itself.
+        if (!isNotFound(error)) await this.checkSaved();
+    }
+
+    private savedValue(field: string): unknown {
+        return new Map<string, unknown>(Object.entries(this.saved)).get(field);
+    }
+
+    private setChecked(checked: PublishCheck): void {
+        this.checked = checked;
+        this.notify();
+    }
+
+    private setPublishing(publishing: Publishing): void {
+        this.publishing = publishing;
+        this.notify();
     }
 
     // Counted from the first edit, not the last, or a host who never stops typing would never be saved.
@@ -236,16 +355,34 @@ export class EventFormSession {
             form: this.form,
             draftId: this.draftId,
             saving: this.saving,
-            hasUnsavedEdits: this.isEdited && this.hasUnsaved(),
+            hasUnsavedEdits: this.publishing.state !== 'published' && this.isEdited && this.hasUnsaved(),
             problems,
+            check: this.checked,
+            publishing: this.publishing,
         };
     }
 
-    private publish(): void {
+    private notify(): void {
         this.snapshot = this.takeSnapshot();
         this.listeners.forEach((listener) => listener());
     }
 }
+
+const NOT_PUBLISHED = "Your event wasn't published.";
+const UNSAVED_VALUES = `${NOT_PUBLISHED} Some of what you entered isn't saved. Fix what's listed above, then try again.`;
+
+const whyNotPublished = (error: unknown): string => {
+    if (isNotFound(error)) {
+        return 'This Draft Event is gone. It may already be published, so check your Event Dashboard before you post it again.';
+    }
+    const status = apiErrorStatus(error);
+    // It may have been published all the same.
+    return status === undefined || status >= 500
+        ? "We didn't hear back, so we can't tell if your event was published. Try again: it won't be posted twice."
+        : `${NOT_PUBLISHED} ${getApiErrorMessage(error)}`;
+};
+
+const isSame = (one: unknown, other: unknown): boolean => JSON.stringify(one) === JSON.stringify(other);
 
 /** No answer, a server error, too many requests, or a login that's about to be renewed. */
 const canPass = (error: unknown): boolean => {

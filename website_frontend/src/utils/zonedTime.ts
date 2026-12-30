@@ -45,6 +45,16 @@ export const startAt = (start: LocalStart, timezone: string): string => {
     return new Date(at).toISOString();
 };
 
+/** "Friday, March 5, 2027 at 7:00 PM" for a moment in a timezone. */
+export const longDateTime = (at: string, timezone: string): string =>
+    new Intl.DateTimeFormat('en-US', { timeZone: timezone, dateStyle: 'full', timeStyle: 'short' }).format(
+        new Date(at),
+    );
+
+/** "Friday, March 5, 2027" for "2027-03-05". */
+export const longDay = (day: string): string =>
+    new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', dateStyle: 'full' }).format(new Date(`${day}T00:00:00Z`));
+
 /** "Eastern Time (America/New_York)" */
 export const timezoneLabel = (timezone: string): string => {
     const name = genericName(timezone);

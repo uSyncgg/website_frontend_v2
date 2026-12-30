@@ -11,6 +11,7 @@ import { PROFILE_LABELS, addProfileUrl, canHostBrackets, isHostingProfile, setti
 import { getApiErrorMessage } from 'utils/apiError';
 import { DraftEvents } from './DraftEvents';
 import { ListedEvents } from './ListedEvents';
+import { PublishedEventNotice } from './PublishedEventNotice';
 import { TeamsTab } from './TeamsTab';
 import { BracketError, ShareButton, StageChip, formatDate, formatLabel } from './hostShared';
 import styles from './Host.module.css';
@@ -447,6 +448,7 @@ export const EventDashboard = () => {
 
             <div className={styles.inner}>
                 <BracketError />
+                <PublishedEventNotice />
 
                 <div className={styles.pageHeader}>
                     <div>

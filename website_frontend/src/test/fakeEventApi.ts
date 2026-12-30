@@ -1,4 +1,6 @@
-import type { DraftEvent, DraftFields, SavedDraftFields } from 'services/eventDrafts';
+import type { DraftEvent, DraftFields, DraftProblems, PublishedDraft, SavedDraftFields } from 'services/eventDrafts';
+import type { BracketMeta } from 'services/brackets';
+import type { FieldError } from 'utils/apiError';
 import type { OwnProfileSummary } from 'utils/profiles';
 import { bracketSummary, page } from './bracketFixtures';
 
@@ -21,13 +23,41 @@ export const playerProfile: OwnProfileSummary = {
 type Account = { profiles: OwnProfileSummary[]; error?: ApiError };
 type Method = 'get' | 'post' | 'patch';
 export type SentRequest = { method: Method; path: string; body?: DraftFields };
-export type ApiError = { response?: { status: number; data: { detail: unknown } } };
+export type ApiError = { response?: { status: number; data: { detail: unknown; errors?: FieldError[] } } };
 
 export const apiError = (status: number, detail: unknown): ApiError => ({ response: { status, data: { detail } } });
 export const offline: ApiError = {};
 /** What the API answers when a field's own type refuses its value. */
 export const fieldRefused = (field: keyof DraftFields, message: string): ApiError =>
     apiError(422, [{ type: 'value_error', loc: ['body', field], msg: `Value error, ${message}` }]);
+/** What the API answers when what's saved can't be published. */
+export const publishRefused = (...errors: FieldError[]): ApiError => ({
+    response: { status: 422, data: { detail: errors.map(({ message }) => message).join(' '), errors } },
+});
+
+/** The games the API has, trimmed down. */
+export const bracketMeta: BracketMeta = {
+    games: [
+        {
+            key: 'call_of_duty',
+            name: 'Call of Duty',
+            titles: [
+                { key: 'black_ops_7', name: 'Black Ops 7', year: 2025, modes: ['search_and_destroy', 'hardpoint'] },
+                { key: 'warzone', name: 'Warzone', year: 2022, modes: ['battle_royale'] },
+            ],
+            modes: [
+                { key: 'search_and_destroy', name: 'Search and Destroy' },
+                { key: 'hardpoint', name: 'Hardpoint' },
+                { key: 'battle_royale', name: 'Battle Royale' },
+            ],
+            rulesets: [],
+        },
+        { key: 'halo', name: 'Halo', titles: [], modes: [], rulesets: [] },
+    ],
+    formats: [],
+};
+
+type FindProblems = (form: SavedDraftFields) => Partial<DraftProblems>;
 
 let account: Account;
 let drafts: Map<string, SavedDraftFields>;
@@ -37,6 +67,8 @@ let failures: Map<string, ApiError>;
 let requests: SentRequest[];
 let saveErrors: ApiError[];
 let heldSaves: Promise<void>;
+let findProblems: FindProblems;
+let publishErrors: ApiError[];
 
 beforeEach(() => {
     account = { profiles: [hostProfile] };
@@ -47,6 +79,8 @@ beforeEach(() => {
     requests = [];
     saveErrors = [];
     heldSaves = Promise.resolve();
+    findProblems = () => ({});
+    publishErrors = [];
 });
 
 const CREATED_AT = '2027-01-01T12:00:00Z';
@@ -70,12 +104,24 @@ export const deleteDraft = (id: string) => {
 };
 export const savedDraft = (id: string): SavedDraftFields | undefined => drafts.get(id);
 /** Every create and save sent, refused ones too. */
-export const savesSent = (): SentRequest[] => requests.filter(({ method }) => method !== 'get');
+export const savesSent = (): SentRequest[] =>
+    requests.filter(({ method, path }) => method !== 'get' && !path.endsWith(PUBLISH));
+/** Every try at publishing, refused ones too, by path. */
+export const publishesSent = (): string[] =>
+    requests.filter(({ path }) => path.endsWith(PUBLISH)).map(({ path }) => path);
+/** What checking and publishing find wrong with a saved form. Nothing by default. */
+export const haveProblems = (find: FindProblems) => {
+    findProblems = find;
+};
+/** The next tries at publishing fail with these, one each, whatever checking finds. */
+export const failPublishing = (...errors: ApiError[]) => {
+    publishErrors = errors;
+};
 /** The next saves fail with these, one each. */
 export const failSaves = (...errors: ApiError[]) => {
     saveErrors = errors;
 };
-/** Saves wait for the function this returns to be called. */
+/** Saves and publishing wait for the function this returns to be called. */
 export const holdSaves = (): (() => void) => {
     let release = () => {};
     heldSaves = new Promise((resolve) => {
@@ -105,6 +151,26 @@ const save = async (method: Method, path: string, body: DraftFields, id: string)
     return { data: draftEvent(id, form) };
 };
 
+const PROBLEMS = '/problems';
+const PUBLISH = '/publish';
+
+const problemsWith = (form: SavedDraftFields): DraftProblems => ({ errors: [], refusals: [], ...findProblems(form) });
+
+const publish = async (path: string): Promise<{ data: PublishedDraft }> => {
+    requests.push({ method: 'post', path });
+    await heldSaves;
+    const error = publishErrors.shift();
+    if (error) throw error;
+    const id = draftIdIn(path.replace(PUBLISH, ''));
+    const form = drafts.get(id);
+    if (!form) throw notFound();
+    const { errors, refusals } = problemsWith(form);
+    if (refusals.length > 0) throw apiError(403, refusals[0]);
+    if (errors.length > 0) throw publishRefused(...errors);
+    drafts.delete(id);
+    return { data: { id, hosting: 'listed', path: '/friday-cup', bracketPublicId: null } };
+};
+
 const draftIdIn = (path: string): string => path.replace('/event-drafts/', '');
 
 const throwPlannedFailure = (method: 'get' | 'delete', path: string) => {
@@ -120,6 +186,12 @@ const fakeClient = {
         if (path === '/users/me') {
             if (account.error) throw account.error;
             return { data: { default_profile: account.profiles[0], profiles: account.profiles } };
+        }
+        if (path === '/brackets/meta') return { data: bracketMeta };
+        if (path.endsWith(PROBLEMS)) {
+            const form = drafts.get(draftIdIn(path.replace(PROBLEMS, '')));
+            if (!form) throw notFound();
+            return { data: problemsWith(form) };
         }
         if (path === '/brackets/hosting') return { data: page(hostedEvents) };
         if (path === '/brackets/entered') return { data: page([]) };
@@ -142,7 +214,8 @@ const fakeClient = {
         }
         throw new Error(`unexpected GET ${path}`);
     },
-    post: async (path: string, body: DraftFields) => {
+    post: async (path: string, body: DraftFields = {}) => {
+        if (path.endsWith(PUBLISH)) return publish(path);
         if (path !== '/event-drafts') throw new Error(`unexpected POST ${path}`);
         return save('post', path, body, `draft-${drafts.size + 1}`);
     },

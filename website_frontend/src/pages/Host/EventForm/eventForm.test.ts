@@ -13,6 +13,16 @@ const listedTournament: SavedDraftFields = {
     startsAt: '2027-03-06T00:00:00Z',
     timezone: 'America/New_York',
     endDate: '2027-03-07',
+    description: 'Double elimination.\nSpectators watch for free.',
+    bestOf: 3,
+    gameTitle: 'black_ops_7',
+    gameMode: 'search_and_destroy',
+    platform: 'pc_allowed',
+    regions: ['NA', 'EU'],
+    skills: ['Novice', 'Amateur'],
+    entryFeeCents: 8125,
+    prizeCents: 50_000,
+    prizeBasis: 'entrant_based',
 };
 
 const tournamentForm = (changes: Partial<EventForm> = {}): EventForm => ({
@@ -39,6 +49,8 @@ describe('a saved form as an event form', () => {
         ['a LAN with only a game', { hosting: 'listed', eventType: 'lan', game: 'halo' }],
         ['a convention', { hosting: 'listed', eventType: 'convention', name: 'GameCon' }],
         ['a league saved through the API', { eventType: 'league', name: 'Winter League' }],
+        ['a free one with no prize', { ...listedTournament, entryFeeCents: 0, prizeCents: 0, prizeBasis: undefined }],
+        ['a prize whose amount is not known yet', { ...listedTournament, prizeCents: undefined }],
         ['nothing yet', {}],
     ])('comes back unchanged: %s', (_kind, saved) => {
         const { values, unsaved } = readEventForm(eventFormFromSaved(saved));
@@ -55,6 +67,56 @@ describe('a saved form as an event form', () => {
         ['a skipped time, an hour later', '2027-03-14', '02:30', '2027-03-14T07:30:00.000Z'],
     ])('reads the start %s', (_when, startDate, startTime, startsAt) => {
         expect(readEventForm(tournamentForm({ startDate, startTime })).values.startsAt).toBe(startsAt);
+    });
+});
+
+describe('the entry fee and prize', () => {
+    it('shows a fee as paid, no fee as free, and neither while nothing is saved', () => {
+        expect(eventFormFromSaved(listedTournament)).toMatchObject({ pricing: 'paid', entryFee: '81.25' });
+        expect(eventFormFromSaved({ entryFeeCents: 0 })).toMatchObject({ pricing: 'free', entryFee: '' });
+        expect(eventFormFromSaved({})).toMatchObject({ pricing: '', entryFee: '', prizeKind: '', prize: '' });
+    });
+
+    it('saves free as an entry fee of 0, whatever was typed before', () => {
+        const { values } = readEventForm(tournamentForm({ pricing: 'free' }));
+        expect(changedFields(values, listedTournament)).toEqual({ entryFeeCents: 0 });
+    });
+
+    it('clears a saved free when the host picks paid, so it is never published free by accident', () => {
+        const saved: SavedDraftFields = { ...listedTournament, entryFeeCents: 0 };
+        const { values, unsaved } = readEventForm({ ...eventFormFromSaved(saved), pricing: 'paid' });
+        expect(changedFields(values, saved)).toEqual({ entryFeeCents: null });
+        expect(unsaved).toEqual({});
+    });
+
+    it('saves no prize as 0, without a basis', () => {
+        const { values } = readEventForm(tournamentForm({ prizeKind: 'none' }));
+        expect(changedFields(values, listedTournament)).toEqual({ prizeCents: 0, prizeBasis: null });
+    });
+
+    it.each([
+        ['ten', 'Enter an amount in dollars, like 25 or 25.50.'],
+        ['-5', 'Enter an amount in dollars, like 25 or 25.50.'],
+        ['99999999', 'Enter an amount of up to $21,474,836.47.'],
+    ])('refuses %s as an amount', (amount, reason) => {
+        const { values, unsaved } = readEventForm(tournamentForm({ entryFee: amount, prize: amount }));
+        const refused = { reason, isRefused: true };
+        expect(unsaved).toEqual({ entryFeeCents: refused, prizeCents: refused });
+        expect(changedFields(values, listedTournament)).toEqual({});
+    });
+
+    it('refuses a paid event of $0 and a prize of $0, which contradict what was picked', () => {
+        const { unsaved } = readEventForm(tournamentForm({ entryFee: '0', prize: '0.00' }));
+        expect(unsaved).toEqual({
+            entryFeeCents: { reason: 'Enter an amount above $0, or pick Free.', isRefused: true },
+            prizeCents: { reason: 'Enter an amount above $0, or pick None.', isRefused: true },
+        });
+    });
+
+    it("keeps a listed event's prize that the host switched away from, right or wrong", () => {
+        const { values, unsaved } = readEventForm(tournamentForm({ hosting: 'hosted', prize: 'nope' }));
+        expect(unsaved).toEqual({});
+        expect(changedFields(values, listedTournament)).toEqual({ hosting: 'hosted' });
     });
 });
 
@@ -88,6 +150,16 @@ describe('what an event form saves', () => {
             });
         },
     );
+
+    it('clears a description that was emptied and lists nothing is picked from', () => {
+        const { values } = readEventForm(tournamentForm({ description: ' ', regions: [], skills: [], bestOf: '' }));
+        expect(changedFields(values, listedTournament)).toEqual({
+            description: null,
+            regions: null,
+            skills: null,
+            bestOf: null,
+        });
+    });
 
     it('refuses a year no event could be in', () => {
         const { unsaved } = readEventForm(tournamentForm({ startDate: '0202-03-05', lastDay: '2101-01-01' }));

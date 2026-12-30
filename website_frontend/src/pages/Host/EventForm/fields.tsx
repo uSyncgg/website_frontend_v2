@@ -9,7 +9,21 @@ export const fieldId = (field: SavedField): string => `event-${field}`;
 
 const problemId = (field: SavedField) => `${fieldId(field)}-problem`;
 
-type ControlProps = { id: string; 'aria-invalid': boolean; 'aria-describedby': string | undefined };
+/** Moves to a field's input. False if it isn't on the step, or can't be changed. */
+export const focusField = (field: string): boolean => {
+    const input = [...document.querySelectorAll<HTMLElement>('[data-fields]')].find(({ dataset }) =>
+        dataset.fields?.split(' ').includes(field),
+    );
+    input?.focus();
+    return input !== undefined && document.activeElement === input;
+};
+
+type ControlProps = {
+    id: string;
+    'data-fields': string;
+    'aria-invalid': boolean;
+    'aria-describedby': string | undefined;
+};
 
 /**
  * Why each of the fields couldn't be saved, and what their inputs need to point to it. Pass every
@@ -21,6 +35,7 @@ export const useFieldProblem = (...fields: [SavedField, ...SavedField[]]) => {
     const [first] = fields;
     const controlProps: ControlProps = {
         id: fieldId(first),
+        'data-fields': fields.join(' '),
         'aria-invalid': !!reason,
         'aria-describedby': reason ? problemId(first) : undefined,
     };
@@ -58,20 +73,55 @@ type TextFieldProps = FieldProps & {
     value: string;
     onChange: (value: string) => void;
     type?: 'text' | 'url' | 'date';
+    inputMode?: 'decimal';
     placeholder?: string;
     maxLength?: number;
 };
 
-export const TextField = ({ value, onChange, type = 'text', placeholder, maxLength, ...field }: TextFieldProps) => (
+export const TextField = ({
+    value,
+    onChange,
+    type = 'text',
+    inputMode,
+    placeholder,
+    maxLength,
+    ...field
+}: TextFieldProps) => (
     <Field {...field}>
         {(controlProps) => (
             <input
                 {...controlProps}
                 type={type}
+                inputMode={inputMode}
                 className={hostStyles.input}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
                 placeholder={placeholder}
+                maxLength={maxLength}
+            />
+        )}
+    </Field>
+);
+
+type TextAreaFieldProps = FieldProps & { value: string; onChange: (value: string) => void; maxLength: number };
+
+/** Longer text, with how much of its limit is used. */
+export const TextAreaField = ({ value, onChange, maxLength, hint, ...field }: TextAreaFieldProps) => (
+    <Field
+        {...field}
+        hint={
+            <>
+                {hint} {value.length.toLocaleString('en-US')} of {maxLength.toLocaleString('en-US')} characters
+            </>
+        }
+    >
+        {(controlProps) => (
+            <textarea
+                {...controlProps}
+                className={hostStyles.textarea}
+                rows={8}
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
                 maxLength={maxLength}
             />
         )}
@@ -83,10 +133,12 @@ type SelectFieldProps = FieldProps & {
     onChange: (value: string) => void;
     /** Shown while nothing is picked. */
     placeholder: string;
+    /** Whether the host can go back to nothing picked. */
+    isOptional?: boolean;
     options: { value: string; label: string }[];
 };
 
-export const SelectField = ({ value, onChange, placeholder, options, ...field }: SelectFieldProps) => (
+export const SelectField = ({ value, onChange, placeholder, isOptional, options, ...field }: SelectFieldProps) => (
     <Field {...field}>
         {(controlProps) => (
             <select
@@ -95,7 +147,7 @@ export const SelectField = ({ value, onChange, placeholder, options, ...field }:
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
             >
-                <option value="" disabled>
+                <option value="" disabled={!isOptional}>
                     {placeholder}
                 </option>
                 {options.map((option) => (
@@ -119,6 +171,8 @@ type ChoiceFieldProps<Value extends string> = FieldProps & {
     value: Value | '';
     onChange: (value: Value) => void;
     choices: Choice<Value>[];
+    /** What the picked choice asks for, when that's an input for the same field. It shows the problem then. */
+    input?: ReactNode;
 };
 
 /** One of a few choices, all in view. None is picked until the host picks it. */
@@ -129,22 +183,25 @@ export const ChoiceField = <Value extends string>({
     value,
     onChange,
     choices,
+    input,
 }: ChoiceFieldProps<Value>) => {
     const { controlProps, problem } = useFieldProblem(field);
-    const { id, 'aria-describedby': describedBy } = controlProps;
+    const { id, 'data-fields': dataFields, 'aria-describedby': describedBy } = controlProps;
+    // A disabled one can't be focused, and a link to the field has to lead somewhere.
+    const first = choices.find(({ disabled }) => !disabled);
     return (
-        <fieldset className={styles.choices} aria-describedby={describedBy}>
+        <fieldset className={styles.choices} aria-describedby={input ? undefined : describedBy}>
             <legend className={hostStyles.fieldLabel}>{label}</legend>
             <div className={styles.choiceGrid}>
-                {choices.map((choice, index) => (
+                {choices.map((choice) => (
                     <label
                         key={choice.value}
                         className={`${styles.choice} ${choice.value === value ? styles.choicePicked : ''}`}
                     >
                         <input
-                            id={index === 0 ? id : undefined}
+                            {...(choice === first && !input ? { id, 'data-fields': dataFields } : {})}
                             type="radio"
-                            name={id}
+                            name={`${id}-choice`}
                             checked={choice.value === value}
                             disabled={choice.disabled}
                             onChange={() => onChange(choice.value)}
@@ -153,6 +210,61 @@ export const ChoiceField = <Value extends string>({
                             <strong>{choice.label}</strong>
                             {choice.description && <span>{choice.description}</span>}
                         </span>
+                    </label>
+                ))}
+            </div>
+            {hint && <p className={hostStyles.fieldHint}>{hint}</p>}
+            {input ? <div className={styles.choiceInput}>{input}</div> : problem}
+        </fieldset>
+    );
+};
+
+type CheckboxFieldProps<Value extends string> = FieldProps & {
+    picked: Value[];
+    onChange: (picked: Value[]) => void;
+    options: { value: Value; label: string }[];
+    /** One checkbox for everything, and what that's saved as. */
+    everything: { label: string; picks: Value[] };
+};
+
+/** Any number of choices, all in view. */
+export const CheckboxField = <Value extends string>({
+    field,
+    label,
+    hint,
+    picked,
+    onChange,
+    options,
+    everything,
+}: CheckboxFieldProps<Value>) => {
+    const { controlProps, problem } = useFieldProblem(field);
+    const { id, 'data-fields': dataFields, 'aria-describedby': describedBy } = controlProps;
+    const hasEverything = everything.picks.every((value) => picked.includes(value));
+    // Only the options can be picked together: what stands for everything might not be one of them.
+    const toggle = (value: Value) =>
+        onChange(options.map((option) => option.value).filter((other) => picked.includes(other) !== (other === value)));
+    return (
+        <fieldset className={styles.choices} aria-describedby={describedBy}>
+            <legend className={hostStyles.fieldLabel}>{label}</legend>
+            <div className={styles.checkGrid}>
+                <label className={hostStyles.checkRow}>
+                    <input
+                        id={id}
+                        data-fields={dataFields}
+                        type="checkbox"
+                        checked={hasEverything}
+                        onChange={() => onChange(hasEverything ? [] : everything.picks)}
+                    />
+                    {everything.label}
+                </label>
+                {options.map((option) => (
+                    <label key={option.value} className={hostStyles.checkRow}>
+                        <input
+                            type="checkbox"
+                            checked={picked.includes(option.value)}
+                            onChange={() => toggle(option.value)}
+                        />
+                        {option.label}
                     </label>
                 ))}
             </div>
