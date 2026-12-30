@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useBlocker } from 'react-router';
-import { EVENT_FORM_PATH, readEventFormParams } from 'utils/eventFormUrl';
+import { ROUTE_PATHS } from 'routes/routePaths';
+import { readEventFormParams } from 'utils/eventFormUrl';
 import { Modal } from '../hostShared';
 import hostStyles from '../Host.module.css';
 import type { EventFormSession } from './eventFormSession';
@@ -12,7 +13,7 @@ export const LeaveGuard = ({ session, from }: { session: EventFormSession; from:
         const { draftId, hasUnsavedEdits } = session.getSnapshot();
         const next = readEventFormParams(new URLSearchParams(nextLocation.search));
         const staysOnThisForm =
-            nextLocation.pathname === EVENT_FORM_PATH &&
+            nextLocation.pathname === ROUTE_PATHS.createEvent &&
             next.draftId === draftId &&
             (draftId !== null || next.from === from);
         return hasUnsavedEdits && !staysOnThisForm;

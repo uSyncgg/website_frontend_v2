@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { FaArrowLeft, FaCalendarAlt, FaComments, FaGamepad, FaMap, FaSitemap, FaUserShield } from 'react-icons/fa';
 import { ReportMatchDialog } from 'components/Bracket/Bracket';
 import { useChats } from 'components/Chat/ChatContext';
+import { bracketUrl, eventIssueQueueUrl, profileUrl } from 'routes/routePaths';
 import { joinMatchChat } from 'services/chats';
 import { getApiErrorMessage } from 'utils/apiError';
 import {
@@ -15,7 +16,6 @@ import {
     ruleOnMatch,
 } from 'services/brackets';
 import { LOCKED_GROUP_RESULT, findMatch, groupResultLocked, isEntrant, matchRoundLabel } from 'utils/bracket';
-import { profileUrl } from 'utils/profiles';
 import { isListedLan } from 'utils/hostEvents';
 import {
     BracketError,
@@ -107,9 +107,9 @@ export const MatchPage = () => {
         return () => clearInterval(t);
     }, []);
 
-    if (!event) return <EventLoading event={event} backTo={`/brackets/${eventId}`} backLabel="Back to the event" />;
+    if (!event) return <EventLoading event={event} backTo={bracketUrl(eventId)} backLabel="Back to the event" />;
 
-    const backTo = `/brackets/${event.id}`;
+    const backTo = bracketUrl(event.id);
     const built = event.bracket && event.bracket.status !== 'draft' ? event.bracket.built : null;
     const match = built && findMatch(built, matchId);
     if (!match) {
@@ -237,7 +237,7 @@ export const MatchPage = () => {
                             )}
                             {/* A listed LAN's bracket has no issue queue: uSync staff enter its results in person. */}
                             {event.canManage && !isListedLan(event) && (
-                                <Link to={`/host/events/${event.id}/queue`} className={styles.ghostBtn}>
+                                <Link to={eventIssueQueueUrl(event.id)} className={styles.ghostBtn}>
                                     <FaUserShield /> Queue
                                 </Link>
                             )}

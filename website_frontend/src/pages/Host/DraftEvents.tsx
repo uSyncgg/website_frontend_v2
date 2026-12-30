@@ -6,7 +6,7 @@ import { deleteEventDraft, listEventDrafts } from 'services/eventDrafts';
 import type { DraftEvent } from 'services/eventDrafts';
 import { getApiErrorMessage, getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { canStartAnother, draftEventName, timeLeftLabel } from 'utils/draftEvents';
-import { eventFormUrl } from 'utils/eventFormUrl';
+import { createEventUrl } from 'routes/routePaths';
 import { canPostEvents } from 'utils/profiles';
 import { Modal, formatDate } from './hostShared';
 import styles from './DraftEvents.module.css';
@@ -88,7 +88,7 @@ const DraftEventsSection = () => {
 
 const DraftEventCard = ({ draft, onDelete }: { draft: DraftEvent; onDelete: () => void }) => {
     const name = draftEventName(draft);
-    const formUrl = eventFormUrl({ draftId: draft.id });
+    const formUrl = createEventUrl({ draftId: draft.id });
     return (
         <li className={hostStyles.eventCard}>
             <h3 className={`${hostStyles.eventName} ${styles.name}`}>

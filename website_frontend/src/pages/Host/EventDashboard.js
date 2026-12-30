@@ -3,19 +3,19 @@ import { Link, useSearchParams } from 'react-router';
 import { FaCalendarAlt, FaPlus, FaSitemap } from 'react-icons/fa';
 import { useCurrentUser } from 'hooks';
 import { useOwnListedEvents } from 'hooks/useOwnListedEvents';
+import {
+    addProfileUrl,
+    bracketUrl,
+    createEventUrl,
+    eventIssueQueueUrl,
+    manageEventUrl,
+    matchUrl,
+} from 'routes/routePaths';
 import { useHostEvents, useEnteredEvents, isFinished } from 'services/brackets';
 import { ordinal } from 'utils/placement';
 import { formatMoney } from 'utils/moneyFormat';
-import { eventFormUrl } from 'utils/eventFormUrl';
-import { EVENT_TYPES, gameDisplayName, matchUrl } from 'utils/hostEvents';
-import {
-    PROFILE_LABELS,
-    addProfileUrl,
-    canPostEvents,
-    isHostingProfile,
-    isOfferedPosting,
-    postingProfile,
-} from 'utils/profiles';
+import { EVENT_TYPES, gameDisplayName } from 'utils/hostEvents';
+import { PROFILE_LABELS, canPostEvents, isHostingProfile, isOfferedPosting, postingProfile } from 'utils/profiles';
 import { getApiErrorMessage } from 'utils/apiError';
 import { DraftEvents } from './DraftEvents';
 import { ListedEvents } from './ListedEvents';
@@ -70,7 +70,7 @@ const EnteredTab = () => {
             <div className={styles.eventGrid}>
                 {entered.map((event) => (
                     <div key={event.id} className={styles.eventCard}>
-                        <Link to={`/brackets/${event.id}`} className={styles.eventCardLink}>
+                        <Link to={bracketUrl(event.id)} className={styles.eventCardLink}>
                             <div className={styles.eventCardTop}>
                                 <div>
                                     <h2 className={styles.eventName}>{event.name}</h2>
@@ -104,7 +104,7 @@ const EnteredTab = () => {
                                     Your match vs {event.viewerMatch.opponent}
                                 </Link>
                             )}
-                            <Link to={`/brackets/${event.id}`} className={`${styles.secondaryBtn} ${styles.smallBtn}`}>
+                            <Link to={bracketUrl(event.id)} className={`${styles.secondaryBtn} ${styles.smallBtn}`}>
                                 Event page
                             </Link>
                         </div>
@@ -189,7 +189,7 @@ const HostingTab = () => {
                     {canPostEvents(defaultProfile) ? (
                         <>
                             <p className={styles.muted}>Create your first event to start taking sign-ups.</p>
-                            <Link to={eventFormUrl()} className={styles.primaryBtn}>
+                            <Link to={createEventUrl()} className={styles.primaryBtn}>
                                 <FaPlus /> Create event
                             </Link>
                         </>
@@ -223,7 +223,7 @@ const HostedGrid = ({ events }) => (
             const filled = event.maxEntrants ? Math.min(100, (event.signedUp / event.maxEntrants) * 100) : 100;
             return (
                 <div key={event.id} className={styles.eventCard}>
-                    <Link to={`/host/events/${event.id}`} className={styles.eventCardLink}>
+                    <Link to={manageEventUrl(event.id)} className={styles.eventCardLink}>
                         <div className={styles.eventCardTop}>
                             <div>
                                 <h2 className={styles.eventName}>{event.name}</h2>
@@ -260,19 +260,19 @@ const HostedGrid = ({ events }) => (
                         </div>
                     </Link>
                     <div className={styles.eventCardActions}>
-                        <Link to={`/host/events/${event.id}`} className={`${styles.secondaryBtn} ${styles.smallBtn}`}>
+                        <Link to={manageEventUrl(event.id)} className={`${styles.secondaryBtn} ${styles.smallBtn}`}>
                             Manage
                         </Link>
                         {event.openIssues > 0 && (
                             <Link
-                                to={`/host/events/${event.id}/queue`}
+                                to={eventIssueQueueUrl(event.id)}
                                 className={`${styles.primaryBtn} ${styles.smallBtn}`}
                             >
                                 Queue ({event.openIssues})
                             </Link>
                         )}
                         <ShareButton event={event} className={`${styles.ghostBtn} ${styles.smallBtn}`} />
-                        <Link to={`/brackets/${event.id}`} className={`${styles.ghostBtn} ${styles.smallBtn}`}>
+                        <Link to={bracketUrl(event.id)} className={`${styles.ghostBtn} ${styles.smallBtn}`}>
                             Public page
                         </Link>
                     </div>
@@ -353,7 +353,7 @@ const ArchivedTab = () => {
                 <div className={styles.eventGrid}>
                     {rows.map(({ event, hosted, played }) => (
                         <div key={event.id} className={styles.eventCard}>
-                            <Link to={`/brackets/${event.id}`} className={styles.eventCardLink}>
+                            <Link to={bracketUrl(event.id)} className={styles.eventCardLink}>
                                 <div className={styles.eventCardTop}>
                                     <div>
                                         <h2 className={styles.eventName}>{event.name}</h2>
@@ -401,15 +401,12 @@ const ArchivedTab = () => {
                                 </p>
                             </Link>
                             <div className={styles.eventCardActions}>
-                                <Link
-                                    to={`/brackets/${event.id}`}
-                                    className={`${styles.secondaryBtn} ${styles.smallBtn}`}
-                                >
+                                <Link to={bracketUrl(event.id)} className={`${styles.secondaryBtn} ${styles.smallBtn}`}>
                                     Results
                                 </Link>
                                 {canDuplicate && hosted && event.isEventOwner && (
                                     <Link
-                                        to={eventFormUrl({ from: event.id })}
+                                        to={createEventUrl({ from: event.id })}
                                         className={`${styles.ghostBtn} ${styles.smallBtn}`}
                                     >
                                         Duplicate
@@ -458,7 +455,7 @@ export const EventDashboard = () => {
                     </div>
                     {canPostEvents(defaultProfile) && tab === 'hosting' && (
                         <div className={styles.btnRow}>
-                            <Link to={eventFormUrl()} className={styles.primaryBtn}>
+                            <Link to={createEventUrl()} className={styles.primaryBtn}>
                                 <FaPlus /> Create event
                             </Link>
                         </div>
