@@ -30,7 +30,8 @@ import { Conventions } from 'pages/Games/Conventions/Conventions';
 // Game & Section Routes
 import { gameRoutes } from './routes/gameRoutes';
 import LanRoutes from './routes/LanRoutes';
-import PassesRoutes from './routes/PassesRoutes';
+import { passRoutes } from './routes/passRoutes';
+import { eventDashboardUrl, ROUTE_PATHS } from './routes/routePaths';
 import ArticleRoutes from './routes/ArticleRoutes';
 import TournamentRoutes from './routes/TournamentRoutes';
 
@@ -40,9 +41,7 @@ import { ForgotPassword } from 'pages/Accounts/Authentication/ForgotPassword';
 import { ResetPassword } from 'pages/Accounts/Authentication/ResetPassword';
 import { RequireCompleteProfile, RedirectIfProfileComplete, RequireAdmin, LoadingWheel } from 'components';
 import { EventDashboard } from 'pages/Host/EventDashboard';
-import { EVENT_DASHBOARD_PATH, HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 import { EventFormPage } from 'pages/Host/EventForm/EventFormPage';
-import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
 import { ManageEvent, EventOverview } from 'pages/Host/ManageEvent';
 import { EventEntrants } from 'pages/Host/EventEntrants';
 import { EventSeeding } from 'pages/Host/EventSeeding';
@@ -57,7 +56,6 @@ import { ClaimEvent } from 'pages/Accounts/ClaimEvent/ClaimEvent';
 import { CurrentUserProvider } from 'hooks';
 import { ChatProvider } from 'components/Chat/ChatContext';
 import { ChatWindow } from 'components/Chat/ChatWindow';
-import { STAFF_PASS_PAGE_ROUTE } from 'pages/Admin/staffPassUrls';
 
 // Only admins download the dashboard (see RequireAdmin).
 const AdminAnalytics = lazy(() => import('pages/Admin/AdminAnalytics').then((m) => ({ default: m.AdminAnalytics })));
@@ -102,11 +100,11 @@ export const Site = () => (
                             <Route path="/tournaments/*" element={<TournamentRoutes />} />
 
                             {/* Event Pass Portal */}
-                            <Route path="/passes/*" element={<PassesRoutes />} />
+                            {passRoutes}
 
                             {/* LANs */}
                             <Route path="/other-lans" element={<Conventions />} />
-                            <Route path="/lans/*" element={<LanRoutes />} />
+                            <Route path={ROUTE_PATHS.lan} element={<LanRoutes />} />
 
                             {/* Authentication Routes */}
                             <Route path="/login" element={<AuthPage mode="login" />} />
@@ -117,12 +115,12 @@ export const Site = () => (
                             {/* Public Profiles */}
                             {/* The signed in user's own profile: forwards to their default profile, or shows a
                 blank "incomplete" profile before sign-up is finished. */}
-                            <Route path="/profile" element={<RequireCompleteProfile />}>
+                            <Route path={ROUTE_PATHS.ownProfile} element={<RequireCompleteProfile />}>
                                 <Route index element={<MyProfile />} />
                             </Route>
                             {/* :username is optional - the page corrects it to the profile's current name. */}
-                            <Route path="/profile/:publicId/:username?" element={<Profile />} />
-                            <Route path="/profile/:publicId/:username/stats/:game?" element={<Profile stats />} />
+                            <Route path={ROUTE_PATHS.profile} element={<Profile />} />
+                            <Route path={ROUTE_PATHS.stats} element={<Profile stats />} />
 
                             {/* Profile Completion — logged-in users only; RedirectIfProfileComplete sends finished accounts on. */}
                             <Route element={<RequireCompleteProfile />}>
@@ -135,42 +133,45 @@ export const Site = () => (
                 Each profile (player, host, venue) has its own settings; /add/:type adds a new one. */}
                             <Route path="/settings/profile" element={<RequireCompleteProfile />}>
                                 <Route index element={<ProfileSettingsHome />} />
-                                <Route path="add/:type" element={<AddProfile />} />
-                                <Route path=":type" element={<ProfileSettings />} />
+                                <Route path={ROUTE_PATHS.addProfile} element={<AddProfile />} />
+                                <Route path={ROUTE_PATHS.settings} element={<ProfileSettings />} />
                             </Route>
 
                             {/* Event Dashboard - every signed-in account: events entered, and (as a host) events run. */}
-                            <Route path={EVENT_DASHBOARD_PATH} element={<RequireCompleteProfile />}>
+                            <Route path={ROUTE_PATHS.eventDashboard} element={<RequireCompleteProfile />}>
                                 <Route index element={<EventDashboard />} />
                             </Route>
 
                             {/* A team's page: roster, owner, and (for the owner) managing it. Public. */}
-                            <Route path="/teams/:teamId" element={<TeamPage />} />
+                            <Route path={ROUTE_PATHS.team} element={<TeamPage />} />
 
-                            <Route path="/host/events" element={<Navigate to={HOSTING_DASHBOARD_PATH} replace />} />
+                            <Route
+                                path="/host/events"
+                                element={<Navigate to={eventDashboardUrl('hosting')} replace />}
+                            />
                             {/* Any host profile can post an event: EventFormPage checks for one itself. */}
-                            <Route path={EVENT_FORM_PATH} element={<EventFormPage />} />
+                            <Route path={ROUTE_PATHS.createEvent} element={<EventFormPage />} />
                             {/* Managing an event is per event: any signed-in account can open the route, and
                 ManageEvent only shows it to the event's host or one of its admins (canManage, worked out
                 by the API). Admins are player profiles, so a check for a host profile would lock them out. */}
-                            <Route path="/host/events/:eventId" element={<RequireCompleteProfile />}>
+                            <Route path={ROUTE_PATHS.manageEvent} element={<RequireCompleteProfile />}>
                                 <Route element={<ManageEvent />}>
                                     <Route index element={<EventOverview />} />
-                                    <Route path="entrants" element={<EventEntrants />} />
-                                    <Route path="seeding" element={<EventSeeding />} />
-                                    <Route path="bracket" element={<EventBracket />} />
-                                    <Route path="queue" element={<EventQueue />} />
+                                    <Route path={ROUTE_PATHS.eventEntrants} element={<EventEntrants />} />
+                                    <Route path={ROUTE_PATHS.eventSeeding} element={<EventSeeding />} />
+                                    <Route path={ROUTE_PATHS.eventBracket} element={<EventBracket />} />
+                                    <Route path={ROUTE_PATHS.eventIssueQueue} element={<EventQueue />} />
                                 </Route>
                             </Route>
                             {/* Public, read-only bracket page players are sent to. */}
-                            <Route path="/brackets/:eventId" element={<PublicBracket />} />
+                            <Route path={ROUTE_PATHS.bracket} element={<PublicBracket />} />
                             {/* One match: opponents, rosters, rules, maps, reporting. Public. */}
-                            <Route path="/brackets/:eventId/matches/:matchId" element={<MatchPage />} />
+                            <Route path={ROUTE_PATHS.match} element={<MatchPage />} />
 
                             {/* Admin: RequireAdmin asks the backend before anything here is downloaded or shown. */}
                             <Route path="/admin" element={<RequireAdmin />}>
                                 <Route
-                                    path="analytics"
+                                    path={ROUTE_PATHS.adminAnalytics}
                                     element={
                                         <Suspense fallback={<LoadingWheel />}>
                                             <AdminAnalytics />
@@ -178,7 +179,7 @@ export const Site = () => (
                                     }
                                 />
                                 <Route
-                                    path={STAFF_PASS_PAGE_ROUTE}
+                                    path={ROUTE_PATHS.staffPassPage}
                                     element={
                                         <Suspense fallback={<LoadingWheel />}>
                                             <StaffPassEvent />
@@ -189,7 +190,7 @@ export const Site = () => (
 
                             {/* Hosts claim an existing event listing as theirs. Logged-out visitors go through
                 /login (RequireCompleteProfile) and come back here afterwards. */}
-                            <Route path="/claim-event/:eventId" element={<RequireCompleteProfile />}>
+                            <Route path={ROUTE_PATHS.claimEvent} element={<RequireCompleteProfile />}>
                                 <Route index element={<ClaimEvent />} />
                             </Route>
                         </Routes>
