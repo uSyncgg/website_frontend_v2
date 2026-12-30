@@ -43,11 +43,12 @@ export const statsUrl = (profile: ProfileLink, gameSlug?: string | null) =>
 
 export const settingsUrl = (type: ProfileType) => `/settings/profile/${type}`;
 
-// Host and venue profiles post bracket events, unless they turned bracket hosting off. It's on
-// by default, so a profile summary from before /users/me listed bracket_hosting counts as on.
+export const isHostingProfile = (profile: WithProfileType | null | undefined): boolean =>
+    !!profile && !NO_BRACKET_TYPES.includes(profile.type);
+
 export const canHostBrackets = (
-    profile: (WithProfileType & { bracket_hosting?: boolean }) | null | undefined,
-): boolean => !!profile && !NO_BRACKET_TYPES.includes(profile.type) && profile.bracket_hosting !== false;
+    profile: Pick<ApiSchema<'OwnProfileSummary'>, 'type' | 'bracket_hosting'> | null | undefined,
+): boolean => isHostingProfile(profile) && !!profile?.bracket_hosting;
 
 // Creating a bracket event, posted as the given host or venue profile (by public_id). `type`
 // and `game` pre-fill the form, e.g. from the Leagues page you were on.
