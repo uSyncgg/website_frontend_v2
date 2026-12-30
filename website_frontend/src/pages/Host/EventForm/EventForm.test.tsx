@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import {
     NEW_YORK,
     click,
@@ -91,6 +91,32 @@ describe('starting an event', () => {
         await next();
 
         expect(saveBodies()).toEqual([{ hostProfile: 'hostpub', eventType: 'lan', game: 'halo' }]);
+    });
+
+    it.each(['league', 'wager'])(
+        "ignores a %s in the link, as hosts can't post one, and a game uSync doesn't have",
+        async (kind) => {
+            await openForm(`?type=${kind}&game=Other`);
+            pick(/Hosted on uSync/);
+            expect(
+                within(screen.getByRole('group', { name: 'What kind of event is it?' })).getAllByRole('radio'),
+            ).toEqual([screen.getByRole('radio', { name: /Tournament/ }), screen.getByRole('radio', { name: /LAN/ })]);
+            await next();
+            expect(saveBodies()[0]).toMatchObject({ hostProfile: 'hostpub', hosting: 'hosted' });
+            expect(saveBodies()[0]).not.toHaveProperty('eventType');
+            expect(saveBodies()[0]).not.toHaveProperty('game');
+        },
+    );
+
+    it("makes a tournament Call of Duty whatever game the link has, and has the link's game back for a LAN", async () => {
+        await openForm('?type=tournament&game=Halo');
+        expect(screen.getByText(/^Call of Duty\./)).toBeInTheDocument();
+        expect(screen.queryByLabelText('Game')).not.toBeInTheDocument();
+        pick(/LAN/);
+        expect(screen.getByLabelText('Game')).toHaveValue('halo');
+        pick(/Tournament/);
+        await next();
+        expect(saveBodies()).toEqual([{ hostProfile: 'hostpub', eventType: 'tournament', game: 'call_of_duty' }]);
     });
 
     it('starts a Draft Event with nothing filled in, as a missing field never blocks', async () => {

@@ -17,14 +17,19 @@ describe('AddYourEventButton', () => {
         mockView = { type: 'host', public_id: 'hostpub', bracket_hosting: true };
         renderAt('/games/halo/lans');
         const link = screen.getByRole('link', { name: /Add your LAN/ });
-        expect(link).toHaveAttribute('href', '/host/events/new?profile=hostpub&type=lan&game=Halo');
+        expect(link).toHaveAttribute('href', '/host/events/new?type=lan&game=Halo');
     });
 
-    it('is hidden for players, venues, hosts without bracket hosting, and signed-out visitors', () => {
+    it('shows for a host with bracket hosting off, who can still list events', () => {
+        mockView = { type: 'host', public_id: 'hostpub', bracket_hosting: false };
+        renderAt('/games/halo/lans');
+        expect(screen.getByRole('link', { name: /Add your LAN/ })).toBeInTheDocument();
+    });
+
+    it('is hidden for players, venues and signed-out visitors', () => {
         for (const view of [
             { type: 'player', public_id: 'p', bracket_hosting: true },
             { type: 'venue', public_id: 'v', bracket_hosting: true },
-            { type: 'host', public_id: 'h', bracket_hosting: false },
             null,
         ]) {
             mockView = view;

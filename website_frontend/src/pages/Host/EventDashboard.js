@@ -6,8 +6,16 @@ import { useOwnListedEvents } from 'hooks/useOwnListedEvents';
 import { useHostEvents, useEnteredEvents, isFinished } from 'services/brackets';
 import { ordinal } from 'utils/placement';
 import { formatMoney } from 'utils/moneyFormat';
+import { eventFormUrl } from 'utils/eventFormUrl';
 import { EVENT_TYPES, gameDisplayName, matchUrl } from 'utils/hostEvents';
-import { PROFILE_LABELS, addProfileUrl, canHostBrackets, isHostingProfile, settingsUrl } from 'utils/profiles';
+import {
+    PROFILE_LABELS,
+    addProfileUrl,
+    canPostEvents,
+    isHostingProfile,
+    isOfferedPosting,
+    postingProfile,
+} from 'utils/profiles';
 import { getApiErrorMessage } from 'utils/apiError';
 import { DraftEvents } from './DraftEvents';
 import { ListedEvents } from './ListedEvents';
@@ -108,13 +116,6 @@ const EnteredTab = () => {
     );
 };
 
-const HostingOffNotice = ({ profileType }) => (
-    <p className={styles.muted}>
-        Bracket hosting is turned off for your {PROFILE_LABELS[profileType].toLowerCase()} profile. Turn it on to post
-        events. <Link to={settingsUrl(profileType)}>Open Settings</Link>
-    </p>
-);
-
 // The events you run. Only while viewing as a host or venue; from another view it offers to
 // switch (or to add a host profile if the account has none). Events you're an admin of show in
 // any view, since admins are player profiles.
@@ -178,8 +179,6 @@ const HostingTab = () => {
         );
     }
 
-    const canCreate = canHostBrackets(defaultProfile);
-
     if (!page.loading && events.length === 0) {
         return (
             <>
@@ -187,15 +186,15 @@ const HostingTab = () => {
                     <h2 className={styles.sectionTitle}>
                         {listed.events.length > 0 ? 'No hosted events yet' : 'No events yet'}
                     </h2>
-                    {canCreate ? (
+                    {canPostEvents(defaultProfile) ? (
                         <>
                             <p className={styles.muted}>Create your first event to start taking sign-ups.</p>
-                            <Link to="/host/events/new" className={styles.primaryBtn}>
+                            <Link to={eventFormUrl()} className={styles.primaryBtn}>
                                 <FaPlus /> Create event
                             </Link>
                         </>
                     ) : (
-                        <HostingOffNotice profileType={defaultProfile.type} />
+                        <p className={styles.muted}>Venue profiles can't post events for now.</p>
                     )}
                 </div>
                 <ListedEvents list={listed} />
@@ -205,7 +204,6 @@ const HostingTab = () => {
 
     return (
         <>
-            {!canCreate && <HostingOffNotice profileType={defaultProfile.type} />}
             {adminEvents.length > 0 && (
                 <p className={styles.muted}>
                     Includes {adminEvents.length} event{adminEvents.length > 1 ? 's' : ''} you're an admin for.
@@ -293,8 +291,8 @@ const ARCHIVE_FILTERS = [
 // Finished events: the ones you ran (or helped run) and the ones you played in. Filter by which,
 // sort by date, see who won, and start a new event from one you hosted with Duplicate.
 const ArchivedTab = () => {
-    const { profiles } = useCurrentUser();
-    const canDuplicate = profiles.some(canHostBrackets);
+    const { defaultProfile, profiles } = useCurrentUser();
+    const canDuplicate = !!postingProfile(profiles) && isOfferedPosting(defaultProfile);
     const hosting = useHostEvents();
     const entered = useEnteredEvents();
     const [filter, setFilter] = useState('all');
@@ -409,10 +407,9 @@ const ArchivedTab = () => {
                                 >
                                     Results
                                 </Link>
-                                {/* Duplicating creates a new event, which only the host's own host/venue profile can do. */}
                                 {canDuplicate && hosted && event.isEventOwner && (
                                     <Link
-                                        to={`/host/events/new?from=${encodeURIComponent(event.id)}`}
+                                        to={eventFormUrl({ from: event.id })}
                                         className={`${styles.ghostBtn} ${styles.smallBtn}`}
                                     >
                                         Duplicate
@@ -459,9 +456,9 @@ export const EventDashboard = () => {
                             {isHosting ? '' : ' when you view as a host'}.
                         </p>
                     </div>
-                    {canHostBrackets(defaultProfile) && tab === 'hosting' && (
+                    {canPostEvents(defaultProfile) && tab === 'hosting' && (
                         <div className={styles.btnRow}>
-                            <Link to="/host/events/new" className={styles.primaryBtn}>
+                            <Link to={eventFormUrl()} className={styles.primaryBtn}>
                                 <FaPlus /> Create event
                             </Link>
                         </div>

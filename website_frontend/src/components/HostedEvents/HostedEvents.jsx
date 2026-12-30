@@ -3,8 +3,9 @@ import { FaRegClock, FaGamepad, FaUsers, FaTrophy, FaMapMarkerAlt } from 'react-
 import { useCurrentUser } from 'hooks';
 import { useDiscoverEvents, STAGE_LABELS } from 'services/brackets';
 import { findGameByApiName } from 'data/games';
+import { eventFormUrl } from 'utils/eventFormUrl';
 import { eventContextFromPath, gameDisplayName, EVENT_TYPES, PLATFORMS, POSTABLE_EVENT_TYPES } from 'utils/hostEvents';
-import { canHostBrackets, createEventUrl } from 'utils/profiles';
+import { isOfferedPosting } from 'utils/profiles';
 import { formatMoney } from 'utils/moneyFormat';
 import card from 'components/TournamentCard/TournamentCard.module.css';
 import styles from './HostedEvents.module.css';
@@ -128,10 +129,6 @@ export const HostedEvents = () => {
     if (!type || !bracketKey || loading) return null;
 
     const label = EVENT_TYPES[type];
-    const hostUrl =
-        defaultProfile?.type === 'host' && canHostBrackets(defaultProfile)
-            ? createEventUrl(defaultProfile.public_id, { type, game })
-            : `/host/events/new?${new URLSearchParams({ type, game })}`;
 
     return (
         <section className={styles.section} aria-labelledby="hosted-events-title">
@@ -141,10 +138,10 @@ export const HostedEvents = () => {
             {events.length === 0 ? (
                 <p className={styles.empty}>
                     No hosted {label === 'LAN' ? 'LANs' : `${label.toLowerCase()}s`} for {game} yet.
-                    {POSTABLE_EVENT_TYPES.includes(type) && (
+                    {POSTABLE_EVENT_TYPES.includes(type) && isOfferedPosting(defaultProfile) && (
                         <>
                             {' '}
-                            <Link to={hostUrl}>Host one →</Link>
+                            <Link to={eventFormUrl({ type, game })}>Host one →</Link>
                         </>
                     )}
                 </p>

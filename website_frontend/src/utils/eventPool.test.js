@@ -157,7 +157,7 @@ describe('entryCostCents', () => {
     });
 });
 
-// Money form values as CreateEvent holds them: strings, whole percents, whole dollars.
+// Money form values as the event form holds them: strings, whole percents, whole dollars.
 const moneyForm = (overrides) => ({
     fee: '5',
     prize: 'entry_funded',

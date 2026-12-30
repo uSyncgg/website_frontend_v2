@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { FaTimes } from 'react-icons/fa';
 import { dismissHostNotice, useHostNotice } from 'hooks/usePostYourEvent';
-import { addProfileUrl, settingsUrl } from 'utils/profiles';
+import { addProfileUrl } from 'utils/profiles';
 import styles from './HostRequiredNotice.module.css';
 
 const MESSAGES = {
@@ -18,11 +18,6 @@ const MESSAGES = {
         text: 'You need a host profile to post events. You can add one in Settings.',
         link: addProfileUrl('host'),
         label: 'Add a host profile',
-    },
-    hosting_off: {
-        text: 'Bracket hosting is turned off for your host profile. Turn it on in Settings to post events.',
-        link: settingsUrl('host'),
-        label: 'Open Settings',
     },
 };
 

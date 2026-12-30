@@ -13,7 +13,12 @@ beforeEach(() => {
     listeners = [];
 });
 
+// Live updates never come.
+const quietChannel = { on: () => quietChannel, subscribe: () => quietChannel };
+
 export const supabase = {
+    channel: () => quietChannel,
+    removeChannel: () => Promise.resolve('ok'),
     auth: {
         getSession: () => Promise.resolve({ data: { session: session('token-1') } }),
         onAuthStateChange: (listener: AuthListener) => {
