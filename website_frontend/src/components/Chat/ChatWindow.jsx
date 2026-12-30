@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { FaTimes, FaUserShield } from 'react-icons/fa';
 import { ReportMatchDialog } from 'components/Bracket/Bracket';
+import { matchUrl } from 'routes/routePaths';
 import { callAdmin } from 'services/chats';
 import {
     clearBracketError,
@@ -44,7 +45,10 @@ const MatchActions = ({ chat, onError, onChat }) => {
         clearBracketError();
     }, [bracketError, onError]);
 
-    const matchLink = `/brackets/${encodeURIComponent(chat.eventPublicId)}/matches/${encodeURIComponent(chat.matchCode)}`;
+    // The API sends neither once the match is gone, and there's nothing to do about it then.
+    if (!chat.eventPublicId || !chat.matchCode) return null;
+
+    const matchLink = matchUrl(chat.eventPublicId, chat.matchCode);
     const built = event?.bracket && event.bracket.status !== 'draft' ? event.bracket.built : null;
     const match = built && findMatch(built, chat.matchCode);
 

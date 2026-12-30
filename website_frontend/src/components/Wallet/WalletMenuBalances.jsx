@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
 import { useCurrentUser } from 'hooks';
+import { walletUrl } from 'routes/routePaths';
 import { useWallet } from 'services/wallet';
 import { formatMoney } from 'utils/moneyFormat';
-import { profileUrl } from 'utils/profiles';
 import styles from './Wallet.module.css';
 
 // The account menu's wallet line: Deposited Funds and Earnings, linking to the wallet on your
@@ -15,7 +15,7 @@ export const WalletMenuBalances = ({ itemClass = '', onNavigate }) => {
 
     return (
         <Link
-            to={`${profileUrl(defaultProfile)}#wallet`}
+            to={walletUrl()}
             className={`${itemClass} ${styles.menuBalances}`}
             role="menuitem"
             onClick={onNavigate}

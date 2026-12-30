@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { profileUrl } from 'utils/profiles';
+import { profileUrl } from 'routes/routePaths';
 
 type Props = { username: string | null; publicId: string | null };
 

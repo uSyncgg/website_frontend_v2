@@ -1,9 +1,9 @@
 import { Link, useLocation } from 'react-router';
 import { FaRegClock, FaGamepad, FaUsers, FaTrophy, FaMapMarkerAlt } from 'react-icons/fa';
 import { useCurrentUser } from 'hooks';
+import { bracketUrl, createEventUrl, profileUrl } from 'routes/routePaths';
 import { useDiscoverEvents, STAGE_LABELS } from 'services/brackets';
 import { findGameByApiName } from 'data/games';
-import { eventFormUrl } from 'utils/eventFormUrl';
 import { eventContextFromPath, gameDisplayName, EVENT_TYPES, PLATFORMS, POSTABLE_EVENT_TYPES } from 'utils/hostEvents';
 import { isOfferedPosting } from 'utils/profiles';
 import { formatMoney } from 'utils/moneyFormat';
@@ -50,7 +50,7 @@ const HostedEventCard = ({ event }) => {
             <div className={card.cardInfo}>
                 <h3 className={card.cardTitle}>
                     {/* The title's link covers the whole card (see .cardLink); the host link sits above it. */}
-                    <Link to={`/brackets/${encodeURIComponent(event.id)}`} className={styles.cardLink}>
+                    <Link to={bracketUrl(event.id)} className={styles.cardLink}>
                         {event.name}
                     </Link>
                     <span className={`${styles.stage} ${event.stage === 'live' ? styles.live : ''}`}>
@@ -64,10 +64,7 @@ const HostedEventCard = ({ event }) => {
                             {' '}
                             · by{' '}
                             {event.hostProfile ? (
-                                <Link
-                                    to={`/profile/${encodeURIComponent(event.hostProfile)}`}
-                                    className={styles.hostLink}
-                                >
+                                <Link to={profileUrl({ public_id: event.hostProfile })} className={styles.hostLink}>
                                     {event.hostName}
                                 </Link>
                             ) : (
@@ -141,7 +138,7 @@ export const HostedEvents = () => {
                     {POSTABLE_EVENT_TYPES.includes(type) && isOfferedPosting(defaultProfile) && (
                         <>
                             {' '}
-                            <Link to={eventFormUrl({ type, game })}>Host one →</Link>
+                            <Link to={createEventUrl({ type, game })}>Host one →</Link>
                         </>
                     )}
                 </p>

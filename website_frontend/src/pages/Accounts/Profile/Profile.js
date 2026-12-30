@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useParams, useNavigate, useLocation, Link, Navigate } from 'react-router';
 import { TeamCard } from 'components/Teams/TeamParts';
 import teamStyles from 'components/Teams/Teams.module.css';
-import { EVENT_DASHBOARD_PATH } from 'utils/hostEvents';
 import {
     SeoData,
     LoadingWheel,
@@ -16,6 +15,7 @@ import {
 import { useCurrentUser, useProfile } from 'hooks';
 import { NotFound } from 'pages/NotFound';
 import styles from './Profile.module.css';
+import { eventDashboardUrl, profileUrl, statsUrl } from 'routes/routePaths';
 import { getLoadErrorMessage } from 'utils/apiError';
 import { resolveViews } from './profileViews';
 import {
@@ -29,7 +29,7 @@ import { PlayerStats } from './PlayerStats';
 import { AboutCard, EventsCard, OwnerEventsCard, OwnerTeamsCard } from './ProfileSections';
 import { WalletCard } from 'components/Wallet/WalletCard';
 import { gameEmblem, initials, playerGames } from './profileGames';
-import { PROFILE_LABELS, profileUrl, statsUrl } from 'utils/profiles';
+import { PROFILE_LABELS } from 'utils/profiles';
 
 // The owner's "Edit" button on a card.
 const EditButton = ({ onClick }) => (
@@ -91,7 +91,7 @@ const OrgTeamsCard = ({ teams, isOwner }) => (
         title="Teams"
         action={
             isOwner && (
-                <Link to={`${EVENT_DASHBOARD_PATH}?tab=teams`} className={styles.cardAction}>
+                <Link to={eventDashboardUrl('teams')} className={styles.cardAction}>
                     Manage teams
                 </Link>
             )

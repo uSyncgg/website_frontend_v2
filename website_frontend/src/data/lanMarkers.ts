@@ -1,6 +1,6 @@
 import { GAMES, type Game, type LansSection } from 'data/games';
+import { lanUrl } from 'routes/routePaths';
 import type { ApiSchema } from 'types/api';
-import { buildEventPath } from 'utils/eventPaths';
 
 export type LanGroup = {
     name: string;
@@ -50,7 +50,7 @@ const toLanMarker = (event: LanMarkerEvent): LanMarker => ({
     lat: event.lat,
     lng: event.long,
     name: event.name,
-    link: buildEventPath('/lans', event.path),
+    link: lanUrl(event.path),
     game: event.game,
 });
 

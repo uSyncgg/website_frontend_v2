@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ProfileCard } from 'components/ProfileCard/ProfileCard';
+import { bracketUrl } from 'routes/routePaths';
 import {
     useWallet,
     refreshWallet,
@@ -216,9 +217,11 @@ export const WalletCard = () => {
                                             <>
                                                 {' '}
                                                 ·{' '}
-                                                <Link to={`/brackets/${encodeURIComponent(item.eventId)}`}>
-                                                    {item.eventName}
-                                                </Link>
+                                                {item.eventId ? (
+                                                    <Link to={bracketUrl(item.eventId)}>{item.eventName}</Link>
+                                                ) : (
+                                                    item.eventName
+                                                )}
                                             </>
                                         )}
                                     </span>

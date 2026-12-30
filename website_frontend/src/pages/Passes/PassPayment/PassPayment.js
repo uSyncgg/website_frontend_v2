@@ -4,6 +4,7 @@ import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import { environment } from 'config/environment';
 import styles from '../PassCheckout.module.css';
+import { passReceiptUrl } from 'routes/routePaths';
 import { BackToPassesLink } from '../CheckoutLink';
 import { CheckoutSteps, PaymentCart, LoadingWheel } from 'components';
 import { NestedPaymentComponent } from 'components/PaymentComponent/NestedPaymentComponent';
@@ -72,7 +73,7 @@ function PassPayment() {
         };
     }, [passOrderId]);
 
-    const receiptPath = `/passes/order/${passOrderId}/receipt`;
+    const receiptPath = passReceiptUrl(passOrderId);
     const returnUrl = `${window.location.origin}${receiptPath}`;
 
     // Replaces this page, so Back doesn't return here and redirect again.

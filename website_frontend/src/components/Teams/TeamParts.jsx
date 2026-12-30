@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth, useCurrentUser } from 'hooks';
-import { profileUrl } from 'utils/profiles';
-import { searchPlayers, teamUrl, ROLE_LABELS } from 'services/teams';
+import { profileUrl, teamUrl } from 'routes/routePaths';
+import { searchPlayers, ROLE_LABELS } from 'services/teams';
 import { useBracketMeta } from 'services/brackets';
 import styles from './Teams.module.css';
 
@@ -67,7 +67,7 @@ export const GamesPicker = ({ value, onChange, id = 'team-games' }) => {
 
 // A team in the dashboard grid. The whole card opens the team page.
 export const TeamCard = ({ team }) => (
-    <Link to={teamUrl(team)} className={styles.teamCard}>
+    <Link to={teamUrl(team.public_id)} className={styles.teamCard}>
         <div className={styles.cardBanner}>
             {team.my_role && <span className={styles.rolePill}>{ROLE_LABELS[team.my_role]}</span>}
         </div>
@@ -95,12 +95,12 @@ export const TeamCard = ({ team }) => (
 // it) and who sent it (opens their profile), with Accept / Decline.
 export const InviteCard = ({ invite, onRespond, busy, onNavigate }) => (
     <div className={styles.inviteCard}>
-        <Link to={teamUrl(invite.team)} onClick={onNavigate} aria-label={`View ${invite.team.name}`}>
+        <Link to={teamUrl(invite.team.public_id)} onClick={onNavigate} aria-label={`View ${invite.team.name}`}>
             <Avatar src={invite.team.picture} name={invite.team.name} size={48} team />
         </Link>
         <p className={styles.inviteText}>
             <ProfileLink profile={invite.invited_by} onClick={onNavigate} /> invited you to join{' '}
-            <Link to={teamUrl(invite.team)} onClick={onNavigate}>
+            <Link to={teamUrl(invite.team.public_id)} onClick={onNavigate}>
                 {invite.team.name}
             </Link>
             {invite.team.members.length > 0 && (

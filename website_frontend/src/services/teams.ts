@@ -4,7 +4,6 @@ import type { ApiResponse, ApiSchema } from 'types/api';
 import type { ProfileType } from 'utils/profiles';
 
 type Token = string | null | undefined;
-type Team = ApiSchema<'TeamOut'>;
 type TeamRole = ApiSchema<'TeamRoleUpdate'>['role'];
 
 // POST /teams takes its body as JSON in a form field, so the API schema doesn't describe it.
@@ -108,7 +107,5 @@ export const respondToInvite = (inviteId: string, accept: boolean, token: Token)
             auth(token),
         )
         .then(data);
-
-export const teamUrl = (t: Pick<Team, 'public_id'>) => `/teams/${encodeURIComponent(t.public_id)}`;
 
 export const ROLE_LABELS: Partial<Record<string, string>> = { owner: 'Owner', captain: 'Captain', player: 'Player' };

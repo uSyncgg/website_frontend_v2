@@ -21,10 +21,6 @@ export const EVENT_TYPES: Record<EventType, string> = {
 // Hosts can't post leagues for now: the API refuses them. Leagues posted before still show.
 export const POSTABLE_EVENT_TYPES = ['lan', 'tournament'] as const satisfies EventType[];
 
-// The Event Dashboard (everyone signed in): Entered and Hosting tabs.
-export const EVENT_DASHBOARD_PATH = '/dashboard';
-export const HOSTING_DASHBOARD_PATH = `${EVENT_DASHBOARD_PATH}?tab=hosting`;
-
 // Tournaments can only be posted for Call of Duty for now (the only title with a tournaments page).
 const tournamentGame = GAMES.find((game) => game.sections.tournaments);
 if (!tournamentGame?.sections.tournaments) throw new Error('No game has a tournaments section.');
@@ -74,7 +70,3 @@ export const statedPrize = (event: { prize?: string | null }): string => {
 };
 
 export const PLATFORMS = { pc_allowed: 'PC allowed', console_only: 'Console only' };
-
-// A match's own page (who you play, rules, maps, reporting).
-export const matchUrl = (eventId: string, matchId: string): string =>
-    `/brackets/${encodeURIComponent(eventId)}/matches/${encodeURIComponent(matchId)}`;

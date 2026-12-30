@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { FaTimes } from 'react-icons/fa';
 import { dismissHostNotice, useHostNotice } from 'hooks/usePostYourEvent';
-import { addProfileUrl } from 'utils/profiles';
+import { addProfileUrl } from 'routes/routePaths';
 import styles from './HostRequiredNotice.module.css';
 
 const MESSAGES = {

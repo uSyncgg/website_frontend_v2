@@ -5,6 +5,7 @@ import styles from '../PassCheckout.module.css';
 import formStyles from 'components/PaymentForm/PaymentForm.module.css';
 import receiptStyles from 'components/Receipt/Receipt.module.css';
 import pageStyles from './PassReceipt.module.css';
+import { passPaymentUrl } from 'routes/routePaths';
 import { BackToPassesLink, CheckoutLink } from '../CheckoutLink';
 import { CheckoutSteps, LoadingWheel } from 'components';
 import { getPassOrderReceipt } from 'services/pass_orders';
@@ -55,7 +56,7 @@ const getOutcome = ({ status, gaveUp, stripeSaysFailed, passOrderId, eventPath }
             heading: 'Payment Failed',
             title: 'Payment Failed',
             text: "Your payment didn't go through. Try again soon, before your pass hold runs out. If you've just paid, refresh this page first.",
-            link: <CheckoutLink to={`/passes/order/${passOrderId}/payment`}>Try again</CheckoutLink>,
+            link: <CheckoutLink to={passPaymentUrl(passOrderId)}>Try again</CheckoutLink>,
         };
     }
     return {

@@ -14,7 +14,6 @@ import {
 } from 'test/fakeEventApi';
 import { refreshLoginToken } from 'test/fakeLogin';
 import { settle, settleAll } from 'test/settle';
-import { HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
 jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
@@ -74,7 +73,7 @@ describe("the form's own address, viewing as another profile", () => {
     it('shows a host with 10 Draft Events which to publish or delete', async () => {
         for (let count = 1; count <= 10; count += 1) haveDraft(`draft-${count}`, { name: `Cup ${count}` });
         const view = await openAndSettle();
-        expect(view.address()).toBe(HOSTING_DASHBOARD_PATH);
+        expect(view.address()).toBe('/dashboard?tab=hosting');
         expect(screen.getByRole('status')).toHaveTextContent('Publish or delete one to start another');
         expect(screen.getByRole('link', { name: 'Cup 1' })).toBeInTheDocument();
     });

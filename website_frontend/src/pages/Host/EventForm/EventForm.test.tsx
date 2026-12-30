@@ -30,7 +30,6 @@ import {
 } from 'test/fakeEventApi';
 import { refreshLoginToken } from 'test/fakeLogin';
 import { passSeconds, settle } from 'test/settle';
-import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
 
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
 jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
@@ -66,7 +65,7 @@ describe('starting an event', () => {
             },
         ]);
         expect(stepTitle()).toBe('Details');
-        expect(view.address()).toBe(`${EVENT_FORM_PATH}?draft=draft-1&step=details`);
+        expect(view.address()).toBe('/host/events/new?draft=draft-1&step=details');
         expect(screen.getByRole('status')).toHaveTextContent('All changes saved');
     });
 
@@ -221,7 +220,7 @@ describe('coming back', () => {
 
         await view.goBack();
 
-        expect(view.address()).toBe(`${EVENT_FORM_PATH}?draft=draft-1`);
+        expect(view.address()).toBe('/host/events/new?draft=draft-1');
         expect(screen.getByLabelText('Event name')).toHaveValue('Friday Cup');
         type('Event name', 'Saturday Cup');
         await next();
@@ -237,7 +236,7 @@ describe('coming back', () => {
 
         await click('link', 'Start a new event');
         expect(await screen.findByRole('heading', { name: 'Basics' })).toBeInTheDocument();
-        expect(view.address()).toBe(EVENT_FORM_PATH);
+        expect(view.address()).toBe('/host/events/new');
         expect(screen.getByLabelText('Event name')).toHaveValue('');
     });
 
@@ -361,7 +360,7 @@ describe('saving', () => {
         await click('button', 'Try again');
 
         expect(savedDraft('draft-1')?.name).toBe('Friday Cup');
-        expect(view.address()).toBe(`${EVENT_FORM_PATH}?draft=draft-1`);
+        expect(view.address()).toBe('/host/events/new?draft=draft-1');
         expect(screen.getByLabelText('Event name')).toHaveValue('Friday Cup');
     });
 

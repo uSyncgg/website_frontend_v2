@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { SeoData } from 'components';
 import { Link } from 'react-router';
 import { FaChevronDown } from 'react-icons/fa';
+import { articleUrl } from 'routes/routePaths';
 import styles from './Faqs.module.css';
 import codIcon from 'assets/images/game_icons/game-icon-call-of-duty_9.6.26.webp';
 import warzoneIcon from 'assets/images/game_icons/game-icon-warzone_9.6.26.webp';
@@ -187,13 +188,13 @@ export const Faqs = () => {
                         </Link>
                     </div>
                     <div className={styles.articlesThumbs}>
-                        <Link to={'/more/articles/The-Problem-With-Esports'} className={styles.articleThumb}>
+                        <Link to={articleUrl('The-Problem-With-Esports')} className={styles.articleThumb}>
                             <img src={problemThumb} alt="The Problem With Esports" className={styles.articleThumbImg} />
                         </Link>
-                        <Link to={'/more/articles/What-We-Provide'} className={styles.articleThumb}>
+                        <Link to={articleUrl('What-We-Provide')} className={styles.articleThumb}>
                             <img src={provideThumb} alt="What We Provide" className={styles.articleThumbImg} />
                         </Link>
-                        <Link to={'/more/articles/How-We-Fix-It'} className={styles.articleThumb}>
+                        <Link to={articleUrl('How-We-Fix-It')} className={styles.articleThumb}>
                             <img src={fixItThumb} alt="How We Fix It" className={styles.articleThumbImg} />
                         </Link>
                     </div>

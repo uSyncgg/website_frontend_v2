@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router';
 import { FaPlus } from 'react-icons/fa';
 import { useCurrentUser } from 'hooks';
-import { eventFormUrl } from 'utils/eventFormUrl';
+import { createEventUrl } from 'routes/routePaths';
 import { eventContextFromPath, EVENT_TYPES, POSTABLE_EVENT_TYPES } from 'utils/hostEvents';
 import { canPostEvents } from 'utils/profiles';
 import styles from './AddYourEventButton.module.css';
@@ -28,7 +28,7 @@ export const AddYourEventButton = ({ type, game, align = 'center' }) => {
 
     return (
         <div className={`${styles.row} ${align === 'start' ? styles.start : ''}`}>
-            <Link to={eventFormUrl(prefill)} className={styles.button}>
+            <Link to={createEventUrl(prefill)} className={styles.button}>
                 <FaPlus aria-hidden="true" /> {label}
             </Link>
         </div>
