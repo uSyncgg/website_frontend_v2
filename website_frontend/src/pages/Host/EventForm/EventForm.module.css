@@ -1,0 +1,134 @@
+.steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.8rem 0.45rem 0.45rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.step:hover {
+    border-color: var(--violet);
+    color: var(--ink);
+}
+
+.stepOpen {
+    border-color: var(--violet);
+    background: var(--violet-dim);
+    color: var(--ink);
+}
+
+.stepNumber {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 0.75rem;
+}
+
+/* Focused when its step opens. The margin keeps it clear of the fixed navbar. */
+.stepTitle {
+    scroll-margin-top: 90px;
+    outline: none;
+}
+
+.saveStatus {
+    margin: 0 0 0.75rem;
+    color: var(--ink-3);
+    font-size: 0.8rem;
+}
+
+.saveFailed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid rgba(224, 105, 138, 0.5);
+    border-radius: 10px;
+    color: var(--loss);
+    font-size: 0.82rem;
+}
+
+.saveFailed p {
+    margin: 0;
+}
+
+.refusals {
+    margin: 0.25rem 0 0;
+    padding-left: 1.1rem;
+}
+
+.choices {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.choiceGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.6rem;
+}
+
+.choice {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.choice input {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.15rem;
+    accent-color: var(--violet);
+}
+
+.choice strong {
+    display: block;
+    font-size: 0.88rem;
+}
+
+.choice span span {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--ink-3);
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+
+.choice:focus-within {
+    box-shadow: 0 0 0 3px var(--violet-dim);
+}
+
+.choicePicked {
+    border-color: var(--violet);
+    background: var(--violet-dim);
+}
+
+.choice:has(input:disabled) {
+    opacity: 0.5;
+    cursor: default;
+}
