@@ -46,6 +46,8 @@ export type EventForm = {
     hostProfile: string;
     hosting: EventHosting | '';
     eventType: DraftEventType | '';
+    /** Whether switching to hosted took its type, which is explained until the host picks another. Isn't saved. */
+    hasLostConvention: boolean;
     name: string;
     externalUrl: string;
     /** What the host picked. A tournament's game is fixed, so this only counts for other types. */
@@ -131,6 +133,7 @@ export const blankEventForm = ({
     hostProfile,
     hosting: '',
     eventType,
+    hasLostConvention: false,
     name: '',
     externalUrl: '',
     game,
@@ -180,6 +183,7 @@ export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
         hostProfile: saved.hostProfile ?? '',
         hosting: saved.hosting ?? '',
         eventType: saved.eventType ?? '',
+        hasLostConvention: false,
         name: saved.name ?? '',
         externalUrl: saved.externalUrl ?? '',
         // A tournament's was never picked, so it can't become a LAN's.

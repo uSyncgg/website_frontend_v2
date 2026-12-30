@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { GAMES } from 'data/games';
 import { TOURNAMENT_GAME, TOURNAMENT_PAGE_PATH } from 'utils/hostEvents';
@@ -20,12 +19,11 @@ import { SummaryRow } from './SummaryRow';
 export const BasicsStep = () => {
     const { form, edit } = useEventForm();
     const changeGame = useChangeGame();
-    const [hasLostConvention, setHasLostConvention] = useState(false);
     const isListed = form.hosting === 'listed';
     const isTournament = form.eventType === 'tournament';
     return (
         <>
-            <HostingField onConventionLost={() => setHasLostConvention(true)} />
+            <HostingField />
             {isListed && <ClaimInstead />}
             <ChoiceField
                 field="eventType"
@@ -33,7 +31,7 @@ export const BasicsStep = () => {
                 value={form.eventType}
                 onChange={(eventType) => changeGame({ eventType })}
                 hint={
-                    hasLostConvention && form.hosting === 'hosted' && !form.eventType
+                    form.hasLostConvention && form.hosting === 'hosted' && !form.eventType
                         ? "uSync can't host a convention, so pick another type. You can still list it as one."
                         : undefined
                 }
@@ -164,13 +162,12 @@ const HOSTING_CHOICES: Choice<EventHosting>[] = [
     },
 ];
 
-const HostingField = ({ onConventionLost }: { onConventionLost: () => void }) => {
+const HostingField = () => {
     const { form, edit, host } = useEventForm();
     const canHost = canHostBrackets(host);
     const pickHosting = (hosting: EventHosting) => {
         if (hosting === 'hosted' && form.eventType === 'convention') {
-            onConventionLost();
-            edit({ hosting, eventType: '' });
+            edit({ hosting, eventType: '', hasLostConvention: true });
         } else edit({ hosting });
     };
     return (

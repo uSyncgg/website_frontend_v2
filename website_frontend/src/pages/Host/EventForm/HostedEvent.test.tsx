@@ -431,6 +431,10 @@ describe('switching between hosted and listed', () => {
         expect(screen.queryByRole('radio', { name: /Convention/ })).not.toBeInTheDocument();
         await passSeconds(5);
         expect(sent()).toMatchObject({ hosting: 'hosted', eventType: null });
+
+        await openStep(/Format/);
+        await openStep(/Basics/);
+        expect(screen.getByText(/uSync can't host a convention/)).toBeInTheDocument();
         pick(/LAN/);
         expect(screen.queryByText(/uSync can't host a convention/)).not.toBeInTheDocument();
     });
