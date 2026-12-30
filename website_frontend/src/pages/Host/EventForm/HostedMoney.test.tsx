@@ -14,7 +14,7 @@ import {
     openAt,
     publish,
 } from 'test/eventFormPage';
-import { failNext, haveWallet, offline, publishesSent, savedDraft, savesSent, walletTotal } from 'test/fakeEventApi';
+import { NO_ENTRY_FEE, failNext, haveWallet, offline, savedDraft, savesSent, walletTotal } from 'test/fakeEventApi';
 import { passSeconds, settle } from 'test/settle';
 import { unpricedHostedTournament } from 'test/savedEvents';
 
@@ -44,7 +44,6 @@ const review = async () => {
     await openStep(/Review/);
     await settle();
 };
-const NOT_PICKED = "Pick Free or Paid, and add the entry fee if it's paid.";
 
 type Settings = {
     teamSize: string;
@@ -231,40 +230,40 @@ describe('an event whose host picked neither Free nor Paid', () => {
     it.each<[string, SavedDraftFields]>([
         ['with no prize', unpricedHostedTournament],
         ['with a guaranteed prize', { ...guaranteed, entryFeeCents: undefined }],
-    ])("can't be published, though the API would post it as free: %s", async (_kind, saved) => {
+    ])("can't be published: %s", async (_kind, saved) => {
         haveWallet({ depositedCents: 50_000 });
         await openAt('review', saved);
         expect(screen.getByRole('link', { name: /Entry fee & prize \(unfinished\)/ })).toBeInTheDocument();
         await publish();
-        expect(publishesSent()).toEqual([]);
+        expect(savedDraft('draft-1')).toBeDefined();
         expect(screen.getByRole('alert')).toHaveTextContent("Your event wasn't published. Fix what's listed above");
 
-        await click('link', NOT_PICKED);
+        await click('link', NO_ENTRY_FEE);
         expect(stepTitle()).toBe('Entry fee & prize');
         expect(screen.getByRole('radio', { name: 'Free' })).toHaveFocus();
         pick(/Free/);
         await review();
-        expect(screen.queryByText(NOT_PICKED)).not.toBeInTheDocument();
+        expect(screen.queryByText(NO_ENTRY_FEE)).not.toBeInTheDocument();
         await publish();
-        expect(publishesSent()).toHaveLength(1);
+        expect(savedDraft('draft-1')).toBeUndefined();
     });
 
     it("can't be published when the check couldn't be made either", async () => {
         failNext('get', '/event-drafts/draft-1/problems', offline);
         await openAt('review', unpricedHostedTournament);
-        expect(screen.queryByText(NOT_PICKED)).not.toBeInTheDocument();
+        expect(screen.queryByText(NO_ENTRY_FEE)).not.toBeInTheDocument();
         await publish();
-        expect(publishesSent()).toEqual([]);
-        expect(screen.getByRole('link', { name: NOT_PICKED })).toBeInTheDocument();
+        expect(savedDraft('draft-1')).toBeDefined();
+        expect(screen.getByRole('link', { name: NO_ENTRY_FEE })).toBeInTheDocument();
     });
 
     it("can't be published as paid without an amount, whatever it was before", async () => {
         await openAt('entry-fee', { ...unpricedHostedTournament, entryFeeCents: 0 });
         pick(/Paid/);
         await review();
-        expect(screen.getByRole('link', { name: NOT_PICKED })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: NO_ENTRY_FEE })).toBeInTheDocument();
         await publish();
-        expect(publishesSent()).toEqual([]);
+        expect(savedDraft('draft-1')).toBeDefined();
     });
 });
 

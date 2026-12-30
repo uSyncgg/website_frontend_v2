@@ -21,6 +21,7 @@ import {
     haveFullEvent,
     havePlaces,
     havePlayers,
+    NO_ENTRY_FEE,
     offline,
     savedDraft,
     savesSent,
@@ -185,7 +186,7 @@ it('leaves the entry fee for the host to pick after an event that sold passes, a
     expect(saveBodies()[0]).not.toHaveProperty('entryFeeCents');
     expect(saveBodies()[0]).not.toHaveProperty('payments');
     await settle();
-    expect(screen.getByRole('link', { name: /Pick Free or Paid/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: NO_ENTRY_FEE })).toBeInTheDocument();
 });
 
 it('says which fee was only text, as that never became an amount', async () => {
