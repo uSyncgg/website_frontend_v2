@@ -1,6 +1,7 @@
 import { NavLink, useMatch } from 'react-router';
 import { gamesInSection } from 'data/games';
 import { usePostYourEvent } from 'hooks/usePostYourEvent';
+import { ROUTE_PATHS } from 'routes/routePaths';
 import styles from '../Navbar/Navbar.module.css';
 
 var temp = {
@@ -49,7 +50,7 @@ export const LeaguesNavItem = ({ closeMenu, isOpen, onToggle }) => {
 };
 
 export const LanNavItem = ({ closeMenu, isOpen, onToggle }) => {
-    const lansMatch = useMatch('/lans/*');
+    const lansMatch = useMatch(ROUTE_PATHS.lan);
     const childMatch = useMatch('/games/:game/lans');
     const otherMatch = useMatch('/other-lans');
 
