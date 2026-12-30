@@ -3,12 +3,14 @@ import type { OwnProfileSummary } from 'utils/profiles';
 import type { EventFormSession, EventFormSnapshot } from './eventFormSession';
 import type { PublishProblem } from './publishProblems';
 import type { Step } from './steps';
+import type { EventAdmins } from './useEventAdmins';
 
 export type OpenEventForm = EventFormSnapshot &
     Pick<EventFormSession, 'edit' | 'withDraft' | 'adopt' | 'changeImage'> & {
         /** Who the event is posted as. */
         host: OwnProfileSummary;
         steps: Step[];
+        admins: EventAdmins;
         /** What's in the way of publishing, as far as is known. */
         publishProblems: PublishProblem[];
         checkAgain: () => void;

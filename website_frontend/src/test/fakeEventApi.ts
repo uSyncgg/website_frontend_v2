@@ -9,7 +9,7 @@ import type {
 import type { AddressMatch } from 'services/addresses';
 import type { BracketMeta } from 'services/brackets';
 import type { FieldError } from 'utils/apiError';
-import type { OwnProfileSummary } from 'utils/profiles';
+import type { OwnProfileSummary, ProfileSummary } from 'utils/profiles';
 import { localStartIn, startAt } from 'utils/zonedTime';
 import { bracketSummary, page } from './bracketFixtures';
 
@@ -63,11 +63,35 @@ export const bracketMeta: BracketMeta = {
                 { key: 'hardpoint', name: 'Hardpoint' },
                 { key: 'battle_royale', name: 'Battle Royale' },
             ],
-            rulesets: [],
+            rulesets: [
+                { key: 'cdl', name: 'CDL Competitive Settings', url: 'https://cdl.example/rules', title: null },
+                {
+                    key: 'black_ops_7_only',
+                    name: 'Black Ops 7 Rules',
+                    url: 'https://rules.example/bo7',
+                    title: 'black_ops_7',
+                },
+            ],
         },
         { key: 'halo', name: 'Halo', titles: [], modes: [], rulesets: [] },
     ],
-    formats: [],
+    formats: [
+        {
+            key: 'single_elim',
+            label: 'Single Elimination',
+            description: 'Lose once and you are out.',
+            hasFinal: true,
+            minEntrants: 2,
+        },
+        {
+            key: 'double_elim',
+            label: 'Double Elimination',
+            description: 'Lose twice to be out.',
+            hasFinal: true,
+            minEntrants: 2,
+        },
+        { key: 'swiss', label: 'Swiss', description: 'Paired by record.', hasFinal: false, minEntrants: 2 },
+    ],
 };
 
 type FindProblems = (form: SavedDraftFields) => Partial<DraftProblems>;
@@ -87,6 +111,8 @@ let searches: string[];
 let picks: AddressPick[];
 let heldPicks: Promise<void>;
 let imageChanges: ImageChange[];
+let players: ProfileSummary[];
+let lookUps: string[];
 
 beforeEach(() => {
     account = { profiles: [hostProfile] };
@@ -104,6 +130,8 @@ beforeEach(() => {
     picks = [];
     heldPicks = Promise.resolve();
     imageChanges = [];
+    players = [];
+    lookUps = [];
 });
 
 const CREATED_AT = '2027-01-01T12:00:00Z';
@@ -174,6 +202,18 @@ export const holdPicks = (): (() => void) => {
     return () => release();
 };
 
+/** The players there are, to search for and to look up. */
+export const havePlayers = (...usernames: string[]) => {
+    players = usernames.map((username) => ({
+        type: 'player',
+        username,
+        public_id: username.toLowerCase(),
+        profile_picture: null,
+    }));
+};
+/** Every profile looked up by its id, failed ones too. */
+export const lookUpsSent = (): string[] => lookUps;
+
 const draftEvent = (id: string, form: SavedDraftFields): DraftEvent => ({
     id,
     form,
@@ -237,6 +277,7 @@ const save = async (method: Method, path: string, body: DraftFields, id: string)
     return { data: draftEvent(id, form) };
 };
 
+const PROFILES = '/users/profiles/';
 const PROBLEMS = '/problems';
 const PUBLISH = '/publish';
 const ADDRESS = '/address';
@@ -256,6 +297,9 @@ const publish = async (path: string): Promise<{ data: PublishedDraft }> => {
     if (refusals.length > 0) throw apiError(403, refusals[0]);
     if (errors.length > 0) throw publishRefused(...errors);
     drafts.delete(id);
+    if (form.hosting === 'hosted') {
+        return { data: { id, hosting: 'hosted', path: '/friday-cup', bracketPublicId: 'bracket-1' } };
+    }
     return { data: { id, hosting: 'listed', path: '/friday-cup', bracketPublicId: null } };
 };
 
@@ -288,12 +332,24 @@ const changeImage = async (method: 'put' | 'delete', path: string, file: File | 
 };
 
 const fakeClient = {
-    get: async (path: string) => {
+    get: async (path: string, { params }: { params?: { q?: string } } = {}) => {
         requests.push({ method: 'get', path });
         throwPlannedFailure('get', path);
         if (path === '/users/me') {
             if (account.error) throw account.error;
             return { data: { default_profile: account.profiles[0], profiles: account.profiles } };
+        }
+        if (path === '/teams/players/search') {
+            const found = players.filter(({ username }) =>
+                username.toLowerCase().includes(params?.q?.toLowerCase() ?? ''),
+            );
+            return { data: found };
+        }
+        if (path.startsWith(PROFILES)) {
+            lookUps.push(path.replace(PROFILES, ''));
+            const player = players.find(({ public_id }) => path === `${PROFILES}${public_id}`);
+            if (!player) throw apiError(404, 'Profile not found.');
+            return { data: player };
         }
         if (path === '/brackets/meta') return { data: bracketMeta };
         if (path.endsWith(PROBLEMS)) {

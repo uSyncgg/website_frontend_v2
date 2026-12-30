@@ -69,6 +69,26 @@ export const Field = ({
     );
 };
 
+/** Several inputs that are one field together. A link to the field leads to the group. */
+export const FieldGroup = ({ field, label, hint, children }: FieldProps & { children: ReactNode }) => {
+    const { controlProps, problem } = useFieldProblem(field);
+    const { id, 'data-fields': dataFields, 'aria-describedby': describedBy } = controlProps;
+    return (
+        <fieldset
+            id={id}
+            data-fields={dataFields}
+            tabIndex={-1}
+            className={`${styles.choices} ${styles.fieldGroup}`}
+            aria-describedby={describedBy}
+        >
+            <legend className={hostStyles.fieldLabel}>{label}</legend>
+            {hint && <p className={hostStyles.fieldHint}>{hint}</p>}
+            {children}
+            {problem}
+        </fieldset>
+    );
+};
+
 type TextFieldProps = FieldProps & {
     value: string;
     onChange: (value: string) => void;

@@ -1,10 +1,11 @@
 import type { ComponentType } from 'react';
 import type { StepName } from 'utils/eventFormUrl';
+import { AdminsStep, AdminsSummary } from './AdminsStep';
 import { BasicsStep, BasicsSummary } from './BasicsStep';
 import { DetailsStep, DetailsSummary } from './DetailsStep';
 import { EntryFeeStep, EntryFeeSummary } from './EntryFeeStep';
+import { FormatStep, FormatSummary } from './FormatStep';
 import { ReviewStep } from './ReviewStep';
-import { UnbuiltStep } from './UnbuiltStep';
 import type { EventForm, SavedField } from './eventForm';
 
 export type Step = {
@@ -41,19 +42,43 @@ const BASICS: Step = {
     Content: BasicsStep,
     Summary: BasicsSummary,
 };
-const FORMAT: Step = { name: 'format', title: 'Format', fields: [], Content: UnbuiltStep };
+const FORMAT: Step = {
+    name: 'format',
+    title: 'Format',
+    fields: [
+        'gameTitle',
+        'gameMode',
+        'ruleset',
+        'platform',
+        'restrictions',
+        'format',
+        'bestOf',
+        'finalBestOf',
+        'maxEntrants',
+        'minEntrants',
+        'noShowMinutes',
+    ],
+    Content: FormatStep,
+    Summary: FormatSummary,
+};
 const DETAILS: Step = {
     name: 'details',
     title: 'Details',
-    fields: ['description', 'bestOf', 'gameTitle', 'gameMode', 'regions', 'platform', 'skills'],
+    fields: ['description', 'bestOf', 'gameTitle', 'gameMode', 'regions', 'platform', 'skills', 'signupForm'],
     Content: DetailsStep,
     Summary: DetailsSummary,
 };
-const ADMINS: Step = { name: 'admins', title: 'Event admins', fields: [], Content: UnbuiltStep };
+const ADMINS: Step = {
+    name: 'admins',
+    title: 'Event admins',
+    fields: ['admins'],
+    Content: AdminsStep,
+    Summary: AdminsSummary,
+};
 const ENTRY_FEE: Step = {
     name: 'entry-fee',
     title: 'Entry fee & prize',
-    fields: ['entryFeeCents', 'prizeBasis', 'prizeCents'],
+    fields: ['entryFeeCents', 'prizeBasis', 'prizeCents', 'prize'],
     Content: EntryFeeStep,
     Summary: EntryFeeSummary,
 };

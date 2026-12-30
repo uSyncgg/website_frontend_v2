@@ -19,8 +19,9 @@ if (!('Request' in global)) Object.assign(global, { Request: FakeRequest });
 /** `history` is the addresses visited so far, the last one open. `pages` holds the Routes. */
 export const renderPages = (pages: ReactNode, history: string[]) => {
     const router = createMemoryRouter([{ path: '*', element: pages }], { initialEntries: history });
-    render(<RouterProvider router={router} />);
+    const { unmount } = render(<RouterProvider router={router} />);
     return {
+        unmount,
         address: () => `${router.state.location.pathname}${router.state.location.search}`,
         goBack: () => act(() => router.navigate(-1)),
     };

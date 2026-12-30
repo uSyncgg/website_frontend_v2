@@ -1,32 +1,42 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { GAMES } from 'data/games';
 import { TOURNAMENT_GAME, TOURNAMENT_PAGE_PATH } from 'utils/hostEvents';
-import { canHostBrackets, settingsUrl } from 'utils/profiles';
+import { canHostBrackets } from 'utils/profiles';
 import { longDateTime, longDay, startAt, timezoneLabel } from 'utils/zonedTime';
 import { TEAM_SIZES } from '../hostShared';
 import hostStyles from '../Host.module.css';
 import { AddressField } from './AddressField';
+import { BracketHostingOff } from './BracketHostingOff';
 import { useEventForm } from './EventFormContext';
 import { isInPerson, MAX_NAME_LENGTH, pickedMatch, startTimezone } from './eventForm';
 import type { DraftEventType, EventForm, EventHosting } from './eventForm';
 import { ChoiceField, SelectField, TextField } from './fields';
 import type { Choice } from './fields';
+import { useChangeGame } from './gameFields';
 import { OnlineStart, VenueStart } from './StartFields';
 import { SummaryRow } from './SummaryRow';
 
 export const BasicsStep = () => {
     const { form, edit } = useEventForm();
+    const changeGame = useChangeGame();
+    const [hasLostConvention, setHasLostConvention] = useState(false);
     const isListed = form.hosting === 'listed';
     const isTournament = form.eventType === 'tournament';
     return (
         <>
-            <HostingField />
+            <HostingField onConventionLost={() => setHasLostConvention(true)} />
             {isListed && <ClaimInstead />}
             <ChoiceField
                 field="eventType"
                 label="What kind of event is it?"
                 value={form.eventType}
-                onChange={(eventType) => edit({ eventType })}
+                onChange={(eventType) => changeGame({ eventType })}
+                hint={
+                    hasLostConvention && form.hosting === 'hosted' && !form.eventType
+                        ? "uSync can't host a convention, so pick another type. You can still list it as one."
+                        : undefined
+                }
                 choices={form.hosting === 'hosted' ? HOSTED_TYPES : [...HOSTED_TYPES, CONVENTION]}
             />
             <TextField
@@ -67,7 +77,7 @@ export const BasicsStep = () => {
                         field="game"
                         label="Game"
                         value={form.game}
-                        onChange={(game) => edit({ game })}
+                        onChange={(game) => changeGame({ game })}
                         placeholder="Choose a game"
                         options={GAMES.map(({ bracketKey, name }) => ({ value: bracketKey, label: name }))}
                     />
@@ -153,27 +163,23 @@ const HOSTING_CHOICES: Choice<EventHosting>[] = [
     },
 ];
 
-const HostingField = () => {
+const HostingField = ({ onConventionLost }: { onConventionLost: () => void }) => {
     const { form, edit, host } = useEventForm();
     const canHost = canHostBrackets(host);
+    const pickHosting = (hosting: EventHosting) => {
+        if (hosting === 'hosted' && form.eventType === 'convention') {
+            onConventionLost();
+            edit({ hosting, eventType: '' });
+        } else edit({ hosting });
+    };
     return (
         <ChoiceField
             field="hosting"
             label="Will uSync host your event, or only list it?"
             value={form.hosting}
-            onChange={(hosting) => edit({ hosting })}
+            onChange={pickHosting}
             choices={HOSTING_CHOICES.map((choice) => ({ ...choice, disabled: choice.value === 'hosted' && !canHost }))}
-            hint={
-                canHost ? undefined : (
-                    <>
-                        Bracket hosting is off for your host profile.{' '}
-                        <Link to={settingsUrl('host')} className={hostStyles.externalLink}>
-                            Turn on bracket hosting
-                        </Link>{' '}
-                        to host on uSync.
-                    </>
-                )
-            }
+            hint={canHost ? undefined : <BracketHostingOff />}
         />
     );
 };
