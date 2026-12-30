@@ -101,6 +101,50 @@ describe('EventDashboard', () => {
     });
 });
 
+describe('EventDashboard for a host with bracket hosting off', () => {
+    const hostingOff = { ...host, bracket_hosting: false };
+    const hostingList = (events) =>
+        apiClient.get.mockImplementation(routes({ '/brackets/entered': page([]), '/brackets/hosting': page(events) }));
+    const expectToldHowToTurnItOn = () => {
+        expect(screen.getByText(/Bracket hosting is turned off for your host profile/)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Open Settings' })).toHaveAttribute('href', '/settings/profile/host');
+        expect(screen.queryByRole('link', { name: /Create event/ })).toBeNull();
+    };
+
+    it('still lists the events they host, and says how to turn it on', async () => {
+        hostingList([hosted]);
+        mockUser = { defaultProfile: hostingOff, profiles: [hostingOff], switchProfile: jest.fn() };
+        renderAt();
+        expect(await screen.findByText('Valorant Community Cup')).toBeInTheDocument();
+        expectToldHowToTurnItOn();
+    });
+
+    it('says how to turn it on when they have no events', async () => {
+        hostingList([]);
+        mockUser = { defaultProfile: hostingOff, profiles: [hostingOff], switchProfile: jest.fn() };
+        renderAt();
+        expect(await screen.findByText('No events yet')).toBeInTheDocument();
+        expectToldHowToTurnItOn();
+    });
+
+    it('offers to switch to their host profile, not to add one', async () => {
+        hostingList([]);
+        mockUser = { defaultProfile: player, profiles: [player, hostingOff], switchProfile: jest.fn() };
+        renderAt('/dashboard?tab=hosting');
+        expect(screen.getByRole('button', { name: 'Switch to Host' })).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Add a host profile' })).toBeNull();
+        await settle();
+    });
+
+    it("doesn't offer to duplicate an event they hosted", async () => {
+        hostingList([{ ...hosted, stage: 'complete' }]);
+        mockUser = { defaultProfile: hostingOff, profiles: [hostingOff], switchProfile: jest.fn() };
+        renderAt('/dashboard?tab=archived');
+        expect(await screen.findByText('Valorant Community Cup')).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Duplicate' })).toBeNull();
+    });
+});
+
 describe('EventDashboard archive', () => {
     const played = bracketSummary({
         id: 'evt-old-played',

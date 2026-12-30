@@ -15277,7 +15277,7 @@
           "default_profile": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ProfileSummary"
+                "$ref": "#/components/schemas/OwnProfileSummary"
               },
               {
                 "type": "null"
@@ -15286,7 +15286,7 @@
           },
           "profiles": {
             "items": {
-              "$ref": "#/components/schemas/ProfileSummary"
+              "$ref": "#/components/schemas/OwnProfileSummary"
             },
             "type": "array",
             "title": "Profiles",
@@ -15693,6 +15693,52 @@
         "type": "object",
         "title": "OwnImagesOut",
         "description": "The images of a draft's or published event's own, each null while uSync's default stands in.\nThe header is here even if the event isn't verified, so its page still shows the default one."
+      },
+      "OwnProfileSummary": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "player",
+              "host",
+              "venue",
+              "org"
+            ],
+            "title": "Type"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "public_id": {
+            "type": "string",
+            "title": "Public Id"
+          },
+          "profile_picture": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Picture"
+          },
+          "bracket_hosting": {
+            "type": "boolean",
+            "title": "Bracket Hosting"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "username",
+          "public_id",
+          "bracket_hosting"
+        ],
+        "title": "OwnProfileSummary",
+        "description": "A summary of one of the signed in user's own profiles. Bracket hosting is kept out of\nProfileSummary because that one is also shown to everyone else."
       },
       "PassField": {
         "properties": {
