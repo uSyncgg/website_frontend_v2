@@ -288,6 +288,22 @@ export const rulesetsFor = (
     titleKey: string | null | undefined,
 ): Ruleset[] => (gameEntry?.rulesets ?? []).filter((r) => !r.title || r.title === titleKey);
 
+type GamePicks = { gameTitle: string; gameMode: string; ruleset: string };
+
+// What's picked for a game, without what this game, or this title of it, doesn't have. The API
+// refuses those, and a game without titles, modes or rulesets has no field to remove them in.
+export const fittingPicks = (
+    gameEntry: ApiSchema<'GameMeta'> | null | undefined,
+    { gameTitle, gameMode, ruleset }: GamePicks,
+): GamePicks => {
+    const fittingTitle = gameEntry?.titles.some(({ key }) => key === gameTitle) ? gameTitle : '';
+    return {
+        gameTitle: fittingTitle,
+        gameMode: modesFor(gameEntry, fittingTitle).some(({ key }) => key === gameMode) ? gameMode : '',
+        ruleset: rulesetsFor(gameEntry, fittingTitle).some(({ key }) => key === ruleset) ? ruleset : '',
+    };
+};
+
 // ---- reading an event ---------------------------------------------------------
 
 // Every match is played: Completed, or Paid-Out once its prizes are paid.

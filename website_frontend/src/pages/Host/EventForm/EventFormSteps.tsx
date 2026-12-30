@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import type { PublishedDraft } from 'services/eventDrafts';
 import { buildEventPath } from 'utils/eventPaths';
 import { eventFormUrl } from 'utils/eventFormUrl';
 import { HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
@@ -16,6 +17,16 @@ import { LeaveGuard } from './LeaveGuard';
 import { publishProblems } from './publishProblems';
 import { SavingStatus } from './SavingStatus';
 import { stepsFor } from './steps';
+import { useEventAdmins } from './useEventAdmins';
+
+// The same list every time, so nobody is looked up again.
+const NOBODY: string[] = [];
+
+/** A hosted event's pages are found by its bracket. */
+const managePageUrl = ({ id, bracketPublicId }: PublishedDraft): string => {
+    if (!bracketPublicId) throw new Error(`The hosted event ${id} was published without a bracket.`);
+    return `/host/events/${encodeURIComponent(bracketPublicId)}`;
+};
 
 type EventFormStepsProps = {
     session: EventFormSession;
@@ -35,7 +46,8 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
     const openStep = useRef<string | null>(null);
 
     const steps = useMemo(() => stepsFor(form), [form]);
-    const whatIsWrong = useMemo(() => publishProblems(steps, { problems, check }), [steps, problems, check]);
+    const admins = useEventAdmins(form.hosting === 'hosted' ? form.admins : NOBODY);
+    const whatIsWrong = publishProblems(steps, { problems, check }, admins.players);
     const step = steps.find(({ name }) => name === stepName) ?? steps[0];
     const index = steps.indexOf(step);
     const refusals = step.fields.flatMap((field) => {
@@ -74,31 +86,33 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
         else if (saved.draftId) void navigate(eventFormUrl({ draftId: saved.draftId, step: steps[index + 1].name }));
     };
 
-    const openForm = useMemo(
-        () => ({
-            ...snapshot,
-            edit: session.edit,
-            withDraft: session.withDraft,
-            adopt: session.adopt,
-            changeImage: session.changeImage,
-            checkAgain: () => void session.check(),
-            publish: async () => {
-                const published = await session.publish();
-                // They may have left for another page while it was on its way.
-                if (!published || openStep.current === null) return;
-                // Replaced, as the Draft Event at this address is gone.
-                if (published.hosting === 'listed' && isInPerson(form)) {
-                    void navigate(buildEventPath('/lans', published.path), { replace: true });
-                    return;
-                }
-                void navigate(HOSTING_DASHBOARD_PATH, { replace: true, state: publishedTournamentState(form.name) });
-            },
-            host,
-            steps,
-            publishProblems: whatIsWrong,
-        }),
-        [snapshot, session, host, steps, whatIsWrong, navigate, form],
-    );
+    const openForm = {
+        ...snapshot,
+        edit: session.edit,
+        withDraft: session.withDraft,
+        adopt: session.adopt,
+        changeImage: session.changeImage,
+        checkAgain: () => void session.check(),
+        publish: async () => {
+            const published = await session.publish();
+            // They may have left for another page while it was on its way.
+            if (!published || openStep.current === null) return;
+            // Replaced, as the Draft Event at this address is gone.
+            if (published.hosting === 'hosted') {
+                void navigate(managePageUrl(published), { replace: true });
+                return;
+            }
+            if (published.hosting === 'listed' && isInPerson(form)) {
+                void navigate(buildEventPath('/lans', published.path), { replace: true });
+                return;
+            }
+            void navigate(HOSTING_DASHBOARD_PATH, { replace: true, state: publishedTournamentState(form.name) });
+        },
+        host,
+        steps,
+        admins,
+        publishProblems: whatIsWrong,
+    };
 
     return (
         <EventFormContext.Provider value={openForm}>

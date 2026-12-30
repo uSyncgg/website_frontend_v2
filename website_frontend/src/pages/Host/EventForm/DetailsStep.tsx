@@ -1,12 +1,21 @@
-import { modesFor, useBracketMeta } from 'services/brackets';
-import { PLATFORMS, TOURNAMENT_GAME, TOURNAMENT_GAME_KEY } from 'utils/hostEvents';
-import { BEST_OF } from '../hostShared';
+import { teamSizeOf } from 'services/brackets';
 import hostStyles from '../Host.module.css';
+import { SignupFormEditor } from '../SignupFormEditor';
 import styles from './EventForm.module.css';
 import { useEventForm } from './EventFormContext';
-import { MAX_DESCRIPTION_LENGTH } from './eventForm';
-import type { EventForm, Platform, Region, SkillLevel } from './eventForm';
-import { CheckboxField, ChoiceField, SelectField, TextAreaField } from './fields';
+import { hostedSettings, MAX_DESCRIPTION_LENGTH } from './eventForm';
+import type { EventForm, Region, SkillLevel } from './eventForm';
+import { CheckboxField, FieldGroup, TextAreaField } from './fields';
+import {
+    BestOfField,
+    GameModeField,
+    GameModeRow,
+    GameTitleField,
+    GameTitleRow,
+    PlatformField,
+    PlatformRow,
+    useEventGame,
+} from './gameFields';
 import { EventImages, EventImagesSummary } from './EventImages';
 import { SummaryRow } from './SummaryRow';
 
@@ -24,6 +33,7 @@ export const DetailsStep = () => {
             />
             <EventImages />
             {isListedTournament(form) && <TournamentDetails />}
+            {form.hosting === 'hosted' && <SignupFormField />}
         </>
     );
 };
@@ -37,6 +47,7 @@ export const DetailsSummary = () => {
             </SummaryRow>
             <EventImagesSummary />
             {isListedTournament(form) && <TournamentSummary />}
+            {form.hosting === 'hosted' && <SignupFormSummary />}
         </>
     );
 };
@@ -44,46 +55,35 @@ export const DetailsSummary = () => {
 const isListedTournament = ({ hosting, eventType }: EventForm): boolean =>
     hosting === 'listed' && eventType === 'tournament';
 
-const useTournamentGame = () => useBracketMeta()?.games.find(({ key }) => key === TOURNAMENT_GAME_KEY);
+const SignupFormField = () => {
+    const { form, edit } = useEventForm();
+    return (
+        <FieldGroup field="signupForm" label="Sign-up form">
+            <SignupFormEditor
+                signupForm={hostedSettings(form).signupForm}
+                onChange={(signupForm) => edit({ hosted: { ...form.hosted, signupForm } })}
+                note={teamSizeOf(form) > 1 && "A team's captain fills this in for the team."}
+            />
+        </FieldGroup>
+    );
+};
+
+const SignupFormSummary = () => {
+    const { form } = useEventForm();
+    const { playerFields, questions } = hostedSettings(form).signupForm;
+    const asked = questions.map(({ label }) => label.trim()).filter(Boolean);
+    return <SummaryRow label="Sign-up form">{['Gamertag', ...playerFields, ...asked].join(', ')}</SummaryRow>;
+};
 
 const TournamentDetails = () => {
     const { form, edit } = useEventForm();
-    const game = useTournamentGame();
-    const modes = modesFor(game, form.gameTitle);
-    // A mode the new title doesn't have would be refused.
-    const pickTitle = (gameTitle: string) =>
-        edit({
-            gameTitle,
-            gameMode: modesFor(game, gameTitle).some(({ key }) => key === form.gameMode) ? form.gameMode : '',
-        });
+    const game = useEventGame();
     return (
         <>
             <div className={hostStyles.fieldRow}>
-                <SelectField
-                    field="gameTitle"
-                    label={`Which ${TOURNAMENT_GAME} game`}
-                    value={form.gameTitle}
-                    onChange={pickTitle}
-                    placeholder={game ? 'Choose a game' : 'Loading games…'}
-                    options={(game?.titles ?? []).map(({ key, name }) => ({ value: key, label: name }))}
-                />
-                <SelectField
-                    field="gameMode"
-                    label="Game mode (optional)"
-                    value={form.gameMode}
-                    onChange={(gameMode) => edit({ gameMode })}
-                    placeholder={game ? 'No mode picked' : 'Loading modes…'}
-                    isOptional
-                    options={modes.map(({ key, name }) => ({ value: key, label: name }))}
-                />
-                <SelectField
-                    field="bestOf"
-                    label="Matches are best of"
-                    value={form.bestOf}
-                    onChange={(bestOf) => edit({ bestOf })}
-                    placeholder="Choose a best of"
-                    options={BEST_OF.map((count) => ({ value: String(count), label: `Best of ${count}` }))}
-                />
+                <GameTitleField game={game} />
+                <GameModeField game={game} isOptional />
+                <BestOfField />
             </div>
             <CheckboxField
                 field="regions"
@@ -93,14 +93,7 @@ const TournamentDetails = () => {
                 options={REGIONS}
                 everything={{ label: 'All regions', picks: ['ALL'] }}
             />
-            <ChoiceField
-                field="platform"
-                label="Platform"
-                hint="PC is allowed unless you pick console only."
-                value={platformOf(form.platform)}
-                onChange={(platform) => edit({ platform })}
-                choices={PLATFORM_CHOICES}
-            />
+            <PlatformField />
             <CheckboxField
                 field="skills"
                 label="Skill levels"
@@ -115,17 +108,15 @@ const TournamentDetails = () => {
 
 const TournamentSummary = () => {
     const { form } = useEventForm();
-    const game = useTournamentGame();
-    const title = game?.titles.find(({ key }) => key === form.gameTitle);
-    const mode = game?.modes.find(({ key }) => key === form.gameMode);
+    const game = useEventGame();
     const regions = form.regions.includes('ALL') ? ['All regions'] : form.regions.map((region) => REGION_NAMES[region]);
     return (
         <>
-            <SummaryRow label="Game title">{title?.name ?? form.gameTitle}</SummaryRow>
-            {form.gameMode && <SummaryRow label="Game mode">{mode?.name ?? form.gameMode}</SummaryRow>}
+            <GameTitleRow game={game} />
+            {form.gameMode && <GameModeRow game={game} />}
             <SummaryRow label="Best of">{form.bestOf}</SummaryRow>
             <SummaryRow label="Regions">{regions.join(', ')}</SummaryRow>
-            <SummaryRow label="Platform">{PLATFORMS[form.platform || DEFAULT_PLATFORM]}</SummaryRow>
+            <PlatformRow />
             <SummaryRow label="Skill levels">
                 {SKILL_LEVELS.every((level) => form.skills.includes(level))
                     ? 'All skill levels'
@@ -134,16 +125,6 @@ const TournamentSummary = () => {
         </>
     );
 };
-
-// What the API publishes when none is picked.
-const DEFAULT_PLATFORM: Platform = 'pc_allowed';
-
-const PLATFORM_CHOICES: { value: Platform; label: string }[] = [
-    { value: 'pc_allowed', label: 'PC allowed' },
-    { value: 'console_only', label: 'Console only' },
-];
-
-const platformOf = (saved: string): Platform | '' => PLATFORM_CHOICES.find(({ value }) => value === saved)?.value ?? '';
 
 const REGION_NAMES: Record<Region, string> = {
     ALL: 'All regions',

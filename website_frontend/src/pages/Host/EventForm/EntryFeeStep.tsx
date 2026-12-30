@@ -3,15 +3,15 @@ import { entryCostCents } from 'utils/eventPool';
 import { formatMoney, parseMoneyInput } from 'utils/moneyFormat';
 import hostStyles from '../Host.module.css';
 import { useEventForm } from './EventFormContext';
+import { MAX_PRIZE_DESCRIPTION_LENGTH } from './eventForm';
 import type { EventForm, PrizeKind } from './eventForm';
 import { ChoiceField, TextField } from './fields';
 import type { Choice } from './fields';
 import { SummaryRow } from './SummaryRow';
-import { UnbuiltStep } from './UnbuiltStep';
 
 export const EntryFeeStep = () => {
     const { form, edit } = useEventForm();
-    if (form.hosting === 'hosted') return <UnbuiltStep />;
+    if (form.hosting === 'hosted') return <HostedEntryFee />;
     return (
         <>
             {form.hosting === 'listed' && (
@@ -51,13 +51,36 @@ export const EntryFeeStep = () => {
 
 export const EntryFeeSummary = () => {
     const { form } = useEventForm();
-    if (form.hosting === 'hosted') return null;
+    const isHosted = form.hosting === 'hosted';
     return (
         <>
             <SummaryRow label={isPerPerson(form) ? 'Price' : 'Entry fee'}>
                 {form.pricing === 'free' ? 'Free' : feeText(form)}
             </SummaryRow>
-            <SummaryRow label="Prize">{prizeText(form)}</SummaryRow>
+            <SummaryRow label="Prize">{isHosted ? form.prizeDescription.trim() || 'None' : prizeText(form)}</SummaryRow>
+        </>
+    );
+};
+
+const HostedEntryFee = () => {
+    const { form, edit } = useEventForm();
+    return (
+        <>
+            <ChoiceField
+                field="entryFeeCents"
+                label="Is it free or paid?"
+                value={form.pricing}
+                onChange={(pricing) => edit({ pricing })}
+                choices={PRICINGS.filter(({ value }) => value === 'free')}
+            />
+            <TextField
+                field="prize"
+                label="Prize description (optional)"
+                value={form.prizeDescription}
+                onChange={(prizeDescription) => edit({ prizeDescription })}
+                placeholder="e.g. Bragging rights, a trophy"
+                maxLength={MAX_PRIZE_DESCRIPTION_LENGTH}
+            />
         </>
     );
 };

@@ -329,3 +329,22 @@
     max-height: 12rem;
     object-fit: contain;
 }
+
+/* Focused by a link to it. The margin keeps it clear of the fixed navbar. */
+.fieldGroup {
+    display: grid;
+    gap: 0.75rem;
+    scroll-margin-top: 90px;
+}
+
+.fieldGroup > p {
+    margin: 0;
+}
+
+.fieldGroup > button {
+    justify-self: start;
+}
+
+.switch {
+    margin-top: 0.5rem;
+}

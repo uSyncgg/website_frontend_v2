@@ -1,7 +1,9 @@
 import { Link } from 'react-router';
 import { eventFormUrl } from 'utils/eventFormUrl';
+import { canHostBrackets } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
+import { BracketHostingOff } from './BracketHostingOff';
 import { useEventForm } from './EventFormContext';
 import { isChanging } from './eventFormSession';
 import { formField } from './publishProblems';
@@ -36,7 +38,7 @@ export const ReviewStep = () => {
 };
 
 const Problems = () => {
-    const { draftId, check, checkAgain, publishProblems } = useEventForm();
+    const { form, host, draftId, check, checkAgain, publishProblems } = useEventForm();
     const hasProblems = publishProblems.length > 0 || check.refusals.length > 0;
     return (
         <div className={hasProblems ? styles.problems : undefined}>
@@ -59,6 +61,12 @@ const Problems = () => {
                             </li>
                         ))}
                     </ul>
+                    {/* A refusal has no code, so what the account's own profile says is all there is to go by. */}
+                    {form.hosting === 'hosted' && check.refusals.length > 0 && !canHostBrackets(host) && (
+                        <p>
+                            <BracketHostingOff />
+                        </p>
+                    )}
                 </>
             )}
             <div className={hostStyles.muted} aria-live="polite">
@@ -83,13 +91,19 @@ const Problems = () => {
 };
 
 const Publish = () => {
-    const { form, check, publishing, publish, imageChanges } = useEventForm();
+    const { form, admins, check, publishing, publish, imageChanges } = useEventForm();
     const isPublishing = publishing.state === 'publishing' || publishing.state === 'published';
     return (
         <div className={styles.publish}>
             {form.hosting === 'listed' && (
                 <p className={hostStyles.preWrap}>
                     A listed event goes live at once: players can find it on uSync as soon as you publish it.
+                </p>
+            )}
+            {form.hosting === 'hosted' && (
+                <p className={hostStyles.preWrap}>
+                    Publishing opens registration: players can enter as soon as you publish it.
+                    {admins.players.length > 0 && ' Your event admins get their invites then too.'}
                 </p>
             )}
             {publishing.state === 'refused' && (
