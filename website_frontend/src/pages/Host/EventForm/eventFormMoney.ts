@@ -1,5 +1,4 @@
 import type { DraftFields, SavedDraftFields } from 'services/eventDrafts';
-import type { FieldError } from 'utils/apiError';
 import { blankPrizeMoney, eventMoneyProblems, isWholePercent, SHARE_PROBLEM } from 'utils/eventPool';
 import type { EventMoneyForm, EventMoneyProblems } from 'utils/eventPool';
 import { formatMoney, parseMoneyInput, toMoneyInput } from 'utils/moneyFormat';
@@ -88,15 +87,6 @@ export const guaranteeToPay = (form: EventForm): number | null => {
     if (form.hosting !== 'hosted' || prize !== 'guaranteed' || hostedMoneyProblems(form).guarantee) return null;
     return parseMoneyInput(guarantee);
 };
-
-/**
- * Why a saved form can't be published that the API doesn't say: it publishes a hosted event without
- * an entry fee as free, though its host never picked that.
- */
-export const unpickedEntryFee = ({ hosting, entryFeeCents }: SavedDraftFields): FieldError | null =>
-    hosting === 'hosted' && typeof entryFeeCents !== 'number'
-        ? { field: 'entryFeeCents', message: "Pick Free or Paid, and add the entry fee if it's paid." }
-        : null;
 
 /** When each of them is asked for. */
 export const ASKED_MONEY = {

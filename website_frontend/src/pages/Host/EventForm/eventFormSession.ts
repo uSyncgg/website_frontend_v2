@@ -19,7 +19,6 @@ import type { FieldError } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { eventFormFromSaved, imagesFromSaved, isAsked, readEventForm } from './eventForm';
 import type { EventForm } from './eventForm';
-import { unpickedEntryFee } from './eventFormMoney';
 import { changedFields, copyField, isSameValue, keysIn, pickFields } from './savedFields';
 import type { EventFormReading, SavedField, UnsavedFields } from './savedFields';
 import { formField } from './publishProblems';
@@ -210,11 +209,6 @@ export class EventFormSession {
                     this.setPublishing({ state: 'refused', message: UNSAVED_VALUES });
                     return null;
                 }
-                if (unpickedEntryFee(this.saved)) {
-                    this.setPublishing({ state: 'refused', message: FIX_WHAT_IS_LISTED });
-                    this.setChecked({ ...this.checked, errors: this.withUnpickedEntryFee(this.checked.errors) });
-                    return null;
-                }
                 const published = await publishEventDraft(draftId);
                 this.clearTimer();
                 this.setPublishing({ state: 'published' });
@@ -333,7 +327,7 @@ export class EventFormSession {
         );
         this.setChecked({
             state: 'checked',
-            errors: this.withUnpickedEntryFee([...answer.errors, ...this.foundByPublishing.map(({ error }) => error)]),
+            errors: [...answer.errors, ...this.foundByPublishing.map(({ error }) => error)],
             refusals: answer.refusals,
         });
     }
@@ -344,12 +338,6 @@ export class EventFormSession {
             !isAsked(before, formField(field)) || isAsked(this.form, formField(field));
         this.checked = { ...this.checked, errors: this.checked.errors.filter(isStillAsked) };
         this.foundByPublishing = this.foundByPublishing.filter(({ error }) => isStillAsked(error));
-    }
-
-    private withUnpickedEntryFee(errors: FieldError[]): FieldError[] {
-        const unpicked = unpickedEntryFee(this.saved);
-        // It says what to do about any other problem with the fee too.
-        return unpicked ? [...errors.filter(({ field }) => field !== unpicked.field), unpicked] : errors;
     }
 
     private async explainRefusal(error: unknown): Promise<void> {

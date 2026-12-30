@@ -363,7 +363,14 @@ const PUBLISH = '/publish';
 const ADDRESS = '/address';
 const SEARCH = '/addresses/search';
 
-const problemsWith = (form: SavedDraftFields): DraftProblems => ({ errors: [], refusals: [], ...findProblems(form) });
+/** What the API says about an event without an entry fee. */
+export const NO_ENTRY_FEE = "Add the entry fee per player, or 0 if it's free.";
+
+const problemsWith = (form: SavedDraftFields): DraftProblems => {
+    const { errors = [], refusals = [] } = findProblems(form);
+    const hasNoFee = form.hosting === 'hosted' && typeof form.entryFeeCents !== 'number';
+    return { errors: hasNoFee ? [...errors, { field: 'entryFeeCents', message: NO_ENTRY_FEE }] : errors, refusals };
+};
 
 const publish = async (path: string): Promise<{ data: PublishedDraft }> => {
     requests.push({ method: 'post', path });
