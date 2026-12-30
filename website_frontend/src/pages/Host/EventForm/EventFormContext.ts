@@ -5,7 +5,7 @@ import type { PublishProblem } from './publishProblems';
 import type { Step } from './steps';
 
 export type OpenEventForm = EventFormSnapshot &
-    Pick<EventFormSession, 'edit' | 'withDraft' | 'adopt'> & {
+    Pick<EventFormSession, 'edit' | 'withDraft' | 'adopt' | 'changeImage'> & {
         /** Who the event is posted as. */
         host: OwnProfileSummary;
         steps: Step[];

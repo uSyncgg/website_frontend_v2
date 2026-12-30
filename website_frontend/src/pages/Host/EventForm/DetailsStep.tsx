@@ -7,6 +7,7 @@ import { useEventForm } from './EventFormContext';
 import { MAX_DESCRIPTION_LENGTH } from './eventForm';
 import type { EventForm, Platform, Region, SkillLevel } from './eventForm';
 import { CheckboxField, ChoiceField, SelectField, TextAreaField } from './fields';
+import { EventImages, EventImagesSummary } from './EventImages';
 import { SummaryRow } from './SummaryRow';
 
 export const DetailsStep = () => {
@@ -21,6 +22,7 @@ export const DetailsStep = () => {
                 onChange={(description) => edit({ description })}
                 maxLength={MAX_DESCRIPTION_LENGTH}
             />
+            <EventImages />
             {isListedTournament(form) && <TournamentDetails />}
         </>
     );
@@ -33,6 +35,7 @@ export const DetailsSummary = () => {
             <SummaryRow label="Description">
                 {form.description.trim() && <span className={styles.asTyped}>{form.description}</span>}
             </SummaryRow>
+            <EventImagesSummary />
             {isListedTournament(form) && <TournamentSummary />}
         </>
     );

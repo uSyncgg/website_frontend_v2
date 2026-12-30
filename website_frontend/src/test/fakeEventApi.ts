@@ -1,4 +1,11 @@
-import type { DraftEvent, DraftFields, DraftProblems, PublishedDraft, SavedDraftFields } from 'services/eventDrafts';
+import type {
+    DraftEvent,
+    DraftFields,
+    DraftProblems,
+    OwnImages,
+    PublishedDraft,
+    SavedDraftFields,
+} from 'services/eventDrafts';
 import type { BracketMeta } from 'services/brackets';
 import type { FieldError } from 'utils/apiError';
 import type { OwnProfileSummary } from 'utils/profiles';
@@ -22,7 +29,10 @@ export const playerProfile: OwnProfileSummary = {
 
 type Account = { profiles: OwnProfileSummary[]; error?: ApiError };
 type Method = 'get' | 'post' | 'patch';
+type PlannedFailure = 'get' | 'put' | 'delete';
 export type SentRequest = { method: Method; path: string; body?: DraftFields };
+/** `file` is the name of the uploaded one, or null when the image was removed. */
+type ImageChange = { path: string; file: string | null };
 export type ApiError = { response?: { status: number; data: { detail: unknown; errors?: FieldError[] } } };
 
 export const apiError = (status: number, detail: unknown): ApiError => ({ response: { status, data: { detail } } });
@@ -69,6 +79,7 @@ let saveErrors: ApiError[];
 let heldSaves: Promise<void>;
 let findProblems: FindProblems;
 let publishErrors: ApiError[];
+let imageChanges: ImageChange[];
 
 beforeEach(() => {
     account = { profiles: [hostProfile] };
@@ -81,6 +92,7 @@ beforeEach(() => {
     heldSaves = Promise.resolve();
     findProblems = () => ({});
     publishErrors = [];
+    imageChanges = [];
 });
 
 const CREATED_AT = '2027-01-01T12:00:00Z';
@@ -96,7 +108,7 @@ export const haveHostedEvents = (...events: ReturnType<typeof bracketSummary>[])
     hostedEvents = events;
 };
 /** The next request to this address fails with this, once. */
-export const failNext = (method: 'get' | 'delete', path: string, error: ApiError) => {
+export const failNext = (method: PlannedFailure, path: string, error: ApiError) => {
     failures.set(`${method} ${path}`, error);
 };
 export const deleteDraft = (id: string) => {
@@ -121,7 +133,9 @@ export const failPublishing = (...errors: ApiError[]) => {
 export const failSaves = (...errors: ApiError[]) => {
     saveErrors = errors;
 };
-/** Saves and publishing wait for the function this returns to be called. */
+/** Every upload and removal of an image, refused ones too. */
+export const imageChangesSent = (): ImageChange[] => imageChanges;
+/** Saves, image uploads and publishing wait for the function this returns to be called. */
 export const holdSaves = (): (() => void) => {
     let release = () => {};
     heldSaves = new Promise((resolve) => {
@@ -173,10 +187,30 @@ const publish = async (path: string): Promise<{ data: PublishedDraft }> => {
 
 const draftIdIn = (path: string): string => path.replace('/event-drafts/', '');
 
-const throwPlannedFailure = (method: 'get' | 'delete', path: string) => {
+const throwPlannedFailure = (method: PlannedFailure, path: string) => {
     const error = failures.get(`${method} ${path}`);
     failures.delete(`${method} ${path}`);
     if (error) throw error;
+};
+
+const IMAGE_PATH = /^\/event-drafts\/([^/]+)\/images\/(banner|header)$/;
+
+/** Where an uploaded image is, by the name of its file. */
+export const imageUrl = (file: string) => `https://images.test/${file}`;
+
+const changeImage = async (method: 'put' | 'delete', path: string, file: File | null) => {
+    const [, id, image] = IMAGE_PATH.exec(path) ?? [];
+    if (!id) throw new Error(`unexpected ${method} ${path}`);
+    imageChanges.push({ path, file: file?.name ?? null });
+    await heldSaves;
+    throwPlannedFailure(method, path);
+    const saved = drafts.get(id);
+    if (!saved) throw notFound();
+    const field = image === 'banner' ? 'bannerImg' : 'headerImg';
+    const form = { ...saved, [field]: file ? imageUrl(file.name) : undefined };
+    drafts.set(id, form);
+    const images: OwnImages = { bannerImg: form.bannerImg ?? null, headerImg: form.headerImg ?? null };
+    return { data: images };
 };
 
 const fakeClient = {
@@ -220,7 +254,13 @@ const fakeClient = {
         return save('post', path, body, `draft-${drafts.size + 1}`);
     },
     patch: (path: string, body: DraftFields) => save('patch', path, body, draftIdIn(path)),
+    put: async (path: string, body: FormData) => {
+        const file = body.get('file');
+        if (!(file instanceof File)) throw new Error(`no file in PUT ${path}`);
+        return changeImage('put', path, file);
+    },
     delete: async (path: string) => {
+        if (IMAGE_PATH.test(path)) return changeImage('delete', path, null);
         throwPlannedFailure('delete', path);
         if (!drafts.delete(draftIdIn(path))) throw notFound();
         return { data: null };
