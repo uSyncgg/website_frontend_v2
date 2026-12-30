@@ -187,3 +187,116 @@ it('starts a form with only what came from the page the host was on', () => {
     const { values } = readEventForm(blankEventForm({ hostProfile: 'hostpub', eventType: 'lan', game: 'halo' }));
     expect(changedFields(values, {})).toEqual({ hostProfile: 'hostpub', eventType: 'lan', game: 'halo' });
 });
+
+const pickedLan: SavedDraftFields = {
+    hosting: 'listed',
+    eventType: 'lan',
+    name: 'Bay Brawl',
+    game: 'halo',
+    teamSize: '4v4',
+    address: '1 Example Plaza, San Francisco',
+    addressMatch: {
+        address: '1, Example Plaza, San Francisco, California, 94103, United States',
+        city: 'San Francisco',
+        state: 'CA',
+        exact: true,
+        latitude: 37.77,
+        longitude: -122.41,
+        timezone: 'America/Los_Angeles',
+    },
+    startsAt: '2027-03-06T03:00:00Z',
+    endDate: '2027-03-07',
+};
+const lanByHand: SavedDraftFields = {
+    ...pickedLan,
+    addressMatch: undefined,
+    address: 'The old mill',
+    city: 'Dayton',
+    state: 'OH',
+    timezone: 'America/New_York',
+    startsAt: '2027-03-06T00:00:00Z',
+};
+const changesTo = (saved: SavedDraftFields, changes: Partial<EventForm>) =>
+    changedFields(readEventForm({ ...eventFormFromSaved(saved), ...changes }).values, saved);
+
+describe('where a LAN or convention is, and its start there', () => {
+    it.each<[string, SavedDraftFields]>([
+        ['a LAN with a picked match', pickedLan],
+        ['one entered by hand', lanByHand],
+        ['a convention with a picked match', { ...pickedLan, eventType: 'convention', game: undefined }],
+        ['an address typed but not picked', { eventType: 'lan', address: 'The old mill' }],
+        ['an address changed after a pick', { ...pickedLan, addressMatch: undefined, timezone: 'America/Los_Angeles' }],
+        ['a timezone left beside a picked match', { ...pickedLan, timezone: 'America/New_York' }],
+        [
+            'a tournament that was a LAN before',
+            { ...pickedLan, eventType: 'tournament', game: 'call_of_duty', timezone: 'America/New_York' },
+        ],
+    ])('comes back unchanged: %s', (_kind, saved) => {
+        const { values, unsaved } = readEventForm(eventFormFromSaved(saved));
+        expect(changedFields(values, saved)).toEqual({});
+        expect(unsaved).toEqual({});
+    });
+
+    it('starts at the local time at the venue', () => {
+        expect(eventFormFromSaved(pickedLan)).toMatchObject({ startDate: '2027-03-05', startTime: '19:00' });
+        expect(eventFormFromSaved(lanByHand)).toMatchObject({ startDate: '2027-03-05', startTime: '19:00' });
+    });
+
+    it.each([
+        ['before the clocks go forward', '2027-03-13', '19:00', '2027-03-14T03:00:00.000Z'],
+        ['after the clocks go forward', '2027-03-14', '19:00', '2027-03-15T02:00:00.000Z'],
+        ['before the clocks go back', '2027-11-06', '19:00', '2027-11-07T02:00:00.000Z'],
+        ['after the clocks go back', '2027-11-07', '19:00', '2027-11-08T03:00:00.000Z'],
+    ])('reads a start at the venue %s', (_when, startDate, startTime, startsAt) => {
+        expect(changesTo(pickedLan, { startDate, startTime })).toEqual({ startsAt });
+    });
+
+    it('keeps the local time when another timezone is entered by hand', () => {
+        expect(changesTo(lanByHand, { venueTimezone: 'America/Los_Angeles' })).toEqual({
+            startsAt: '2027-03-06T03:00:00.000Z',
+            timezone: 'America/Los_Angeles',
+        });
+    });
+
+    it("doesn't move a saved start by saving the timezone without it", () => {
+        expect(changesTo(lanByHand, { venueTimezone: 'America/Los_Angeles', startTime: '' })).toEqual({});
+        expect(
+            changesTo({ ...lanByHand, startsAt: undefined }, { venueTimezone: 'America/Denver', startTime: '' }),
+        ).toEqual({ timezone: 'America/Denver' });
+    });
+
+    it('drops the match and keeps its timezone once the address changes, until it is typed back', () => {
+        expect(changesTo(pickedLan, { address: '2 Example Plaza' })).toEqual({
+            address: '2 Example Plaza',
+            timezone: 'America/Los_Angeles',
+        });
+        expect(changesTo(pickedLan, { address: ' 1 Example Plaza, San Francisco ' })).toEqual({});
+    });
+
+    it.each(['94103', 'Dayton, OH'])('refuses %s as a city', (city) => {
+        const { unsaved } = readEventForm({ ...eventFormFromSaved(lanByHand), city });
+        expect(unsaved).toEqual({
+            city: { reason: 'Enter only the city, without numbers or commas.', isRefused: true },
+        });
+    });
+
+    it("never starts a tournament in a venue's timezone", () => {
+        jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
+            ...new Intl.DateTimeFormat('en-US').resolvedOptions(),
+            timeZone: 'America/New_York',
+        });
+        expect(changesTo(pickedLan, { eventType: 'tournament' })).toMatchObject({
+            startsAt: '2027-03-06T00:00:00.000Z',
+            timezone: 'America/New_York',
+        });
+        jest.restoreAllMocks();
+    });
+
+    it("never starts a LAN in a tournament's timezone: the start isn't saved until the venue is known", () => {
+        expect(changesTo(listedTournament, { eventType: 'lan' })).toEqual({
+            eventType: 'lan',
+            startsAt: null,
+            timezone: null,
+        });
+    });
+});

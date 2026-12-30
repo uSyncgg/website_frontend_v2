@@ -12,6 +12,7 @@ export type DraftEventType = NonNullable<DraftFields['eventType']>;
 export type Platform = 'pc_allowed' | 'console_only';
 export type Region = NonNullable<DraftFields['regions']>[number];
 export type SkillLevel = NonNullable<DraftFields['skills']>[number];
+type AddressMatch = NonNullable<SavedDraftFields['addressMatch']>;
 export type PrizeKind = 'none' | NonNullable<DraftFields['prizeBasis']>;
 
 /** What the host sees and types, saveable or not. '' is a field with nothing in it. */
@@ -26,8 +27,19 @@ export type EventForm = {
     teamSize: string;
     startDate: string;
     startTime: string;
-    /** '' until one is saved or entered. Use startTimezone to read it. */
+    /** An online event's, '' until one is saved. Use startTimezone to read the start's. */
     timezone: string;
+    /**
+     * Where a LAN or convention is held: the last match's, or entered by hand. Apart from `timezone`,
+     * so neither kind of event ever starts in the other's.
+     */
+    venueTimezone: string;
+    address: string;
+    /** The match picked and the address it was picked for. Use pickedMatch to read it. */
+    addressPick: { address: string; match: AddressMatch } | null;
+    /** Entered by hand when the address can't be found. */
+    city: string;
+    state: string;
     /** Only asked for tournaments: everything else always has a last day. */
     runsSeveralDays: boolean;
     lastDay: string;
@@ -57,6 +69,8 @@ export type EventFormReading = { values: DraftFields; unsaved: UnsavedFields };
 // refuse is explained without sending it. It still checks everything itself.
 export const MAX_NAME_LENGTH = 80;
 export const MAX_DESCRIPTION_LENGTH = 5000;
+export const MAX_ADDRESS_LENGTH = 300;
+export const MAX_CITY_LENGTH = 100;
 const MAX_LINK_LENGTH = 2048;
 const MAX_CENTS = 2_147_483_647;
 const FIRST_YEAR = 2000;
@@ -77,6 +91,11 @@ export const blankEventForm = ({
     startDate: '',
     startTime: '',
     timezone: '',
+    venueTimezone: '',
+    address: '',
+    addressPick: null,
+    city: '',
+    state: '',
     runsSeveralDays: false,
     lastDay: '',
     description: '',
@@ -93,7 +112,11 @@ export const blankEventForm = ({
 });
 
 export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
-    const timezone = saved.timezone ?? '';
+    const isAtVenue = isInPerson({ eventType: saved.eventType ?? '' });
+    const savedTimezone = saved.timezone ?? '';
+    const match = saved.addressMatch ?? null;
+    const venueTimezone = match?.timezone ?? (isAtVenue ? savedTimezone : '');
+    const timezone = isAtVenue ? venueTimezone : savedTimezone;
     const start = saved.startsAt ? localStartIn(saved.startsAt, timezone || browserTimezone()) : { date: '', time: '' };
     return {
         hostProfile: saved.hostProfile ?? '',
@@ -105,7 +128,12 @@ export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
         teamSize: saved.teamSize ?? '',
         startDate: start.date,
         startTime: start.time,
-        timezone,
+        timezone: isAtVenue ? '' : savedTimezone,
+        venueTimezone,
+        address: saved.address ?? '',
+        addressPick: match && { address: saved.address ?? '', match },
+        city: saved.city ?? '',
+        state: saved.state ?? '',
         runsSeveralDays: !!saved.endDate,
         lastDay: saved.endDate ?? '',
         description: saved.description ?? '',
@@ -127,9 +155,19 @@ const savedPricing = ({ entryFeeCents }: SavedDraftFields): EventForm['pricing']
     return entryFeeCents === 0 ? 'free' : 'paid';
 };
 
+/** Whether it's held somewhere: it then has an address, and starts in that place's timezone. */
+export const isInPerson = ({ eventType }: Pick<EventForm, 'eventType'>): boolean =>
+    eventType === 'lan' || eventType === 'convention';
+
+/** The match picked for the address, or null once the address is another one. */
+export const pickedMatch = ({ address, addressPick }: EventForm): AddressMatch | null =>
+    addressPick && addressPick.address === address.trim() ? addressPick.match : null;
+
 /** The timezone the start is entered in, or '' while it isn't known. */
-export const startTimezone = (form: EventForm): string =>
-    form.timezone || (form.eventType === 'tournament' ? browserTimezone() : '');
+export const startTimezone = (form: EventForm): string => {
+    if (isInPerson(form)) return pickedMatch(form)?.timezone ?? form.venueTimezone;
+    return form.timezone || (form.eventType === 'tournament' ? browserTimezone() : '');
+};
 
 export const readEventForm = (form: EventForm): EventFormReading => {
     const isTournament = form.eventType === 'tournament';
@@ -183,10 +221,26 @@ export const readEventForm = (form: EventForm): EventFormReading => {
         else values.entryFeeCents = cents;
     }
 
+    const isAtVenue = isInPerson(form);
+    if (isAtVenue) {
+        values.address = form.address.trim() || null;
+        // The API keeps a match's own city, state and timezone.
+        if (!pickedMatch(form)) {
+            const city = form.city.trim();
+            if (/[\d,]/.test(city)) refuse('city', 'Enter only the city, without numbers or commas.');
+            else values.city = city || null;
+            values.state = form.state || null;
+            values.timezone = form.venueTimezone || null;
+        }
+    }
+
     const timezone = startTimezone(form);
-    if (!form.startDate && !form.startTime) {
+    if (isAtVenue && !timezone) {
+        // Saved as a moment in some other timezone, it would be another time of day at the venue.
         values.startsAt = null;
-        values.timezone = form.timezone || null;
+    } else if (!form.startDate && !form.startTime) {
+        values.startsAt = null;
+        if (!isAtVenue) values.timezone = form.timezone || null;
     } else if (!form.startTime) {
         leaveOut('startsAt', "Add a start time too. The date isn't saved without it.");
     } else if (!form.startDate) {
@@ -195,7 +249,7 @@ export const readEventForm = (form: EventForm): EventFormReading => {
         refuse('startsAt', dayProblem(form.startDate));
     } else if (timezone) {
         values.startsAt = startAt({ date: form.startDate, time: form.startTime }, timezone);
-        values.timezone = timezone;
+        if (!isAtVenue) values.timezone = timezone;
     }
 
     if (isTournament && !form.runsSeveralDays) values.endDate = null;
@@ -209,6 +263,8 @@ export const readEventForm = (form: EventForm): EventFormReading => {
 /** The values that differ from what's saved, with a null for each one that was emptied. */
 export const changedFields = (values: DraftFields, saved: SavedDraftFields): DraftFields => {
     const changed = pickFields(values, (field) => !isSameValue(field, values[field], saved[field]));
+    // Alone, the timezone would make the saved start another time of day.
+    if ('timezone' in changed && !('startsAt' in values) && saved.startsAt) delete changed.timezone;
     // Together, or the local time couldn't be worked out again on another device.
     return 'startsAt' in changed && 'timezone' in values ? { ...changed, timezone: values.timezone } : changed;
 };
