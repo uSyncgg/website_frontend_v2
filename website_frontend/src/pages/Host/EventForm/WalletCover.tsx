@@ -4,7 +4,7 @@ import { useWallet } from 'services/wallet';
 import { formatMoney } from 'utils/moneyFormat';
 import hostStyles from '../Host.module.css';
 import { useEventForm } from './EventFormContext';
-import { guaranteeToPay } from './eventForm';
+import { guaranteeToPay } from './eventFormMoney';
 
 /** What's in the host's wallet, and whether it can pay the guaranteed prize when the event is published. */
 export const WalletCover = () => {

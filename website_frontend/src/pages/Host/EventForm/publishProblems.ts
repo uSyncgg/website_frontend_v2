@@ -1,5 +1,5 @@
 import type { FieldError } from 'utils/apiError';
-import { keysIn } from './eventForm';
+import { keysIn } from './savedFields';
 import type { EventFormSnapshot } from './eventFormSession';
 import type { Step } from './steps';
 import type { EventAdmin } from './useEventAdmins';

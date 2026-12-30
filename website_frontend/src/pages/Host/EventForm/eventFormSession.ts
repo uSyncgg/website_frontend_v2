@@ -17,19 +17,11 @@ import type {
 import { getApiErrorMessage, getFieldErrors, isNotFound, isRateLimited } from 'utils/apiError';
 import type { FieldError } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
-import {
-    changedFields,
-    copyField,
-    eventFormFromSaved,
-    imagesFromSaved,
-    isAsked,
-    isSameValue,
-    keysIn,
-    pickFields,
-    readEventForm,
-    unpickedEntryFee,
-} from './eventForm';
-import type { EventForm, EventFormReading, SavedField, UnsavedFields } from './eventForm';
+import { eventFormFromSaved, imagesFromSaved, isAsked, readEventForm } from './eventForm';
+import type { EventForm } from './eventForm';
+import { unpickedEntryFee } from './eventFormMoney';
+import { changedFields, copyField, isSameValue, keysIn, pickFields } from './savedFields';
+import type { EventFormReading, SavedField, UnsavedFields } from './savedFields';
 import { formField } from './publishProblems';
 
 // One event being filled in: its form, saving it as a Draft Event, and publishing that. Everything that touches the

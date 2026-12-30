@@ -12,8 +12,9 @@ import {
     prizeChoices,
 } from '../PrizeMoney';
 import { useEventForm } from './EventFormContext';
-import { MAX_PRIZE_DESCRIPTION_LENGTH, guaranteeToPay, hostedMoney, hostedSettings, isAsked } from './eventForm';
+import { hostedSettings, isAsked } from './eventForm';
 import type { EventForm, PrizeKind } from './eventForm';
+import { MAX_PRIZE_DESCRIPTION_LENGTH, guaranteeToPay, hostedMoney } from './eventFormMoney';
 import { ChoiceField, FieldGroup, TextField } from './fields';
 import type { Choice } from './fields';
 import { useHostedSettings, useUnit } from './FormatStep';

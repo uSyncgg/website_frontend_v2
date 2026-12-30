@@ -1,7 +1,7 @@
 import type { HostedEvent } from 'services/brackets';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
-import { localTimezoneOf, whyFeeNotCopied } from './eventForm';
+import { localTimezoneOf, whyFeeNotCopied } from './duplicatedEvent';
 
 type DuplicateNoticeProps = { event: HostedEvent; address: string | null };
 

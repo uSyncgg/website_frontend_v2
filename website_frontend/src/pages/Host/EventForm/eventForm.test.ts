@@ -2,17 +2,12 @@ import type { HostedEvent } from 'services/brackets';
 import type { SavedDraftFields } from 'services/eventDrafts';
 import { inBrowserTimezone } from 'test/browserTimezone';
 import { eventAdmin, hostedEvent, hostedEventMoney } from 'test/hostedEvent';
-import {
-    blankEventForm,
-    changedFields,
-    eventFormFromHosted,
-    eventFormFromSaved,
-    guaranteeToPay,
-    hostedMoney,
-    hostedSettings,
-    readEventForm,
-} from './eventForm';
-import type { EventForm, HostedSettings, SavedField } from './eventForm';
+import { eventFormFromHosted } from './duplicatedEvent';
+import { blankEventForm, eventFormFromSaved, hostedSettings, readEventForm } from './eventForm';
+import type { EventForm, HostedSettings } from './eventForm';
+import { guaranteeToPay, hostedMoney } from './eventFormMoney';
+import { changedFields } from './savedFields';
+import type { SavedField } from './savedFields';
 
 const listedTournament: SavedDraftFields = {
     hostProfile: 'hostpub',

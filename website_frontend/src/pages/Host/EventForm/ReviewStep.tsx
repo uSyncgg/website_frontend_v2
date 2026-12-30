@@ -5,7 +5,7 @@ import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 import { BracketHostingOff } from './BracketHostingOff';
 import { useEventForm } from './EventFormContext';
-import { guaranteeToPay } from './eventForm';
+import { guaranteeToPay } from './eventFormMoney';
 import { isChanging } from './eventFormSession';
 import { formField } from './publishProblems';
 import { WalletCover } from './WalletCover';
