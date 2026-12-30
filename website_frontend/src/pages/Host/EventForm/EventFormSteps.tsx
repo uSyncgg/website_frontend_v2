@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { buildEventPath } from 'utils/eventPaths';
 import { eventFormUrl } from 'utils/eventFormUrl';
 import { HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 import type { OwnProfileSummary } from 'utils/profiles';
@@ -9,6 +10,7 @@ import { publishedTournamentState } from '../PublishedEventNotice';
 import styles from './EventForm.module.css';
 import { EventFormContext } from './EventFormContext';
 import type { EventFormSession } from './eventFormSession';
+import { isInPerson } from './eventForm';
 import { focusField } from './fields';
 import { LeaveGuard } from './LeaveGuard';
 import { publishProblems } from './publishProblems';
@@ -85,13 +87,17 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
                 // They may have left for another page while it was on its way.
                 if (!published || openStep.current === null) return;
                 // Replaced, as the Draft Event at this address is gone.
+                if (published.hosting === 'listed' && isInPerson(form)) {
+                    void navigate(buildEventPath('/lans', published.path), { replace: true });
+                    return;
+                }
                 void navigate(HOSTING_DASHBOARD_PATH, { replace: true, state: publishedTournamentState(form.name) });
             },
             host,
             steps,
             publishProblems: whatIsWrong,
         }),
-        [snapshot, session, host, steps, whatIsWrong, navigate, form.name],
+        [snapshot, session, host, steps, whatIsWrong, navigate, form],
     );
 
     return (

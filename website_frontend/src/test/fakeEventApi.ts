@@ -6,9 +6,11 @@ import type {
     PublishedDraft,
     SavedDraftFields,
 } from 'services/eventDrafts';
+import type { AddressMatch } from 'services/addresses';
 import type { BracketMeta } from 'services/brackets';
 import type { FieldError } from 'utils/apiError';
 import type { OwnProfileSummary } from 'utils/profiles';
+import { localStartIn, startAt } from 'utils/zonedTime';
 import { bracketSummary, page } from './bracketFixtures';
 
 // Stands in for services/apiClient on the event form's pages and the Event Dashboard, and keeps Draft Events as the API does.
@@ -29,7 +31,8 @@ export const playerProfile: OwnProfileSummary = {
 
 type Account = { profiles: OwnProfileSummary[]; error?: ApiError };
 type Method = 'get' | 'post' | 'patch';
-type PlannedFailure = 'get' | 'put' | 'delete';
+type PlannedFailure = 'get' | 'post' | 'put' | 'delete';
+type AddressPick = { address: string; reference: string };
 export type SentRequest = { method: Method; path: string; body?: DraftFields };
 /** `file` is the name of the uploaded one, or null when the image was removed. */
 type ImageChange = { path: string; file: string | null };
@@ -79,6 +82,10 @@ let saveErrors: ApiError[];
 let heldSaves: Promise<void>;
 let findProblems: FindProblems;
 let publishErrors: ApiError[];
+let places: FoundPlace[];
+let searches: string[];
+let picks: AddressPick[];
+let heldPicks: Promise<void>;
 let imageChanges: ImageChange[];
 
 beforeEach(() => {
@@ -92,6 +99,10 @@ beforeEach(() => {
     heldSaves = Promise.resolve();
     findProblems = () => ({});
     publishErrors = [];
+    places = [];
+    searches = [];
+    picks = [];
+    heldPicks = Promise.resolve();
     imageChanges = [];
 });
 
@@ -144,6 +155,25 @@ export const holdSaves = (): (() => void) => {
     return () => release();
 };
 
+/** A match, and the timezone picking it gives the event. */
+export type FoundPlace = AddressMatch & { timezone: string };
+/** What every address search finds. Nothing by default. */
+export const havePlaces = (...found: FoundPlace[]) => {
+    places = found;
+};
+/** Every address searched for. */
+export const searchesSent = (): string[] => searches;
+/** Every match picked, refused ones too. */
+export const picksSent = (): AddressPick[] => picks;
+/** Picks wait for the function this returns to be called. */
+export const holdPicks = (): (() => void) => {
+    let release = () => {};
+    heldPicks = new Promise((resolve) => {
+        release = resolve;
+    });
+    return () => release();
+};
+
 const draftEvent = (id: string, form: SavedDraftFields): DraftEvent => ({
     id,
     form,
@@ -153,6 +183,48 @@ const draftEvent = (id: string, form: SavedDraftFields): DraftEvent => ({
 
 const notFound = () => apiError(404, 'Draft event not found.');
 
+const withoutNulls = (form: SavedDraftFields): SavedDraftFields =>
+    Object.fromEntries(Object.entries(form).filter(([, value]) => value !== null));
+
+/** Another address loses the match picked for the old one, and keeps its timezone. */
+const withoutOldMatch = (saved: SavedDraftFields, { address }: DraftFields): SavedDraftFields =>
+    address === undefined || address === saved.address || !saved.addressMatch
+        ? saved
+        : { ...saved, addressMatch: null, timezone: saved.addressMatch.timezone };
+
+const search = async (address: string) => {
+    searches.push(address);
+    throwPlannedFailure('post', SEARCH);
+    return { data: { matches: places.map(({ timezone: _onlyOncePicked, ...match }) => match) } };
+};
+
+/** Saves the match, and keeps the start's local time in its timezone. */
+const pickAddress = async (path: string, pick: AddressPick) => {
+    picks.push(pick);
+    await heldPicks;
+    throwPlannedFailure('put', path);
+    const id = draftIdIn(path.replace(ADDRESS, ''));
+    const saved = drafts.get(id);
+    if (!saved) throw notFound();
+    const place = places.find(({ reference }) => reference === pick.reference);
+    if (!place) throw apiError(422, "That address can't be found any more. Search for it again.");
+    const { reference: _notSaved, ...match } = place;
+    const before = saved.addressMatch?.timezone ?? saved.timezone;
+    const startsAt =
+        saved.startsAt && before ? startAt(localStartIn(saved.startsAt, before), place.timezone) : saved.startsAt;
+    const form = withoutNulls({
+        ...saved,
+        address: pick.address,
+        addressMatch: { ...match, latitude: 39.76, longitude: -84.19 },
+        city: null,
+        state: null,
+        timezone: null,
+        startsAt: startsAt ?? null,
+    });
+    drafts.set(id, form);
+    return { data: draftEvent(id, form) };
+};
+
 const save = async (method: Method, path: string, body: DraftFields, id: string) => {
     requests.push({ method, path, body });
     await heldSaves;
@@ -160,13 +232,15 @@ const save = async (method: Method, path: string, body: DraftFields, id: string)
     if (error) throw error;
     const saved = method === 'post' ? {} : drafts.get(id);
     if (!saved) throw notFound();
-    const form = Object.fromEntries(Object.entries({ ...saved, ...body }).filter(([, value]) => value !== null));
+    const form = withoutNulls({ ...withoutOldMatch(saved, body), ...body });
     drafts.set(id, form);
     return { data: draftEvent(id, form) };
 };
 
 const PROBLEMS = '/problems';
 const PUBLISH = '/publish';
+const ADDRESS = '/address';
+const SEARCH = '/addresses/search';
 
 const problemsWith = (form: SavedDraftFields): DraftProblems => ({ errors: [], refusals: [], ...findProblems(form) });
 
@@ -249,12 +323,17 @@ const fakeClient = {
         throw new Error(`unexpected GET ${path}`);
     },
     post: async (path: string, body: DraftFields = {}) => {
+        if (path === SEARCH) return search(body.address ?? '');
         if (path.endsWith(PUBLISH)) return publish(path);
         if (path !== '/event-drafts') throw new Error(`unexpected POST ${path}`);
         return save('post', path, body, `draft-${drafts.size + 1}`);
     },
     patch: (path: string, body: DraftFields) => save('patch', path, body, draftIdIn(path)),
-    put: async (path: string, body: FormData) => {
+    put: async (path: string, body: AddressPick | FormData) => {
+        if (!(body instanceof FormData)) {
+            if (!path.endsWith(ADDRESS)) throw new Error(`unexpected PUT ${path}`);
+            return pickAddress(path, body);
+        }
         const file = body.get('file');
         if (!(file instanceof File)) throw new Error(`no file in PUT ${path}`);
         return changeImage('put', path, file);

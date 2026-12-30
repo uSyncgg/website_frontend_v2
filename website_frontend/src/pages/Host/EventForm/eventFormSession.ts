@@ -158,6 +158,11 @@ export class EventFormSession {
             .filter((key) => JSON.stringify(after[key]) !== JSON.stringify(before[key]))
             .forEach((key) => copyField(after, this.form, key));
         this.saved = draft.form;
+        // A start that waited for the venue's timezone can be saved from now on.
+        if (this.hasUnsaved()) {
+            this.isEdited = true;
+            this.saveAfter(SAVE_AFTER_MS);
+        }
         this.notify();
     };
 
@@ -249,8 +254,9 @@ export class EventFormSession {
 
         this.saving = { state: 'saving' };
         this.notify();
+        let answer: DraftEvent;
         try {
-            await this.send(changes);
+            answer = await this.send(changes);
         } catch (error) {
             if (this.refuse(error, changes)) {
                 await this.saveChanges(start);
@@ -261,6 +267,8 @@ export class EventFormSession {
         }
         this.failures = 0;
         this.saved = { ...this.saved, ...changes };
+        // The API drops the match picked for another address.
+        if ('address' in changes) this.adopt(answer);
         this.saving = { state: 'idle' };
         // Edits made while this save was on its way.
         this.isEdited = this.hasUnsaved();
@@ -268,16 +276,17 @@ export class EventFormSession {
         this.notify();
     }
 
-    private async send(changes: DraftFields): Promise<void> {
+    private async send(changes: DraftFields): Promise<DraftEvent> {
         if (this.draftId) {
-            await saveEventDraft(this.draftId, changes);
-            return;
+            return saveEventDraft(this.draftId, changes);
         }
-        const { id } = await startEventDraft(changes);
+        const draft = await startEventDraft(changes);
+        const { id } = draft;
         this.draftId = id;
         // First, as a listener puts it in the URL and the leave guard compares the two.
         this.notify();
         this.startListeners.forEach((listener) => listener(id));
+        return draft;
     }
 
     /** Whether the API refused some of the values sent, so the rest can still be saved without them. */
