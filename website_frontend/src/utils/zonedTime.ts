@@ -47,8 +47,17 @@ export const startAt = (start: LocalStart, timezone: string): string => {
 
 /** "Eastern Time (America/New_York)" */
 export const timezoneLabel = (timezone: string): string => {
-    const name = new Intl.DateTimeFormat('en-US', { timeZone: timezone, timeZoneName: 'longGeneric' })
-        .formatToParts()
-        .find((part) => part.type === 'timeZoneName')?.value;
+    const name = genericName(timezone);
     return name && name !== timezone ? `${name} (${timezone})` : timezone;
+};
+
+const genericName = (timezone: string): string | undefined => {
+    try {
+        return new Intl.DateTimeFormat('en-US', { timeZone: timezone, timeZoneName: 'longGeneric' })
+            .formatToParts()
+            .find((part) => part.type === 'timeZoneName')?.value;
+    } catch {
+        // Browsers from before 2022 throw on longGeneric.
+        return undefined;
+    }
 };
