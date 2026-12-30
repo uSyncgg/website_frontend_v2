@@ -4,7 +4,6 @@ import type { ApiResponse, ApiSchema } from 'types/api';
 import type { ProfileType } from 'utils/profiles';
 
 type Token = string | null | undefined;
-type Team = ApiSchema<'TeamOut'>;
 type TeamRole = ApiSchema<'TeamRoleUpdate'>['role'];
 
 // POST /teams takes its body as JSON in a form field, so the API schema doesn't describe it.

@@ -191,21 +191,21 @@ describe('The match chat', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Match chats' }));
         fireEvent.click(screen.getByRole('button', { name: /Alpha vs Bravo/ }));
         await settleAll();
-        return within(screen.getByRole('region', { name: 'Chat: Alpha vs Bravo' }));
+        return screen.getByRole('region', { name: 'Chat: Alpha vs Bravo' });
     };
 
     it('links to the match', async () => {
-        const window = await openChat();
-        expect(window.getByRole('link', { name: 'Decide on match page' })).toHaveAttribute(
+        const chatWindow = await openChat();
+        expect(within(chatWindow).getByRole('link', { name: 'Decide on match page' })).toHaveAttribute(
             'href',
             '/brackets/evt%2F1/matches/W1%20M2',
         );
     });
 
     it('stays open without a link when the API no longer has its match', async () => {
-        const window = await openChat({ eventPublicId: null, matchCode: null });
-        expect(window.queryByRole('link')).toBeNull();
-        expect(window.getByRole('textbox')).toBeInTheDocument();
+        const chatWindow = await openChat({ eventPublicId: null, matchCode: null });
+        expect(within(chatWindow).queryByRole('link')).toBeNull();
+        expect(within(chatWindow).getByRole('textbox')).toBeInTheDocument();
     });
 });
 
