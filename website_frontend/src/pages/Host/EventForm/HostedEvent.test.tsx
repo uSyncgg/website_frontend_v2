@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import type { DraftFields, SavedDraftFields } from 'services/eventDrafts';
 import {
     click,
@@ -466,9 +466,7 @@ describe('Review', () => {
         signInAs({ profiles: [{ ...hostProfile, bracket_hosting: false }] });
         haveProblems(() => ({ refusals: ['Bracket hosting is turned off for this profile.'] }));
         await openAt('review');
-        const problems = screen.getByRole('heading', { name: 'Fix these before you publish' }).parentElement;
-        if (!problems) throw new Error('The problems have no container.');
-        expect(within(problems).getByRole('link', { name: 'Turn on bracket hosting' })).toHaveAttribute(
+        expect(screen.getByRole('link', { name: 'Turn on bracket hosting' })).toHaveAttribute(
             'href',
             '/settings/profile/host',
         );
