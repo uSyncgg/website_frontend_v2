@@ -154,6 +154,22 @@ describe('The navbar', () => {
             '/profile/playpub/Ace%20%26%20Co',
         ]);
     });
+
+    it.each([
+        ['on another page', '/more/FAQ'],
+        ['already on their own profile', '/profile/playpub/Ace%20%26%20Co'],
+    ])('takes a player to their wallet: %s', async (_from, address) => {
+        const view = await open(address);
+        expect(scrollIntoView).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+        await settleAll();
+        // The page reads the real address bar, which this test's router doesn't move.
+        window.history.replaceState(null, '', '#wallet');
+        fireEvent.click(screen.getAllByRole('menuitem', { name: /^Wallet:/ })[0]);
+        await settleAll();
+        expect(`${view.address()}${view.hash()}`).toBe('/profile/playpub/Ace%20%26%20Co#wallet');
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    });
 });
 
 describe('The match chat', () => {
@@ -185,34 +201,45 @@ describe('The match chat', () => {
             '/brackets/evt%2F1/matches/W1%20M2',
         );
     });
+
+    it('stays open without a link when the API no longer has its match', async () => {
+        const window = await openChat({ eventPublicId: null, matchCode: null });
+        expect(window.queryByRole('link')).toBeNull();
+        expect(window.getByRole('textbox')).toBeInTheDocument();
+    });
 });
+
+const walletLine: ApiSchema<'WalletLineOut'> = {
+    id: 1,
+    kind: 'entry_fee',
+    bucket: 'deposited',
+    amountCents: -500,
+    createdAt: '2030-01-01T00:00:00Z',
+    reason: null,
+    eventId: 'evt/1',
+    eventName: 'Friday Cup',
+};
 
 describe('A profile', () => {
     it("links a player's own events, teams and wallet history", async () => {
         await open('/profile/playpub/Ace%20%26%20Co', {
             '/brackets/entered': page([bracketSummary({ id: 'evt-1' })]),
             '/teams/me': [team],
-            '/wallet/history': {
-                items: [
-                    {
-                        id: 1,
-                        kind: 'entry_fee',
-                        bucket: 'deposited',
-                        amountCents: -500,
-                        createdAt: '2030-01-01T00:00:00Z',
-                        reason: null,
-                        eventId: 'evt/1',
-                        eventName: 'Friday Cup',
-                    },
-                ],
-                nextBefore: null,
-            },
+            '/wallet/history': { items: [walletLine], nextBefore: null },
         });
         expectLink('Event Dashboard', '/dashboard?tab=entered');
         expectLink('View event', '/brackets/evt-1');
         expectLink('Manage teams', '/dashboard?tab=teams');
         expectLink(/Reds/, '/teams/team%2F1');
         expectLink('Friday Cup', '/brackets/evt%2F1');
+    });
+
+    it('names the event of a wallet line without linking to it when the API sends no id', async () => {
+        await open('/profile/playpub/Ace%20%26%20Co', {
+            '/wallet/history': { items: [{ ...walletLine, eventId: null }], nextBefore: null },
+        });
+        expect(main().getByText(/Friday Cup/)).toBeInTheDocument();
+        expect(main().queryByRole('link', { name: 'Friday Cup' })).toBeNull();
     });
 
     it("links a host's own events", async () => {
