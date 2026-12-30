@@ -1,0 +1,197 @@
+import { Link } from 'react-router';
+import { TOURNAMENT_GAME, TOURNAMENT_PAGE_PATH } from 'utils/hostEvents';
+import { canHostBrackets, settingsUrl } from 'utils/profiles';
+import { timezoneLabel } from 'utils/zonedTime';
+import { TEAM_SIZES } from '../hostShared';
+import hostStyles from '../Host.module.css';
+import { useEventForm } from './EventFormContext';
+import { MAX_NAME_LENGTH, startTimezone } from './eventForm';
+import type { DraftEventType, EventHosting } from './eventForm';
+import { ChoiceField, SelectField, TextField, useFieldProblem } from './fields';
+import type { Choice } from './fields';
+
+export const BasicsStep = () => {
+    const { form, edit } = useEventForm();
+    const isListed = form.hosting === 'listed';
+    const isTournament = form.eventType === 'tournament';
+    return (
+        <>
+            <HostingField />
+            {isListed && <ClaimInstead />}
+            <ChoiceField
+                field="eventType"
+                label="What kind of event is it?"
+                value={form.eventType}
+                onChange={(eventType) => edit({ eventType })}
+                choices={form.hosting === 'hosted' ? HOSTED_TYPES : [...HOSTED_TYPES, CONVENTION]}
+            />
+            <TextField
+                field="name"
+                label="Event name"
+                value={form.name}
+                onChange={(name) => edit({ name })}
+                placeholder="e.g. Friday Night 4v4s"
+                maxLength={MAX_NAME_LENGTH}
+            />
+            {isListed && (
+                <TextField
+                    field="externalUrl"
+                    label="Link to your event"
+                    hint="Where players sign up or find out more."
+                    type="url"
+                    value={form.externalUrl}
+                    onChange={(externalUrl) => edit({ externalUrl })}
+                    placeholder="https://"
+                />
+            )}
+            {isTournament && (
+                <>
+                    <div>
+                        <span className={hostStyles.fieldLabel}>Game</span>
+                        <p className={hostStyles.muted}>
+                            {TOURNAMENT_GAME}. Only its tournaments can be posted for now.
+                        </p>
+                    </div>
+                    <SelectField
+                        field="teamSize"
+                        label="Team size"
+                        value={form.teamSize}
+                        onChange={(teamSize) => edit({ teamSize })}
+                        placeholder="Choose a team size"
+                        options={TEAM_SIZES.map((size) => ({ value: size, label: size }))}
+                    />
+                    <TournamentStart />
+                    {isListed && <TournamentLastDay />}
+                </>
+            )}
+        </>
+    );
+};
+
+const HOSTED_TYPES: Choice<DraftEventType>[] = [
+    { value: 'tournament', label: 'Tournament', description: 'Played online.' },
+    { value: 'lan', label: 'LAN', description: 'Played in person.' },
+];
+const CONVENTION: Choice<DraftEventType> = {
+    value: 'convention',
+    label: 'Convention',
+    description: 'In person, with more than one competition or none.',
+};
+
+const HostingField = () => {
+    const { form, edit, host } = useEventForm();
+    const canHost = canHostBrackets(host);
+    const choices: Choice<EventHosting>[] = [
+        {
+            value: 'hosted',
+            label: 'Hosted on uSync',
+            description: 'Players sign up here, and uSync runs the bracket and pays out prizes.',
+            disabled: !canHost,
+        },
+        {
+            value: 'listed',
+            label: 'Listed on uSync',
+            description: 'You run it somewhere else, and uSync helps players find it.',
+        },
+    ];
+    return (
+        <ChoiceField
+            field="hosting"
+            label="Will uSync host your event, or only list it?"
+            value={form.hosting}
+            onChange={(hosting) => edit({ hosting })}
+            choices={choices}
+            hint={
+                canHost ? undefined : (
+                    <>
+                        Bracket hosting is off for your host profile.{' '}
+                        <Link to={settingsUrl('host')} className={hostStyles.externalLink}>
+                            Turn on bracket hosting
+                        </Link>{' '}
+                        to host on uSync.
+                    </>
+                )
+            }
+        />
+    );
+};
+
+const LISTINGS_PATHS: Record<DraftEventType, string> = {
+    tournament: TOURNAMENT_PAGE_PATH,
+    lan: '/lans',
+    convention: '/other-lans',
+    league: '/leagues',
+};
+
+const ClaimInstead = () => {
+    const { form } = useEventForm();
+    return (
+        <p className={hostStyles.muted}>
+            Already on uSync?{' '}
+            <Link to={LISTINGS_PATHS[form.eventType || 'tournament']} className={hostStyles.externalLink}>
+                Find it and claim it
+            </Link>{' '}
+            instead.
+        </p>
+    );
+};
+
+const TournamentStart = () => {
+    const { form, edit } = useEventForm();
+    const { controlProps, problem } = useFieldProblem('startsAt', 'timezone');
+    const timeId = `${controlProps.id}-time`;
+    return (
+        <div className={hostStyles.field}>
+            <div className={hostStyles.fieldRow}>
+                <div>
+                    <label htmlFor={controlProps.id}>Start date</label>
+                    <input
+                        {...controlProps}
+                        type="date"
+                        className={hostStyles.input}
+                        value={form.startDate}
+                        onChange={(event) => edit({ startDate: event.target.value })}
+                    />
+                </div>
+                <div>
+                    <label htmlFor={timeId}>Start time</label>
+                    <input
+                        {...controlProps}
+                        id={timeId}
+                        type="time"
+                        className={hostStyles.input}
+                        value={form.startTime}
+                        onChange={(event) => edit({ startTime: event.target.value })}
+                    />
+                </div>
+            </div>
+            <p className={hostStyles.fieldHint}>In {timezoneLabel(startTimezone(form))}</p>
+            {problem}
+        </div>
+    );
+};
+
+const TournamentLastDay = () => {
+    const { form, edit } = useEventForm();
+    return (
+        <>
+            <label className={hostStyles.checkRow}>
+                <input
+                    type="checkbox"
+                    checked={form.runsSeveralDays}
+                    onChange={(event) => edit({ runsSeveralDays: event.target.checked })}
+                />
+                Does it run more than one day?
+            </label>
+            {form.runsSeveralDays && (
+                <TextField
+                    field="endDate"
+                    label="Last day"
+                    type="date"
+                    value={form.lastDay}
+                    onChange={(lastDay) => edit({ lastDay })}
+                />
+            )}
+        </>
+    );
+};
