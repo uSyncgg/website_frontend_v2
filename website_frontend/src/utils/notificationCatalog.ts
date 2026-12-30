@@ -49,6 +49,9 @@ const VIEW_WALLET: Button = { to: walletUrl(), action: 'View wallet' };
 // shown without a sign.
 const amountText = ({ amount_cents }: NotificationData) => formatMoney(Math.abs(amount_cents ?? 0));
 
+// Issue #175 owns the text of the types using this. Until then they say what an unknown type does.
+const TEXT_NOT_WRITTEN_YET = () => GENERIC;
+
 const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
     team_joined: entry(['team_id', 'team_name', 'who'], (data) => ({
         text: `${data.who} joined ${data.team_name}.`,
@@ -89,8 +92,7 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
             ...goToEvent(data.event_id),
         };
     }),
-    // Issue #175 owns this one's text. Until then it says what an unknown type does.
-    event_moved: () => GENERIC,
+    event_moved: TEXT_NOT_WRITTEN_YET,
     match_ready: entry(['event_id', 'event_name'], (data) => ({
         text: `You have a match in ${data.event_name}${data.opponent ? ` vs ${data.opponent}` : ''}.`,
         ...goToMatch(data),
@@ -153,8 +155,7 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
             ...goToEvent(data.event_id),
         };
     }),
-    // Issue #175 owns this one's text. Until then it says what an unknown type does.
-    staff_changed_event: () => GENERIC,
+    staff_changed_event: TEXT_NOT_WRITTEN_YET,
     // Its page is gone, so there's nowhere to go.
     event_deleted: entry(['event_name'], (data) => ({
         text: `${data.event_name} was deleted by uSync.`,
