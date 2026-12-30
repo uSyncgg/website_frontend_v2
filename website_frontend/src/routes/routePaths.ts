@@ -2,8 +2,9 @@ import { generatePath } from 'react-router';
 import type { StepName } from 'utils/eventFormUrl';
 import type { ProfileSummary, ProfileType } from 'utils/profiles';
 
-// The site's addresses. The route table and every link are built from the same patterns, so they can't drift apart.
-// The game pages' addresses are in the game data instead.
+// The addresses that take an id, path or query, and the wallet's. The route table and the links to them share these
+// patterns, so they can't drift apart. Fixed links are written where they're used, each article has its own fixed
+// route, and the game pages' addresses are in the game data.
 
 /** Full paths, so a route using one has to be in the main route table: inside a nested <Routes> it never matches. */
 export const ROUTE_PATHS = {

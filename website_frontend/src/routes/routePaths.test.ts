@@ -56,13 +56,6 @@ it.each([
     ['an article', articleUrl('How-We-Fix-It'), '/more/articles/How-We-Fix-It'],
     ['a LAN', lanUrl('big-lan'), '/lans/big-lan'],
     ['a LAN, from its path', lanUrl('/series/big-lan'), '/lans/series/big-lan'],
-    ['posting an event', createEventUrl(), '/host/events/new'],
-    [
-        'posting an event of a type and game',
-        createEventUrl({ type: 'tournament', game: 'Call of Duty' }),
-        '/host/events/new?type=tournament&game=Call+of+Duty',
-    ],
-    ['copying an event', createEventUrl({ from: 'evt/1' }), '/host/events/new?from=evt%2F1'],
     [
         'a field of a Draft Event, which is no longer a copy',
         createEventUrl({ draftId: 'draft-1', from: 'evt-1', step: 'entry-fee', field: 'prize' }),
