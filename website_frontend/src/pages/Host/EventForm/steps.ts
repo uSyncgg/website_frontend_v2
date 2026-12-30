@@ -78,7 +78,16 @@ const ADMINS: Step = {
 const ENTRY_FEE: Step = {
     name: 'entry-fee',
     title: 'Entry fee & prize',
-    fields: ['entryFeeCents', 'prizeBasis', 'prizeCents', 'prize'],
+    fields: [
+        'entryFeeCents',
+        'prizeBasis',
+        'prizeCents',
+        'prizeFunding',
+        'prize',
+        'guaranteeCents',
+        'hostCutBps',
+        'payoutStructure',
+    ],
     Content: EntryFeeStep,
     Summary: EntryFeeSummary,
 };

@@ -26,6 +26,7 @@ import {
     keysIn,
     pickFields,
     readEventForm,
+    unpickedEntryFee,
 } from './eventForm';
 import type { EventForm, EventFormReading, SavedField, UnsavedFields } from './eventForm';
 
@@ -213,6 +214,11 @@ export class EventFormSession {
                     this.setPublishing({ state: 'refused', message: UNSAVED_VALUES });
                     return null;
                 }
+                if (unpickedEntryFee(this.saved)) {
+                    this.setPublishing({ state: 'refused', message: FIX_WHAT_IS_LISTED });
+                    this.setChecked({ ...this.checked, errors: this.withUnpickedEntryFee(this.checked.errors) });
+                    return null;
+                }
                 const published = await publishEventDraft(draftId);
                 this.clearTimer();
                 this.setPublishing({ state: 'published' });
@@ -328,9 +334,15 @@ export class EventFormSession {
         );
         this.setChecked({
             state: 'checked',
-            errors: [...answer.errors, ...this.foundByPublishing.map(({ error }) => error)],
+            errors: this.withUnpickedEntryFee([...answer.errors, ...this.foundByPublishing.map(({ error }) => error)]),
             refusals: answer.refusals,
         });
+    }
+
+    private withUnpickedEntryFee(errors: FieldError[]): FieldError[] {
+        const unpicked = unpickedEntryFee(this.saved);
+        // It says what to do about any other problem with the fee too.
+        return unpicked ? [...errors.filter(({ field }) => field !== unpicked.field), unpicked] : errors;
     }
 
     private async explainRefusal(error: unknown): Promise<void> {
@@ -344,10 +356,7 @@ export class EventFormSession {
         const errors = getFieldErrors(error);
         this.setPublishing({
             state: 'refused',
-            message:
-                errors.length > 0
-                    ? `${NOT_PUBLISHED} Fix what's listed above, then try again.`
-                    : whyNotPublished(error),
+            message: errors.length > 0 ? FIX_WHAT_IS_LISTED : whyNotPublished(error),
         });
         if (errors.length > 0) {
             this.foundByPublishing = errors.map((found) => ({ error: found, value: this.savedValue(found.field) }));
@@ -440,6 +449,7 @@ const whyImageNotChanged = (error: unknown, isUpload: boolean): string =>
         : getApiErrorMessage(error);
 
 const NOT_PUBLISHED = "Your event wasn't published.";
+const FIX_WHAT_IS_LISTED = `${NOT_PUBLISHED} Fix what's listed above, then try again.`;
 const UNSAVED_VALUES = `${NOT_PUBLISHED} Some of what you entered isn't saved. Fix what's listed above, then try again.`;
 
 const whyNotPublished = (error: unknown): string => {

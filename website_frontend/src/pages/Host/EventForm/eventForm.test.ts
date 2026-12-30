@@ -1,6 +1,14 @@
 import type { SavedDraftFields } from 'services/eventDrafts';
-import { blankEventForm, changedFields, eventFormFromSaved, hostedSettings, readEventForm } from './eventForm';
-import type { EventForm } from './eventForm';
+import {
+    blankEventForm,
+    changedFields,
+    eventFormFromSaved,
+    guaranteeToPay,
+    hostedMoney,
+    hostedSettings,
+    readEventForm,
+} from './eventForm';
+import type { EventForm, HostedSettings, SavedField } from './eventForm';
 
 const listedTournament: SavedDraftFields = {
     hostProfile: 'hostpub',
@@ -480,5 +488,133 @@ describe('a convention switched to hosted, which has no type until the host pick
         expect(form).toMatchObject({ eventType: '', startDate: '2027-03-05', startTime: '19:00' });
         expect(changedFields(readEventForm(form).values, saved)).toEqual({});
         expect(changedFields(readEventForm({ ...form, eventType: 'lan' }).values, saved)).toEqual({ eventType: 'lan' });
+    });
+});
+
+describe("a hosted event's entry fee and prize money", () => {
+    const { prize: _trophy, ...withoutTrophy } = hostedTournament;
+    const guaranteed: SavedDraftFields = {
+        ...withoutTrophy,
+        prizeFunding: 'guaranteed',
+        guaranteeCents: 10_000,
+        payoutStructure: [7000, 3000],
+    };
+    const entryFunded: SavedDraftFields = {
+        ...withoutTrophy,
+        entryFeeCents: 1250,
+        prizeFunding: 'entry_funded',
+        hostCutBps: 1500,
+        payoutStructure: [4000, 3000, 2000, 1000],
+    };
+    const everyWay: SavedDraftFields = { ...entryFunded, guaranteeCents: 10_000 };
+    const listedToo: SavedDraftFields = { ...everyWay, prizeCents: 50_000, prizeBasis: 'guaranteed' };
+
+    it.each<[string, SavedDraftFields]>([
+        ['a guaranteed prize', guaranteed],
+        ['one with an entry fee', { ...guaranteed, entryFeeCents: 500 }],
+        ['a prize from the entry fees', entryFunded],
+        ['no host cut', { ...entryFunded, hostCutBps: 0 }],
+        ['a guarantee kept from before', everyWay],
+        ['prizes of both kinds of event', listedToo],
+        ['shares that do not add up yet', { ...guaranteed, payoutStructure: [5000, 0] }],
+        ['a guarantee not entered yet', { ...guaranteed, guaranteeCents: undefined }],
+        ['a fee not entered yet', { ...entryFunded, entryFeeCents: undefined }],
+        ['a listed event that was hosted', { ...listedToo, hosting: 'listed' }],
+    ])('comes back unchanged: %s', (_kind, saved) => {
+        const { values, unsaved } = readEventForm(eventFormFromSaved(saved));
+        expect(changedFields(values, saved)).toEqual({});
+        expect(unsaved).toEqual({});
+    });
+
+    it('is the same after going to listed and back, with a reload each time', () => {
+        for (const saved of [guaranteed, everyWay, listedToo]) {
+            const listed = reloaded(switchTo('listed', eventFormFromSaved(saved)), saved);
+            const back = reloaded(switchTo('hosted', eventFormFromSaved(listed)), listed);
+            expect(hostedMoney(eventFormFromSaved(back))).toEqual(hostedMoney(eventFormFromSaved(saved)));
+            expect(eventFormFromSaved(back)).toMatchObject({
+                prize: eventFormFromSaved(saved).prize,
+                prizeKind: eventFormFromSaved(saved).prizeKind,
+            });
+        }
+    });
+
+    it("never takes a listed event's prize as a hosted one's", () => {
+        const saved = reloaded(switchTo('hosted', tournamentForm()), listedTournament);
+        expect(hostedMoney(eventFormFromSaved(saved))).toMatchObject({ prize: 'none', guarantee: '' });
+        expect(saved.prizeFunding).toBeUndefined();
+        expect(saved).toMatchObject({ prizeCents: 50_000, prizeBasis: 'entrant_based' });
+        expect(guaranteeToPay(eventFormFromSaved(saved))).toBeNull();
+    });
+
+    it("never takes a hosted event's prize as a listed one's", () => {
+        const saved = reloaded(switchTo('listed', eventFormFromSaved(guaranteed)), guaranteed);
+        expect(eventFormFromSaved(saved)).toMatchObject({ prizeKind: '', prize: '' });
+        expect(guaranteeToPay(eventFormFromSaved(saved))).toBeNull();
+    });
+
+    it('saves the defaults it shows, so an event is never published with others', () => {
+        const form = eventFormFromSaved({ ...withoutTrophy, entryFeeCents: 500, prizeFunding: 'entry_funded' });
+        expect(readEventForm(form).values).toMatchObject({ hostCutBps: 1000, payoutStructure: [5000, 3000, 2000] });
+        expect(readEventForm(form).values).not.toHaveProperty('guaranteeCents');
+    });
+
+    it('sends the prize as text only while there is no prize money', () => {
+        const form = eventFormFromSaved(hostedTournament);
+        expect(readEventForm(form).values.prize).toBe('A trophy');
+        const withMoney = {
+            ...form,
+            hosted: { ...form.hosted, prizeFunding: 'guaranteed', guaranteeCents: '100' },
+        } as const;
+        expect(readEventForm(withMoney).values.prize).toBeNull();
+        expect(readEventForm(switchTo('listed', withMoney)).values.prize).toBeNull();
+    });
+
+    it('never sends the entry fee as text', () => {
+        for (const saved of [guaranteed, entryFunded, listedTournament]) {
+            expect(readEventForm(eventFormFromSaved(saved)).values).not.toHaveProperty('entryFee');
+        }
+    });
+
+    it('has no prize from entry fees once the event is free', () => {
+        const form: EventForm = { ...eventFormFromSaved(entryFunded), pricing: 'free' };
+        expect(hostedMoney(form).prize).toBe('none');
+        expect(changedFields(readEventForm(form).values, entryFunded)).toEqual({
+            entryFeeCents: 0,
+            prizeFunding: null,
+        });
+    });
+
+    it.each<[SavedField, Partial<HostedSettings>, string]>([
+        ['guaranteeCents', { guaranteeCents: '50.50' }, 'Enter the guaranteed prize in whole dollars'],
+        ['guaranteeCents', { guaranteeCents: '100001' }, 'A guaranteed prize can be up to $100,000'],
+        ['hostCutBps', { prizeFunding: 'entry_funded', hostCutBps: '51' }, 'Your cut is a whole percent from 0 to 50'],
+        [
+            'payoutStructure',
+            { payoutStructure: ['60.5', '39.5'] },
+            'Every paid placement gets a whole percent, at least 1%',
+        ],
+        [
+            'payoutStructure',
+            { payoutStructure: ['110', '-10'] },
+            'Every paid placement gets a whole percent, at least 1%',
+        ],
+    ])('refuses a wrong %s, but only while it is asked for', (field, typed, reason) => {
+        const saved: SavedDraftFields = { ...guaranteed, entryFeeCents: 500 };
+        const before = eventFormFromSaved(saved);
+        const form: EventForm = { ...before, hosted: { ...before.hosted, ...typed } };
+        const { values, unsaved } = readEventForm(form);
+        expect(unsaved).toEqual({ [field]: { reason, isRefused: true } });
+        expect(values).not.toHaveProperty(field);
+        expect(guaranteeToPay(form)).toBe(field === 'payoutStructure' ? 10_000 : null);
+        const hidden = { ...form, hosted: { ...form.hosted, prizeFunding: 'none' } } as const;
+        expect(readEventForm(hidden).unsaved).toEqual({});
+        expect(readEventForm(switchTo('listed', form)).unsaved).toEqual({});
+    });
+
+    it("doesn't save an emptied share as 0%, and doesn't block Next with it", () => {
+        const form = eventFormFromSaved(guaranteed);
+        const { values, unsaved } = readEventForm({ ...form, hosted: { ...form.hosted, payoutStructure: ['70', ''] } });
+        expect(values).not.toHaveProperty('payoutStructure');
+        expect(unsaved.payoutStructure?.isRefused).toBe(false);
     });
 });
