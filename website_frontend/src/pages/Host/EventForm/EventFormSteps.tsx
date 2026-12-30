@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { eventFormUrl } from 'utils/eventFormUrl';
-import type { ProfileSummary } from 'utils/profiles';
+import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 import { EventFormContext } from './EventFormContext';
@@ -14,7 +14,7 @@ import { stepsFor } from './steps';
 
 type EventFormStepsProps = {
     session: EventFormSession;
-    host: ProfileSummary;
+    host: OwnProfileSummary;
     /** The step in the URL. One this event doesn't have opens the first. */
     stepName: string | null;
 };

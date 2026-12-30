@@ -1,6 +1,8 @@
 import type { ApiSchema } from 'types/api';
 
 export type ProfileSummary = ApiSchema<'ProfileSummary'>;
+/** One of the account's own profiles, as only its owner sees it. */
+export type OwnProfileSummary = ApiSchema<'OwnProfileSummary'>;
 export type ProfileType = ProfileSummary['type'];
 type ProfileLink = Pick<ProfileSummary, 'public_id' | 'username'>;
 type WithProfileType = Pick<ProfileSummary, 'type'>;
@@ -47,7 +49,7 @@ export const isHostingProfile = (profile: WithProfileType | null | undefined): b
     !!profile && !NO_BRACKET_TYPES.includes(profile.type);
 
 export const canHostBrackets = (
-    profile: Pick<ApiSchema<'OwnProfileSummary'>, 'type' | 'bracket_hosting'> | null | undefined,
+    profile: Pick<OwnProfileSummary, 'type' | 'bracket_hosting'> | null | undefined,
 ): boolean => isHostingProfile(profile) && !!profile?.bracket_hosting;
 
 // Creating a bracket event, posted as the given host or venue profile (by public_id). `type`

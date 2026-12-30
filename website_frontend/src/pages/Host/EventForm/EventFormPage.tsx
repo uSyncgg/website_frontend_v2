@@ -10,7 +10,7 @@ import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { eventFormUrl, readEventFormParams } from 'utils/eventFormUrl';
 import { addProfileUrl } from 'utils/profiles';
-import type { ProfileSummary } from 'utils/profiles';
+import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
 import { EventFormSteps } from './EventFormSteps';
 import { blankEventForm, eventFormFromSaved } from './eventForm';
@@ -46,7 +46,7 @@ export const EventFormPage = () => {
     return <FormInUrl host={host} />;
 };
 
-const FormInUrl = ({ host }: { host: ProfileSummary }) => {
+const FormInUrl = ({ host }: { host: OwnProfileSummary }) => {
     const [params] = useSearchParams();
     const { draftId } = readEventFormParams(params);
     const { opened, onStarted } = useOpenedForm(draftId);
@@ -86,7 +86,7 @@ const useOpenedForm = (inUrl: string | null) => {
     return { opened, onStarted };
 };
 
-type OpenFormProps = { host: ProfileSummary; onStarted: (draftId: string) => void };
+type OpenFormProps = { host: OwnProfileSummary; onStarted: (draftId: string) => void };
 
 const NewEvent = ({ host, onStarted }: OpenFormProps) => {
     const [params] = useSearchParams();

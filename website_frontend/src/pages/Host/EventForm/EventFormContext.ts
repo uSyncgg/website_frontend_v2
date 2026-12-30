@@ -1,11 +1,11 @@
 import { createContext, useContext } from 'react';
-import type { ProfileSummary } from 'utils/profiles';
+import type { OwnProfileSummary } from 'utils/profiles';
 import type { EventFormSession, EventFormSnapshot } from './eventFormSession';
 
 export type OpenEventForm = EventFormSnapshot &
     Pick<EventFormSession, 'edit' | 'withDraft' | 'adopt'> & {
         /** Who the event is posted as. */
-        host: ProfileSummary;
+        host: OwnProfileSummary;
     };
 
 export const EventFormContext = createContext<OpenEventForm | null>(null);

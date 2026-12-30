@@ -1,13 +1,23 @@
 import type { DraftEvent, DraftFields, SavedDraftFields } from 'services/eventDrafts';
-import type { ProfileSummary } from 'utils/profiles';
+import type { OwnProfileSummary } from 'utils/profiles';
 
 // Stands in for services/apiClient on the event form's pages, and keeps Draft Events as the API does.
 // Use with jest.mock('services/apiClient', () => require('test/fakeEventApi')).
 
-export const hostProfile: ProfileSummary = { type: 'host', username: 'HostCo', public_id: 'hostpub' };
-export const playerProfile: ProfileSummary = { type: 'player', username: 'Plays', public_id: 'playpub' };
+export const hostProfile: OwnProfileSummary = {
+    type: 'host',
+    username: 'HostCo',
+    public_id: 'hostpub',
+    bracket_hosting: true,
+};
+export const playerProfile: OwnProfileSummary = {
+    ...hostProfile,
+    type: 'player',
+    username: 'Plays',
+    public_id: 'playpub',
+};
 
-type Account = { profiles: (ProfileSummary & { bracket_hosting?: boolean })[]; error?: ApiError };
+type Account = { profiles: OwnProfileSummary[]; error?: ApiError };
 type Method = 'get' | 'post' | 'patch';
 export type SentRequest = { method: Method; path: string; body?: DraftFields };
 export type ApiError = { response?: { status: number; data: { detail: unknown } } };
@@ -42,7 +52,6 @@ export const deleteDraft = (id: string) => {
     drafts.delete(id);
 };
 export const savedDraft = (id: string): SavedDraftFields | undefined => drafts.get(id);
-export const savedDrafts = (): SavedDraftFields[] => [...drafts.values()];
 /** Every create and save sent, refused ones too. */
 export const savesSent = (): SentRequest[] => requests.filter(({ method }) => method !== 'get');
 /** The next saves fail with these, one each. */
