@@ -65,7 +65,6 @@ const StaffPassEvent = lazy(() => import('pages/Admin/StaffPassEvent').then((m) 
 
 /** The whole site: its frame and every page's route. index.js gives it the router. */
 export const Site = () => (
-    // <React.StrictMode>
     <CurrentUserProvider>
         <ChatProvider>
             <ScrollToTop />
@@ -202,5 +201,4 @@ export const Site = () => (
             </div>
         </ChatProvider>
     </CurrentUserProvider>
-    // </React.StrictMode>
 );

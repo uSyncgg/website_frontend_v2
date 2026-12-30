@@ -357,7 +357,7 @@ describe('saving', () => {
         await next();
         expect(stepTitle()).toBe('Basics');
 
-        await click('button', 'Try again now');
+        await click('button', 'Try again');
 
         expect(savedDraft('draft-1')?.name).toBe('Friday Cup');
         expect(view.address()).toBe(`${EVENT_FORM_PATH}?draft=draft-1`);

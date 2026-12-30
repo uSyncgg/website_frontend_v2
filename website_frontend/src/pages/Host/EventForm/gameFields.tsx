@@ -4,8 +4,9 @@ import { PLATFORMS } from 'utils/hostEvents';
 import { BEST_OF } from '../hostShared';
 import { useEventForm } from './EventFormContext';
 import { bestOfFor, gameOf, platformFor } from './eventForm';
-import type { EventForm, Platform } from './eventForm';
+import type { EventForm } from './eventForm';
 import { ChoiceField, SelectField } from './fields';
+import { keysIn } from './savedFields';
 import { SummaryRow } from './SummaryRow';
 
 // What a listed tournament and a hosted event both ask about the game and how it's played.
@@ -90,7 +91,7 @@ export const PlatformField = () => {
             field="platform"
             label="Platform"
             hint="PC is allowed unless you pick console only."
-            value={PLATFORM_CHOICES.find(({ value }) => value === platformFor(form))?.value ?? ''}
+            value={pickedPlatform(form) ?? ''}
             onChange={(platform) => edit({ platform })}
             choices={PLATFORM_CHOICES}
         />
@@ -111,13 +112,12 @@ export const GameModeRow = ({ game }: { game: Game | undefined }) => {
 
 export const PlatformRow = () => {
     const { form } = useEventForm();
-    return <SummaryRow label="Platform">{PLATFORMS[platformFor(form) || DEFAULT_PLATFORM]}</SummaryRow>;
+    return <SummaryRow label="Platform">{PLATFORMS[pickedPlatform(form) ?? DEFAULT_PLATFORM]}</SummaryRow>;
 };
 
 // What the API publishes when none is picked.
-const DEFAULT_PLATFORM: Platform = 'pc_allowed';
+const DEFAULT_PLATFORM = 'pc_allowed';
 
-const PLATFORM_CHOICES: { value: Platform; label: string }[] = [
-    { value: 'pc_allowed', label: 'PC allowed' },
-    { value: 'console_only', label: 'Console only' },
-];
+const PLATFORM_CHOICES = keysIn(PLATFORMS).map((value) => ({ value, label: PLATFORMS[value] }));
+
+const pickedPlatform = (form: EventForm) => keysIn(PLATFORMS).find((platform) => platform === platformFor(form));

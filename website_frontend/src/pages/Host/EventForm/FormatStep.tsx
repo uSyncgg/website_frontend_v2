@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
-import { rulesetsFor, teamSizeOf, useBracketMeta } from 'services/brackets';
-import { BEST_OF } from '../hostShared';
+import { rulesetsFor, useBracketMeta } from 'services/brackets';
+import { BEST_OF, unitLabel } from '../hostShared';
 import hostStyles from '../Host.module.css';
 import { RestrictionsEditor } from '../RestrictionsEditor';
 import { RulesetHint } from '../RulesetHint';
@@ -24,7 +24,7 @@ import { SummaryRow } from './SummaryRow';
 /** What a hosted event is played on and how. A listed one's is in its Details. */
 export const FormatStep = () => {
     const { form, edit } = useEventForm();
-    const unit = useUnit();
+    const unit = unitLabel(form);
     return (
         <>
             <GamePicks />
@@ -58,7 +58,7 @@ export const FormatSummary = () => {
     const { form } = useEventForm();
     const game = useEventGame();
     const formats = useBracketMeta()?.formats;
-    const unit = useUnit();
+    const unit = unitLabel(form);
     const { format, finalBestOf, maxEntrants, minEntrants, noShowMinutes } = hostedSettings(form);
     const picked = formats?.find(({ key }) => key === format);
     const rulesets = rulesetsFor(game, form.gameTitle);
@@ -84,12 +84,6 @@ export const FormatSummary = () => {
             </SummaryRow>
         </>
     );
-};
-
-/** What enters it: players or teams. */
-export const useUnit = (): string => {
-    const { form } = useEventForm();
-    return form.teamSize && teamSizeOf(form) === 1 ? 'players' : 'teams';
 };
 
 export const useHostedSettings = () => {

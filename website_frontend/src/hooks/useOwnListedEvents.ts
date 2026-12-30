@@ -10,7 +10,6 @@ export type OwnListedEvents = {
     loading: boolean;
     error: string;
     hasMore: boolean;
-    // Loads the next page, or the first one again if that failed.
     loadMore: () => Promise<void>;
 };
 
@@ -20,7 +19,6 @@ const withoutRepeats = (shown: OwnListedEvent[], next: OwnListedEvent[]) => [
     ...next.filter((event) => !shown.some(({ id }) => id === event.id)),
 ];
 
-// The listed events the signed-in account owns. A page that fails to load leaves the earlier ones shown.
 export const useOwnListedEvents = ({ skip }: { skip: boolean }): OwnListedEvents => {
     const [events, setEvents] = useState<OwnListedEvent[]>([]);
     const [cursor, setCursor] = useState<string | null>(null);

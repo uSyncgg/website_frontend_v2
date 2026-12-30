@@ -24,14 +24,39 @@ const isFieldError = (value: unknown): value is FieldError =>
     'message' in value &&
     typeof value.message === 'string';
 
+const bodyOf422 = (err: unknown): object | null => {
+    if (apiErrorStatus(err) !== 422 || typeof err !== 'object' || err === null || !('response' in err)) return null;
+    const { response } = err;
+    if (typeof response !== 'object' || response === null || !('data' in response)) return null;
+    return typeof response.data === 'object' ? response.data : null;
+};
+
 /** Every problem in a 422 that names the fields it's about, in the API's order. A field can have several. */
 export const getFieldErrors = (err: unknown): FieldError[] => {
-    if (apiErrorStatus(err) !== 422 || typeof err !== 'object' || err === null || !('response' in err)) return [];
-    const { response } = err;
-    if (typeof response !== 'object' || response === null || !('data' in response)) return [];
-    const { data } = response;
-    if (typeof data !== 'object' || data === null || !('errors' in data) || !Array.isArray(data.errors)) return [];
-    return data.errors.filter(isFieldError);
+    const body = bodyOf422(err);
+    return body && 'errors' in body && Array.isArray(body.errors) ? body.errors.filter(isFieldError) : [];
+};
+
+type ValidationError = { loc: unknown[]; msg: string };
+
+const isValidationError = (value: unknown): value is ValidationError =>
+    typeof value === 'object' &&
+    value !== null &&
+    'loc' in value &&
+    Array.isArray(value.loc) &&
+    'msg' in value &&
+    typeof value.msg === 'string';
+
+/** The fields of a request's body that their own types refused, before the API did anything with it. */
+export const getRefusedFields = (err: unknown): FieldError[] => {
+    const body = bodyOf422(err);
+    if (!body || !('detail' in body) || !Array.isArray(body.detail)) return [];
+    // FastAPI names a field as the second part of its `loc`: ["body", "externalUrl"].
+    return body.detail
+        .filter(isValidationError)
+        .flatMap(({ loc: [, field], msg }) =>
+            typeof field === 'string' ? [{ field, message: msg.replace(/^Value error, /, '') }] : [],
+        );
 };
 
 // For "couldn't load" screens: the rate-limit message on a 429, otherwise the page's own fallback text.

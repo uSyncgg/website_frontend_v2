@@ -14,7 +14,7 @@ import type {
     PublishedDraft,
     SavedDraftFields,
 } from 'services/eventDrafts';
-import { getApiErrorMessage, getFieldErrors, isNotFound, isRateLimited } from 'utils/apiError';
+import { getApiErrorMessage, getFieldErrors, getRefusedFields, isNotFound, isRateLimited } from 'utils/apiError';
 import type { FieldError } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { eventFormFromSaved, imagesFromSaved, isAsked, readEventForm } from './eventForm';
@@ -138,7 +138,7 @@ export class EventFormSession {
         this.enqueue(async () => {
             await this.saveChanges(true);
             if (this.saving.state === 'failed') throw new Error(this.saving.message);
-            if (this.saving.state === 'gone' || !this.draftId) throw new Error('This draft event is gone.');
+            if (this.saving.state === 'gone' || !this.draftId) throw new Error('This Draft Event is gone.');
             return action(this.draftId);
         });
 
@@ -293,7 +293,10 @@ export class EventFormSession {
 
     /** Whether the API refused some of the values sent, so the rest can still be saved without them. */
     private refuse(error: unknown, sent: DraftFields): boolean {
-        const refusals = refusedFields(error, sent);
+        const errors = getRefusedFields(error);
+        const refusals = keysIn(sent).flatMap((field) =>
+            errors.filter((refusal) => refusal.field === field).map(({ message }) => ({ field, reason: message })),
+        );
         refusals.forEach(({ field, reason }) => this.refused.set(field, { value: sent[field], reason }));
         return refusals.length > 0;
     }
@@ -477,30 +480,3 @@ const canPass = (error: unknown): boolean => {
     const status = apiErrorStatus(error);
     return status === undefined || status >= 500 || status === 401 || isRateLimited(error);
 };
-
-/** FastAPI names a field it refuses as the second part of its `loc`: ["body", "externalUrl"]. */
-const refusedFields = (error: unknown, sent: DraftFields): { field: SavedField; reason: string }[] => {
-    if (apiErrorStatus(error) !== 422) return [];
-    return problemsIn(error).flatMap(({ name, reason }) => {
-        const field = keysIn(sent).find((sentField) => sentField === name);
-        return field ? [{ field, reason }] : [];
-    });
-};
-
-type ValidationError = { response: { data: { detail: { loc: unknown[]; msg: string }[] } } };
-
-const isValidationError = (error: unknown): error is ValidationError => {
-    if (typeof error !== 'object' || error === null || !('response' in error)) return false;
-    const { response } = error;
-    if (typeof response !== 'object' || response === null || !('data' in response)) return false;
-    const { data } = response;
-    return typeof data === 'object' && data !== null && 'detail' in data && Array.isArray(data.detail);
-};
-
-const problemsIn = (error: unknown): { name: unknown; reason: string }[] =>
-    isValidationError(error)
-        ? error.response.data.detail.map(({ loc, msg }) => ({
-              name: loc[1],
-              reason: msg.replace(/^Value error, /, ''),
-          }))
-        : [];

@@ -14,7 +14,6 @@ import type { EventFormReading, SavedField, UnsavedFields } from './savedFields'
 
 export type EventHosting = NonNullable<DraftFields['hosting']>;
 export type DraftEventType = NonNullable<DraftFields['eventType']>;
-export type Platform = 'pc_allowed' | 'console_only';
 export type Region = NonNullable<DraftFields['regions']>[number];
 export type SkillLevel = NonNullable<DraftFields['skills']>[number];
 type AddressMatch = NonNullable<SavedDraftFields['addressMatch']>;

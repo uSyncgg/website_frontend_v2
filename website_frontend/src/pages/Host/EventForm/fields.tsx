@@ -5,8 +5,7 @@ import { useEventForm } from './EventFormContext';
 import { hostedMoneyWarnings } from './eventFormMoney';
 import type { SavedField } from './savedFields';
 
-/** The id of a field's first input, for linking to it and focusing it. */
-export const fieldId = (field: SavedField): string => `event-${field}`;
+const fieldId = (field: SavedField): string => `event-${field}`;
 
 const problemId = (field: SavedField) => `${fieldId(field)}-problem`;
 

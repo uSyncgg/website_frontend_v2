@@ -342,7 +342,7 @@ describe('Review', () => {
         failNext('get', '/event-drafts/draft-1/problems', offline);
         await openAt('review');
         expect(screen.getByRole('alert')).toHaveTextContent("We couldn't check your event");
-        await click('button', 'Check again');
+        await click('button', 'Try again');
         await settle();
         expect(screen.getByText('Nothing is missing. Your event is ready to publish.')).toBeInTheDocument();
     });

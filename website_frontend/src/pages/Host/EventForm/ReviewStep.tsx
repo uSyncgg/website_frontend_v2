@@ -7,6 +7,7 @@ import { BracketHostingOff } from './BracketHostingOff';
 import { useEventForm } from './EventFormContext';
 import { guaranteeToPay } from './eventFormMoney';
 import { isChanging } from './eventFormSession';
+import { FailedNotice } from './FailedNotice';
 import { formField } from './publishProblems';
 import { WalletCover } from './WalletCover';
 
@@ -71,16 +72,7 @@ const Problems = () => {
                 {check.state === 'none' && "We'll check for anything missing when you publish."}
             </div>
             {check.state === 'failed' && (
-                <div className={styles.saveFailed} role="alert">
-                    <p>We couldn't check your event for anything missing.</p>
-                    <button
-                        type="button"
-                        className={`${hostStyles.ghostBtn} ${hostStyles.smallBtn}`}
-                        onClick={checkAgain}
-                    >
-                        Check again
-                    </button>
-                </div>
+                <FailedNotice onTryAgain={checkAgain}>We couldn't check your event for anything missing.</FailedNotice>
             )}
         </div>
     );

@@ -3,6 +3,7 @@ import { teamSizeOf } from 'services/brackets';
 import { entryCostCents, eventPoolPreview } from 'utils/eventPool';
 import { formatMoney, parseMoneyInput } from 'utils/moneyFormat';
 import { ordinal } from 'utils/placement';
+import { unitLabel } from '../hostShared';
 import hostStyles from '../Host.module.css';
 import {
     GuaranteePreview,
@@ -14,10 +15,10 @@ import {
 import { useEventForm } from './EventFormContext';
 import { hostedSettings, isAsked } from './eventForm';
 import type { EventForm, PrizeKind } from './eventForm';
-import { MAX_PRIZE_DESCRIPTION_LENGTH, guaranteeToPay, hostedMoney } from './eventFormMoney';
+import { canPayFromEntryFees, MAX_PRIZE_DESCRIPTION_LENGTH, guaranteeToPay, hostedMoney } from './eventFormMoney';
 import { ChoiceField, FieldGroup, TextField } from './fields';
 import type { Choice } from './fields';
-import { useHostedSettings, useUnit } from './FormatStep';
+import { useHostedSettings } from './FormatStep';
 import { SummaryRow } from './SummaryRow';
 import { WalletCover } from './WalletCover';
 
@@ -31,14 +32,7 @@ export const EntryFeeStep = () => {
                     You collect entry fees and pay the prize yourself. uSync doesn't handle this money.
                 </p>
             )}
-            <ChoiceField
-                field="entryFeeCents"
-                label="Is it free or paid?"
-                value={form.pricing}
-                onChange={(pricing) => edit({ pricing })}
-                choices={PRICINGS}
-                input={form.pricing === 'paid' ? <EntryFeeInput /> : undefined}
-            />
+            <PricingField />
             <ChoiceField
                 field="prizeBasis"
                 label="Is there a prize?"
@@ -99,21 +93,14 @@ const HostedEntryFee = () => {
     const { prize } = hostedMoney(form);
     return (
         <>
-            <ChoiceField
-                field="entryFeeCents"
-                label="Is it free or paid?"
-                value={form.pricing}
-                onChange={(pricing) => edit({ pricing })}
-                choices={PRICINGS}
-                input={form.pricing === 'paid' ? <EntryFeeInput /> : undefined}
-            />
+            <PricingField />
             <ChoiceField
                 field="prizeFunding"
                 label="Prize money"
                 hint={form.pricing === 'paid' ? 'An event with an entry fee needs prize money.' : undefined}
                 value={prize}
                 onChange={(prizeFunding) => editSettings({ prizeFunding })}
-                choices={prizeChoices({ hasEntryFees: form.pricing !== 'free' })}
+                choices={prizeChoices({ hasEntryFees: canPayFromEntryFees(form) })}
             />
             {prize === 'none' ? (
                 <TextField
@@ -134,7 +121,7 @@ const HostedEntryFee = () => {
 const PrizeMoney = () => {
     const { form, stepUrl } = useEventForm();
     const { editSettings } = useHostedSettings();
-    const unit = useUnit();
+    const unit = unitLabel(form);
     const money = hostedMoney(form);
     const { maxEntrants } = hostedSettings(form);
     const isPaid = form.pricing === 'paid';
@@ -191,6 +178,20 @@ const PrizeMoney = () => {
                 </div>
             </FieldGroup>
         </>
+    );
+};
+
+const PricingField = () => {
+    const { form, edit } = useEventForm();
+    return (
+        <ChoiceField
+            field="entryFeeCents"
+            label="Is it free or paid?"
+            value={form.pricing}
+            onChange={(pricing) => edit({ pricing })}
+            choices={PRICINGS}
+            input={form.pricing === 'paid' ? <EntryFeeInput /> : undefined}
+        />
     );
 };
 
