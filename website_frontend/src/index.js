@@ -1,7 +1,7 @@
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router';
+import { createBrowserRouter, RouterProvider, Routes, Route, Navigate } from 'react-router';
 
 // Navbar & Footer
 import { Navbar, Footer, ScrollToTop, ErrorBoundary } from 'components';
@@ -50,6 +50,8 @@ import {
 import { EventDashboard } from 'pages/Host/EventDashboard';
 import { EVENT_DASHBOARD_PATH, HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 import { CreateEvent } from 'pages/Host/CreateEvent';
+import { EventFormPage } from 'pages/Host/EventForm/EventFormPage';
+import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
 import { ManageEvent, EventOverview } from 'pages/Host/ManageEvent';
 import { EventEntrants } from 'pages/Host/EventEntrants';
 import { EventSeeding } from 'pages/Host/EventSeeding';
@@ -74,152 +76,156 @@ const StaffPassEvent = lazy(() => import('pages/Admin/StaffPassEvent').then((m) 
 
 const app = (
     // <React.StrictMode>
-    <BrowserRouter>
-        <CurrentUserProvider>
-            <ChatProvider>
-                <ScrollToTop />
-                <div className="app-container">
-                    <Navbar />
+    <CurrentUserProvider>
+        <ChatProvider>
+            <ScrollToTop />
+            <div className="app-container">
+                <Navbar />
 
-                    <main className="main-content">
-                        <ErrorBoundary>
-                            <Routes>
-                                {/* Home Page */}
-                                <Route path="/" element={<Home />} />
-                                <Route path="/home" element={<Home />} />
+                <main className="main-content">
+                    <ErrorBoundary>
+                        <Routes>
+                            {/* Home Page */}
+                            <Route path="/" element={<Home />} />
+                            <Route path="/home" element={<Home />} />
 
-                                {/* Top Level Pages */}
-                                <Route path="/games" element={<Games />} />
-                                <Route path="/leagues" element={<Leagues />} />
-                                <Route path="/lans" element={<Lans />} />
-                                <Route path="/tournaments" element={<Tournaments />} />
+                            {/* Top Level Pages */}
+                            <Route path="/games" element={<Games />} />
+                            <Route path="/leagues" element={<Leagues />} />
+                            <Route path="/lans" element={<Lans />} />
+                            <Route path="/tournaments" element={<Tournaments />} />
 
-                                {/* More Pages */}
-                                <Route path="/more/verification" element={<Verification />} />
-                                <Route path="/more/eventhost" element={<PostYourEventEntry />} />
-                                <Route path="/more/contactus" element={<ContactUs />} />
-                                <Route path="/more/FAQ" element={<Faqs />} />
-                                <Route path="/more/articles/*" element={<ArticleRoutes />} />
-                                <Route path="/more/terms-of-service" element={<TermsOfService />} />
-                                <Route path="/more/privacy-policy" element={<PrivacyPolicy />} />
-                                <Route path="/reportproblem" element={<ReportProblem />} />
-                                <Route path="/Comingsoon" element={<ComingSoon />} />
+                            {/* More Pages */}
+                            <Route path="/more/verification" element={<Verification />} />
+                            <Route path="/more/eventhost" element={<PostYourEventEntry />} />
+                            <Route path="/more/contactus" element={<ContactUs />} />
+                            <Route path="/more/FAQ" element={<Faqs />} />
+                            <Route path="/more/articles/*" element={<ArticleRoutes />} />
+                            <Route path="/more/terms-of-service" element={<TermsOfService />} />
+                            <Route path="/more/privacy-policy" element={<PrivacyPolicy />} />
+                            <Route path="/reportproblem" element={<ReportProblem />} />
+                            <Route path="/Comingsoon" element={<ComingSoon />} />
 
-                                {/* Game Pages Minus LANs and Tournaments */}
-                                {gameRoutes}
+                            {/* Game Pages Minus LANs and Tournaments */}
+                            {gameRoutes}
 
-                                {/* Tournaments */}
-                                <Route path="/tournaments/*" element={<TournamentRoutes />} />
+                            {/* Tournaments */}
+                            <Route path="/tournaments/*" element={<TournamentRoutes />} />
 
-                                {/* Event Pass Portal */}
-                                <Route path="/passes/*" element={<PassesRoutes />} />
+                            {/* Event Pass Portal */}
+                            <Route path="/passes/*" element={<PassesRoutes />} />
 
-                                {/* LANs */}
-                                <Route path="/other-lans" element={<Conventions />} />
-                                <Route path="/lans/*" element={<LanRoutes />} />
+                            {/* LANs */}
+                            <Route path="/other-lans" element={<Conventions />} />
+                            <Route path="/lans/*" element={<LanRoutes />} />
 
-                                {/* Authentication Routes */}
-                                <Route path="/login" element={<AuthPage mode="login" />} />
-                                <Route path="/signup" element={<AuthPage mode="signup" />} />
-                                <Route path="/forgot-password" element={<ForgotPassword />} />
-                                <Route path="/reset-password" element={<ResetPassword />} />
+                            {/* Authentication Routes */}
+                            <Route path="/login" element={<AuthPage mode="login" />} />
+                            <Route path="/signup" element={<AuthPage mode="signup" />} />
+                            <Route path="/forgot-password" element={<ForgotPassword />} />
+                            <Route path="/reset-password" element={<ResetPassword />} />
 
-                                {/* Public Profiles */}
-                                {/* The signed in user's own profile: forwards to their default profile, or shows a
+                            {/* Public Profiles */}
+                            {/* The signed in user's own profile: forwards to their default profile, or shows a
                 blank "incomplete" profile before sign-up is finished. */}
-                                <Route path="/profile" element={<RequireCompleteProfile />}>
-                                    <Route index element={<MyProfile />} />
-                                </Route>
-                                {/* :username is optional - the page corrects it to the profile's current name. */}
-                                <Route path="/profile/:publicId/:username?" element={<Profile />} />
-                                <Route path="/profile/:publicId/:username/stats/:game?" element={<Profile stats />} />
+                            <Route path="/profile" element={<RequireCompleteProfile />}>
+                                <Route index element={<MyProfile />} />
+                            </Route>
+                            {/* :username is optional - the page corrects it to the profile's current name. */}
+                            <Route path="/profile/:publicId/:username?" element={<Profile />} />
+                            <Route path="/profile/:publicId/:username/stats/:game?" element={<Profile stats />} />
 
-                                {/* Profile Completion — logged-in users only; RedirectIfProfileComplete sends finished accounts on. */}
-                                <Route element={<RequireCompleteProfile />}>
-                                    <Route element={<RedirectIfProfileComplete />}>
-                                        <Route path="/complete-profile" element={<SignUpFormWizard />} />
-                                    </Route>
+                            {/* Profile Completion — logged-in users only; RedirectIfProfileComplete sends finished accounts on. */}
+                            <Route element={<RequireCompleteProfile />}>
+                                <Route element={<RedirectIfProfileComplete />}>
+                                    <Route path="/complete-profile" element={<SignUpFormWizard />} />
                                 </Route>
+                            </Route>
 
-                                {/* Profile Settings — logged-in users only; RequireCompleteProfile sends everyone else to /login.
+                            {/* Profile Settings — logged-in users only; RequireCompleteProfile sends everyone else to /login.
                 Each profile (player, host, venue) has its own settings; /add/:type adds a new one. */}
-                                <Route path="/settings/profile" element={<RequireCompleteProfile />}>
-                                    <Route index element={<ProfileSettingsHome />} />
-                                    <Route path="add/:type" element={<AddProfile />} />
-                                    <Route path=":type" element={<ProfileSettings />} />
-                                </Route>
+                            <Route path="/settings/profile" element={<RequireCompleteProfile />}>
+                                <Route index element={<ProfileSettingsHome />} />
+                                <Route path="add/:type" element={<AddProfile />} />
+                                <Route path=":type" element={<ProfileSettings />} />
+                            </Route>
 
-                                {/* Event Dashboard - every signed-in account: events entered, and (as a host) events run. */}
-                                <Route path={EVENT_DASHBOARD_PATH} element={<RequireCompleteProfile />}>
-                                    <Route index element={<EventDashboard />} />
-                                </Route>
+                            {/* Event Dashboard - every signed-in account: events entered, and (as a host) events run. */}
+                            <Route path={EVENT_DASHBOARD_PATH} element={<RequireCompleteProfile />}>
+                                <Route index element={<EventDashboard />} />
+                            </Route>
 
-                                {/* A team's page: roster, owner, and (for the owner) managing it. Public. */}
-                                <Route path="/teams/:teamId" element={<TeamPage />} />
+                            {/* A team's page: roster, owner, and (for the owner) managing it. Public. */}
+                            <Route path="/teams/:teamId" element={<TeamPage />} />
 
-                                {/* Bracket hosting. Creating an event needs a host or venue view with bracket hosting on
+                            {/* Bracket hosting. Creating an event needs a host or venue view with bracket hosting on
                 (RequireBracketHost). Managing one is per event: any signed-in account can open the
                 route, and ManageEvent only shows it to the event's host or one of its admins
                 (canManage, worked out by the API) - admins are player profiles, so the host-view
                 check would lock them out. */}
-                                <Route path="/host/events" element={<RequireBracketHost />}>
-                                    <Route index element={<Navigate to={HOSTING_DASHBOARD_PATH} replace />} />
-                                    <Route path="new" element={<CreateEvent />} />
+                            <Route path="/host/events" element={<RequireBracketHost />}>
+                                <Route index element={<Navigate to={HOSTING_DASHBOARD_PATH} replace />} />
+                                <Route path="new" element={<CreateEvent />} />
+                            </Route>
+                            {/* The new event form, for any host profile. EventFormPage checks for one itself. */}
+                            <Route path={EVENT_FORM_PATH} element={<EventFormPage />} />
+                            <Route path="/host/events/:eventId" element={<RequireCompleteProfile />}>
+                                <Route element={<ManageEvent />}>
+                                    <Route index element={<EventOverview />} />
+                                    <Route path="entrants" element={<EventEntrants />} />
+                                    <Route path="seeding" element={<EventSeeding />} />
+                                    <Route path="bracket" element={<EventBracket />} />
+                                    <Route path="queue" element={<EventQueue />} />
                                 </Route>
-                                <Route path="/host/events/:eventId" element={<RequireCompleteProfile />}>
-                                    <Route element={<ManageEvent />}>
-                                        <Route index element={<EventOverview />} />
-                                        <Route path="entrants" element={<EventEntrants />} />
-                                        <Route path="seeding" element={<EventSeeding />} />
-                                        <Route path="bracket" element={<EventBracket />} />
-                                        <Route path="queue" element={<EventQueue />} />
-                                    </Route>
-                                </Route>
-                                {/* Public, read-only bracket page players are sent to. */}
-                                <Route path="/brackets/:eventId" element={<PublicBracket />} />
-                                {/* One match: opponents, rosters, rules, maps, reporting. Public. */}
-                                <Route path="/brackets/:eventId/matches/:matchId" element={<MatchPage />} />
+                            </Route>
+                            {/* Public, read-only bracket page players are sent to. */}
+                            <Route path="/brackets/:eventId" element={<PublicBracket />} />
+                            {/* One match: opponents, rosters, rules, maps, reporting. Public. */}
+                            <Route path="/brackets/:eventId/matches/:matchId" element={<MatchPage />} />
 
-                                {/* Admin: RequireAdmin asks the backend before anything here is downloaded or shown. */}
-                                <Route path="/admin" element={<RequireAdmin />}>
-                                    <Route
-                                        path="analytics"
-                                        element={
-                                            <Suspense fallback={<LoadingWheel />}>
-                                                <AdminAnalytics />
-                                            </Suspense>
-                                        }
-                                    />
-                                    <Route
-                                        path={STAFF_PASS_PAGE_ROUTE}
-                                        element={
-                                            <Suspense fallback={<LoadingWheel />}>
-                                                <StaffPassEvent />
-                                            </Suspense>
-                                        }
-                                    />
-                                </Route>
+                            {/* Admin: RequireAdmin asks the backend before anything here is downloaded or shown. */}
+                            <Route path="/admin" element={<RequireAdmin />}>
+                                <Route
+                                    path="analytics"
+                                    element={
+                                        <Suspense fallback={<LoadingWheel />}>
+                                            <AdminAnalytics />
+                                        </Suspense>
+                                    }
+                                />
+                                <Route
+                                    path={STAFF_PASS_PAGE_ROUTE}
+                                    element={
+                                        <Suspense fallback={<LoadingWheel />}>
+                                            <StaffPassEvent />
+                                        </Suspense>
+                                    }
+                                />
+                            </Route>
 
-                                {/* Hosts claim an existing event listing as theirs. Logged-out visitors go through
+                            {/* Hosts claim an existing event listing as theirs. Logged-out visitors go through
                 /login (RequireCompleteProfile) and come back here afterwards. */}
-                                <Route path="/claim-event/:eventId" element={<RequireCompleteProfile />}>
-                                    <Route index element={<ClaimEvent />} />
-                                </Route>
-                            </Routes>
-                        </ErrorBoundary>
-                    </main>
+                            <Route path="/claim-event/:eventId" element={<RequireCompleteProfile />}>
+                                <Route index element={<ClaimEvent />} />
+                            </Route>
+                        </Routes>
+                    </ErrorBoundary>
+                </main>
 
-                    <Footer />
-                    <ChatWindow />
-                </div>
-            </ChatProvider>
-        </CurrentUserProvider>
-    </BrowserRouter>
+                <Footer />
+                <ChatWindow />
+            </div>
+        </ChatProvider>
+    </CurrentUserProvider>
     // </React.StrictMode>
 );
 
+// Not BrowserRouter, which can't stop a host from leaving the event form with unsaved edits.
+const router = createBrowserRouter([{ path: '*', element: app }]);
+const site = <RouterProvider router={router} />;
+
 if (root.hasChildNodes()) {
-    ReactDOM.hydrateRoot(root, app);
+    ReactDOM.hydrateRoot(root, site);
 } else {
-    ReactDOM.createRoot(root).render(app);
+    ReactDOM.createRoot(root).render(site);
 }

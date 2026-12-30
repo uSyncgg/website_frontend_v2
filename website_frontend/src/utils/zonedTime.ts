@@ -1,0 +1,63 @@
+// A date and a time as inputs hold them ("2027-03-05", "19:00"), in a timezone such as "America/New_York".
+
+export type LocalStart = { date: string; time: string };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export const browserTimezone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/** The local date and time at a moment. */
+export const localStartIn = (at: string, timezone: string): LocalStart => {
+    const parts = Object.fromEntries(
+        new Intl.DateTimeFormat('en-US', {
+            timeZone: timezone,
+            hourCycle: 'h23',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+        })
+            .formatToParts(new Date(at))
+            .map(({ type, value }) => [type, value]),
+    );
+    return {
+        date: `${parts.year.padStart(4, '0')}-${parts.month}-${parts.day}`,
+        time: `${parts.hour}:${parts.minute}`,
+    };
+};
+
+const asIfUtc = ({ date, time }: LocalStart): number => Date.parse(`${date}T${time}Z`);
+
+const offsetAt = (at: number, timezone: string): number =>
+    asIfUtc(localStartIn(new Date(at).toISOString(), timezone)) - at;
+
+/**
+ * The moment of a local date and time. As the API reads them: a time the clocks skip moves on by
+ * the hour they skip, and one that comes twice is the first.
+ */
+export const startAt = (start: LocalStart, timezone: string): string => {
+    const wanted = asIfUtc(start);
+    const beforeChange = wanted - offsetAt(wanted - DAY_MS, timezone);
+    const afterChange = wanted - offsetAt(wanted + DAY_MS, timezone);
+    const isThatTime = (at: number) => at + offsetAt(at, timezone) === wanted;
+    const at = !isThatTime(beforeChange) && isThatTime(afterChange) ? afterChange : beforeChange;
+    return new Date(at).toISOString();
+};
+
+/** "Eastern Time (America/New_York)" */
+export const timezoneLabel = (timezone: string): string => {
+    const name = genericName(timezone);
+    return name && name !== timezone ? `${name} (${timezone})` : timezone;
+};
+
+const genericName = (timezone: string): string | undefined => {
+    try {
+        return new Intl.DateTimeFormat('en-US', { timeZone: timezone, timeZoneName: 'longGeneric' })
+            .formatToParts()
+            .find((part) => part.type === 'timeZoneName')?.value;
+    } catch {
+        // Browsers from before 2022 throw on longGeneric.
+        return undefined;
+    }
+};

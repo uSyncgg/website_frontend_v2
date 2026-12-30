@@ -27,8 +27,10 @@ export const HOSTING_DASHBOARD_PATH = `${EVENT_DASHBOARD_PATH}?tab=hosting`;
 
 // Tournaments can only be posted for Call of Duty for now (the only title with a tournaments page).
 const tournamentGame = GAMES.find((game) => game.sections.tournaments);
-if (!tournamentGame) throw new Error('No game has a tournaments section.');
+if (!tournamentGame?.sections.tournaments) throw new Error('No game has a tournaments section.');
 export const TOURNAMENT_GAME: string = tournamentGame.apiName;
+export const TOURNAMENT_GAME_KEY: string = tournamentGame.bracketKey;
+export const TOURNAMENT_PAGE_PATH: string = tournamentGame.sections.tournaments.path;
 
 // Game Section key -> event type.
 const SECTION_TYPES: Partial<Record<string, EventType>> = { leagues: 'league', lans: 'lan', tournaments: 'tournament' };
