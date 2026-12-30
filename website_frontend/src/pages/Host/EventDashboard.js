@@ -8,6 +8,7 @@ import { formatMoney } from 'utils/moneyFormat';
 import { EVENT_TYPES, gameDisplayName, matchUrl } from 'utils/hostEvents';
 import { PROFILE_LABELS, addProfileUrl, canHostBrackets, isHostingProfile, settingsUrl } from 'utils/profiles';
 import { getApiErrorMessage } from 'utils/apiError';
+import { DraftEvents } from './DraftEvents';
 import { PublishedEventNotice } from './PublishedEventNotice';
 import { TeamsTab } from './TeamsTab';
 import { BracketError, ShareButton, StageChip, formatDate, formatLabel } from './hostShared';
@@ -479,7 +480,10 @@ export const EventDashboard = () => {
                 ) : tab === 'archived' ? (
                     <ArchivedTab />
                 ) : (
-                    <HostingTab />
+                    <>
+                        <DraftEvents />
+                        <HostingTab />
+                    </>
                 )}
             </div>
         </div>

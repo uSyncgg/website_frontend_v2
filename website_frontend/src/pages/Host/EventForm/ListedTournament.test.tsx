@@ -16,7 +16,7 @@ import {
 import {
     apiError,
     deleteDraft,
-    failChecks,
+    failNext,
     failPublishing,
     failSaves,
     haveDraft,
@@ -337,7 +337,7 @@ describe('Review', () => {
     });
 
     it('says when checking failed, and checks again', async () => {
-        failChecks(offline);
+        failNext('get', '/event-drafts/draft-1/problems', offline);
         await openAt('review');
         expect(screen.getByRole('alert')).toHaveTextContent("We couldn't check your event");
         await click('button', 'Check again');

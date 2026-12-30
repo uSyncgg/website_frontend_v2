@@ -2,8 +2,9 @@ import type { DraftEvent, DraftFields, DraftProblems, PublishedDraft, SavedDraft
 import type { BracketMeta } from 'services/brackets';
 import type { FieldError } from 'utils/apiError';
 import type { OwnProfileSummary } from 'utils/profiles';
+import { bracketSummary, page } from './bracketFixtures';
 
-// Stands in for services/apiClient on the event form's pages, and keeps Draft Events as the API does.
+// Stands in for services/apiClient on the event form's pages and the Event Dashboard, and keeps Draft Events as the API does.
 // Use with jest.mock('services/apiClient', () => require('test/fakeEventApi')).
 
 export const hostProfile: OwnProfileSummary = {
@@ -60,29 +61,43 @@ type FindProblems = (form: SavedDraftFields) => Partial<DraftProblems>;
 
 let account: Account;
 let drafts: Map<string, SavedDraftFields>;
+let lastEdits: Map<string, string>;
+let hostedEvents: ReturnType<typeof bracketSummary>[];
+let failures: Map<string, ApiError>;
 let requests: SentRequest[];
 let saveErrors: ApiError[];
 let heldSaves: Promise<void>;
 let findProblems: FindProblems;
-let checkErrors: ApiError[];
 let publishErrors: ApiError[];
 
 beforeEach(() => {
     account = { profiles: [hostProfile] };
     drafts = new Map();
+    lastEdits = new Map();
+    hostedEvents = [];
+    failures = new Map();
     requests = [];
     saveErrors = [];
     heldSaves = Promise.resolve();
     findProblems = () => ({});
-    checkErrors = [];
     publishErrors = [];
 });
+
+const CREATED_AT = '2027-01-01T12:00:00Z';
 
 export const signInAs = (next: Account) => {
     account = next;
 };
-export const haveDraft = (id: string, form: SavedDraftFields) => {
+export const haveDraft = (id: string, form: SavedDraftFields, lastEdit = CREATED_AT) => {
     drafts.set(id, form);
+    lastEdits.set(id, lastEdit);
+};
+export const haveHostedEvents = (...events: ReturnType<typeof bracketSummary>[]) => {
+    hostedEvents = events;
+};
+/** The next request to this address fails with this, once. */
+export const failNext = (method: 'get' | 'delete', path: string, error: ApiError) => {
+    failures.set(`${method} ${path}`, error);
 };
 export const deleteDraft = (id: string) => {
     drafts.delete(id);
@@ -97,10 +112,6 @@ export const publishesSent = (): string[] =>
 /** What checking and publishing find wrong with a saved form. Nothing by default. */
 export const haveProblems = (find: FindProblems) => {
     findProblems = find;
-};
-/** The next checks fail with these, one each. */
-export const failChecks = (...errors: ApiError[]) => {
-    checkErrors = errors;
 };
 /** The next tries at publishing fail with these, one each, whatever checking finds. */
 export const failPublishing = (...errors: ApiError[]) => {
@@ -122,8 +133,8 @@ export const holdSaves = (): (() => void) => {
 const draftEvent = (id: string, form: SavedDraftFields): DraftEvent => ({
     id,
     form,
-    createdAt: '2027-01-01T12:00:00Z',
-    updatedAt: '2027-01-01T12:00:00Z',
+    createdAt: CREATED_AT,
+    updatedAt: lastEdits.get(id) ?? CREATED_AT,
 });
 
 const notFound = () => apiError(404, 'Draft event not found.');
@@ -162,21 +173,33 @@ const publish = async (path: string): Promise<{ data: PublishedDraft }> => {
 
 const draftIdIn = (path: string): string => path.replace('/event-drafts/', '');
 
+const throwPlannedFailure = (method: 'get' | 'delete', path: string) => {
+    const error = failures.get(`${method} ${path}`);
+    failures.delete(`${method} ${path}`);
+    if (error) throw error;
+};
+
 const fakeClient = {
     get: async (path: string) => {
         requests.push({ method: 'get', path });
+        throwPlannedFailure('get', path);
         if (path === '/users/me') {
             if (account.error) throw account.error;
             return { data: { default_profile: account.profiles[0], profiles: account.profiles } };
         }
-        if (path.startsWith('/brackets/hosting')) return { data: { events: [], nextCursor: null } };
         if (path === '/brackets/meta') return { data: bracketMeta };
         if (path.endsWith(PROBLEMS)) {
-            const error = checkErrors.shift();
-            if (error) throw error;
             const form = drafts.get(draftIdIn(path.replace(PROBLEMS, '')));
             if (!form) throw notFound();
             return { data: problemsWith(form) };
+        }
+        if (path === '/brackets/hosting') return { data: page(hostedEvents) };
+        if (path === '/brackets/entered') return { data: page([]) };
+        if (path === '/event-drafts') {
+            const newestEditFirst = [...drafts]
+                .map(([id, form]) => draftEvent(id, form))
+                .sort((one, other) => other.updatedAt.localeCompare(one.updatedAt));
+            return { data: newestEditFirst };
         }
         if (path.startsWith('/event-drafts/')) {
             if (!draftIdIn(path).startsWith('draft-')) {
@@ -196,6 +219,11 @@ const fakeClient = {
         return save('post', path, body, `draft-${drafts.size + 1}`);
     },
     patch: (path: string, body: DraftFields) => save('patch', path, body, draftIdIn(path)),
+    delete: async (path: string) => {
+        throwPlannedFailure('delete', path);
+        if (!drafts.delete(draftIdIn(path))) throw notFound();
+        return { data: null };
+    },
 };
 
 export default fakeClient;
