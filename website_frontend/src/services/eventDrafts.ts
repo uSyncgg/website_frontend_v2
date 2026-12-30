@@ -18,3 +18,11 @@ export const saveEventDraft = (draftId: string, changes: DraftFields) =>
     apiClient
         .patch<ApiResponse<'/event-drafts/{draft_id}', 'patch'>>(draftUrl(draftId), changes)
         .then((res) => res.data);
+
+/** The account's Draft Events, newest edit first. */
+export const listEventDrafts = () =>
+    apiClient.get<ApiResponse<'/event-drafts', 'get'>>('/event-drafts').then((res) => res.data);
+
+export const deleteEventDraft = async (draftId: string): Promise<void> => {
+    await apiClient.delete(draftUrl(draftId));
+};
