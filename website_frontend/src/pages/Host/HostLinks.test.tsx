@@ -58,6 +58,7 @@ const openAt = (address: string) =>
                 </Route>
                 <Route path="/brackets/:eventId" element={<PublicBracket />} />
                 <Route path="/brackets/:eventId/matches/:matchId" element={<MatchPage />} />
+                <Route path="*" element={null} />
             </Routes>
         </MemoryRouter>,
     );
@@ -66,13 +67,16 @@ const address = () => screen.getByRole('status', { name: 'Address' });
 const expectLink = async (name: string | RegExp, href: string) =>
     expect(await screen.findByRole('link', { name })).toHaveAttribute('href', href);
 
+// Loaded once and kept for every test, so they all serve the same.
+const bracketMeta = { games: [{ key: 'call_of_duty', name: 'Call of Duty', rulesets: [] }], formats: [] };
+
 // The event store outlives each test, so each one uses its own event id.
 const serve = (event: ReturnType<typeof bracketEvent>, others: Record<string, unknown> = {}) =>
     get.mockImplementation(
         apiGetFrom({
             [`/brackets/${event.id}`]: event,
             [`/brackets/${event.id}/decisions`]: [],
-            '/brackets/meta': { games: [], formats: [] },
+            '/brackets/meta': bracketMeta,
             ...others,
         }),
     );
@@ -230,6 +234,18 @@ describe('The Event Dashboard', () => {
         openAt('/dashboard?tab=archived');
         await expectLink(/Friday Cup/, '/brackets/evt-cup');
         await expectLink('Results', '/brackets/evt-cup');
+    });
+
+    it('opens the page of a team just created', async () => {
+        get.mockImplementation(apiGetFrom({ '/teams/me': [], '/teams/invites': [], '/brackets/meta': bracketMeta }));
+        post.mockResolvedValue({ data: { public_id: 't-owls', name: 'Night Owls' } });
+        openAt('/dashboard?tab=teams');
+        fireEvent.click((await screen.findAllByRole('button', { name: 'Create team' }))[0]);
+        const dialog = within(await screen.findByRole('dialog'));
+        fireEvent.change(dialog.getByLabelText('Team name'), { target: { value: 'Night Owls' } });
+        fireEvent.click(await dialog.findByRole('button', { name: 'Call of Duty' }));
+        fireEvent.click(dialog.getByRole('button', { name: 'Create team' }));
+        expect(await screen.findByText('/teams/t-owls')).toBe(address());
     });
 });
 
