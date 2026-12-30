@@ -7,6 +7,7 @@ import type { DraftEvent } from 'services/eventDrafts';
 import { getApiErrorMessage, getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { canStartAnother, draftEventName, timeLeftLabel } from 'utils/draftEvents';
 import { eventFormUrl } from 'utils/eventFormUrl';
+import { canPostEvents } from 'utils/profiles';
 import { Modal, formatDate } from './hostShared';
 import styles from './DraftEvents.module.css';
 import hostStyles from './Host.module.css';
@@ -14,7 +15,7 @@ import hostStyles from './Host.module.css';
 /** The Hosting tab's "Draft events", for a host profile. Nothing when there are none. */
 export const DraftEvents = () => {
     const { defaultProfile } = useCurrentUser();
-    return defaultProfile?.type === 'host' ? <DraftEventsSection /> : null;
+    return canPostEvents(defaultProfile) ? <DraftEventsSection /> : null;
 };
 
 const DraftEventsSection = () => {

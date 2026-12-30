@@ -811,47 +811,6 @@
     gap: 1rem;
 }
 
-.formatGrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.6rem;
-}
-
-.formatCard {
-    position: relative;
-    padding: 0.85rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 10px;
-    background: transparent;
-    color: var(--ink);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.formatCard strong {
-    display: block;
-    font-size: 0.88rem;
-}
-
-.formatCard span {
-    display: block;
-    margin-top: 0.25rem;
-    color: var(--ink-3);
-    font-size: 0.75rem;
-    line-height: 1.35;
-}
-
-.formatCardActive {
-    border-color: var(--violet);
-    background: var(--violet-dim);
-}
-
-.formatCard:disabled {
-    opacity: 0.5;
-    cursor: default;
-}
-
 .soon {
     position: absolute;
     top: 0.5rem;
@@ -881,10 +840,6 @@
 }
 
 @media (max-width: 560px) {
-    .formatGrid {
-        grid-template-columns: 1fr;
-    }
-
     .pageHeader .btnRow {
         width: 100%;
     }
@@ -1091,33 +1046,14 @@
     text-decoration: line-through;
 }
 
-/* ---- create: payments ---- */
+/* ---- the sign-up form's questions ---- */
 
-.paymentPortal {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    padding: 1rem;
-    border: 1px solid rgba(155, 111, 224, 0.35);
-    border-radius: 12px;
-    background: rgba(155, 111, 224, 0.05);
-}
-
-.paymentPortal .blurb {
-    margin: 0;
-}
-
-.tierRow,
 .questionRow {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.6rem;
-}
-
-.questionRow {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto;
 }
 
 .questionOptions {
@@ -1129,13 +1065,6 @@
     align-items: center;
     gap: 0.35rem;
     color: var(--ink-3);
-}
-
-.tierTotal {
-    grid-column: 1 / -1;
-    margin-top: -0.25rem;
-    color: var(--ink-3);
-    font-size: 0.75rem;
 }
 
 .pillGrid {
@@ -1296,14 +1225,6 @@
 }
 
 @media (max-width: 560px) {
-    .tierRow {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-    }
-
-    .tierRow > :first-child {
-        grid-column: 1 / -1;
-    }
-
     .questionRow {
         grid-template-columns: minmax(0, 1fr) auto auto;
     }

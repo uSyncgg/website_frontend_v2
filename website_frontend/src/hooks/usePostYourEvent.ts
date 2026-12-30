@@ -2,14 +2,15 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router';
 import { useCurrentUser } from 'hooks/UseAuth/CurrentUserContext';
 import { getApiErrorMessage } from 'utils/apiError';
-import { canHostBrackets } from 'utils/profiles';
+import { eventFormUrl } from 'utils/eventFormUrl';
+import { canPostEvents, postingProfile } from 'utils/profiles';
 import type { CurrentUser } from './UseAuth/CurrentUserContext';
 
 // "Post Your Event" (navbar, footer and the old /more/eventhost links) opens the event form for
 // a host. Anyone who can't post yet gets a notice at the top of the page saying what to do
 // instead. The notice is shared state so the navbar can show it whichever link was used.
 
-type BlockedReason = 'signed_out' | 'incomplete' | 'load_failed' | 'no_host' | 'hosting_off';
+type BlockedReason = 'signed_out' | 'incomplete' | 'load_failed' | 'no_host';
 type HostNotice = { reason: BlockedReason } | { reason: 'switch_failed'; error: string };
 
 // Waits for the account to load, then does the same as the navbar link.
@@ -33,7 +34,6 @@ export const useHostNotice = () =>
         () => null,
     );
 export const dismissHostNotice = () => setNotice(null);
-export const showHostingOffNotice = () => setNotice({ reason: 'hosting_off' });
 
 const blockedReason = (
     status: Exclude<CurrentUser['status'], 'loading'>,
@@ -42,8 +42,7 @@ const blockedReason = (
     if (status === 'anonymous') return 'signed_out';
     if (status === 'incomplete') return 'incomplete';
     if (status === 'error') return 'load_failed';
-    if (!host) return 'no_host';
-    return canHostBrackets(host) ? null : 'hosting_off';
+    return host ? null : 'no_host';
 };
 
 /**
@@ -63,7 +62,7 @@ export const usePostYourEvent = () => {
                 return true;
             }
 
-            const host = profiles.find((p) => p.type === 'host');
+            const host = postingProfile(profiles);
             const reason = blockedReason(status, host);
             if (reason) {
                 setNotice({ reason });
@@ -71,7 +70,7 @@ export const usePostYourEvent = () => {
             }
 
             setNotice(null);
-            if (defaultProfile?.public_id !== host?.public_id) {
+            if (!canPostEvents(defaultProfile)) {
                 try {
                     await switchProfile('host');
                 } catch (error) {
@@ -79,7 +78,7 @@ export const usePostYourEvent = () => {
                     return false;
                 }
             }
-            void navigate('/host/events/new', { replace });
+            void navigate(eventFormUrl(), { replace });
             return true;
         },
         [status, profiles, defaultProfile, switchProfile, navigate],

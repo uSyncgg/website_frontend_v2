@@ -10,7 +10,7 @@ import type { AddressMatch } from 'services/addresses';
 import type { BracketMeta, HostedEvent } from 'services/brackets';
 import type { Wallet } from 'services/wallet';
 import type { FieldError } from 'utils/apiError';
-import type { OwnProfileSummary, ProfileSummary } from 'utils/profiles';
+import type { OwnProfileSummary, ProfileSummary, ProfileType } from 'utils/profiles';
 import { formatMoney } from 'utils/moneyFormat';
 import { localStartIn, startAt } from 'utils/zonedTime';
 import { bracketSummary, page } from './bracketFixtures';
@@ -31,9 +31,10 @@ export const playerProfile: OwnProfileSummary = {
     public_id: 'playpub',
 };
 
+/** Viewed as its first profile. */
 type Account = { profiles: OwnProfileSummary[]; error?: ApiError };
 type Method = 'get' | 'post' | 'patch';
-type PlannedFailure = 'get' | 'post' | 'put' | 'delete';
+type PlannedFailure = 'get' | 'post' | 'patch' | 'put' | 'delete';
 type AddressPick = { address: string; reference: string };
 export type SentRequest = { method: Method; path: string; body?: DraftFields };
 /** `file` is the name of the uploaded one, or null when the image was removed. */
@@ -99,6 +100,8 @@ export const bracketMeta: BracketMeta = {
 type FindProblems = (form: SavedDraftFields) => Partial<DraftProblems>;
 
 let account: Account;
+let switches: ProfileType[];
+let heldSwitches: Promise<void>;
 let drafts: Map<string, SavedDraftFields>;
 let lastEdits: Map<string, string>;
 let hostedEvents: ReturnType<typeof bracketSummary>[];
@@ -120,6 +123,8 @@ let wallet: Wallet;
 
 beforeEach(() => {
     account = { profiles: [hostProfile] };
+    switches = [];
+    heldSwitches = Promise.resolve();
     drafts = new Map();
     lastEdits = new Map();
     hostedEvents = [];
@@ -144,6 +149,16 @@ const CREATED_AT = '2027-01-01T12:00:00Z';
 
 export const signInAs = (next: Account) => {
     account = next;
+};
+/** Every profile the account asked to be viewed as, failed ones too. */
+export const switchesSent = (): ProfileType[] => switches;
+/** Switching profile waits for the function this returns to be called. */
+export const holdSwitches = (): (() => void) => {
+    let release = () => {};
+    heldSwitches = new Promise((resolve) => {
+        release = resolve;
+    });
+    return () => release();
 };
 export const haveDraft = (id: string, form: SavedDraftFields, lastEdit = CREATED_AT) => {
     drafts.set(id, form);
@@ -323,6 +338,8 @@ const save = async (method: Method, path: string, body: DraftFields, id: string)
     return { data: draftEvent(id, form) };
 };
 
+export const DEFAULT_PROFILE = '/users/me/default-profile';
+const NAVBAR_LISTS = ['/notifications', '/chats', '/teams/invites/me', '/brackets/admin-invites'];
 const PROFILES = '/users/profiles/';
 const PROBLEMS = '/problems';
 const PUBLISH = '/publish';
@@ -378,13 +395,25 @@ const changeImage = async (method: 'put' | 'delete', path: string, file: File | 
     return { data: images };
 };
 
+const me = () => ({ default_profile: account.profiles[0], profiles: account.profiles });
+
+const switchTo = async (type: ProfileType) => {
+    switches.push(type);
+    await heldSwitches;
+    throwPlannedFailure('patch', DEFAULT_PROFILE);
+    const profile = account.profiles.find((own) => own.type === type);
+    if (!profile) throw apiError(404, 'Profile not found.');
+    account = { profiles: [profile, ...account.profiles.filter((own) => own !== profile)] };
+    return { data: me() };
+};
+
 const fakeClient = {
     get: async (path: string, { params }: { params?: { q?: string } } = {}) => {
         requests.push({ method: 'get', path });
         throwPlannedFailure('get', path);
         if (path === '/users/me') {
             if (account.error) throw account.error;
-            return { data: { default_profile: account.profiles[0], profiles: account.profiles } };
+            return { data: me() };
         }
         if (path === '/teams/players/search') {
             const found = players.filter(({ username }) =>
@@ -398,6 +427,8 @@ const fakeClient = {
             if (!player) throw apiError(404, 'Profile not found.');
             return { data: player };
         }
+        // The navbar's bell and chats, on a test of the whole site.
+        if (NAVBAR_LISTS.includes(path)) return { data: [] };
         if (path === '/wallet') return { data: wallet };
         if (path === '/brackets/meta') return { data: bracketMeta };
         if (path.endsWith(PROBLEMS)) {
@@ -442,7 +473,8 @@ const fakeClient = {
         if (path !== '/event-drafts') throw new Error(`unexpected POST ${path}`);
         return save('post', path, body, `draft-${drafts.size + 1}`);
     },
-    patch: (path: string, body: DraftFields) => save('patch', path, body, draftIdIn(path)),
+    patch: async (path: string, body: DraftFields | { type: ProfileType }) =>
+        'type' in body ? switchTo(body.type) : save('patch', path, body, draftIdIn(path)),
     put: async (path: string, body: AddressPick | FormData) => {
         if (!(body instanceof FormData)) {
             if (!path.endsWith(ADDRESS)) throw new Error(`unexpected PUT ${path}`);

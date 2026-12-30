@@ -52,17 +52,15 @@ export const canHostBrackets = (
     profile: Pick<OwnProfileSummary, 'type' | 'bracket_hosting'> | null | undefined,
 ): boolean => isHostingProfile(profile) && !!profile?.bracket_hosting;
 
-// Creating a bracket event, posted as the given host or venue profile (by public_id). `type`
-// and `game` pre-fill the form, e.g. from the Leagues page you were on.
-export const createEventUrl = (
-    publicId: string,
-    { type, game }: { type?: string | null; game?: string | null } = {},
-): string => {
-    const params = new URLSearchParams({ profile: publicId });
-    if (type) params.set('type', type);
-    if (game) params.set('game', game);
-    return `/host/events/new?${params}`;
-};
+/** Events are posted from host profiles only, whatever their bracket hosting. Venues can't post for now. */
+export const canPostEvents = (profile: WithProfileType | null | undefined): boolean => profile?.type === 'host';
+
+/** The profile an account posts events from, if it has one. */
+export const postingProfile = <Profile extends WithProfileType>(profiles: Profile[]): Profile | undefined =>
+    profiles.find(canPostEvents);
+
+/** Links to post an event also show to visitors and players, who are told what they need. Venues aren't offered any. */
+export const isOfferedPosting = (viewingAs: WithProfileType | null | undefined): boolean => viewingAs?.type !== 'venue';
 
 export const addProfileUrl = (type: ProfileType) => `/settings/profile/add/${type}`;
 

@@ -1,6 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
-import { CurrentUserProvider } from 'hooks';
-import { CreateEvent } from 'pages/Host/CreateEvent';
+import { screen } from '@testing-library/react';
 import type { SavedDraftFields } from 'services/eventDrafts';
 import { clearWallet } from 'services/wallet';
 import {
@@ -25,7 +23,6 @@ import {
     savesSent,
     walletTotal,
 } from 'test/fakeEventApi';
-import { renderPages } from 'test/renderPages';
 import { passSeconds, settle } from 'test/settle';
 
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
@@ -107,27 +104,7 @@ const typePrize = ({ prize, guarantee, hostCut, placements, shares = [] }: Setti
     if (placements !== undefined) type('Placements paid', placements);
     shares.forEach((share, index) => type(`${ORDINALS[index]} placement percent`, share));
 };
-const openCurrentForm = async (settings: Settings) => {
-    renderPages(
-        <CurrentUserProvider>
-            <CreateEvent />
-        </CurrentUserProvider>,
-        ['/host/events/new?type=lan&game=Halo'],
-    );
-    await settle();
-    await settle();
-    await settle();
-    type('Team size', settings.teamSize);
-    if (settings.maxEntrants === null) fireEvent.click(screen.getByRole('checkbox', { name: 'No cap' }));
-    else type(settings.teamSize === '1v1' ? 'Max players' : 'Max teams', settings.maxEntrants);
-    if (settings.fee !== null) {
-        pick(/Entry fee/);
-        type('Entry fee per player', settings.fee);
-    }
-    typePrize(settings);
-    await settle();
-};
-const openNewForm = async (settings: Settings) => {
+const openWithMoney = async (settings: Settings) => {
     await openAt('entry-fee', {
         ...unpriced,
         teamSize: settings.teamSize,
@@ -236,12 +213,9 @@ const PREVIEWS: [string, Settings, { says: string; places: string[] }][] = [
     ],
 ];
 
-describe.each([
-    ['the current form', openCurrentForm],
-    ['the new form', openNewForm],
-])('the prize pool preview on %s', (_form, open) => {
+describe('the prize pool preview', () => {
     it.each(PREVIEWS)('%s', async (_case, settings, { says, places }) => {
-        await open(settings);
+        await openWithMoney(settings);
         const previews = screen.queryAllByText(/players entered:|teams entered:|fixed however many/);
         expect(previews).toHaveLength(says ? 1 : 0);
         expect(previews.map((preview) => preview.textContent).join()).toContain(says);

@@ -1,9 +1,11 @@
 import { GAMES } from 'data/games';
 
 // The event form's address. The open Draft Event and step are in its query, so refresh and the
-// back button keep a host's place.
+// back button keep a host's place. Links people saved to the form before this one are at the same address.
+// They can also name a `profile`, which nothing reads: an account has one host profile, and events are
+// posted from it.
 
-export const EVENT_FORM_PATH = '/host/event-form';
+export const EVENT_FORM_PATH = '/host/events/new';
 
 /** A step keeps its name in the URL when the step numbers change. */
 export type StepName = 'basics' | 'format' | 'details' | 'admins' | 'entry-fee' | 'review';
@@ -13,8 +15,8 @@ type EventFormAddress = {
     from?: string | null;
     step?: StepName;
     field?: string;
-    type?: string;
-    game?: string;
+    type?: string | null;
+    game?: string | null;
 };
 
 /**

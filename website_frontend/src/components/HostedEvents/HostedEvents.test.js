@@ -3,7 +3,8 @@ import { MemoryRouter } from 'react-router';
 import { HostedEvents } from './HostedEvents';
 import apiClient from 'services/apiClient';
 
-let mockUser = { defaultProfile: null, profiles: [] };
+const signedOut = { defaultProfile: null, profiles: [] };
+let mockUser;
 jest.mock('hooks', () => ({ useCurrentUser: () => mockUser }));
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn() } }));
 
@@ -41,7 +42,10 @@ const open = (path) =>
     );
 
 describe('HostedEvents', () => {
-    beforeEach(() => apiClient.get.mockReset());
+    beforeEach(() => {
+        apiClient.get.mockReset();
+        mockUser = signedOut;
+    });
 
     it("asks for this page's game and type and shows a card linking to the event", async () => {
         apiClient.get.mockResolvedValue({ data: { events: [card()], nextCursor: null } });
@@ -87,6 +91,16 @@ describe('HostedEvents', () => {
             'href',
             '/host/events/new?type=lan&game=Warzone',
         );
+    });
+
+    it("doesn't invite a venue to post one, since venues can't", async () => {
+        const venue = { type: 'venue', public_id: 'venuepub', bracket_hosting: true };
+        mockUser = { defaultProfile: venue, profiles: [venue] };
+        apiClient.get.mockResolvedValue({ data: { events: [], nextCursor: null } });
+        open('/games/warzone/lans');
+
+        expect(await screen.findByText(/No hosted LANs for Warzone yet/)).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Host one →' })).toBeNull();
     });
 
     it("doesn't invite hosts to post a league, since leagues can't be posted", async () => {

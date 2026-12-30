@@ -1,7 +1,6 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { ProfileCard } from 'components';
-import { useAuth, useCurrentUser } from 'hooks';
+import { useAuth } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
 import { findGameByApiName, SECTION_LABELS } from 'data/games';
 import { getProfileEvents } from 'services/user';
@@ -11,7 +10,8 @@ import { TeamCard } from 'components/Teams/TeamParts';
 import teamStyles from 'components/Teams/Teams.module.css';
 import { buildEventPath } from 'utils/eventPaths';
 import { EVENT_DASHBOARD_PATH, EVENT_TYPES } from 'utils/hostEvents';
-import { canHostBrackets, createEventUrl } from 'utils/profiles';
+import { eventFormUrl } from 'utils/eventFormUrl';
+import { canPostEvents } from 'utils/profiles';
 import { formatDate } from 'pages/Host/hostShared';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
@@ -45,39 +45,6 @@ const bracketRows = (events) =>
         path: `/brackets/${e.id}`,
         date: e.startsAt,
     }));
-
-/**
- * The owner's "+ Add event". Host tools only open while viewing as a host or venue (see
- * RequireBracketHost), so from your own profile in another view it switches the view first.
- */
-const AddEventButton = ({ profile }) => {
-    const { defaultProfile, switchProfile } = useCurrentUser();
-    const navigate = useNavigate();
-    const [busy, setBusy] = useState(false);
-
-    if (defaultProfile?.public_id === profile.public_id) {
-        return (
-            <Link to={createEventUrl(profile.public_id)} className={styles.cardAction}>
-                + Add event
-            </Link>
-        );
-    }
-
-    const switchAndGo = async () => {
-        setBusy(true);
-        try {
-            await switchProfile(profile.type);
-            navigate(createEventUrl(profile.public_id));
-        } catch {
-            setBusy(false);
-        }
-    };
-    return (
-        <button type="button" className={styles.cardAction} onClick={switchAndGo} disabled={busy}>
-            {busy ? 'Switching…' : '+ Add event'}
-        </button>
-    );
-};
 
 /**
  * The events a host or venue runs on uSync (the ones its account owns), as visitors see them.
@@ -140,14 +107,12 @@ const OWNER_EVENTS_SHOWN = 5;
 /**
  * "Your events", only on your own profile (never shown to anyone else): on a player profile the
  * events you're entered in, on a host or venue profile the events you run (it takes the place of
- * the public Events card there, with the "+ Add event" button). Each row opens the event (the
+ * the public Events card there, with "+ Add event" on a host's). Each row opens the event (the
  * manage page for ones you host), and the card links to the Event Dashboard.
  */
 export const OwnerEventsCard = ({ profile }) => {
     const entered = useEnteredEvents().events;
     const hosted = useHostEvents().events;
-    const { profiles } = useCurrentUser();
-    const own = profiles.find((p) => p.public_id === profile.public_id);
     const hosting = profile.type !== 'player';
     const rows = hosting
         ? hosted
@@ -171,7 +136,11 @@ export const OwnerEventsCard = ({ profile }) => {
             title={hosting ? "Events you're hosting" : "Events you're entered in"}
             action={
                 <div className={styles.cardActions}>
-                    {hosting && canHostBrackets(own) && <AddEventButton profile={own} />}
+                    {canPostEvents(profile) && (
+                        <Link to={eventFormUrl()} className={styles.cardAction}>
+                            + Add event
+                        </Link>
+                    )}
                     <Link to={dashboardUrl} className={styles.cardAction}>
                         Event Dashboard
                     </Link>

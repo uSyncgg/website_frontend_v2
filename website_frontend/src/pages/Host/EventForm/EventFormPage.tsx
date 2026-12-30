@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
@@ -9,12 +9,12 @@ import { getHostedEvent } from 'services/brackets';
 import type { HostedEvent } from 'services/brackets';
 import { getEventDraft, listEventDrafts } from 'services/eventDrafts';
 import type { DraftEvent } from 'services/eventDrafts';
-import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
+import { getApiErrorMessage, getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { canStartAnother } from 'utils/draftEvents';
 import { eventFormUrl, readEventFormParams } from 'utils/eventFormUrl';
 import { HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
-import { addProfileUrl } from 'utils/profiles';
+import { addProfileUrl, canPostEvents, postingProfile } from 'utils/profiles';
 import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
 import { EventFormSteps } from './EventFormSteps';
@@ -27,7 +27,7 @@ import { ResumeOffer } from './ResumeOffer';
 export const EventFormPage = () => {
     const { status, profiles, refresh } = useCurrentUser();
     const location = useLocation();
-    const host = profiles.find((profile) => profile.type === 'host');
+    const host = postingProfile(profiles);
 
     if (status === 'loading') return <LoadingWheel />;
     if (status === 'anonymous') return <Navigate to="/login" state={{ from: location }} replace />;
@@ -59,12 +59,49 @@ const FormInUrl = ({ host }: { host: OwnProfileSummary }) => {
     const { opened, onStarted } = useOpenedForm({ draftId, from });
     return (
         <Page>
-            {opened.draftId ? (
-                <SavedEvent key={opened.key} draftId={opened.draftId} host={host} onStarted={onStarted} />
-            ) : (
-                <NewEvent key={opened.key} from={opened.from} host={host} onStarted={onStarted} />
-            )}
+            <ViewedAsHost key={opened.key}>
+                {opened.draftId ? (
+                    <SavedEvent draftId={opened.draftId} host={host} onStarted={onStarted} />
+                ) : (
+                    <NewEvent from={opened.from} host={host} onStarted={onStarted} />
+                )}
+            </ViewedAsHost>
         </Page>
+    );
+};
+
+/**
+ * Switches to the host profile before a form opens, as the dashboard it leads to only shows a host's events
+ * while viewing as one. Not again while it's open: that would drop what's typed.
+ */
+const ViewedAsHost = ({ children }: { children: ReactNode }) => {
+    const { defaultProfile, switchProfile } = useCurrentUser();
+    const isHost = canPostEvents(defaultProfile);
+    const [isReady, setIsReady] = useState(isHost);
+    const [error, setError] = useState<unknown>(null);
+    const isSwitching = useRef(false);
+    if (isHost && !isReady) setIsReady(true);
+
+    useEffect(() => {
+        // A login token refresh gives a new switchProfile, which isn't a reason to ask twice.
+        if (isReady || error || isSwitching.current) return;
+        isSwitching.current = true;
+        switchProfile('host')
+            .catch(setError)
+            .finally(() => {
+                isSwitching.current = false;
+            });
+    }, [isReady, error, switchProfile]);
+
+    if (isReady) return children;
+    if (!error) return <p className={hostStyles.muted}>Switching to your host profile…</p>;
+    return (
+        <EmptyState title="We couldn't switch to your host profile">
+            <p className={hostStyles.muted}>{getApiErrorMessage(error)}</p>
+            <button type="button" className={hostStyles.secondaryBtn} onClick={() => setError(null)}>
+                Try again
+            </button>
+        </EmptyState>
     );
 };
 

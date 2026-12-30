@@ -93,7 +93,6 @@ import { PasswordChecklist } from './PasswordChecklist/PasswordChecklist';
 
 // Route Protection
 import { RequireCompleteProfile } from './RequiredCompleteProfile/RequiredCompleteProfile';
-import { RequireBracketHost } from './RequireBracketHost/RequireBracketHost';
 import { Bracket, ReportMatchDialog } from './Bracket/Bracket';
 import { RequireAdmin } from './RequireAdmin/RequireAdmin';
 import { Segmented } from './Segmented/Segmented';
@@ -168,7 +167,6 @@ export {
     SocialLoginButtons,
     PasswordChecklist,
     RequireCompleteProfile,
-    RequireBracketHost,
     Bracket,
     ReportMatchDialog,
     RequireAdmin,

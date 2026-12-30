@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import type { DraftFields, SavedDraftFields } from 'services/eventDrafts';
 import {
     click,
@@ -282,6 +282,23 @@ describe('Format', () => {
         expect(saveBodies()).toEqual([{ format: 'swiss', finalBestOf: null }]);
     });
 
+    it("offers a title's own modes and rulesets along with the game's, and has no box for other rules", async () => {
+        const options = (label: string) =>
+            within(screen.getByLabelText(label))
+                .getAllByRole('option')
+                .map((option) => option.textContent)
+                .slice(1);
+        await openAt('format', { hosting: 'hosted', eventType: 'tournament', game: 'call_of_duty' });
+        expect(options('Which Call of Duty game')).toEqual(['Black Ops 7', 'Warzone']);
+        type('Which Call of Duty game', 'warzone');
+        expect(options('Game mode')).toEqual(['Battle Royale']);
+        expect(options('Ruleset')).toEqual(['CDL Competitive Settings']);
+        type('Which Call of Duty game', 'black_ops_7');
+        expect(options('Game mode')).toEqual(['Search and Destroy', 'Hardpoint']);
+        expect(options('Ruleset')).toEqual(['CDL Competitive Settings', 'Black Ops 7 Rules']);
+        expect(screen.queryByLabelText('Rules')).not.toBeInTheDocument();
+    });
+
     it("drops a title's own ruleset and mode when the title changes", async () => {
         await openAt('format', { ...hostedTournament, ruleset: 'black_ops_7_only' });
         type('Which Call of Duty game', 'warzone');
@@ -302,6 +319,15 @@ describe('Format', () => {
         await click('link', 'Pick the game in Basics');
         expect(stepTitle()).toBe('Basics');
     });
+});
+
+it('only asks players for their gamertag, Discord and Twitter / X', async () => {
+    await openAt('details');
+    expect(screen.getByText('Gamertag (always)')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { pressed: true })).toEqual([screen.getByRole('button', { name: 'Discord' })]);
+    expect(screen.getAllByRole('button', { pressed: false })).toEqual([
+        screen.getByRole('button', { name: 'Twitter / X' }),
+    ]);
 });
 
 describe('Event admins', () => {

@@ -19,10 +19,6 @@ export type MatchView = ApiSchema<'MatchView'>;
 // The generated types require request fields that have a default, but the backend lets a request leave them out.
 type WithOptional<Fields, Defaulted extends keyof Fields> = Omit<Fields, Defaulted> & Partial<Pick<Fields, Defaulted>>;
 export type MatchRuling = WithOptional<ApiSchema<'Ruling'>, 'forfeit'>;
-export type NewEvent = WithOptional<
-    ApiSchema<'EventCreate'>,
-    'platform' | 'venue' | 'entryFee' | 'prize' | 'description' | 'rules' | 'registrationOpen'
->;
 
 export type EventCallResult = { event: HostedEvent; error?: undefined } | { event?: undefined; error: string };
 
@@ -399,10 +395,6 @@ export const viewerMatch = (
 };
 
 // ---- writes ----------------------------------------------------------------
-
-// Resolves to the new event's id (or null).
-export const createEvent = async (fields: NewEvent): Promise<string | null> =>
-    (await eventCall(apiClient.post<ApiResponse<'/brackets', 'post'>>('/brackets', fields)))?.id ?? null;
 
 export const updateEvent = (id: string, fields: ApiSchema<'EventUpdate'>) =>
     eventCall(apiClient.patch<ApiResponse<'/brackets/{event_id}', 'patch'>>(url(id), fields));

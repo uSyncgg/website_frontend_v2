@@ -1,16 +1,17 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { Route, Routes, useLocation } from 'react-router';
 import { HostRequiredNotice } from 'components/HostRequiredNotice/HostRequiredNotice';
 import { MoreNavItem } from 'components/Navbar/DropdownNavItems';
-import { RequireBracketHost } from 'components/RequireBracketHost/RequireBracketHost';
 import { CurrentUserProvider } from 'hooks';
 import { dismissHostNotice } from 'hooks/usePostYourEvent';
-import { CreateEvent } from 'pages/Host/CreateEvent';
+import { EventFormPage } from 'pages/Host/EventForm/EventFormPage';
 import { ProfileSettings } from 'pages/Accounts/Settings/ProfileSettings';
 import { supabase } from 'services/supabaseClient';
 import apiClient from 'services/apiClient';
+import { renderPages } from 'test/renderPages';
 import { settle } from 'test/settle';
 import type { ApiResponse, ApiSchema } from 'types/api';
+import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
 import { PostYourEventEntry } from './PostYourEventEntry';
 
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn(), patch: jest.fn() } }));
@@ -38,6 +39,7 @@ const host: OwnProfile = {
     bracket_hosting: true,
 };
 const player: OwnProfile = { ...host, type: 'player', username: 'Plays', public_id: 'playpub' };
+const venue: OwnProfile = { ...host, type: 'venue', username: 'The Hall', public_id: 'venuepub' };
 const viewingAs = (profile: OwnProfile, ...others: OwnProfile[]): Me => ({
     verified: false,
     default_profile: profile,
@@ -58,24 +60,21 @@ const accountFailsWith = (status: number) => accountAnswers(() => Promise.reject
 const CurrentUrl = () => <output aria-label="Current URL">{useLocation().pathname}</output>;
 
 const openSite = async (path: string) => {
-    render(
-        <MemoryRouter initialEntries={[path]}>
-            <CurrentUserProvider>
-                <MoreNavItem closeMenu={() => {}} isOpen onToggle={() => {}} />
-                <HostRequiredNotice />
-                <CurrentUrl />
-                <Routes>
-                    <Route path="/" element={<p>Home page</p>} />
-                    <Route path="/games" element={<p>Games page</p>} />
-                    <Route path="/profile/*" element={<p>Profile page</p>} />
-                    <Route path="/settings/profile/:type" element={<ProfileSettings />} />
-                    <Route path="/more/eventhost" element={<PostYourEventEntry />} />
-                    <Route path="/host/events" element={<RequireBracketHost />}>
-                        <Route path="new" element={<CreateEvent />} />
-                    </Route>
-                </Routes>
-            </CurrentUserProvider>
-        </MemoryRouter>,
+    renderPages(
+        <CurrentUserProvider>
+            <MoreNavItem closeMenu={() => {}} isOpen onToggle={() => {}} />
+            <HostRequiredNotice />
+            <CurrentUrl />
+            <Routes>
+                <Route path="/" element={<p>Home page</p>} />
+                <Route path="/games" element={<p>Games page</p>} />
+                <Route path="/profile/*" element={<p>Profile page</p>} />
+                <Route path="/settings/profile/:type" element={<ProfileSettings />} />
+                <Route path="/more/eventhost" element={<PostYourEventEntry />} />
+                <Route path={EVENT_FORM_PATH} element={<EventFormPage />} />
+            </Routes>
+        </CurrentUserProvider>,
+        [path],
     );
     await settle();
 };
@@ -150,12 +149,20 @@ describe.each([
         expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
     });
 
-    test('tells a host with bracket hosting off how to turn it on', async () => {
+    test('opens the event form for a host with bracket hosting off', async () => {
         accountIs(viewingAs({ ...host, bracket_hosting: false }));
         await postYourEvent();
 
-        expect(screen.getByRole('alert')).toHaveTextContent('Bracket hosting is turned off for your host profile.');
-        expect(screen.getByRole('link', { name: 'Open Settings' })).toHaveAttribute('href', '/settings/profile/host');
+        expect(await eventForm()).toBeInTheDocument();
+        expect(currentUrl()).toBe('/host/events/new');
+        expect(screen.queryByText(/Bracket hosting is turned off/)).toBeNull();
+    });
+
+    test('tells someone with only a venue profile to add a host profile', async () => {
+        accountIs(viewingAs(venue));
+        await postYourEvent();
+
+        expect(screen.getByRole('alert')).toHaveTextContent('You need a host profile to post events.');
         expect(currentUrl()).toBe(staysOn);
     });
 
@@ -188,15 +195,7 @@ test('the old address shows that it is working while it switches profile', async
     expect(screen.getByText('Loading...')).toBeInTheDocument();
 });
 
-test("the event form's own address tells a host with bracket hosting off how to turn it on", async () => {
-    accountIs(viewingAs({ ...host, bracket_hosting: false }));
-    await openSite('/host/events/new');
-
-    expect(screen.getByRole('alert')).toHaveTextContent('Bracket hosting is turned off for your host profile.');
-    expect(screen.queryByRole('heading', { level: 1, name: /event/i })).toBeNull();
-});
-
-test('a host who turns bracket hosting on in Settings can post straight away', async () => {
+test('a host who turns bracket hosting on in Settings can host on uSync straight away', async () => {
     let bracketHosting = false;
     const settings = (): ApiSchema<'ProfileSettingsOut'> => ({
         public_id: host.public_id,
@@ -231,4 +230,5 @@ test('a host who turns bracket hosting on in Settings can post straight away', a
     fireEvent.click(screen.getByRole('link', { name: 'Post Your Event' }));
 
     expect(await eventForm()).toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: /Hosted on uSync/ })).toBeEnabled();
 });

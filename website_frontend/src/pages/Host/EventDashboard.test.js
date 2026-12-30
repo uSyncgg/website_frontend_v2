@@ -105,26 +105,27 @@ describe('EventDashboard for a host with bracket hosting off', () => {
     const hostingOff = { ...host, bracket_hosting: false };
     const hostingList = (events) =>
         apiClient.get.mockImplementation(routes({ '/brackets/entered': page([]), '/brackets/hosting': page(events) }));
-    const expectToldHowToTurnItOn = () => {
-        expect(screen.getByText(/Bracket hosting is turned off for your host profile/)).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Open Settings' })).toHaveAttribute('href', '/settings/profile/host');
-        expect(screen.queryByRole('link', { name: /Create event/ })).toBeNull();
+    const expectCanCreate = () => {
+        expect(screen.queryByText(/Bracket hosting is turned off/)).toBeNull();
+        screen
+            .getAllByRole('link', { name: /Create event/ })
+            .forEach((link) => expect(link).toHaveAttribute('href', '/host/events/new'));
     };
 
-    it('still lists the events they host, and says how to turn it on', async () => {
+    it('still lists the events they host, and lets them create one', async () => {
         hostingList([hosted]);
         mockUser = { defaultProfile: hostingOff, profiles: [hostingOff], switchProfile: jest.fn() };
         renderAt();
         expect(await screen.findByText('Valorant Community Cup')).toBeInTheDocument();
-        expectToldHowToTurnItOn();
+        expectCanCreate();
     });
 
-    it('says how to turn it on when they have no events', async () => {
+    it('lets them create one when they have no events', async () => {
         hostingList([]);
         mockUser = { defaultProfile: hostingOff, profiles: [hostingOff], switchProfile: jest.fn() };
         renderAt();
         expect(await screen.findByText('No events yet')).toBeInTheDocument();
-        expectToldHowToTurnItOn();
+        expectCanCreate();
     });
 
     it('offers to switch to their host profile, not to add one', async () => {
@@ -136,11 +137,46 @@ describe('EventDashboard for a host with bracket hosting off', () => {
         await settle();
     });
 
-    it("doesn't offer to duplicate an event they hosted", async () => {
+    it('offers to duplicate an event they hosted', async () => {
         hostingList([{ ...hosted, stage: 'complete' }]);
         mockUser = { defaultProfile: hostingOff, profiles: [hostingOff], switchProfile: jest.fn() };
         renderAt('/dashboard?tab=archived');
-        expect(await screen.findByText('Valorant Community Cup')).toBeInTheDocument();
+        expect(await screen.findByRole('link', { name: 'Duplicate' })).toHaveAttribute(
+            'href',
+            '/host/events/new?from=evt-cup',
+        );
+    });
+});
+
+describe('EventDashboard for a venue, which can no longer post events', () => {
+    const venue = { ...host, type: 'venue', username: 'The Hall', public_id: 'venuepub' };
+    const hostingList = (events) =>
+        apiClient.get.mockImplementation(routes({ '/brackets/entered': page([]), '/brackets/hosting': page(events) }));
+
+    it('still lists the events it hosts to manage, without offering to create one', async () => {
+        hostingList([hosted]);
+        mockUser = { defaultProfile: venue, profiles: [venue], switchProfile: jest.fn() };
+        renderAt();
+        expect(await screen.findByRole('link', { name: 'Manage' })).toHaveAttribute('href', '/host/events/evt-cup');
+        expect(screen.queryByRole('link', { name: /Create event/ })).toBeNull();
+    });
+
+    it("says it can't post events when it has none", async () => {
+        hostingList([]);
+        mockUser = { defaultProfile: venue, profiles: [venue], switchProfile: jest.fn() };
+        renderAt();
+        expect(await screen.findByText("Venue profiles can't post events for now.")).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /Create event/ })).toBeNull();
+    });
+
+    it.each([
+        ['a venue profile only', [venue]],
+        ['a host profile it could switch to', [host, venue]],
+    ])("doesn't offer to duplicate its events, with %s", async (_, profiles) => {
+        hostingList([{ ...hosted, stage: 'complete' }]);
+        mockUser = { defaultProfile: venue, profiles, switchProfile: jest.fn() };
+        renderAt('/dashboard?tab=archived');
+        expect(await screen.findByRole('link', { name: 'Results' })).toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Duplicate' })).toBeNull();
     });
 });
