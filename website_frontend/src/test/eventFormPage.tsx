@@ -5,6 +5,7 @@ import { EventDashboard } from 'pages/Host/EventDashboard';
 import { EventFormPage } from 'pages/Host/EventForm/EventFormPage';
 import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
 import { EVENT_DASHBOARD_PATH } from 'utils/hostEvents';
+import { inBrowserTimezone } from './browserTimezone';
 import { haveDraft, savesSent } from './fakeEventApi';
 import { renderPages } from './renderPages';
 import { settle } from './settle';
@@ -12,13 +13,8 @@ import { settle } from './settle';
 // The event form's page and what a host does on it. A test file using this also needs the two
 // jest.mock lines in fakeEventApi and fakeLogin.
 
+export { inBrowserTimezone };
 export const NEW_YORK = 'America/New_York';
-
-// The machine running the tests can be anywhere.
-export const inBrowserTimezone = (timezone: string) => {
-    const options = new Intl.DateTimeFormat('en-US', { timeZone: timezone }).resolvedOptions();
-    jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue(options);
-};
 
 /** Fake timers, and a browser in New York. Call it at the top of the test file. */
 export const setUpEventFormPage = () => {

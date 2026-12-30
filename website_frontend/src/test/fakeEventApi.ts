@@ -7,7 +7,7 @@ import type {
     SavedDraftFields,
 } from 'services/eventDrafts';
 import type { AddressMatch } from 'services/addresses';
-import type { BracketMeta } from 'services/brackets';
+import type { BracketMeta, HostedEvent } from 'services/brackets';
 import type { Wallet } from 'services/wallet';
 import type { FieldError } from 'utils/apiError';
 import type { OwnProfileSummary, ProfileSummary } from 'utils/profiles';
@@ -102,6 +102,7 @@ let account: Account;
 let drafts: Map<string, SavedDraftFields>;
 let lastEdits: Map<string, string>;
 let hostedEvents: ReturnType<typeof bracketSummary>[];
+let fullEvents: Map<string, { event: HostedEvent; address: string | null }>;
 let failures: Map<string, ApiError>;
 let requests: SentRequest[];
 let saveErrors: ApiError[];
@@ -122,6 +123,7 @@ beforeEach(() => {
     drafts = new Map();
     lastEdits = new Map();
     hostedEvents = [];
+    fullEvents = new Map();
     failures = new Map();
     requests = [];
     saveErrors = [];
@@ -149,6 +151,10 @@ export const haveDraft = (id: string, form: SavedDraftFields, lastEdit = CREATED
 };
 export const haveHostedEvents = (...events: ReturnType<typeof bracketSummary>[]) => {
     hostedEvents = events;
+};
+/** One hosted event with everything about it. `address` is a LAN's as its host typed it. */
+export const haveFullEvent = (event: HostedEvent, address: string | null = null) => {
+    fullEvents.set(event.id, { event, address });
 };
 /** The next request to this address fails with this, once. */
 export const failNext = (method: PlannedFailure, path: string, error: ApiError) => {
@@ -402,6 +408,16 @@ const fakeClient = {
         if (path === '/brackets/hosting') return { data: page(hostedEvents) };
         if (path === '/brackets/entered') return { data: page([]) };
         if (path === '/events/listed') return { data: { events: [], nextCursor: null } };
+        const [, , eventId] = path.split('/');
+        const full = fullEvents.get(eventId);
+        if (path === `/brackets/${eventId}`) {
+            if (!full) throw apiError(404, 'Event not found.');
+            return { data: full.event };
+        }
+        if (path === `/events/${eventId}${ADDRESS}`) {
+            if (!full?.event.isEventOwner) throw apiError(404, 'Event not found.');
+            return { data: { address: full.address, matchedAddress: null } };
+        }
         if (path === '/event-drafts') {
             const newestEditFirst = [...drafts]
                 .map(([id, form]) => draftEvent(id, form))

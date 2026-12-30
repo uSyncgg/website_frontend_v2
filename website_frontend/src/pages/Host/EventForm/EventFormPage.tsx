@@ -4,6 +4,9 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
 import { useCurrentUser } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
+import { getEventAddress } from 'services/addresses';
+import { getHostedEvent } from 'services/brackets';
+import type { HostedEvent } from 'services/brackets';
 import { getEventDraft, listEventDrafts } from 'services/eventDrafts';
 import type { DraftEvent } from 'services/eventDrafts';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
@@ -15,7 +18,8 @@ import { addProfileUrl } from 'utils/profiles';
 import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
 import { EventFormSteps } from './EventFormSteps';
-import { blankEventForm, eventFormFromSaved } from './eventForm';
+import { blankEventForm, eventFormFromHosted, eventFormFromSaved } from './eventForm';
+import { DuplicateNotice } from './DuplicateNotice';
 import { EventFormSession } from './eventFormSession';
 import { ResumeOffer } from './ResumeOffer';
 
@@ -51,14 +55,14 @@ export const EventFormPage = () => {
 
 const FormInUrl = ({ host }: { host: OwnProfileSummary }) => {
     const [params] = useSearchParams();
-    const { draftId } = readEventFormParams(params);
-    const { opened, onStarted } = useOpenedForm(draftId);
+    const { draftId, from } = readEventFormParams(params);
+    const { opened, onStarted } = useOpenedForm({ draftId, from });
     return (
         <Page>
             {opened.draftId ? (
                 <SavedEvent key={opened.key} draftId={opened.draftId} host={host} onStarted={onStarted} />
             ) : (
-                <NewEvent key={opened.key} host={host} onStarted={onStarted} />
+                <NewEvent key={opened.key} from={opened.from} host={host} onStarted={onStarted} />
             )}
         </Page>
     );
@@ -68,21 +72,25 @@ type OpenedForm = {
     key: number;
     /** What the form was opened with: null for a new event, even once it's saved. */
     draftId: string | null;
-    inUrl: string | null;
+    /** The hosted event a new one is a copy of. */
+    from: string | null;
+    inUrl: EventInUrl;
     started: string | null;
 };
+
+type EventInUrl = { draftId: string | null; from: string | null };
 
 /**
  * Which form is open. Another Draft Event in the URL opens another form, but not when it's the one
  * the open form has just started: that would drop what's typed.
  */
-const useOpenedForm = (inUrl: string | null) => {
-    const [opened, setOpened] = useState<OpenedForm>({ key: 0, draftId: inUrl, inUrl, started: null });
-    if (inUrl !== opened.inUrl) {
+const useOpenedForm = (inUrl: EventInUrl) => {
+    const [opened, setOpened] = useState<OpenedForm>({ key: 0, ...inUrl, inUrl, started: null });
+    if (inUrl.draftId !== opened.inUrl.draftId || inUrl.from !== opened.inUrl.from) {
         setOpened(
-            inUrl && inUrl === opened.started
+            inUrl.draftId && inUrl.draftId === opened.started
                 ? { ...opened, inUrl }
-                : { key: opened.key + 1, draftId: inUrl, inUrl, started: null },
+                : { key: opened.key + 1, ...inUrl, inUrl, started: null },
         );
     }
     const onStarted = (started: string) => setOpened((current) => ({ ...current, started }));
@@ -91,7 +99,7 @@ const useOpenedForm = (inUrl: string | null) => {
 
 type OpenFormProps = { host: OwnProfileSummary; onStarted: (draftId: string) => void };
 
-const NewEvent = (props: OpenFormProps) => {
+const NewEvent = ({ from, ...props }: OpenFormProps & { from: string | null }) => {
     const [params] = useSearchParams();
     const { data: drafts, error } = useAsync(listEventDrafts, []);
     const isStarted = readEventFormParams(params).draftId !== null;
@@ -107,7 +115,7 @@ const NewEvent = (props: OpenFormProps) => {
                     {getLoadErrorMessage(error, "We couldn't load your Draft Events.")} You can still start a new event.
                 </p>
             )}
-            <BlankEvent {...props} />
+            {from ? <DuplicatedEvent from={from} {...props} /> : <BlankEvent {...props} />}
         </>
     );
 };
@@ -119,6 +127,53 @@ const BlankEvent = ({ host, onStarted }: OpenFormProps) => {
         () => new EventFormSession(blankEventForm({ hostProfile: host.public_id, eventType, game })),
     );
     return <OpenForm session={session} host={host} onStarted={onStarted} />;
+};
+
+type EventToCopy = { event: HostedEvent; address: string | null };
+
+/** Null for one this account can't duplicate: someone else's, or a listed one that only has its bracket here. */
+const loadEventToCopy = async (eventId: string): Promise<EventToCopy | null> => {
+    const event = await getHostedEvent(eventId);
+    if (!event.isEventOwner || event.listedLan) return null;
+    return { event, address: event.eventType === 'lan' ? await getEventAddress(eventId) : null };
+};
+
+const DuplicatedEvent = ({ from, ...props }: OpenFormProps & { from: string }) => {
+    const [attempt, setAttempt] = useState(0);
+    const { data: original, loading, error } = useAsync(() => loadEventToCopy(from), [from, attempt]);
+
+    if (original) return <CopiedEvent original={original} from={from} {...props} />;
+    if (loading) return <p className={hostStyles.muted}>Loading the event to duplicate…</p>;
+    if (!error || isNotFound(error)) {
+        return (
+            <EmptyState title="This event can't be duplicated">
+                <p className={hostStyles.muted}>It may have been deleted, or it isn't one you hosted on uSync.</p>
+                <Link to={eventFormUrl()} className={hostStyles.secondaryBtn}>
+                    Start a new event
+                </Link>
+            </EmptyState>
+        );
+    }
+    return (
+        <LoadFailed
+            title="We couldn't load the event to duplicate"
+            error={error}
+            onTryAgain={() => setAttempt(attempt + 1)}
+        />
+    );
+};
+
+const CopiedEvent = ({ original, from, host, onStarted }: OpenFormProps & { original: EventToCopy; from: string }) => {
+    const { event, address } = original;
+    const [session] = useState(
+        () => new EventFormSession(eventFormFromHosted(event, { hostProfile: host.public_id, address })),
+    );
+    return (
+        <>
+            <DuplicateNotice event={event} address={address} />
+            <OpenForm session={session} host={host} from={from} onStarted={onStarted} />
+        </>
+    );
 };
 
 const SavedEvent = ({ draftId, ...props }: OpenFormProps & { draftId: string }) => {
@@ -141,14 +196,7 @@ const SavedEvent = ({ draftId, ...props }: OpenFormProps & { draftId: string }) 
             </EmptyState>
         );
     }
-    return (
-        <EmptyState title="We couldn't load your event">
-            <p className={hostStyles.muted}>{getLoadErrorMessage(error, 'Check your connection and try again.')}</p>
-            <button type="button" className={hostStyles.secondaryBtn} onClick={() => setAttempt(attempt + 1)}>
-                Try again
-            </button>
-        </EmptyState>
-    );
+    return <LoadFailed title="We couldn't load your event" error={error} onTryAgain={() => setAttempt(attempt + 1)} />;
 };
 
 const ResumedEvent = ({ draft, host, onStarted }: OpenFormProps & { draft: DraftEvent }) => {
@@ -163,7 +211,9 @@ const ResumedEvent = ({ draft, host, onStarted }: OpenFormProps & { draft: Draft
     return <OpenForm session={session} host={host} onStarted={onStarted} />;
 };
 
-const OpenForm = ({ session, host, onStarted }: OpenFormProps & { session: EventFormSession }) => {
+type OpenedSession = { session: EventFormSession; from?: string | null };
+
+const OpenForm = ({ session, host, from = null, onStarted }: OpenFormProps & OpenedSession) => {
     const navigate = useNavigate();
     const [params] = useSearchParams();
     const { step } = readEventFormParams(params);
@@ -178,7 +228,7 @@ const OpenForm = ({ session, host, onStarted }: OpenFormProps & { session: Event
         [session, onStarted, navigate, step],
     );
 
-    return <EventFormSteps session={session} host={host} stepName={step} />;
+    return <EventFormSteps session={session} host={host} from={from} stepName={step} />;
 };
 
 const withDraft = (draftId: string, step: string | null): string =>
@@ -202,6 +252,17 @@ const EmptyState = ({ title, children }: { title: string; children: ReactNode })
         <h2 className={hostStyles.sectionTitle}>{title}</h2>
         {children}
     </div>
+);
+
+type LoadFailedProps = { title: string; error: unknown; onTryAgain: () => void };
+
+const LoadFailed = ({ title, error, onTryAgain }: LoadFailedProps) => (
+    <EmptyState title={title}>
+        <p className={hostStyles.muted}>{getLoadErrorMessage(error, 'Check your connection and try again.')}</p>
+        <button type="button" className={hostStyles.secondaryBtn} onClick={onTryAgain}>
+            Try again
+        </button>
+    </EmptyState>
 );
 
 const Notice = (props: { title: string; children: ReactNode }) => (

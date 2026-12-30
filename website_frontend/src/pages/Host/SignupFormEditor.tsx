@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 import { FaPlus, FaTrash } from 'react-icons/fa';
+import { PLAYER_FIELD_OPTIONS } from './hostedEventDefaults';
 import type { SignupForm } from './hostedEventDefaults';
 import styles from './Host.module.css';
 
 type Question = SignupForm['questions'][number];
 
-// Gamertag is always asked for; Discord and Twitter / X are the only other IDs.
-export const PLAYER_FIELD_OPTIONS = ['Discord', 'Twitter / X'];
 // The API's limits (its schemas/brackets.py).
 const MAX_QUESTIONS = 20;
 const MAX_QUESTION_LENGTH = 120;

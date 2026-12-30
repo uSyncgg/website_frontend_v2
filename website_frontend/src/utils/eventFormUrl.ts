@@ -8,12 +8,23 @@ export const EVENT_FORM_PATH = '/host/event-form';
 /** A step keeps its name in the URL when the step numbers change. */
 export type StepName = 'basics' | 'format' | 'details' | 'admins' | 'entry-fee' | 'review';
 
-type EventFormAddress = { draftId?: string | null; step?: StepName; field?: string; type?: string; game?: string };
+type EventFormAddress = {
+    draftId?: string | null;
+    from?: string | null;
+    step?: StepName;
+    field?: string;
+    type?: string;
+    game?: string;
+};
 
-/** `field` is the one to go to on the step. `type` and `game` (as the site's pages name it) fill in a new event. */
-export const eventFormUrl = ({ draftId, step, field, type, game }: EventFormAddress = {}): string => {
+/**
+ * `field` is the one to go to on the step. `from` is the hosted event a new one starts as a copy of, and
+ * only counts without a Draft Event. `type` and `game` (as the site's pages name it) fill in a new event.
+ */
+export const eventFormUrl = ({ draftId, from, step, field, type, game }: EventFormAddress = {}): string => {
     const params = new URLSearchParams();
     if (draftId) params.set('draft', draftId);
+    else if (from) params.set('from', from);
     if (step) params.set('step', step);
     if (type) params.set('type', type);
     if (game) params.set('game', game);
@@ -25,10 +36,12 @@ const POSTABLE_TYPES = ['tournament', 'lan', 'convention'] as const;
 
 /** What an address to the form says, with a type or game nothing can be posted for left out. */
 export const readEventFormParams = (params: URLSearchParams) => {
+    const draftId = params.get('draft');
     const type = params.get('type');
     const game = params.get('game')?.toLowerCase();
     return {
-        draftId: params.get('draft'),
+        draftId,
+        from: draftId ? null : params.get('from') || null,
         step: params.get('step'),
         eventType: POSTABLE_TYPES.find((postable) => postable === type),
         game: GAMES.find(({ apiName, name }) => [apiName.toLowerCase(), name.toLowerCase()].includes(game ?? ''))

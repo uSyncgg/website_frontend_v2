@@ -155,10 +155,13 @@ const url = (id: string, rest = '') => `/brackets/${encodeURIComponent(id)}${res
 
 // ---- one event -------------------------------------------------------------
 
+/** The event as it is now, without keeping it for other pages. Throws if it can't be loaded. */
+export const getHostedEvent = (id: string): Promise<HostedEvent> =>
+    apiClient.get<ApiResponse<'/brackets/{event_id}', 'get'>>(url(id)).then((res) => res.data);
+
 export const fetchEvent = (id: string) =>
-    apiClient
-        .get<ApiResponse<'/brackets/{event_id}', 'get'>>(url(id))
-        .then((res) => put(res.data))
+    getHostedEvent(id)
+        .then(put)
         .catch((err: unknown) => {
             if (apiErrorStatus(err) === 404) set((s) => ({ events: { ...s.events, [id]: null } }));
         });

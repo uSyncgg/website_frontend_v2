@@ -23,12 +23,12 @@ import {
 } from 'utils/hostEvents';
 import { PlayerPicker } from 'components/Teams/TeamParts';
 import { BEST_OF, BracketError, TEAM_SIZES } from './hostShared';
-import { HOSTED_DEFAULTS } from './hostedEventDefaults';
+import { HOSTED_DEFAULTS, PLAYER_FIELD_OPTIONS } from './hostedEventDefaults';
 import { GuaranteePreview, HostCutHint, PayoutStructureEditor, prizeChoices } from './PrizeMoney';
 import { RestrictionsEditor } from './RestrictionsEditor';
 import { RulesetHint } from './RulesetHint';
 import { SearchSelect } from './SearchSelect';
-import { PLAYER_FIELD_OPTIONS, SignupFormEditor } from './SignupFormEditor';
+import { SignupFormEditor } from './SignupFormEditor';
 import { DEFAULT_PLATFORM_FEE_BPS, lowestPassPriceCents, passPricing } from 'utils/platformFee';
 import { blankPrizeMoney, eventMoneyProblems, eventPoolPreview } from 'utils/eventPool';
 import styles from './Host.module.css';

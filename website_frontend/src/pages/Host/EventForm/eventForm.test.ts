@@ -1,7 +1,11 @@
+import type { HostedEvent } from 'services/brackets';
 import type { SavedDraftFields } from 'services/eventDrafts';
+import { inBrowserTimezone } from 'test/browserTimezone';
+import { eventAdmin, hostedEvent, hostedEventMoney } from 'test/hostedEvent';
 import {
     blankEventForm,
     changedFields,
+    eventFormFromHosted,
     eventFormFromSaved,
     guaranteeToPay,
     hostedMoney,
@@ -616,5 +620,148 @@ describe("a hosted event's entry fee and prize money", () => {
         const { values, unsaved } = readEventForm({ ...form, hosted: { ...form.hosted, payoutStructure: ['70', ''] } });
         expect(values).not.toHaveProperty('payoutStructure');
         expect(unsaved.payoutStructure?.isRefused).toBe(false);
+    });
+});
+
+describe('an event hosted before as a new event form', () => {
+    beforeEach(() => inBrowserTimezone('America/New_York'));
+    afterEach(() => jest.restoreAllMocks());
+
+    const duplicate = (event: Partial<HostedEvent> = {}, address: string | null = null): EventForm =>
+        eventFormFromHosted(hostedEvent(event), { hostProfile: 'new-host', address });
+    /** What the first save of the new event sends. */
+    const firstSave = (form: EventForm) => changedFields(readEventForm(form).values, {});
+    const { startsAt: _date, timezone: _browsers, admins: _invited, ...settings } = hostedTournament;
+
+    it('copies every setting, for the host profile the account has now', () => {
+        expect(firstSave(duplicate({ noShowMinutes: 0, signupForm: hostedTournament.signupForm ?? {} }))).toEqual({
+            ...settings,
+            hostProfile: 'new-host',
+            name: 'Money Cup',
+            description: 'Bring your own controller.',
+        });
+        expect(readEventForm(duplicate()).unsaved).toEqual({
+            startsAt: { reason: "Add a start date too. The time isn't saved without it.", isRefused: false },
+        });
+    });
+
+    it('copies neither the images nor the date, and keeps the time of day over a clock change', () => {
+        const summer = duplicate({ startsAt: '2026-07-10T23:00:00+00:00' });
+        const winter = duplicate({ startsAt: '2026-12-11T00:00:00+00:00' });
+        for (const form of [summer, winter]) {
+            expect(form).toMatchObject({ startDate: '', startTime: '19:00', bannerImg: '', headerImg: '' });
+        }
+        expect(readEventForm({ ...summer, startDate: '2027-01-15' }).values.startsAt).toBe('2027-01-16T00:00:00.000Z');
+    });
+
+    it('keeps what was turned off turned off', () => {
+        const form = duplicate({ maxEntrants: null, minEntrants: null, noShowMinutes: null, finalBestOf: null });
+        expect(hostedSettings(form)).toMatchObject({
+            maxEntrants: { isOn: false },
+            minEntrants: { isOn: false },
+            noShowMinutes: { isOn: false },
+            finalBestOf: { isOn: false },
+        });
+        expect(readEventForm(form).values).toMatchObject({ maxEntrants: null, noShowMinutes: null });
+        expect(hostedSettings(duplicate({ signupForm: { playerFields: [], questions: [] } })).signupForm).toEqual({
+            playerFields: [],
+            questions: [],
+        });
+    });
+
+    it('copies only the event admins who accepted', () => {
+        const admins = [eventAdmin('Zyphr', 'accepted'), eventAdmin('Late', 'invited'), eventAdmin('No', 'declined')];
+        expect(duplicate({ admins }).admins).toEqual(['zyphr']);
+    });
+
+    it('only asks players for what the sign-up form still can', () => {
+        const signupForm = { playerFields: ['Discord', 'Epic ID'], questions: [] };
+        expect(hostedSettings(duplicate({ signupForm })).signupForm.playerFields).toEqual(['Discord']);
+    });
+
+    it.each<[string, Partial<HostedEvent['money']>, SavedDraftFields]>([
+        [
+            'a guarantee with an entry fee',
+            { entryFeeCents: 550, prizeFunding: 'guaranteed', guaranteeCents: 4000, payoutStructure: [7000, 3000] },
+            { entryFeeCents: 550, prizeFunding: 'guaranteed', guaranteeCents: 4000, payoutStructure: [7000, 3000] },
+        ],
+        [
+            'a prize from the entry fees',
+            { entryFeeCents: 1250, prizeFunding: 'entry_funded', hostCutBps: 1500, payoutStructure: [6000, 4000] },
+            { entryFeeCents: 1250, prizeFunding: 'entry_funded', hostCutBps: 1500, payoutStructure: [6000, 4000] },
+        ],
+        [
+            'no host cut',
+            { entryFeeCents: 500, prizeFunding: 'entry_funded', hostCutBps: 0, payoutStructure: [10_000] },
+            { entryFeeCents: 500, prizeFunding: 'entry_funded', hostCutBps: 0, payoutStructure: [10_000] },
+        ],
+        [
+            'a guarantee for a free event',
+            { prizeFunding: 'guaranteed', guaranteeCents: 10_000, payoutStructure: [10_000] },
+            { entryFeeCents: 0, prizeFunding: 'guaranteed', guaranteeCents: 10_000, payoutStructure: [10_000] },
+        ],
+    ])('brings back exactly: %s', (_kind, money, saved) => {
+        // The API words a fee as text too.
+        const entryFee = money.entryFeeCents ? '$5.50' : 'Free';
+        expect(firstSave(duplicate({ money: hostedEventMoney(money), entryFee }))).toMatchObject(saved);
+    });
+
+    it.each([
+        ['passes', { payments: { enabled: true, tiers: [{ name: 'Player Pass', price: '20', capacity: '' }] } }],
+        ['a fee that was only text', { entryFee: '$20 at the door' }],
+    ])('leaves the entry fee for the host to pick after %s, so it is never free by accident', (_kind, event) => {
+        const form = duplicate(event);
+        expect(form).toMatchObject({ pricing: '', entryFee: '' });
+        expect(firstSave(form)).not.toHaveProperty('entryFeeCents');
+    });
+
+    it("fills in a LAN's address without its match, city or timezone, so it has to be picked again", () => {
+        const form = duplicate(
+            { eventType: 'lan', game: 'Halo', gameKey: 'halo', venue: 'Dayton, OH', lat: 39.76, long: -84.19 },
+            '1 Example Plaza, Dayton',
+        );
+        expect(form).toMatchObject({
+            eventType: 'lan',
+            game: 'halo',
+            address: '1 Example Plaza, Dayton',
+            addressPick: null,
+            venueTimezone: '',
+            city: '',
+            state: '',
+        });
+        expect(firstSave(form)).not.toHaveProperty('startsAt');
+    });
+
+    it("doesn't take an older LAN's text for its address", () => {
+        expect(duplicate({ eventType: 'lan', venue: 'The old mill, Dayton' }).address).toBe('');
+    });
+
+    it("keeps a LAN's time of day at its venue, wherever the browser is", () => {
+        const lan = { eventType: 'lan', timezone: 'America/Los_Angeles', startsAt: '2026-07-11T02:00:00+00:00' };
+        expect(duplicate(lan, '1 Example Plaza')).toMatchObject({ startDate: '', startTime: '19:00' });
+    });
+
+    it("never fills in a LAN's start in the browser's timezone when its venue's isn't known", () => {
+        expect(duplicate({ eventType: 'lan' })).toMatchObject({ startDate: '', startTime: '' });
+    });
+
+    it('keeps the timezone a tournament was saved with, along with its time of day', () => {
+        const form = duplicate({ timezone: 'America/Los_Angeles' });
+        expect(form).toMatchObject({ startTime: '16:00', timezone: 'America/Los_Angeles' });
+        expect(readEventForm({ ...form, startDate: '2027-01-15' }).values).toMatchObject({
+            startsAt: '2027-01-16T00:00:00.000Z',
+            timezone: 'America/Los_Angeles',
+        });
+    });
+
+    it('leaves the type of a league for the host to pick, and keeps the rest', () => {
+        const form = duplicate({ eventType: 'league', gameKey: 'halo' });
+        expect(form).toMatchObject({ eventType: '', name: 'Money Cup', game: 'halo', startTime: '19:00' });
+    });
+
+    it('drops what was picked for another game than a tournament can have now', () => {
+        const form = duplicate({ gameKey: 'halo', gameTitleKey: 'infinite', gameModeKey: 'slayer' });
+        expect(form).toMatchObject({ gameTitle: '', gameMode: '', ruleset: '' });
+        expect(firstSave(form).game).toBe('call_of_duty');
     });
 });

@@ -348,3 +348,14 @@
 .switch {
     margin-top: 0.5rem;
 }
+
+.duplicateNotice {
+    margin-bottom: 1rem;
+    color: var(--ink-2);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.duplicateNotice p {
+    margin: 0;
+}

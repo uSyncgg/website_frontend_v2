@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import { eventFormUrl } from 'utils/eventFormUrl';
 import { formatMoney } from 'utils/moneyFormat';
 import { canHostBrackets } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
@@ -13,7 +12,7 @@ import { WalletCover } from './WalletCover';
 
 /** What's still in the way, everything the host entered, and publishing it. */
 export const ReviewStep = () => {
-    const { steps, draftId } = useEventForm();
+    const { steps, stepUrl } = useEventForm();
     return (
         <>
             <Problems />
@@ -25,7 +24,7 @@ export const ReviewStep = () => {
                                 <h3 id={`review-${name}`} className={styles.reviewTitle}>
                                     {title}
                                 </h3>
-                                <Link to={eventFormUrl({ draftId, step: name })} className={hostStyles.externalLink}>
+                                <Link to={stepUrl(name)} className={hostStyles.externalLink}>
                                     Edit <span className={styles.srOnly}>{title}</span>
                                 </Link>
                             </div>
@@ -41,7 +40,7 @@ export const ReviewStep = () => {
 };
 
 const Problems = () => {
-    const { form, host, draftId, check, checkAgain, publishProblems } = useEventForm();
+    const { form, host, stepUrl, check, checkAgain, publishProblems } = useEventForm();
     const hasProblems = publishProblems.length > 0 || check.refusals.length > 0;
     return (
         <div className={hasProblems ? styles.problems : undefined}>
@@ -54,13 +53,7 @@ const Problems = () => {
                         ))}
                         {publishProblems.map(({ field, message, step }) => (
                             <li key={`${field} ${message}`}>
-                                {step ? (
-                                    <Link to={eventFormUrl({ draftId, step: step.name, field: formField(field) })}>
-                                        {message}
-                                    </Link>
-                                ) : (
-                                    message
-                                )}
+                                {step ? <Link to={stepUrl(step.name, formField(field))}>{message}</Link> : message}
                             </li>
                         ))}
                     </ul>

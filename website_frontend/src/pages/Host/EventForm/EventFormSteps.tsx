@@ -5,6 +5,7 @@ import type { PublishedDraft } from 'services/eventDrafts';
 import { refreshWallet } from 'services/wallet';
 import { buildEventPath } from 'utils/eventPaths';
 import { eventFormUrl } from 'utils/eventFormUrl';
+import type { StepName } from 'utils/eventFormUrl';
 import { HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
@@ -32,12 +33,14 @@ const managePageUrl = ({ id, bracketPublicId }: PublishedDraft): string => {
 type EventFormStepsProps = {
     session: EventFormSession;
     host: OwnProfileSummary;
+    /** The hosted event it's a copy of, if it is one. */
+    from: string | null;
     /** The step in the URL. One this event doesn't have opens the first. */
     stepName: string | null;
 };
 
 /** The form's frame: the steps, the one that's open, and moving between them. */
-export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps) => {
+export const EventFormSteps = ({ session, host, from, stepName }: EventFormStepsProps) => {
     const navigate = useNavigate();
     const linkedField = useLocation().hash.slice(1);
     const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
@@ -72,6 +75,8 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
         },
         [session],
     );
+
+    const stepUrl = (to: StepName, field?: string) => eventFormUrl({ draftId, from, step: to, field });
 
     const goToNextStep = async (event: FormEvent) => {
         event.preventDefault();
@@ -113,13 +118,14 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
         },
         host,
         steps,
+        stepUrl,
         admins,
         publishProblems: whatIsWrong,
     };
 
     return (
         <EventFormContext.Provider value={openForm}>
-            <LeaveGuard session={session} />
+            <LeaveGuard session={session} from={from} />
             <nav aria-label="Steps">
                 <ol className={styles.steps}>
                     {steps.map(({ name, title }, position) => {
@@ -127,7 +133,7 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
                         return (
                             <li key={name}>
                                 <Link
-                                    to={eventFormUrl({ draftId, step: name })}
+                                    to={stepUrl(name)}
                                     className={`${styles.step} ${name === step.name ? styles.stepOpen : ''} ${isUnfinished ? styles.stepUnfinished : ''}`}
                                     aria-current={name === step.name ? 'step' : undefined}
                                 >
@@ -164,10 +170,7 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
                 )}
                 <div className={hostStyles.formActions}>
                     {index > 0 && (
-                        <Link
-                            to={eventFormUrl({ draftId, step: steps[index - 1].name })}
-                            className={hostStyles.ghostBtn}
-                        >
+                        <Link to={stepUrl(steps[index - 1].name)} className={hostStyles.ghostBtn}>
                             Back
                         </Link>
                     )}

@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import type { StepName } from 'utils/eventFormUrl';
 import type { OwnProfileSummary } from 'utils/profiles';
 import type { EventFormSession, EventFormSnapshot } from './eventFormSession';
 import type { PublishProblem } from './publishProblems';
@@ -10,6 +11,8 @@ export type OpenEventForm = EventFormSnapshot &
         /** Who the event is posted as. */
         host: OwnProfileSummary;
         steps: Step[];
+        /** The address of a step of this event, or of a field on it. */
+        stepUrl: (step: StepName, field?: string) => string;
         admins: EventAdmins;
         /** What's in the way of publishing, as far as is known. */
         publishProblems: PublishProblem[];

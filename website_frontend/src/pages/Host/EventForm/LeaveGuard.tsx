@@ -6,13 +6,15 @@ import hostStyles from '../Host.module.css';
 import type { EventFormSession } from './eventFormSession';
 
 /** Asks before unsaved edits are lost, whether the host closes the tab or goes to another page. */
-export const LeaveGuard = ({ session }: { session: EventFormSession }) => {
+export const LeaveGuard = ({ session, from }: { session: EventFormSession; from: string | null }) => {
     // Read when it's asked, as a save can finish or start a Draft Event between two renders.
     const blocker = useBlocker(({ nextLocation }) => {
         const { draftId, hasUnsavedEdits } = session.getSnapshot();
+        const next = readEventFormParams(new URLSearchParams(nextLocation.search));
         const staysOnThisForm =
             nextLocation.pathname === EVENT_FORM_PATH &&
-            readEventFormParams(new URLSearchParams(nextLocation.search)).draftId === draftId;
+            next.draftId === draftId &&
+            (draftId !== null || next.from === from);
         return hasUnsavedEdits && !staysOnThisForm;
     });
 
