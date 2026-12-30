@@ -5,15 +5,11 @@ import { useAuth, useCurrentUser } from 'hooks';
 import { bracketUrl, eventDashboardUrl } from 'routes/routePaths';
 import { getApiErrorMessage } from 'utils/apiError';
 import { getMyInvites, respondToInvite } from 'services/teams';
-import {
-    getNotifications,
-    markNotificationsRead,
-    notificationText,
-    subscribeToNotifications,
-} from 'services/notifications';
+import { getNotifications, markNotificationsRead, subscribeToNotifications } from 'services/notifications';
 import { getAdminInvites, respondAdminInvite } from 'services/brackets';
 import { InviteCard } from 'components/Teams/TeamParts';
 import { timeAgo } from 'utils/humanize';
+import { notificationText } from 'utils/notificationCatalog';
 import styles from './NotificationBell.module.css';
 
 // The bell to the left of the profile avatar. Invites waiting on you come first (accept or
@@ -175,7 +171,7 @@ export const NotificationBell = () => {
                             {adminInvites.map((inv) => (
                                 <div key={inv.id} className={`${styles.item} ${styles.unread}`}>
                                     <p className={styles.text}>
-                                        <strong>{inv.host.username}</strong> invited you to be an admin for{' '}
+                                        <strong>{inv.host.username}</strong> invited you to be an event admin for{' '}
                                         <Link to={bracketUrl(inv.eventId)} className={styles.link} onClick={close}>
                                             {inv.eventName}
                                         </Link>
