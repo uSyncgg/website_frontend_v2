@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { FaCalendarAlt, FaPlus, FaSitemap } from 'react-icons/fa';
 import { useCurrentUser } from 'hooks';
+import { useOwnListedEvents } from 'hooks/useOwnListedEvents';
 import { useHostEvents, useEnteredEvents, isFinished } from 'services/brackets';
 import { ordinal } from 'utils/placement';
 import { formatMoney } from 'utils/moneyFormat';
 import { EVENT_TYPES, gameDisplayName, matchUrl } from 'utils/hostEvents';
 import { PROFILE_LABELS, addProfileUrl, canHostBrackets, isHostingProfile, settingsUrl } from 'utils/profiles';
 import { getApiErrorMessage } from 'utils/apiError';
+import { ListedEvents } from './ListedEvents';
 import { TeamsTab } from './TeamsTab';
 import { BracketError, ShareButton, StageChip, formatDate, formatLabel } from './hostShared';
 import styles from './Host.module.css';
@@ -117,6 +119,7 @@ const HostingOffNotice = ({ profileType }) => (
 const HostingTab = () => {
     const { defaultProfile, profiles, switchProfile } = useCurrentUser();
     const page = useHostEvents();
+    const listed = useOwnListedEvents({ skip: !isHostingProfile(defaultProfile) });
     const events = page.events.filter((e) => !isFinished(e));
     const adminEvents = events.filter((e) => !e.isEventOwner);
     const [switching, setSwitching] = useState(false);
@@ -177,19 +180,24 @@ const HostingTab = () => {
 
     if (!page.loading && events.length === 0) {
         return (
-            <div className={styles.emptyState}>
-                <h2 className={styles.sectionTitle}>No events yet</h2>
-                {canCreate ? (
-                    <>
-                        <p className={styles.muted}>Create your first event to start taking sign-ups.</p>
-                        <Link to="/host/events/new" className={styles.primaryBtn}>
-                            <FaPlus /> Create event
-                        </Link>
-                    </>
-                ) : (
-                    <HostingOffNotice profileType={defaultProfile.type} />
-                )}
-            </div>
+            <>
+                <div className={styles.emptyState}>
+                    <h2 className={styles.sectionTitle}>
+                        {listed.events.length > 0 ? 'No hosted events yet' : 'No events yet'}
+                    </h2>
+                    {canCreate ? (
+                        <>
+                            <p className={styles.muted}>Create your first event to start taking sign-ups.</p>
+                            <Link to="/host/events/new" className={styles.primaryBtn}>
+                                <FaPlus /> Create event
+                            </Link>
+                        </>
+                    ) : (
+                        <HostingOffNotice profileType={defaultProfile.type} />
+                    )}
+                </div>
+                <ListedEvents list={listed} />
+            </>
         );
     }
 
@@ -203,6 +211,7 @@ const HostingTab = () => {
             )}
             <HostedGrid events={events} />
             <LoadMore page={page} />
+            <ListedEvents list={listed} />
         </>
     );
 };

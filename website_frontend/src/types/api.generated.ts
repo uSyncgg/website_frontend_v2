@@ -169,6 +169,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/listed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Listed Events
+         * @description The signed in account's own listed events, a page at a time: current ones, then Past and
+         *     Cancelled ones. The hosted ones are at GET /brackets/hosting.
+         *
+         *     ::param cursor the previous page's nextCursor
+         */
+        get: operations["own_listed_events_events_listed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/lans/{path}/information": {
         parameters: {
             query?: never;
@@ -5181,6 +5204,61 @@ export interface components {
             /** Headerimg */
             headerImg?: string | null;
         };
+        /** OwnListingOut */
+        OwnListingOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Eventtype
+             * @enum {string}
+             */
+            eventType: "league" | "lan" | "tournament" | "convention";
+            /**
+             * Game
+             * @description Its name. Null for a convention
+             */
+            game: string | null;
+            /**
+             * Startsat
+             * @description Null, with the last day and timezone, for a league without dates or between seasons
+             */
+            startsAt: string | null;
+            /**
+             * Enddate
+             * @description The last day, in its timezone
+             */
+            endDate: string | null;
+            /**
+             * Timezone
+             * @description A LAN's or convention's is the venue's. Eastern if the event doesn't say
+             */
+            timezone: string | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
+            /**
+             * Path
+             * @description With its leading slash. A league's is under its game's leagues. A listed tournament has one before it has a page
+             */
+            path: string;
+        };
+        /** OwnListingsOut */
+        OwnListingsOut: {
+            /** Events */
+            events: components["schemas"]["OwnListingOut"][];
+            /**
+             * Nextcursor
+             * @description Null on the last page
+             */
+            nextCursor: string | null;
+        };
         /**
          * OwnProfileSummary
          * @description A summary of one of the signed in user's own profiles. Bracket hosting is kept out of
@@ -7174,6 +7252,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LansOut"][];
+                };
+            };
+        };
+    };
+    own_listed_events_events_listed_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnListingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
