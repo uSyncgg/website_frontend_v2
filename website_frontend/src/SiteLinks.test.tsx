@@ -76,7 +76,7 @@ const team: ApiSchema<'TeamOut'> = {
         },
     ],
 };
-const lan = {
+const lan: ApiSchema<'LansOut'> = {
     event_id: '11111111-1111-4111-8111-111111111111',
     name: 'Big LAN',
     date: 'March 5',
@@ -86,15 +86,20 @@ const lan = {
     url: 'https://example.gg/big-lan',
     header_img: '',
     banner_img: '',
+    header_img_is_default: false,
     verified: true,
+    archived: false,
     path: '/series/big-lan',
     lat: 0,
     long: 0,
+    pin_is_approximate: false,
     game: 'Call of Duty',
     seo_title: 'Big LAN',
     seo_description: 'Big LAN',
     usync_pass: true,
+    stage: 'upcoming',
 };
+const lanInformation: ApiSchema<'LanInformationOut'> = { ...lan, hosting: 'listed', bracket_public_id: null };
 
 const open = async (address: string, responses: Record<string, unknown> = {}) => {
     get.mockImplementation(
@@ -173,7 +178,7 @@ describe('The navbar', () => {
 });
 
 describe('The match chat', () => {
-    const chat = {
+    const chat: ApiSchema<'ChatOut'> = {
         id: 'c1',
         kind: 'match',
         role: 'admin',
@@ -263,6 +268,22 @@ describe('A profile', () => {
         ]);
     });
 
+    // A convention is a LAN too, and has no game.
+    it.each(['Call of Duty', 'Conventions'])("opens a host's listed LAN: %s", async (game) => {
+        const view = await open('/profile/otherpub/Other', {
+            '/users/profiles/otherpub': publicProfile({ ...host, public_id: 'otherpub', username: 'Other' }, []),
+            '/users/profiles/otherpub/events': [
+                { kind: 'lan', name: 'Big LAN', game, path: '/series/big-lan', verified: false },
+            ],
+            '/brackets/profile/otherpub': page([]),
+            '/events/lans/series%2Fbig-lan/information': { ...lanInformation, game },
+        });
+        fireEvent.click(main().getByRole('link', { name: 'View event' }));
+        await settleAll();
+        expectLink('Join Now', '/passes/series/big-lan');
+        expect(view.address()).toBe('/lans/series/big-lan');
+    });
+
     it('goes to the current name, and to the other profiles of the account', async () => {
         const view = await open('/profile/playpub/Old');
         expect(view.address()).toBe('/profile/playpub/Ace%20%26%20Co');
@@ -294,7 +315,7 @@ describe('Settings', () => {
 
 describe('A LAN', () => {
     it('links to its passes and to claiming it', async () => {
-        await open('/lans/series/big-lan', { '/events/lans/series%2Fbig-lan/information': lan });
+        await open('/lans/series/big-lan', { '/events/lans/series%2Fbig-lan/information': lanInformation });
         expectLink('Join Now', '/passes/series/big-lan');
         expectLink('here', '/claim-event/11111111-1111-4111-8111-111111111111');
         expect(pageSeo().canonicalUrl).toBe('https://www.usync.gg/lans/series/big-lan');

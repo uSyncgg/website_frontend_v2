@@ -342,7 +342,7 @@ describe('a notification the catalog cannot show', () => {
         ['has no data', 'team_joined', null, 'not an object'],
         ['has text for its data', 'team_joined', 'Reds', 'not an object'],
         ['has a list for its data', 'team_joined', [], 'not an object'],
-        ['has a number for its id', 'event_cancelled', { ...cup, event_id: 7 }, ''],
+        ['has a number for its id', 'event_cancelled', { ...cup, event_id: 7 }, 'startsWith'],
     ])('%s, and logs why', (_, type, data, reason) => {
         expect(notificationText({ type, data })).toEqual(generic);
         expect(consoleError).toHaveBeenCalledTimes(1);

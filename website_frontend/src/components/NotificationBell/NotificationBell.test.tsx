@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router';
 import { CurrentUserProvider } from 'hooks';
 import apiClient from 'services/apiClient';
+import { apiGetFrom } from 'test/bracketFixtures';
 import { sendLiveRow } from 'test/fakeLogin';
 import { renderPages } from 'test/renderPages';
 import { settleAll } from 'test/settle';
@@ -13,8 +14,8 @@ jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
 
 type Me = ApiResponse<'/users/me', 'get'>;
 
-const get = apiClient.get as jest.Mock;
-const post = apiClient.post as jest.Mock;
+const get = jest.mocked(apiClient.get);
+const post = jest.mocked(apiClient.post);
 
 const player: Me['profiles'][number] = {
     type: 'player',
@@ -40,12 +41,14 @@ const matchReady = row('ready', 'match_ready', {
 });
 
 const openBell = async (notifications: ReturnType<typeof row>[], adminInvites: ApiSchema<'AdminInviteOut'>[] = []) => {
-    get.mockImplementation((path: string) => {
-        if (path === '/users/me') return Promise.resolve({ data: me });
-        if (path === '/notifications') return Promise.resolve({ data: notifications });
-        if (path === '/brackets/admin-invites') return Promise.resolve({ data: adminInvites });
-        return Promise.resolve({ data: [] });
-    });
+    get.mockImplementation(
+        apiGetFrom({
+            '/users/me': me,
+            '/notifications': notifications,
+            '/brackets/admin-invites': adminInvites,
+            '/teams/invites/me': [],
+        }),
+    );
     post.mockResolvedValue({ data: [] });
     const view = renderPages(
         <CurrentUserProvider>

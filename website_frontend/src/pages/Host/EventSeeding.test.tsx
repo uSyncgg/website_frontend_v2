@@ -4,6 +4,7 @@ import { ManageEvent } from './ManageEvent';
 import { EventSeeding } from './EventSeeding';
 import apiClient from 'services/apiClient';
 import { bracketEvent, bracketEntrant, builtMatch, apiGetFrom } from 'test/bracketFixtures';
+import 'test/noResizeObserver';
 
 // Saving a hosted event's draft closes its sign-ups (#263), so while they're open the seeding page
 // saves only once the host confirms.
@@ -20,16 +21,6 @@ jest.mock('services/apiClient', () => ({
 const get = apiClient.get as jest.Mock;
 const put = apiClient.put as jest.Mock;
 const post = apiClient.post as jest.Mock;
-
-// jsdom has no ResizeObserver, which the drawn bracket uses to size itself.
-class NoResizeObserver {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-}
-beforeAll(() => {
-    globalThis.ResizeObserver = NoResizeObserver;
-});
 
 const CONFIRM = 'Saving the draft closes sign-ups and tells entrants. Continue?';
 

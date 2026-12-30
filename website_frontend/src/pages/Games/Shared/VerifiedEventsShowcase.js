@@ -3,7 +3,7 @@ import { useVerifiedEvents } from 'hooks';
 import { lanUrl } from 'routes/routePaths';
 import { buildEventPath } from 'utils/eventPaths';
 
-const inSection = (gameSection) => gameSection && ((path) => buildEventPath(gameSection.path, path));
+const sectionUrlBuilder = (gameSection) => gameSection && ((path) => buildEventPath(gameSection.path, path));
 
 const mapBucket = (items, { urlOf, section, buttonTitle }) => {
     // Without the Game Section, the event has no page to link to.
@@ -36,22 +36,22 @@ export const VerifiedEventsShowcase = ({ game }) => {
             ? []
             : [
                   ...mapBucket(data.league_parent_events, {
-                      urlOf: inSection(leagues),
+                      urlOf: sectionUrlBuilder(leagues),
                       section: 'leagues',
                       buttonTitle: 'All Leagues',
                   }),
                   ...mapBucket(data.league_events, {
-                      urlOf: inSection(leagues),
+                      urlOf: sectionUrlBuilder(leagues),
                       section: 'leagues',
                       buttonTitle: 'More Info',
                   }),
                   ...mapBucket(data.wager_events, {
-                      urlOf: inSection(wagers),
+                      urlOf: sectionUrlBuilder(wagers),
                       section: 'wagers',
                       buttonTitle: 'More Info',
                   }),
                   ...mapBucket(data.xp_events, {
-                      urlOf: inSection(headToHead),
+                      urlOf: sectionUrlBuilder(headToHead),
                       section: 'headToHead',
                       buttonTitle: 'More Info',
                   }),

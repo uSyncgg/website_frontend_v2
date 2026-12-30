@@ -5,6 +5,7 @@ import { MatchPage } from './MatchPage';
 import apiClient from 'services/apiClient';
 import { bracketEvent, bracketEntrant, builtMatch, apiGetFrom } from 'test/bracketFixtures';
 import { findDetailsCard, findDetailTerms } from 'test/eventDetails';
+import 'test/noResizeObserver';
 
 // Logged out: the public bracket of a listed LAN needs no account.
 jest.mock('hooks', () => ({
@@ -14,16 +15,6 @@ jest.mock('hooks', () => ({
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn() } }));
 
 const get = apiClient.get as jest.Mock;
-
-// jsdom has no ResizeObserver, which the drawn bracket uses to size itself.
-class NoResizeObserver {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-}
-beforeAll(() => {
-    globalThis.ResizeObserver = NoResizeObserver;
-});
 
 // A listed LAN's entrant, as GET /brackets/:id sends it: a name and gamertags, no uSync team.
 const lanTeam = (id: string, name: string, gamertags: string[]) =>
