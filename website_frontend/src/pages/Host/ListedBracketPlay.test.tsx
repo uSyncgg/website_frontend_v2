@@ -4,6 +4,7 @@ import { PublicBracket } from './PublicBracket';
 import { MatchPage } from './MatchPage';
 import apiClient from 'services/apiClient';
 import { bracketEvent, bracketEntrant, builtMatch, apiGetFrom } from 'test/bracketFixtures';
+import 'test/noResizeObserver';
 
 // uSync staff run a listed LAN's bracket from its match pages, and everyone sees its placements (#154).
 
@@ -19,16 +20,6 @@ jest.mock('services/apiClient', () => ({
 const get = apiClient.get as jest.Mock;
 const post = apiClient.post as jest.Mock;
 const del = apiClient.delete as jest.Mock;
-
-// jsdom has no ResizeObserver, which the drawn bracket uses to size itself.
-class NoResizeObserver {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-}
-beforeAll(() => {
-    globalThis.ResizeObserver = NoResizeObserver;
-});
 
 const lanTeam = (id: string, name: string) =>
     bracketEntrant(id, name, { captain: '', teamId: null, teamName: null, gamertags: [] });

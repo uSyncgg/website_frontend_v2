@@ -5,6 +5,7 @@ import { EventSeeding } from './EventSeeding';
 import apiClient from 'services/apiClient';
 import { bracketEvent, bracketEntrant, builtMatch, apiGetFrom } from 'test/bracketFixtures';
 import { findDetailTerms } from 'test/eventDetails';
+import 'test/noResizeObserver';
 
 // uSync staff seed a listed LAN's bracket on the hosted manage pages, which offer them only what such a
 // bracket uses: seeding, the bracket and the start time (#148).
@@ -20,16 +21,6 @@ jest.mock('services/apiClient', () => ({
 
 const get = apiClient.get as jest.Mock;
 const put = apiClient.put as jest.Mock;
-
-// jsdom has no ResizeObserver, which the drawn bracket uses to size itself.
-class NoResizeObserver {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-}
-beforeAll(() => {
-    globalThis.ResizeObserver = NoResizeObserver;
-});
 
 const lanTeam = (id: string, name: string) =>
     bracketEntrant(id, name, { captain: '', teamId: null, teamName: null, gamertags: [] });
