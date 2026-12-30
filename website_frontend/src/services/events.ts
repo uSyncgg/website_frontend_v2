@@ -63,3 +63,9 @@ export const getVerifiedEventsByType = ({ event_type }: { event_type: string }) 
             `/events/${encodeURIComponent(event_type)}/verified/event/type`,
         )
         .then((res) => res.data);
+
+// The signed-in account's own, a page at a time.
+export const getOwnListedEvents = (cursor: string | null) =>
+    apiClient
+        .get<ApiResponse<'/events/listed', 'get'>>('/events/listed', { params: cursor ? { cursor } : {} })
+        .then((res) => res.data);

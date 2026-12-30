@@ -294,6 +294,73 @@
         }
       }
     },
+    "/events/listed": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Own Listed Events",
+        "description": "The signed in account's own listed events, a page at a time: current ones, then Past and\nCancelled ones. The hosted ones are at GET /brackets/hosting.\n\n::param cursor the previous page's nextCursor",
+        "operationId": "own_listed_events_events_listed_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnListingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/events/lans/{path}/information": {
       "get": {
         "tags": [
@@ -4349,6 +4416,55 @@
         }
       }
     },
+    "/event-drafts/{draft_id}/problems": {
+      "get": {
+        "tags": [
+          "Draft events"
+        ],
+        "summary": "Geteventdraftproblems",
+        "description": "Everything that would stop the draft from being published, found by the checks publishing runs.\nBoth lists are empty when nothing would. It changes nothing. A name refused by moderation, and\na wallet that's frozen or short of the guarantee, only show up when publishing.",
+        "operationId": "getEventDraftProblems_event_drafts__draft_id__problems_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftProblemsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/event-drafts/{draft_id}/publish": {
       "post": {
         "tags": [
@@ -4380,7 +4496,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PublishedEventOut"
+                  "$ref": "#/components/schemas/PublishedDraftOut"
                 }
               }
             }
@@ -10083,6 +10199,32 @@
         ],
         "title": "DepositStartOut"
       },
+      "DraftProblemsOut": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorOut"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "What's wrong with the form, as in the 422 publishing answers with. A field can have more than one"
+          },
+          "refusals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Refusals",
+            "description": "Why the account can't publish it whatever the form's other fields say, such as bracket hosting being off or being at the event limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "errors",
+          "refusals"
+        ],
+        "title": "DraftProblemsOut"
+      },
       "EntrantOut": {
         "properties": {
           "id": {
@@ -12564,6 +12706,25 @@
         },
         "type": "object",
         "title": "EventUpdate"
+      },
+      "FieldErrorOut": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field",
+            "description": "The form's key, such as `startsAt`. A player who can't be an event admin is on `admins.` and their profile id, such as `admins.k3v9x2m1qa`, one error for each"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "FieldErrorOut"
       },
       "FormatMeta": {
         "properties": {
@@ -15694,6 +15855,136 @@
         "title": "OwnImagesOut",
         "description": "The images of a draft's or published event's own, each null while uSync's default stands in.\nThe header is here even if the event isn't verified, so its page still shows the default one."
       },
+      "OwnListingOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "league",
+              "lan",
+              "tournament",
+              "convention"
+            ],
+            "title": "Eventtype"
+          },
+          "game": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game",
+            "description": "Its name. Null for a convention"
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startsat",
+            "description": "Null, with the last day and timezone, for a league without dates or between seasons"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate",
+            "description": "The last day, in its timezone"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone",
+            "description": "A LAN's or convention's is the venue's. Eastern if the event doesn't say"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "underway",
+              "complete",
+              "cancelled"
+            ],
+            "title": "Stage"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "With its leading slash. A league's is under its game's leagues. A listed tournament has one before it has a page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "eventType",
+          "game",
+          "startsAt",
+          "endDate",
+          "timezone",
+          "stage",
+          "path"
+        ],
+        "title": "OwnListingOut"
+      },
+      "OwnListingsOut": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/OwnListingOut"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor",
+            "description": "Null on the last page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "events",
+          "nextCursor"
+        ],
+        "title": "OwnListingsOut"
+      },
       "OwnProfileSummary": {
         "properties": {
           "type": {
@@ -16542,6 +16833,47 @@
           "tiers"
         ],
         "title": "PublicPaymentsView"
+      },
+      "PublishedDraftOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "hosting": {
+            "type": "string",
+            "enum": [
+              "listed",
+              "hosted"
+            ],
+            "title": "Hosting"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "bracketPublicId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bracketpublicid",
+            "description": "What a hosted event's pages are found by. Null for a listed event"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "hosting",
+          "path",
+          "bracketPublicId"
+        ],
+        "title": "PublishedDraftOut"
       },
       "PublishedEventOut": {
         "properties": {

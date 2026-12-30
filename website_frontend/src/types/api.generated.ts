@@ -169,6 +169,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/listed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Listed Events
+         * @description The signed in account's own listed events, a page at a time: current ones, then Past and
+         *     Cancelled ones. The hosted ones are at GET /brackets/hosting.
+         *
+         *     ::param cursor the previous page's nextCursor
+         */
+        get: operations["own_listed_events_events_listed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/lans/{path}/information": {
         parameters: {
             query?: never;
@@ -1711,6 +1734,28 @@ export interface paths {
          * @description Removes the image, so uSync's default shows instead. Returns both of the draft's images.
          */
         delete: operations["removeEventDraftImage_event_drafts__draft_id__images__image__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-drafts/{draft_id}/problems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Geteventdraftproblems
+         * @description Everything that would stop the draft from being published, found by the checks publishing runs.
+         *     Both lists are empty when nothing would. It changes nothing. A name refused by moderation, and
+         *     a wallet that's frozen or short of the guarantee, only show up when publishing.
+         */
+        get: operations["getEventDraftProblems_event_drafts__draft_id__problems_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3490,6 +3535,19 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** DraftProblemsOut */
+        DraftProblemsOut: {
+            /**
+             * Errors
+             * @description What's wrong with the form, as in the 422 publishing answers with. A field can have more than one
+             */
+            errors: components["schemas"]["FieldErrorOut"][];
+            /**
+             * Refusals
+             * @description Why the account can't publish it whatever the form's other fields say, such as bracket hosting being off or being at the event limit
+             */
+            refusals: string[];
+        };
         /** EntrantOut */
         EntrantOut: {
             /** Id */
@@ -4144,6 +4202,16 @@ export interface components {
             registrationOpen?: boolean | null;
             /** Noshowminutes */
             noShowMinutes?: number | null;
+        };
+        /** FieldErrorOut */
+        FieldErrorOut: {
+            /**
+             * Field
+             * @description The form's key, such as `startsAt`. A player who can't be an event admin is on `admins.` and their profile id, such as `admins.k3v9x2m1qa`, one error for each
+             */
+            field: string;
+            /** Message */
+            message: string;
         };
         /** FormatMeta */
         FormatMeta: {
@@ -5181,6 +5249,61 @@ export interface components {
             /** Headerimg */
             headerImg?: string | null;
         };
+        /** OwnListingOut */
+        OwnListingOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Eventtype
+             * @enum {string}
+             */
+            eventType: "league" | "lan" | "tournament" | "convention";
+            /**
+             * Game
+             * @description Its name. Null for a convention
+             */
+            game: string | null;
+            /**
+             * Startsat
+             * @description Null, with the last day and timezone, for a league without dates or between seasons
+             */
+            startsAt: string | null;
+            /**
+             * Enddate
+             * @description The last day, in its timezone
+             */
+            endDate: string | null;
+            /**
+             * Timezone
+             * @description A LAN's or convention's is the venue's. Eastern if the event doesn't say
+             */
+            timezone: string | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
+            /**
+             * Path
+             * @description With its leading slash. A league's is under its game's leagues. A listed tournament has one before it has a page
+             */
+            path: string;
+        };
+        /** OwnListingsOut */
+        OwnListingsOut: {
+            /** Events */
+            events: components["schemas"]["OwnListingOut"][];
+            /**
+             * Nextcursor
+             * @description Null on the last page
+             */
+            nextCursor: string | null;
+        };
         /**
          * OwnProfileSummary
          * @description A summary of one of the signed in user's own profiles. Bracket hosting is kept out of
@@ -5475,6 +5598,26 @@ export interface components {
             enabled: boolean;
             /** Tiers */
             tiers: components["schemas"]["PassTierView"][];
+        };
+        /** PublishedDraftOut */
+        PublishedDraftOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Hosting
+             * @enum {string}
+             */
+            hosting: "listed" | "hosted";
+            /** Path */
+            path: string;
+            /**
+             * Bracketpublicid
+             * @description What a hosted event's pages are found by. Null for a listed event
+             */
+            bracketPublicId: string | null;
         };
         /** PublishedEventOut */
         PublishedEventOut: {
@@ -7174,6 +7317,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LansOut"][];
+                };
+            };
+        };
+    };
+    own_listed_events_events_listed_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnListingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -9734,6 +9909,37 @@ export interface operations {
             };
         };
     };
+    getEventDraftProblems_event_drafts__draft_id__problems_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftProblemsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     publishEventDraft_event_drafts__draft_id__publish_post: {
         parameters: {
             query?: never;
@@ -9751,7 +9957,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PublishedEventOut"];
+                    "application/json": components["schemas"]["PublishedDraftOut"];
                 };
             };
             /** @description Validation Error */
