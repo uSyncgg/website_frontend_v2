@@ -10,3 +10,9 @@ export const searchAddresses = (address: string): Promise<AddressMatch[]> => {
         .post<ApiResponse<'/addresses/search', 'post'>>('/addresses/search', body)
         .then((res) => res.data.matches);
 };
+
+/** A published event's address as its host typed it, or null if it has none. Only for who manages the event. */
+export const getEventAddress = (eventId: string): Promise<string | null> =>
+    apiClient
+        .get<ApiResponse<'/events/{event_id}/address', 'get'>>(`/events/${encodeURIComponent(eventId)}/address`)
+        .then((res) => res.data.address);

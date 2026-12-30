@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { teamSizeOf } from 'services/brackets';
-import { eventFormUrl } from 'utils/eventFormUrl';
 import { entryCostCents, eventPoolPreview } from 'utils/eventPool';
 import { formatMoney, parseMoneyInput } from 'utils/moneyFormat';
 import { ordinal } from 'utils/placement';
@@ -132,7 +131,7 @@ const HostedEntryFee = () => {
 };
 
 const PrizeMoney = () => {
-    const { form, draftId } = useEventForm();
+    const { form, stepUrl } = useEventForm();
     const { editSettings } = useHostedSettings();
     const unit = useUnit();
     const money = hostedMoney(form);
@@ -173,10 +172,7 @@ const PrizeMoney = () => {
             )}
             {isPaid && !form.teamSize && (
                 <p className={hostStyles.muted}>
-                    <Link
-                        to={eventFormUrl({ draftId, step: 'basics', field: 'teamSize' })}
-                        className={hostStyles.externalLink}
-                    >
+                    <Link to={stepUrl('basics', 'teamSize')} className={hostStyles.externalLink}>
                         Pick a team size in Basics
                     </Link>{' '}
                     to see what the entry fees add up to.

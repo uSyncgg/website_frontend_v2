@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { rulesetsFor, teamSizeOf, useBracketMeta } from 'services/brackets';
-import { eventFormUrl } from 'utils/eventFormUrl';
 import { BEST_OF } from '../hostShared';
 import hostStyles from '../Host.module.css';
 import { RestrictionsEditor } from '../RestrictionsEditor';
@@ -102,13 +101,13 @@ export const useHostedSettings = () => {
 };
 
 const GamePicks = () => {
-    const { form, edit, draftId } = useEventForm();
+    const { form, edit, stepUrl } = useEventForm();
     const meta = useBracketMeta();
     const game = useEventGame();
     if (!gameOf(form)) {
         return (
             <p className={hostStyles.muted}>
-                <Link to={eventFormUrl({ draftId, step: 'basics' })} className={hostStyles.externalLink}>
+                <Link to={stepUrl('basics')} className={hostStyles.externalLink}>
                     Pick the game in Basics
                 </Link>{' '}
                 to choose what's played.
