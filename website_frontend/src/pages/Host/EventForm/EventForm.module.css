@@ -167,6 +167,18 @@
     gap: 1rem;
 }
 
+.summaryHeader a {
+    font-size: 0.85rem;
+}
+
+.asTyped {
+    white-space: pre-wrap;
+}
+
+.choiceInput {
+    margin-top: 0.85rem;
+}
+
 .summary dd {
     min-width: 0;
     overflow-wrap: anywhere;

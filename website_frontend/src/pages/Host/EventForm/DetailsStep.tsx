@@ -2,6 +2,7 @@ import { modesFor, useBracketMeta } from 'services/brackets';
 import { PLATFORMS, TOURNAMENT_GAME, TOURNAMENT_GAME_KEY } from 'utils/hostEvents';
 import { BEST_OF } from '../hostShared';
 import hostStyles from '../Host.module.css';
+import styles from './EventForm.module.css';
 import { useEventForm } from './EventFormContext';
 import { MAX_DESCRIPTION_LENGTH } from './eventForm';
 import type { EventForm, Platform, Region, SkillLevel } from './eventForm';
@@ -30,7 +31,7 @@ export const DetailsSummary = () => {
     return (
         <>
             <SummaryRow label="Description">
-                {form.description.trim() && <span className={hostStyles.preWrap}>{form.description}</span>}
+                {form.description.trim() && <span className={styles.asTyped}>{form.description}</span>}
             </SummaryRow>
             {isListedTournament(form) && <TournamentSummary />}
         </>

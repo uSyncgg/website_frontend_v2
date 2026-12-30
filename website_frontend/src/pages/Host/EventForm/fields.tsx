@@ -214,7 +214,7 @@ export const ChoiceField = <Value extends string>({
                 ))}
             </div>
             {hint && <p className={hostStyles.fieldHint}>{hint}</p>}
-            {input ?? problem}
+            {input ? <div className={styles.choiceInput}>{input}</div> : problem}
         </fieldset>
     );
 };
