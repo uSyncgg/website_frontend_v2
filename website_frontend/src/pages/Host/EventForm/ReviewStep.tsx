@@ -3,6 +3,7 @@ import { eventFormUrl } from 'utils/eventFormUrl';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 import { useEventForm } from './EventFormContext';
+import { isChanging } from './eventFormSession';
 import { formField } from './publishProblems';
 
 /** What's still in the way, everything the host entered, and publishing it. */
@@ -82,7 +83,7 @@ const Problems = () => {
 };
 
 const Publish = () => {
-    const { form, check, publishing, publish } = useEventForm();
+    const { form, check, publishing, publish, imageChanges } = useEventForm();
     const isPublishing = publishing.state === 'publishing' || publishing.state === 'published';
     return (
         <div className={styles.publish}>
@@ -96,11 +97,12 @@ const Publish = () => {
                     {publishing.message}
                 </p>
             )}
-            {/* Waiting for the check also keeps a double click on Next from publishing. */}
+            {/* An image still uploading could be refused, and the event would go out without it. Waiting for
+                the check also keeps a double click on Next from publishing. */}
             <button
                 type="button"
                 className={hostStyles.primaryBtn}
-                disabled={isPublishing || check.state === 'checking'}
+                disabled={isPublishing || check.state === 'checking' || Object.values(imageChanges).some(isChanging)}
                 onClick={() => void publish()}
             >
                 {isPublishing ? 'Publishing…' : 'Publish'}

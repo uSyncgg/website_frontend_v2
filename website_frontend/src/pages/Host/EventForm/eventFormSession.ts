@@ -1,5 +1,19 @@
-import { checkEventDraft, publishEventDraft, saveEventDraft, startEventDraft } from 'services/eventDrafts';
-import type { DraftEvent, DraftFields, DraftProblems, PublishedDraft, SavedDraftFields } from 'services/eventDrafts';
+import {
+    checkEventDraft,
+    publishEventDraft,
+    removeDraftImage,
+    saveEventDraft,
+    startEventDraft,
+    uploadDraftImage,
+} from 'services/eventDrafts';
+import type {
+    DraftEvent,
+    DraftFields,
+    DraftProblems,
+    EventImage,
+    PublishedDraft,
+    SavedDraftFields,
+} from 'services/eventDrafts';
 import { getApiErrorMessage, getFieldErrors, isNotFound, isRateLimited } from 'utils/apiError';
 import type { FieldError } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
@@ -7,6 +21,7 @@ import {
     changedFields,
     copyField,
     eventFormFromSaved,
+    imagesFromSaved,
     isSameValue,
     keysIn,
     pickFields,
@@ -41,6 +56,10 @@ export type Publishing =
     /** The Draft Event is as it was. */
     | { state: 'refused'; message: string };
 
+/** How the latest upload or removal of an image is going. A failed one left the image as it was. */
+export type ImageChange =
+    { state: 'idle' } | { state: 'uploading' } | { state: 'removing' } | { state: 'failed'; message: string };
+
 export type EventFormSnapshot = {
     form: EventForm;
     draftId: string | null;
@@ -50,6 +69,7 @@ export type EventFormSnapshot = {
     problems: UnsavedFields;
     check: PublishCheck;
     publishing: Publishing;
+    imageChanges: Record<EventImage, ImageChange>;
 };
 
 export class EventFormSession {
@@ -72,6 +92,7 @@ export class EventFormSession {
     private publishing: Publishing = { state: 'idle' };
     /** What only publishing finds, such as a name refused by moderation, and the value it was about. */
     private foundByPublishing: { error: FieldError; value: unknown }[] = [];
+    private imageChanges: Record<EventImage, ImageChange> = { banner: { state: 'idle' }, header: { state: 'idle' } };
     private snapshot: EventFormSnapshot;
 
     /** `draft` is the Draft Event the form came from, or null for one that isn't saved yet. */
@@ -138,6 +159,29 @@ export class EventFormSession {
             .forEach((key) => copyField(after, this.form, key));
         this.saved = draft.form;
         this.notify();
+    };
+
+    /**
+     * Uploads one of the event's images, or removes it with null, creating the Draft Event if there
+     * isn't one. Never throws: the snapshot says how it went. Does nothing while that image is changing.
+     */
+    changeImage = async (image: EventImage, file: File | null): Promise<void> => {
+        if (isChanging(this.imageChanges[image])) return;
+        this.setImageChange(image, { state: file ? 'uploading' : 'removing' });
+        try {
+            await this.withDraft(async (draftId) => {
+                const images = await (file ? uploadDraftImage(draftId, image, file) : removeDraftImage(draftId, image));
+                this.form = { ...this.form, ...imagesFromSaved(images) };
+            });
+            this.setImageChange(image, { state: 'idle' });
+        } catch (error) {
+            const isUnsaved = this.saving.state === 'failed' || this.saving.state === 'gone';
+            this.setImageChange(image, {
+                state: 'failed',
+                message: isUnsaved ? UNSAVED_BEFORE_IMAGE : whyImageNotChanged(error, file !== null),
+            });
+            if (!isUnsaved && isNotFound(error)) this.fail(error);
+        }
     };
 
     /**
@@ -318,6 +362,11 @@ export class EventFormSession {
         this.notify();
     }
 
+    private setImageChange(image: EventImage, change: ImageChange): void {
+        this.imageChanges = { ...this.imageChanges, [image]: change };
+        this.notify();
+    }
+
     // Counted from the first edit, not the last, or a host who never stops typing would never be saved.
     private saveAfter(delay: number): void {
         if (this.timer || this.isDisposed || this.saving.state === 'gone') return;
@@ -355,10 +404,13 @@ export class EventFormSession {
             form: this.form,
             draftId: this.draftId,
             saving: this.saving,
-            hasUnsavedEdits: this.publishing.state !== 'published' && this.isEdited && this.hasUnsaved(),
+            hasUnsavedEdits:
+                this.publishing.state !== 'published' &&
+                ((this.isEdited && this.hasUnsaved()) || Object.values(this.imageChanges).some(isChanging)),
             problems,
             check: this.checked,
             publishing: this.publishing,
+            imageChanges: this.imageChanges,
         };
     }
 
@@ -367,6 +419,16 @@ export class EventFormSession {
         this.listeners.forEach((listener) => listener());
     }
 }
+
+export const isChanging = ({ state }: ImageChange): boolean => state === 'uploading' || state === 'removing';
+
+const UNSAVED_BEFORE_IMAGE = "The image wasn't changed. Your latest changes have to be saved first.";
+
+const whyImageNotChanged = (error: unknown, isUpload: boolean): string =>
+    // The usual message says to wait a minute, but uploads are limited by the hour.
+    isUpload && isRateLimited(error)
+        ? "You've uploaded too many images in the last hour. Try again later."
+        : getApiErrorMessage(error);
 
 const NOT_PUBLISHED = "Your event wasn't published.";
 const UNSAVED_VALUES = `${NOT_PUBLISHED} Some of what you entered isn't saved. Fix what's listed above, then try again.`;
