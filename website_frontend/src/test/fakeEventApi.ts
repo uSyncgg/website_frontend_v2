@@ -195,6 +195,7 @@ const fakeClient = {
         }
         if (path === '/brackets/hosting') return { data: page(hostedEvents) };
         if (path === '/brackets/entered') return { data: page([]) };
+        if (path === '/events/listed') return { data: { events: [], nextCursor: null } };
         if (path === '/event-drafts') {
             const newestEditFirst = [...drafts]
                 .map(([id, form]) => draftEvent(id, form))
