@@ -1,4 +1,5 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { settle } from './settle';
 
 // Picking and cropping image files. jsdom loads no images and draws nothing, so this stands in for
 // both: every image is one 1000 x 800 photo, in a crop dialog 500 pixels wide.
@@ -15,7 +16,8 @@ class CropArea {
 class LoadedImage {
     onload: (() => void) | null = null;
     set src(_url: string) {
-        queueMicrotask(() => this.onload?.());
+        // Not queueMicrotask, which fake timers hold back.
+        void Promise.resolve().then(() => this.onload?.());
     }
 }
 
@@ -77,9 +79,8 @@ export const openPhoto = () => fireEvent.load(cropPhoto());
 
 /** Takes the square the crop dialog starts with. */
 export const applyCrop = async () => {
-    await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
-    });
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    await settle();
 };
 
 /** The browser can't read the file as an image. */

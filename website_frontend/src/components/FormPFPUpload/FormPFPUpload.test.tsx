@@ -1,6 +1,7 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { applyCrop, crops, imageFile, openPhoto, pickFile, setUpImageFiles } from 'test/imageFiles';
+import { settle } from 'test/settle';
 import { FormPFPUpload } from './FormPFPUpload';
 
 setUpImageFiles();
@@ -47,9 +48,8 @@ const SignUp = ({ onSubmit }: { onSubmit: (picture: File | undefined) => void })
 };
 
 const submitted = async (onSubmit: jest.Mock) => {
-    await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await settle();
     return onSubmit.mock.calls.at(-1)?.[0];
 };
 
