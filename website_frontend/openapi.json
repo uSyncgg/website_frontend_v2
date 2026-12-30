@@ -11690,6 +11690,17 @@
             "type": "string",
             "title": "Startsat"
           },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
           "locationType": {
             "type": "string",
             "title": "Locationtype"
@@ -11917,6 +11928,7 @@
           "platform",
           "restrictions",
           "startsAt",
+          "timezone",
           "locationType",
           "venue",
           "entryFee",

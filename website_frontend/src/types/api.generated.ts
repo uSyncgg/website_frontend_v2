@@ -3946,6 +3946,8 @@ export interface components {
             restrictions: string[];
             /** Startsat */
             startsAt: string;
+            /** Timezone */
+            timezone: string | null;
             /** Locationtype */
             locationType: string;
             /** Venue */
