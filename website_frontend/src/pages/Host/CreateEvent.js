@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { FaPlus, FaTrash } from 'react-icons/fa';
 import { useCurrentUser } from 'hooks';
-import { createEvent, useHostEvent, useBracketMeta, modesFor, rulesetsFor, teamSizeOf } from 'services/brackets';
+import {
+    createEvent,
+    useHostEvent,
+    useBracketMeta,
+    fittingPicks,
+    modesFor,
+    rulesetsFor,
+    teamSizeOf,
+} from 'services/brackets';
 import { useWallet } from 'services/wallet';
 import { formatMoney, parseMoneyInput, toMoneyInput } from 'utils/moneyFormat';
 import { PROFILE_LABELS, canHostBrackets, profileUrl } from 'utils/profiles';
@@ -16,16 +24,17 @@ import {
 import { ordinal } from 'utils/placement';
 import { PlayerPicker } from 'components/Teams/TeamParts';
 import { BEST_OF, BracketError, TEAM_SIZES } from './hostShared';
+import { HOSTED_DEFAULTS } from './hostedEventDefaults';
+import { RestrictionsEditor } from './RestrictionsEditor';
+import { RulesetHint } from './RulesetHint';
 import { SearchSelect } from './SearchSelect';
+import { PLAYER_FIELD_OPTIONS, SignupFormEditor } from './SignupFormEditor';
 import { DEFAULT_PLATFORM_FEE_BPS, lowestPassPriceCents, passPricing } from 'utils/platformFee';
 import { MAX_PLACEMENTS, eventMoneyProblems, eventPoolBreakdown } from 'utils/eventPool';
 import styles from './Host.module.css';
 
 // Same shape as the existing pass portal (/passes/:slug): pass tiers, per-player
 // fields, extra questions, and the Platform Fee on top of the Pass price.
-// Gamertag is always asked for; Discord and Twitter / X are the only other IDs.
-const PLAYER_FIELD_OPTIONS = ['Discord', 'Twitter / X'];
-const MAX_RESTRICTIONS = 10;
 
 const defaultStart = () => {
     const d = new Date();
@@ -34,7 +43,6 @@ const defaultStart = () => {
 };
 
 const blankTier = () => ({ name: '', price: '', capacity: '' });
-const blankQuestion = () => ({ label: '', type: 'text', options: '', required: false });
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -154,22 +162,22 @@ export const CreateEvent = () => {
         gameTitle: '',
         gameMode: '',
         ruleset: '',
-        format: 'single_elim',
+        format: HOSTED_DEFAULTS.format,
         teamSize: '1v1',
-        bestOf: 3,
+        bestOf: HOSTED_DEFAULTS.bestOf,
         differentFinals: false,
-        finalBestOf: 5,
-        maxEntrants: '16',
+        finalBestOf: HOSTED_DEFAULTS.finalBestOf,
+        maxEntrants: String(HOSTED_DEFAULTS.maxEntrants),
         uncapped: false,
         useMin: false,
-        minEntrants: '4',
-        platform: 'pc_allowed',
+        minEntrants: String(HOSTED_DEFAULTS.minEntrants),
+        platform: HOSTED_DEFAULTS.platform,
         date: start.date,
         time: start.time,
         venue: '',
         prize: '',
         description: '',
-        noShowMinutes: '10',
+        noShowMinutes: String(HOSTED_DEFAULTS.noShowMinutes),
         noShowOff: false,
         payMode: 'free',
     });
@@ -187,7 +195,7 @@ export const CreateEvent = () => {
         tiers: [{ name: 'Player Pass', price: '', capacity: '' }],
     });
     // What every player fills in when they sign up (free or paid), so the host knows who joined.
-    const [signupForm, setSignupForm] = useState({ playerFields: ['Discord'], questions: [] });
+    const [signupForm, setSignupForm] = useState(HOSTED_DEFAULTS.signupForm);
     const [submitted, setSubmitted] = useState(false);
     const meta = useBracketMeta();
 
@@ -231,19 +239,6 @@ export const CreateEvent = () => {
             'tiers',
             payments.tiers.map((t, j) => (j === i ? { ...t, [field]: value } : t)),
         );
-    const setSignup = (field, value) => setSignupForm((f) => ({ ...f, [field]: value }));
-    const setQuestion = (i, field, value) =>
-        setSignup(
-            'questions',
-            signupForm.questions.map((q, j) => (j === i ? { ...q, [field]: value } : q)),
-        );
-    const togglePlayerField = (f) =>
-        setSignup(
-            'playerFields',
-            signupForm.playerFields.includes(f)
-                ? signupForm.playerFields.filter((x) => x !== f)
-                : [...signupForm.playerFields, f],
-        );
 
     // LANs are in person (they need a venue); everything else is online.
     const isLan = form.eventType === 'lan';
@@ -264,13 +259,12 @@ export const CreateEvent = () => {
     // A title or mode only counts if it belongs to the game in play: switching game (or to a
     // Tournament, which is always Call of Duty) drops one from the old game rather than saving a
     // mismatch. Games without titles never show the title picker.
-    const gameTitle = titles.some((t) => t.value === form.gameTitle) ? form.gameTitle : '';
-    const modes = modesFor(gameEntry, gameTitle).map((m) => ({ value: m.key, label: m.name }));
-    const gameMode = modes.some((m) => m.value === form.gameMode) ? form.gameMode : '';
     // Rulesets work the same way: a general one survives a title change, a title's own doesn't.
+    const { gameTitle, gameMode, ruleset: rulesetKey } = fittingPicks(gameEntry, form);
+    const modes = modesFor(gameEntry, gameTitle).map((m) => ({ value: m.key, label: m.name }));
     const rulesetEntries = rulesetsFor(gameEntry, gameTitle);
     const rulesets = rulesetEntries.map((r) => ({ value: r.key, label: r.name }));
-    const ruleset = rulesetEntries.find((r) => r.key === form.ruleset);
+    const ruleset = rulesetEntries.find((r) => r.key === rulesetKey);
     const formats = meta?.formats ?? [];
     const hasFinal = !!formats.find((f) => f.key === form.format)?.hasFinal;
 
@@ -550,21 +544,7 @@ export const CreateEvent = () => {
                                 />
                                 {err('ruleset')}
                                 <p className={styles.fieldHint}>
-                                    {ruleset ? (
-                                        <>
-                                            Players see this ruleset on your event.{' '}
-                                            <a
-                                                href={ruleset.url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className={styles.externalLink}
-                                            >
-                                                Read the {ruleset.name} rules ↗
-                                            </a>
-                                        </>
-                                    ) : (
-                                        'Your event is played under an official ruleset, exactly as published.'
-                                    )}
+                                    <RulesetHint ruleset={ruleset} />
                                 </p>
                             </div>
                         )}
@@ -628,39 +608,7 @@ export const CreateEvent = () => {
 
                         <div className={styles.field}>
                             <span className={styles.fieldLabel}>Restrictions (optional)</span>
-                            {restrictions.map((r, i) => (
-                                <div key={i} className={styles.restrictionRow}>
-                                    <input
-                                        className={styles.input}
-                                        value={r}
-                                        maxLength={200}
-                                        aria-label={`Restriction ${i + 1}`}
-                                        onChange={(e) =>
-                                            setRestrictions((list) =>
-                                                list.map((x, j) => (j === i ? e.target.value : x)),
-                                            )
-                                        }
-                                        placeholder="e.g. No snipers, controller only, NA servers"
-                                    />
-                                    <button
-                                        type="button"
-                                        className={`${styles.iconBtn} ${styles.removeBtn}`}
-                                        aria-label="Remove restriction"
-                                        onClick={() => setRestrictions((list) => list.filter((_, j) => j !== i))}
-                                    >
-                                        <FaTrash />
-                                    </button>
-                                </div>
-                            ))}
-                            {restrictions.length < MAX_RESTRICTIONS && (
-                                <button
-                                    type="button"
-                                    className={`${styles.ghostBtn} ${styles.smallBtn}`}
-                                    onClick={() => setRestrictions((list) => [...list, ''])}
-                                >
-                                    <FaPlus /> Add a restriction
-                                </button>
-                            )}
+                            <RestrictionsEditor restrictions={restrictions} onChange={setRestrictions} />
                             {err('restrictions')}
                         </div>
                     </section>
@@ -818,96 +766,14 @@ export const CreateEvent = () => {
 
                     <section className={`${styles.card} ${styles.form}`}>
                         <h2 className={styles.sectionTitle}>Sign-up form</h2>
-                        <p className={styles.blurb} style={{ margin: 0 }}>
-                            Everyone who signs up fills this in, free or paid, so you can see exactly who joined. You'll
-                            find their answers on the Entrants tab.
-                        </p>
-                        <div>
-                            <span className={styles.fieldLabel}>Ask each player for</span>
-                            <div className={styles.pillGrid}>
-                                <span className={`${styles.pill} ${styles.pillOn} ${styles.pillLocked}`}>
-                                    Gamertag (always)
-                                </span>
-                                {PLAYER_FIELD_OPTIONS.map((f) => (
-                                    <button
-                                        key={f}
-                                        type="button"
-                                        aria-pressed={signupForm.playerFields.includes(f)}
-                                        className={`${styles.pill} ${signupForm.playerFields.includes(f) ? styles.pillOn : ''}`}
-                                        onClick={() => togglePlayerField(f)}
-                                    >
-                                        {f}
-                                    </button>
-                                ))}
-                            </div>
-                            {form.teamSize !== '1v1' && (
-                                <p className={styles.fieldHint}>
-                                    Team passes also ask for a team name and captain, and collect these for all{' '}
-                                    {form.teamSize.split('v')[0]} players.
-                                </p>
-                            )}
-                        </div>
-
-                        <div>
-                            <span className={styles.fieldLabel}>Extra questions</span>
-                            {signupForm.questions.map((q, i) => (
-                                <div key={i} className={styles.questionRow}>
-                                    <input
-                                        className={styles.input}
-                                        value={q.label}
-                                        onChange={(e) => setQuestion(i, 'label', e.target.value)}
-                                        placeholder="Question"
-                                        aria-label="Question"
-                                    />
-                                    <select
-                                        className={styles.select}
-                                        value={q.type}
-                                        onChange={(e) => setQuestion(i, 'type', e.target.value)}
-                                        aria-label="Answer type"
-                                    >
-                                        <option value="text">Short answer</option>
-                                        <option value="select">Dropdown</option>
-                                    </select>
-                                    <label className={styles.checkRow}>
-                                        <input
-                                            type="checkbox"
-                                            checked={q.required}
-                                            onChange={(e) => setQuestion(i, 'required', e.target.checked)}
-                                        />{' '}
-                                        Required
-                                    </label>
-                                    <button
-                                        type="button"
-                                        className={`${styles.iconBtn} ${styles.removeBtn}`}
-                                        onClick={() =>
-                                            setSignup(
-                                                'questions',
-                                                signupForm.questions.filter((_, j) => j !== i),
-                                            )
-                                        }
-                                        aria-label="Remove question"
-                                    >
-                                        <FaTrash />
-                                    </button>
-                                    {q.type === 'select' && (
-                                        <input
-                                            className={`${styles.input} ${styles.questionOptions}`}
-                                            value={q.options}
-                                            onChange={(e) => setQuestion(i, 'options', e.target.value)}
-                                            placeholder="Options, separated by commas"
-                                            aria-label="Dropdown options"
-                                        />
-                                    )}
-                                </div>
-                            ))}
-                            <button
-                                type="button"
-                                className={`${styles.ghostBtn} ${styles.smallBtn}`}
-                                onClick={() => setSignup('questions', [...signupForm.questions, blankQuestion()])}
-                            >
-                                <FaPlus /> Add a question
-                            </button>
-                        </div>
+                        <SignupFormEditor
+                            signupForm={signupForm}
+                            onChange={setSignupForm}
+                            note={
+                                form.teamSize !== '1v1' &&
+                                `Team passes also ask for a team name and captain, and collect these for all ${teamSizeOf(form)} players.`
+                            }
+                        />
 
                         <div>
                             <label className={styles.fieldLabel} htmlFor="admin-picker">
