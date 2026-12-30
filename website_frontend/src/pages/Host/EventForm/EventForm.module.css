@@ -224,3 +224,64 @@
     gap: 0.15rem 0.75rem;
     overflow-wrap: anywhere;
 }
+
+.addressRow {
+    display: flex;
+    gap: 0.6rem;
+}
+
+.addressRow input {
+    min-width: 0;
+}
+
+.addressStatus p {
+    margin: 0.5rem 0 0;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.matches {
+    margin-top: 0.85rem;
+}
+
+.matches ul {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.matches button {
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.85rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.matches button:hover:enabled {
+    border-color: var(--violet);
+}
+
+.matches button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.matches button span {
+    color: var(--gold);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.byHand {
+    margin: 0.85rem 0 0;
+}

@@ -21,6 +21,12 @@ export const saveEventDraft = (draftId: string, changes: DraftFields) =>
         .patch<ApiResponse<'/event-drafts/{draft_id}', 'patch'>>(draftUrl(draftId), changes)
         .then((res) => res.data);
 
+/** Saves an address with the match picked for it. The API may move the start, to keep its local time. */
+export const pickDraftAddress = (draftId: string, pick: ApiSchema<'AddressPickIn'>) =>
+    apiClient
+        .put<ApiResponse<'/event-drafts/{draft_id}/address', 'put'>>(`${draftUrl(draftId)}/address`, pick)
+        .then((res) => res.data);
+
 /** What would stop the saved Draft Event from being published. Changes nothing. */
 export const checkEventDraft = (draftId: string) =>
     apiClient

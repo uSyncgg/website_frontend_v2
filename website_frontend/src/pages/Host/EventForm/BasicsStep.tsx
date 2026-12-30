@@ -1,14 +1,17 @@
 import { Link } from 'react-router';
+import { GAMES } from 'data/games';
 import { TOURNAMENT_GAME, TOURNAMENT_PAGE_PATH } from 'utils/hostEvents';
 import { canHostBrackets, settingsUrl } from 'utils/profiles';
 import { longDateTime, longDay, startAt, timezoneLabel } from 'utils/zonedTime';
 import { TEAM_SIZES } from '../hostShared';
 import hostStyles from '../Host.module.css';
+import { AddressField } from './AddressField';
 import { useEventForm } from './EventFormContext';
-import { MAX_NAME_LENGTH, startTimezone } from './eventForm';
+import { isInPerson, MAX_NAME_LENGTH, pickedMatch, startTimezone } from './eventForm';
 import type { DraftEventType, EventForm, EventHosting } from './eventForm';
-import { ChoiceField, SelectField, TextField, useFieldProblem } from './fields';
+import { ChoiceField, SelectField, TextField } from './fields';
 import type { Choice } from './fields';
+import { OnlineStart, VenueStart } from './StartFields';
 import { SummaryRow } from './SummaryRow';
 
 export const BasicsStep = () => {
@@ -53,16 +56,29 @@ export const BasicsStep = () => {
                             {TOURNAMENT_GAME}. Only its tournaments can be posted for now.
                         </p>
                     </div>
-                    <SelectField
-                        field="teamSize"
-                        label="Team size"
-                        value={form.teamSize}
-                        onChange={(teamSize) => edit({ teamSize })}
-                        placeholder="Choose a team size"
-                        options={TEAM_SIZES.map((size) => ({ value: size, label: size }))}
-                    />
-                    <TournamentStart />
+                    <TeamSizeField />
+                    <OnlineStart />
                     {isListed && <TournamentLastDay />}
+                </>
+            )}
+            {form.eventType === 'lan' && (
+                <>
+                    <SelectField
+                        field="game"
+                        label="Game"
+                        value={form.game}
+                        onChange={(game) => edit({ game })}
+                        placeholder="Choose a game"
+                        options={GAMES.map(({ bracketKey, name }) => ({ value: bracketKey, label: name }))}
+                    />
+                    <TeamSizeField />
+                </>
+            )}
+            {isInPerson(form) && (
+                <>
+                    <AddressField />
+                    <VenueStart />
+                    {isListed && <LastDayField hint="If it only runs for a day, pick the start date again." />}
                 </>
             )}
         </>
@@ -82,18 +98,29 @@ export const BasicsSummary = () => {
             <SummaryRow label="Type">{type?.label}</SummaryRow>
             <SummaryRow label="Name">{form.name.trim()}</SummaryRow>
             {isListed && <SummaryRow label="Link">{form.externalUrl.trim()}</SummaryRow>}
-            {isTournament && (
+            {isTournament && <SummaryRow label="Game">{TOURNAMENT_GAME}</SummaryRow>}
+            {form.eventType === 'lan' && (
+                <SummaryRow label="Game">{GAMES.find(({ bracketKey }) => bracketKey === form.game)?.name}</SummaryRow>
+            )}
+            {(isTournament || form.eventType === 'lan') && <SummaryRow label="Team size">{form.teamSize}</SummaryRow>}
+            {isInPerson(form) && (
                 <>
-                    <SummaryRow label="Game">{TOURNAMENT_GAME}</SummaryRow>
-                    <SummaryRow label="Team size">{form.teamSize}</SummaryRow>
-                    <SummaryRow label="Starts">{startText(form)}</SummaryRow>
-                    {isListed && form.runsSeveralDays && (
-                        <SummaryRow label="Last day">{form.lastDay && longDay(form.lastDay)}</SummaryRow>
-                    )}
+                    <SummaryRow label="Address">{form.address.trim()}</SummaryRow>
+                    <SummaryRow label="On the map">{mapText(form)}</SummaryRow>
                 </>
+            )}
+            {(isTournament || isInPerson(form)) && <SummaryRow label="Starts">{startText(form)}</SummaryRow>}
+            {isListed && (isInPerson(form) || (isTournament && form.runsSeveralDays)) && (
+                <SummaryRow label="Last day">{form.lastDay && longDay(form.lastDay)}</SummaryRow>
             )}
         </>
     );
+};
+
+const mapText = (form: EventForm): string => {
+    const match = pickedMatch(form);
+    if (match) return match.exact ? match.address : `${match.address} (approximate)`;
+    return [form.city.trim(), form.state].filter(Boolean).join(', ');
 };
 
 const startText = (form: EventForm): string => {
@@ -171,38 +198,17 @@ const ClaimInstead = () => {
     );
 };
 
-const TournamentStart = () => {
+const TeamSizeField = () => {
     const { form, edit } = useEventForm();
-    const { controlProps, problem } = useFieldProblem('startsAt', 'timezone');
-    const timeId = `${controlProps.id}-time`;
     return (
-        <div className={hostStyles.field}>
-            <div className={hostStyles.fieldRow}>
-                <div>
-                    <label htmlFor={controlProps.id}>Start date</label>
-                    <input
-                        {...controlProps}
-                        type="date"
-                        className={hostStyles.input}
-                        value={form.startDate}
-                        onChange={(event) => edit({ startDate: event.target.value })}
-                    />
-                </div>
-                <div>
-                    <label htmlFor={timeId}>Start time</label>
-                    <input
-                        {...controlProps}
-                        id={timeId}
-                        type="time"
-                        className={hostStyles.input}
-                        value={form.startTime}
-                        onChange={(event) => edit({ startTime: event.target.value })}
-                    />
-                </div>
-            </div>
-            <p className={hostStyles.fieldHint}>In {timezoneLabel(startTimezone(form))}</p>
-            {problem}
-        </div>
+        <SelectField
+            field="teamSize"
+            label="Team size"
+            value={form.teamSize}
+            onChange={(teamSize) => edit({ teamSize })}
+            placeholder="Choose a team size"
+            options={TEAM_SIZES.map((size) => ({ value: size, label: size }))}
+        />
     );
 };
 
@@ -218,15 +224,21 @@ const TournamentLastDay = () => {
                 />
                 Does it run more than one day?
             </label>
-            {form.runsSeveralDays && (
-                <TextField
-                    field="endDate"
-                    label="Last day"
-                    type="date"
-                    value={form.lastDay}
-                    onChange={(lastDay) => edit({ lastDay })}
-                />
-            )}
+            {form.runsSeveralDays && <LastDayField />}
         </>
+    );
+};
+
+const LastDayField = ({ hint }: { hint?: string }) => {
+    const { form, edit } = useEventForm();
+    return (
+        <TextField
+            field="endDate"
+            label="Last day"
+            type="date"
+            hint={hint}
+            value={form.lastDay}
+            onChange={(lastDay) => edit({ lastDay })}
+        />
     );
 };

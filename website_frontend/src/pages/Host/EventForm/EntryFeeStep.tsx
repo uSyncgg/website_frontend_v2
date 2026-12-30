@@ -54,7 +54,9 @@ export const EntryFeeSummary = () => {
     if (form.hosting === 'hosted') return null;
     return (
         <>
-            <SummaryRow label="Entry fee">{form.pricing === 'free' ? 'Free' : feeText(form)}</SummaryRow>
+            <SummaryRow label={isPerPerson(form) ? 'Price' : 'Entry fee'}>
+                {form.pricing === 'free' ? 'Free' : feeText(form)}
+            </SummaryRow>
             <SummaryRow label="Prize">{prizeText(form)}</SummaryRow>
         </>
     );
@@ -66,7 +68,7 @@ const EntryFeeInput = () => {
         <>
             <TextField
                 field="entryFeeCents"
-                label="Entry fee per player"
+                label={isPerPerson(form) ? 'Price per person' : 'Entry fee per player'}
                 hint="In US dollars."
                 inputMode="decimal"
                 value={form.entryFee}
@@ -95,10 +97,14 @@ const hasPrize = ({ prizeKind }: EventForm): boolean => prizeKind !== '' && priz
 
 const dollars = (cents: number): string => formatMoney(cents, { wholeDollars: true });
 
+/** A convention has no teams, and not everyone there plays. */
+const isPerPerson = ({ eventType }: EventForm): boolean => eventType === 'convention';
+
 /** "$81.25 per player · $325 per team", or '' until there's an amount. */
 const feeText = (form: EventForm): string => {
     const entryFeeCents = parseMoneyInput(form.entryFee);
     if (form.pricing !== 'paid' || !entryFeeCents) return '';
+    if (isPerPerson(form)) return `${dollars(entryFeeCents)} per person`;
     const teamSize = teamSizeOf(form);
     const perPlayer = `${dollars(entryFeeCents)} per player`;
     return teamSize > 1 ? `${perPlayer} · ${dollars(entryCostCents({ entryFeeCents, teamSize }))} per team` : perPlayer;

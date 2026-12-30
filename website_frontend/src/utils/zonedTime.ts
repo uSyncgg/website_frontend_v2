@@ -55,6 +55,15 @@ export const longDateTime = (at: string, timezone: string): string =>
 export const longDay = (day: string): string =>
     new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', dateStyle: 'full' }).format(new Date(`${day}T00:00:00Z`));
 
+/** "7:00 PM" for "19:00". */
+export const clockTime = (time: string): string =>
+    new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', timeStyle: 'short' }).format(
+        asIfUtc({ date: '2000-01-01', time }),
+    );
+
+/** "Eastern Time" */
+export const timezoneName = (timezone: string): string => genericName(timezone) ?? timezone;
+
 /** "Eastern Time (America/New_York)" */
 export const timezoneLabel = (timezone: string): string => {
     const name = genericName(timezone);
