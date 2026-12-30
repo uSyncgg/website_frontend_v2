@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link } from 'react-router';
 import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
+import { useRouteParams } from 'hooks/useRouteParams';
 import { useStaffPassEvent } from 'hooks/useStaffPasses';
+import { ROUTE_PATHS } from 'routes/routePaths';
 import type { StaffPassEventHeader, PassOrderStatus } from 'services/staffPasses';
 import { StaffPassTierCounts } from './StaffPassTierCounts';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
@@ -65,7 +67,7 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
 };
 
 export const StaffPassEvent = () => {
-    const { eventId } = useParams();
+    const { eventId } = useRouteParams(ROUTE_PATHS.staffPassPage);
 
     return (
         <div className={`standardContainer ${styles.page}`}>
@@ -76,7 +78,7 @@ export const StaffPassEvent = () => {
                 <p>
                     <Link to={PASSES_TAB_URL}>Back to Passes</Link>
                 </p>
-                {eventId ? <PassEventDetails eventId={eventId} /> : <p className={styles.error}>No event was given.</p>}
+                <PassEventDetails eventId={eventId} />
             </div>
         </div>
     );
