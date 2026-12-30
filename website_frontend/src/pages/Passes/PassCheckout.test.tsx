@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import PassesRoutes from 'routes/PassesRoutes';
+import { MemoryRouter, Routes, useLocation } from 'react-router';
+import { passRoutes } from 'routes/passRoutes';
 import apiClient from 'services/apiClient';
 import { acceptPayment, confirmPayment, fakeElements, keepStripeLoading, rejectPayment } from 'test/fakeStripe';
 import { passSeconds } from 'test/settle';
@@ -111,9 +111,7 @@ const visit = (
     render(
         <MemoryRouter initialEntries={[url]}>
             <CurrentUrl />
-            <Routes>
-                <Route path="/passes/*" element={<PassesRoutes />} />
-            </Routes>
+            <Routes>{passRoutes}</Routes>
         </MemoryRouter>,
     );
 };

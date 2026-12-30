@@ -89,8 +89,7 @@ export const addProfileUrl = (type: ProfileType) => generatePath(ROUTE_PATHS.add
 // An event's path can have several parts, so it goes in as it is. The API gives it with or without its first slash.
 const withoutFirstSlash = (eventPath: string) => eventPath.replace(/^\//, '');
 
-export const passesUrl = (eventPath: string) =>
-    generatePath(ROUTE_PATHS.passes, { '*': withoutFirstSlash(eventPath) });
+export const passesUrl = (eventPath: string) => generatePath(ROUTE_PATHS.passes, { '*': withoutFirstSlash(eventPath) });
 export const passPaymentUrl = (passOrderId: string) => generatePath(ROUTE_PATHS.passPayment, { passOrderId });
 export const passReceiptUrl = (passOrderId: string) => generatePath(ROUTE_PATHS.passReceipt, { passOrderId });
 
