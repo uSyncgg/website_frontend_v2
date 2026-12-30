@@ -132,8 +132,8 @@ export const InviteCard = ({ invite, onRespond, busy, onNavigate }) => (
 );
 
 // Search player profiles by username and pick them. `selected` is a list of profile summaries;
-// `exclude` is usernames that can't be picked (already on the team or invited).
-export const PlayerPicker = ({ selected, onChange, exclude = [], id = 'player-picker' }) => {
+// `exclude` is usernames that can't be picked (already on the team or invited), and `max` how many can be.
+export const PlayerPicker = ({ selected, onChange, exclude = [], id = 'player-picker', max = Infinity }) => {
     const { session } = useAuth();
     // You can't invite yourself (the backend refuses too), so your own player profile never shows.
     const { profiles: mine = [] } = useCurrentUser();
@@ -167,15 +167,19 @@ export const PlayerPicker = ({ selected, onChange, exclude = [], id = 'player-pi
 
     return (
         <div>
-            <input
-                id={id}
-                className={styles.input}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
-                placeholder="Search players by username"
-                autoComplete="off"
-            />
+            {selected.length < max ? (
+                <input
+                    id={id}
+                    className={styles.input}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+                    placeholder="Search players by username"
+                    autoComplete="off"
+                />
+            ) : (
+                <p className={styles.hint}>You've picked {max}, the most you can.</p>
+            )}
             {shown.length > 0 && (
                 <ul className={styles.results}>
                     {shown.map((p) => (

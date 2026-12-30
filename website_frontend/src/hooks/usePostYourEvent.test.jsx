@@ -71,11 +71,11 @@ describe('usePostYourEvent', () => {
         expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
     });
 
-    it('points a host with bracket hosting off to their settings', async () => {
+    it('takes a host with bracket hosting off to the event form too', async () => {
         const off = { ...host, bracket_hosting: false };
         mockUser = { status: 'complete', profiles: [off], defaultProfile: off, switchProfile: jest.fn() };
         renderAt();
         await act(() => post());
-        expect(screen.getByRole('link', { name: 'Open Settings' })).toHaveAttribute('href', '/settings/profile/host');
+        expect(screen.getByText('event form')).toBeInTheDocument();
     });
 });

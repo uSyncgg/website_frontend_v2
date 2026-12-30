@@ -12,14 +12,14 @@ export type EventContext = {
 
 // The kinds of hosted event, by name. LANs are always in person. Wagers and head-to-head aren't
 // hosted (for now), so those pages don't get the "Add your event" button.
-export const EVENT_TYPES: Partial<Record<string, string>> = {
+export const EVENT_TYPES: Record<EventType, string> = {
     league: 'League',
     lan: 'LAN',
     tournament: 'Tournament',
 };
 
 // Hosts can't post leagues for now: the API refuses them. Leagues posted before still show.
-export const POSTABLE_EVENT_TYPES: EventType[] = ['lan', 'tournament'];
+export const POSTABLE_EVENT_TYPES = ['lan', 'tournament'] as const satisfies EventType[];
 
 // The Event Dashboard (everyone signed in): Entered and Hosting tabs.
 export const EVENT_DASHBOARD_PATH = '/dashboard';
@@ -27,8 +27,10 @@ export const HOSTING_DASHBOARD_PATH = `${EVENT_DASHBOARD_PATH}?tab=hosting`;
 
 // Tournaments can only be posted for Call of Duty for now (the only title with a tournaments page).
 const tournamentGame = GAMES.find((game) => game.sections.tournaments);
-if (!tournamentGame) throw new Error('No game has a tournaments section.');
+if (!tournamentGame?.sections.tournaments) throw new Error('No game has a tournaments section.');
 export const TOURNAMENT_GAME: string = tournamentGame.apiName;
+export const TOURNAMENT_GAME_KEY: string = tournamentGame.bracketKey;
+export const TOURNAMENT_PAGE_PATH: string = tournamentGame.sections.tournaments.path;
 
 // Game Section key -> event type.
 const SECTION_TYPES: Partial<Record<string, EventType>> = { leagues: 'league', lans: 'lan', tournaments: 'tournament' };
@@ -71,7 +73,7 @@ export const statedPrize = (event: { prize?: string | null }): string => {
     return amount !== '' && Number(amount) === 0 ? '' : text;
 };
 
-export const PLATFORMS: Partial<Record<string, string>> = { pc_allowed: 'PC allowed', console_only: 'Console only' };
+export const PLATFORMS = { pc_allowed: 'PC allowed', console_only: 'Console only' };
 
 // A match's own page (who you play, rules, maps, reporting).
 export const matchUrl = (eventId: string, matchId: string): string =>

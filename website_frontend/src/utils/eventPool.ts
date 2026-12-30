@@ -52,6 +52,30 @@ export type EventMoneyForm = {
     split: string[];
 };
 
+/** The form's values before the host changes any, and what "None" leaves in them. */
+export const blankPrizeMoney = (): Omit<EventMoneyForm, 'fee'> => ({
+    prize: 'none',
+    guarantee: '',
+    hostCut: '10',
+    split: defaultSplit(3),
+});
+
+const SPLIT_PRESETS: Partial<Record<number, number[]>> = {
+    1: [100],
+    2: [70, 30],
+    3: [50, 30, 20],
+    4: [40, 30, 20, 10],
+};
+
+/** The whole percents a Payout Structure for this many placements starts with. */
+export const defaultSplit = (placements: number): string[] => {
+    const each = Math.floor(100 / placements);
+    const shares =
+        SPLIT_PRESETS[placements] ??
+        Array.from({ length: placements }, (_, index) => (index === 0 ? 100 - each * (placements - 1) : each));
+    return shares.map(String);
+};
+
 export type EventMoneyProblems = Partial<Record<'fee' | 'guarantee' | 'hostCut' | 'split', string>>;
 
 // Pay for Team charges the Entry Fee once per player (backend event_money.plan_charges), so one
@@ -93,9 +117,16 @@ const ENTRY_FEE_MIN_CENTS = 100;
 const ENTRY_FEE_MAX_CENTS = 50000;
 // Mirrors backend HOST_CUT_MAX_BPS (5_000 bps), as the form's whole percent.
 const HOST_CUT_MAX_PERCENT = 50;
+// Mirrors guarantee_cents on the backend's MoneySettings (app/schemas/brackets.py), in whole dollars.
+const GUARANTEE_MAX_DOLLARS = 100_000;
 // Mirrors backend MAX_PAID_PLACES: a Payout Structure pays 1 to 16 placements. The "Placements
 // paid" select offers exactly these, so there's no separate placements check.
 export const MAX_PLACEMENTS = 16;
+
+export const SHARE_PROBLEM = 'Every paid placement gets a whole percent, at least 1%';
+
+export const isWholePercent = (typed: string): boolean =>
+    Number.isInteger(Number(typed)) && Number(typed) >= 0 && Number(typed) <= 100;
 
 // Money form values { fee, prize, guarantee, hostCut, split } (strings as typed: dollars, whole
 // percents) -> { fee?, guarantee?, hostCut?, split? } messages. The Entry Fee is only checked
@@ -111,21 +142,62 @@ export const eventMoneyProblems = (
     // Whole dollars, at least $1 (backend event_money.py: a guarantee is a whole number of dollars).
     if (money.prize === 'guaranteed' && (!/^\d+$/.test(money.guarantee.trim()) || Number(money.guarantee) < 1))
         problems.guarantee = 'Enter the guaranteed prize in whole dollars';
-    const hostCutPercent = Number(money.hostCut);
+    else if (money.prize === 'guaranteed' && Number(money.guarantee) > GUARANTEE_MAX_DOLLARS)
+        problems.guarantee = 'A guaranteed prize can be up to $100,000';
     if (
         money.prize === 'entry_funded' &&
-        !(Number.isInteger(hostCutPercent) && hostCutPercent >= 0 && hostCutPercent <= HOST_CUT_MAX_PERCENT)
+        !(isWholePercent(money.hostCut) && Number(money.hostCut) <= HOST_CUT_MAX_PERCENT)
     )
         problems.hostCut = 'Your cut is a whole percent from 0 to 50';
     if (money.prize !== 'none') {
         // Payout Structure: whole percents of at least 1%, never increasing, summing to 100.
         const shares = money.split.map(Number);
         const total = shares.reduce((sum, share) => sum + share, 0);
-        if (shares.some((share) => !Number.isInteger(share) || share < 1))
-            problems.split = 'Every paid placement gets a whole percent, at least 1%';
+        if (shares.some((share) => !Number.isInteger(share) || share < 1)) problems.split = SHARE_PROBLEM;
         else if (shares.some((share, i) => i > 0 && share > shares[i - 1]))
             problems.split = "A placement can't be paid more than the placement above it";
         else if (total !== 100) problems.split = `The percentages add up to ${total}%, not 100%`;
     }
     return problems;
+};
+
+// ---- the preview while an event is being set up ----------------------------------------------
+
+// An uncapped event has no max to preview, so the preview assumes this many entrants.
+const DEFAULT_PREVIEW_ENTRANTS = 8;
+
+/** The Event Pool if the event fills up, with the entrants and Entry Fee it's worked out for. */
+export type EventPoolPreview = EventPoolBreakdown & { entrants: number; entryFeeCents: number };
+
+/**
+ * Null while a money setting it depends on fails its checks, so no made-up amount shows. While only
+ * the Payout Structure does, it has no placements.
+ *
+ * `maxEntrants` is as typed, or null for an event with no cap.
+ */
+export const eventPoolPreview = (
+    money: EventMoneyForm,
+    {
+        chargesEntryFee,
+        teamSize,
+        maxEntrants,
+    }: { chargesEntryFee: boolean; teamSize: number; maxEntrants: string | null },
+): EventPoolPreview | null => {
+    const problems = eventMoneyProblems(money, { chargesEntryFee });
+    if (problems.fee || problems.guarantee || problems.hostCut) return null;
+    const entrants = Math.max(2, Number(maxEntrants) || DEFAULT_PREVIEW_ENTRANTS);
+    const entryFeeCents = (chargesEntryFee && parseMoneyInput(money.fee)) || 0;
+    const breakdown = eventPoolBreakdown(
+        {
+            entryFeeCents,
+            teamSize,
+            prizeFunding: money.prize === 'none' ? null : money.prize,
+            guaranteeCents: parseMoneyInput(money.guarantee),
+            hostCutBps: Number(money.hostCut) * 100,
+            platformFeeBps: DEFAULT_PLATFORM_FEE_BPS,
+            payoutStructure: problems.split ? [] : money.split.map((share) => Number(share) * 100),
+        },
+        entrants,
+    );
+    return { ...breakdown, entrants, entryFeeCents };
 };

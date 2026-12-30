@@ -837,6 +837,13 @@ describe('Hosted Events', () => {
             signedUp: 3,
             maxEntrants: 16,
             stage: 'registration',
+            verified: false,
+            lat: null,
+            long: null,
+            pinIsApproximate: false,
+            bannerImg: '',
+            headerImg: '',
+            headerImgIsDefault: true,
         };
         apiAnswers({
             [`/brackets/discover?${query}&limit=6`]: answers({ events: [hostedEvent], nextCursor: null }),

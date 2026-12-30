@@ -32,7 +32,7 @@ export type CurrentUser = {
 // - 'error'      logged in, but the lookup failed for another reason
 //
 // me is GET /users/me: { verified, default_profile, profiles }. Each profile is a summary
-// ({ type, username, public_id, profile_picture }). defaultProfile is the one the navbar shows.
+// ({ type, username, public_id, profile_picture, bracket_hosting }). defaultProfile is the one the navbar shows.
 const CurrentUserContext = createContext<CurrentUser | null>(null);
 
 export function CurrentUserProvider({ children }: { children: ReactNode }) {

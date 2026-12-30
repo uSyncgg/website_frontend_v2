@@ -16,7 +16,8 @@ jest.mock('components', () => ({
     ),
 }));
 const own = { type: 'host', username: 'HostCo', public_id: 'hostpub', bracket_hosting: true };
-let mockUser = { profiles: [own], defaultProfile: own, switchProfile: jest.fn() };
+const viewingAsHost = { profiles: [own], defaultProfile: own, switchProfile: jest.fn() };
+let mockUser;
 jest.mock('hooks', () => ({ useCurrentUser: () => mockUser }));
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn() } }));
 
@@ -28,7 +29,8 @@ const renderCard = (profile) =>
     );
 
 describe('OwnerEventsCard', () => {
-    beforeEach(() =>
+    beforeEach(() => {
+        mockUser = viewingAsHost;
         apiClient.get.mockImplementation(
             apiGetFrom({
                 '/brackets/entered': page([bracketSummary()]),
@@ -43,8 +45,8 @@ describe('OwnerEventsCard', () => {
                     }),
                 ]),
             }),
-        ),
-    );
+        );
+    });
 
     it("lists a player's entered events and links to the Entered tab", async () => {
         renderCard({ type: 'player', public_id: 'playpub' });
@@ -62,10 +64,21 @@ describe('OwnerEventsCard', () => {
             expect.stringMatching(/^\/host\/events\//),
         );
         expect(screen.getByRole('link', { name: 'Event Dashboard' })).toHaveAttribute('href', '/dashboard?tab=hosting');
-        expect(screen.getByRole('link', { name: '+ Add event' })).toHaveAttribute(
-            'href',
-            '/host/events/new?profile=hostpub',
-        );
+        expect(screen.getByRole('link', { name: '+ Add event' })).toHaveAttribute('href', '/host/events/new');
+    });
+
+    it('links to the event form from a host profile viewed as another one, which switches and says if it fails', async () => {
+        mockUser = { ...mockUser, defaultProfile: { ...own, type: 'player', public_id: 'playpub' } };
+        renderCard({ type: 'host', public_id: 'hostpub' });
+        expect(screen.getByRole('link', { name: '+ Add event' })).toHaveAttribute('href', '/host/events/new');
+        await settle();
+    });
+
+    it("doesn't offer + Add event on a venue profile, and still lists the events it runs", async () => {
+        mockUser = { ...mockUser, profiles: [{ ...own, type: 'venue' }], defaultProfile: { ...own, type: 'venue' } };
+        renderCard({ type: 'venue', public_id: 'hostpub' });
+        expect(await screen.findByRole('link', { name: 'Manage' })).toBeInTheDocument();
+        expect(screen.queryByText('+ Add event')).toBeNull();
     });
 
     it("doesn't offer + Add event on a player profile", async () => {

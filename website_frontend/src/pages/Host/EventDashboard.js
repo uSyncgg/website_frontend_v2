@@ -2,12 +2,24 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { FaCalendarAlt, FaPlus, FaSitemap } from 'react-icons/fa';
 import { useCurrentUser } from 'hooks';
+import { useOwnListedEvents } from 'hooks/useOwnListedEvents';
 import { useHostEvents, useEnteredEvents, isFinished } from 'services/brackets';
 import { ordinal } from 'utils/placement';
 import { formatMoney } from 'utils/moneyFormat';
+import { eventFormUrl } from 'utils/eventFormUrl';
 import { EVENT_TYPES, gameDisplayName, matchUrl } from 'utils/hostEvents';
-import { PROFILE_LABELS, addProfileUrl, canHostBrackets } from 'utils/profiles';
+import {
+    PROFILE_LABELS,
+    addProfileUrl,
+    canPostEvents,
+    isHostingProfile,
+    isOfferedPosting,
+    postingProfile,
+} from 'utils/profiles';
 import { getApiErrorMessage } from 'utils/apiError';
+import { DraftEvents } from './DraftEvents';
+import { ListedEvents } from './ListedEvents';
+import { PublishedEventNotice } from './PublishedEventNotice';
 import { TeamsTab } from './TeamsTab';
 import { BracketError, ShareButton, StageChip, formatDate, formatLabel } from './hostShared';
 import styles from './Host.module.css';
@@ -110,13 +122,14 @@ const EnteredTab = () => {
 const HostingTab = () => {
     const { defaultProfile, profiles, switchProfile } = useCurrentUser();
     const page = useHostEvents();
+    const listed = useOwnListedEvents({ skip: !isHostingProfile(defaultProfile) });
     const events = page.events.filter((e) => !isFinished(e));
     const adminEvents = events.filter((e) => !e.isEventOwner);
     const [switching, setSwitching] = useState(false);
     const [error, setError] = useState('');
 
-    if (!canHostBrackets(defaultProfile)) {
-        const hostProfile = profiles.find(canHostBrackets);
+    if (!isHostingProfile(defaultProfile)) {
+        const hostProfile = profiles.find(isHostingProfile);
         const switchTo = async () => {
             setSwitching(true);
             setError('');
@@ -168,13 +181,24 @@ const HostingTab = () => {
 
     if (!page.loading && events.length === 0) {
         return (
-            <div className={styles.emptyState}>
-                <h2 className={styles.sectionTitle}>No events yet</h2>
-                <p className={styles.muted}>Create your first event to start taking sign-ups.</p>
-                <Link to="/host/events/new" className={styles.primaryBtn}>
-                    <FaPlus /> Create event
-                </Link>
-            </div>
+            <>
+                <div className={styles.emptyState}>
+                    <h2 className={styles.sectionTitle}>
+                        {listed.events.length > 0 ? 'No hosted events yet' : 'No events yet'}
+                    </h2>
+                    {canPostEvents(defaultProfile) ? (
+                        <>
+                            <p className={styles.muted}>Create your first event to start taking sign-ups.</p>
+                            <Link to={eventFormUrl()} className={styles.primaryBtn}>
+                                <FaPlus /> Create event
+                            </Link>
+                        </>
+                    ) : (
+                        <p className={styles.muted}>Venue profiles can't post events for now.</p>
+                    )}
+                </div>
+                <ListedEvents list={listed} />
+            </>
         );
     }
 
@@ -187,6 +211,7 @@ const HostingTab = () => {
             )}
             <HostedGrid events={events} />
             <LoadMore page={page} />
+            <ListedEvents list={listed} />
         </>
     );
 };
@@ -266,6 +291,8 @@ const ARCHIVE_FILTERS = [
 // Finished events: the ones you ran (or helped run) and the ones you played in. Filter by which,
 // sort by date, see who won, and start a new event from one you hosted with Duplicate.
 const ArchivedTab = () => {
+    const { defaultProfile, profiles } = useCurrentUser();
+    const canDuplicate = !!postingProfile(profiles) && isOfferedPosting(defaultProfile);
     const hosting = useHostEvents();
     const entered = useEnteredEvents();
     const [filter, setFilter] = useState('all');
@@ -380,10 +407,9 @@ const ArchivedTab = () => {
                                 >
                                     Results
                                 </Link>
-                                {/* Duplicating creates a new event, which only the host's own host/venue profile can do. */}
-                                {hosted && event.isEventOwner && (
+                                {canDuplicate && hosted && event.isEventOwner && (
                                     <Link
-                                        to={`/host/events/new?from=${encodeURIComponent(event.id)}`}
+                                        to={eventFormUrl({ from: event.id })}
                                         className={`${styles.ghostBtn} ${styles.smallBtn}`}
                                     >
                                         Duplicate
@@ -405,10 +431,10 @@ const ArchivedTab = () => {
 export const EventDashboard = () => {
     const { defaultProfile } = useCurrentUser();
     const [searchParams, setSearchParams] = useSearchParams();
-    const canHost = canHostBrackets(defaultProfile);
+    const isHosting = isHostingProfile(defaultProfile);
     const tab = TABS.some(([key]) => key === searchParams.get('tab'))
         ? searchParams.get('tab')
-        : canHost
+        : isHosting
           ? 'hosting'
           : 'entered';
 
@@ -419,6 +445,7 @@ export const EventDashboard = () => {
 
             <div className={styles.inner}>
                 <BracketError />
+                <PublishedEventNotice />
 
                 <div className={styles.pageHeader}>
                     <div>
@@ -426,12 +453,12 @@ export const EventDashboard = () => {
                         <h1 className={styles.title}>Your events</h1>
                         <p className={styles.subtitle}>
                             The events you've entered, your teams, and the ones you run
-                            {canHost ? '' : ' when you view as a host'}.
+                            {isHosting ? '' : ' when you view as a host'}.
                         </p>
                     </div>
-                    {canHost && tab === 'hosting' && (
+                    {canPostEvents(defaultProfile) && tab === 'hosting' && (
                         <div className={styles.btnRow}>
-                            <Link to="/host/events/new" className={styles.primaryBtn}>
+                            <Link to={eventFormUrl()} className={styles.primaryBtn}>
                                 <FaPlus /> Create event
                             </Link>
                         </div>
@@ -459,7 +486,10 @@ export const EventDashboard = () => {
                 ) : tab === 'archived' ? (
                     <ArchivedTab />
                 ) : (
-                    <HostingTab />
+                    <>
+                        <DraftEvents />
+                        <HostingTab />
+                    </>
                 )}
             </div>
         </div>

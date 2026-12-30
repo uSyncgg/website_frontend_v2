@@ -1,6 +1,8 @@
 import type { ApiSchema } from 'types/api';
 
 export type ProfileSummary = ApiSchema<'ProfileSummary'>;
+/** One of the account's own profiles, as only its owner sees it. */
+export type OwnProfileSummary = ApiSchema<'OwnProfileSummary'>;
 export type ProfileType = ProfileSummary['type'];
 type ProfileLink = Pick<ProfileSummary, 'public_id' | 'username'>;
 type WithProfileType = Pick<ProfileSummary, 'type'>;
@@ -43,23 +45,22 @@ export const statsUrl = (profile: ProfileLink, gameSlug?: string | null) =>
 
 export const settingsUrl = (type: ProfileType) => `/settings/profile/${type}`;
 
-// Host and venue profiles post bracket events, unless they turned bracket hosting off. It's on
-// by default, so a profile summary from before /users/me listed bracket_hosting counts as on.
-export const canHostBrackets = (
-    profile: (WithProfileType & { bracket_hosting?: boolean }) | null | undefined,
-): boolean => !!profile && !NO_BRACKET_TYPES.includes(profile.type) && profile.bracket_hosting !== false;
+export const isHostingProfile = (profile: WithProfileType | null | undefined): boolean =>
+    !!profile && !NO_BRACKET_TYPES.includes(profile.type);
 
-// Creating a bracket event, posted as the given host or venue profile (by public_id). `type`
-// and `game` pre-fill the form, e.g. from the Leagues page you were on.
-export const createEventUrl = (
-    publicId: string,
-    { type, game }: { type?: string | null; game?: string | null } = {},
-): string => {
-    const params = new URLSearchParams({ profile: publicId });
-    if (type) params.set('type', type);
-    if (game) params.set('game', game);
-    return `/host/events/new?${params}`;
-};
+export const canHostBrackets = (
+    profile: Pick<OwnProfileSummary, 'type' | 'bracket_hosting'> | null | undefined,
+): boolean => isHostingProfile(profile) && !!profile?.bracket_hosting;
+
+/** Events are posted from host profiles only, whatever their bracket hosting. Venues can't post for now. */
+export const canPostEvents = (profile: WithProfileType | null | undefined): boolean => profile?.type === 'host';
+
+/** The profile an account posts events from, if it has one. */
+export const postingProfile = <Profile extends WithProfileType>(profiles: Profile[]): Profile | undefined =>
+    profiles.find(canPostEvents);
+
+/** Links to post an event also show to visitors and players, who are told what they need. Venues aren't offered any. */
+export const isOfferedPosting = (viewingAs: WithProfileType | null | undefined): boolean => viewingAs?.type !== 'venue';
 
 export const addProfileUrl = (type: ProfileType) => `/settings/profile/add/${type}`;
 

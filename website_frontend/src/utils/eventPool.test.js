@@ -157,7 +157,7 @@ describe('entryCostCents', () => {
     });
 });
 
-// Money form values as CreateEvent holds them: strings, whole percents, whole dollars.
+// Money form values as the event form holds them: strings, whole percents, whole dollars.
 const moneyForm = (overrides) => ({
     fee: '5',
     prize: 'entry_funded',
@@ -196,6 +196,8 @@ describe('eventMoneyProblems: guarantee on a Guaranteed Event', () => {
         ['0', GUARANTEE_MESSAGE],
         ['', GUARANTEE_MESSAGE],
         ['-5', GUARANTEE_MESSAGE],
+        ['100000', undefined],
+        ['100001', 'A guaranteed prize can be up to $100,000'],
     ])('guarantee %p -> %p', (guarantee, message) => {
         expect(
             eventMoneyProblems(moneyForm({ prize: 'guaranteed', guarantee }), { chargesEntryFee: true }).guarantee,

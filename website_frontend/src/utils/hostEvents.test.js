@@ -1,5 +1,4 @@
 import { eventContextFromPath, statedPrize } from './hostEvents';
-import { createEventUrl } from './profiles';
 
 describe('eventContextFromPath', () => {
     it('reads the event type and game from a game section page', () => {
@@ -31,15 +30,6 @@ describe('eventContextFromPath', () => {
     it("doesn't offer wagers or head-to-head", () => {
         expect(eventContextFromPath('/games/CS2/wagers')).toEqual({});
         expect(eventContextFromPath('/games/Valorant/head-to-head/some-site')).toEqual({});
-    });
-});
-
-describe('createEventUrl', () => {
-    it('carries the profile and any pre-fill', () => {
-        expect(createEventUrl('abc')).toBe('/host/events/new?profile=abc');
-        expect(createEventUrl('abc', { type: 'league', game: 'Call of Duty' })).toBe(
-            '/host/events/new?profile=abc&type=league&game=Call+of+Duty',
-        );
     });
 });
 

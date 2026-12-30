@@ -119,9 +119,10 @@ export const ProfileSettingsWizard = ({ settings }) => {
             const saved = await updateProfilePicture(type, payload, token);
             setPictureUrl(saved.profile_picture);
             resetField('profile_picture');
-            // Updates the navbar avatar and switcher.
-            await refresh();
         }
+
+        // The navbar's avatar and "Post Your Event" both read these from the shared /me.
+        if (picture || changed.includes('bracket_hosting')) await refresh();
     };
 
     const handleSaveAndNext = async () => {

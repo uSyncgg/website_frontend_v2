@@ -169,6 +169,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/listed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Listed Events
+         * @description The signed in account's own listed events, a page at a time: current ones, then Past and
+         *     Cancelled ones. The hosted ones are at GET /brackets/hosting.
+         *
+         *     ::param cursor the previous page's nextCursor
+         */
+        get: operations["own_listed_events_events_listed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/lans/{path}/information": {
         parameters: {
             query?: never;
@@ -178,12 +201,12 @@ export interface paths {
         };
         /**
          * Lan Information
-         * @description GET route to get a lan event's information.
+         * @description GET route to get a lan's information, listed or hosted.
          *
          *     ::param path the string containing the frontend path slug
          *     ::param db the Asynchronous Session depending on the local session to acquire the db object
          *
-         *     ::return a lan event validated by the EventModel schema union
+         *     ::return the lan's information page (404 if there is none)
          */
         get: operations["lan_information_events_lans__path__information_get"];
         put?: never;
@@ -203,7 +226,7 @@ export interface paths {
         };
         /**
          * Tournament Information
-         * @description A listed tournament's page. 404 for an unknown one, a hosted one or a scraped one.
+         * @description A tournament's information page, listed or hosted. 404 for an unknown one or a scraped one.
          */
         get: operations["tournament_information_events_tournaments__path__information_get"];
         put?: never;
@@ -223,8 +246,8 @@ export interface paths {
         };
         /**
          * Lan Bracket
-         * @description The listed LAN's published bracket for its page's "View bracket" link, or null until staff
-         *     publish one. 404 for an unknown LAN.
+         * @description The LAN's published bracket for its page's "View bracket" link, or null until it's published.
+         *     404 for an unknown LAN.
          */
         get: operations["lan_bracket_events_lans__path__bracket_get"];
         put?: never;
@@ -387,6 +410,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/{event_id}/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Event Address
+         * @description The address an event's host typed and the match they picked, for its owner, its event admins
+         *     and uSync staff. Everyone else gets a 404, and public responses only have the city and state
+         *     and the pin.
+         *
+         *     ::param event_id the event's own id, or its bracket's public id
+         */
+        get: operations["event_address_events__event_id__address_get"];
+        /**
+         * Change Event Address
+         * @description Changes a published LAN's or convention's address to the match picked for it, for those who can
+         *     change its images. The match is looked up again, and the pin, city and state, and timezone all
+         *     follow it. The start stays the same local time: 7 PM stays 7 PM. Everyone entered in a hosted
+         *     LAN is told. Once a LAN has started, only uSync staff can move it to another timezone, and only
+         *     a listed one: a 409 otherwise. A 422 means the match isn't found any more, or that in its
+         *     timezone the start has already passed, and a 503 that the search is down: all leave the event as
+         *     it was.
+         *
+         *     ::param event_id the event's own id, or its bracket's public id
+         */
+        put: operations["change_event_address_events__event_id__address_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{event_id}": {
         parameters: {
             query?: never;
@@ -407,6 +466,111 @@ export interface paths {
          *         LAN's bracket is Not Found here: DELETE /brackets/{event_id} deletes only that bracket
          */
         delete: operations["delete_event_events__event_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit Listed Event
+         * @description Changes a listed LAN, convention, tournament or league, for its owner until it's over, and for
+         *     uSync staff at any stage but cancelled. Everyone else gets a 404. A field that isn't sent stays as it is, and
+         *     null empties it. A 422 lists every problem in `errors`, each with the field it's on, and changes
+         *     nothing.
+         *
+         *     Only staff can set `verified` (of an event with no host), `seoTitle`, `seoDescription` and
+         *     `leagueParent`, and only they can move the start once the event has begun, or to a time that has passed. The game and
+         *     team size can't change once uSync staff have built a LAN's bracket.
+         *
+         *     A league has a `startDate` instead of `startsAt`. Between seasons, its owner can't change what
+         *     would bring last season's start back, such as a later `endDate`, without the next `startDate`.
+         *
+         *     To move a LAN, send `address` with the `reference` of the match picked for it, or with its
+         *     `city`, `state` and `timezone`. The start stays the same local time: 7 PM stays 7 PM, unless
+         *     `startsAt` is sent too, even if it's the same moment as before. A 409 if the LAN has started and
+         *     anyone but staff moves it to another timezone.
+         *     503 if the address search is down.
+         *
+         *     ::param event_id the event's own id, or its bracket's public id
+         */
+        patch: operations["edit_listed_event_events__event_id__patch"];
+        trace?: never;
+    };
+    "/events/{event_id}/conversion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Conversion Starting Values
+         * @description What the listing already says, for its owner's Convert to Hosted form to start with. Null where
+         *     it doesn't say, or for a host profile that isn't one of the owner's. The prize is the one
+         *     advertised, for reference. Refused, with the same status and message, if the event can't
+         *     convert. Changes nothing.
+         *
+         *     ::param event_id the event's own id
+         */
+        get: operations["conversion_starting_values_events__event_id__conversion_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Convert Event
+         * @description The owner of a listed event that hasn't started converts it to hosted, for good. It keeps its
+         *     id, path, name, description, start time and game, and registration opens right away. A
+         *     guaranteed prize is taken from the owner's wallet: a short or frozen one is a 409. A field left
+         *     out is never filled in from the listing. A 422 lists every problem in `errors`, each with
+         *     the field it's on, and leaves the event listed as it was.
+         *
+         *     ::param event_id the event's own id
+         */
+        post: operations["convert_event_events__event_id__convert_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/images/{image}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Upload Event Image
+         * @description Uploads or replaces a published event's Banner or Header Image, as on a Draft Event. A listed
+         *     event's owner can, until it's over, and uSync staff can even then. A hosted event's owner, event
+         *     admins and uSync staff can, until it has paid out. Nobody can once it's cancelled. Returns both of
+         *     the event's own images.
+         *
+         *     ::param event_id the event's own id, or its bracket's public id
+         */
+        put: operations["upload_event_image_events__event_id__images__image__put"];
+        post?: never;
+        /**
+         * Remove Event Image
+         * @description Removes the image, so uSync's default shows instead, for those who can upload one. Returns both
+         *     of the event's own images.
+         *
+         *     ::param event_id the event's own id, or its bracket's public id
+         */
+        delete: operations["remove_event_image_events__event_id__images__image__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -883,7 +1047,78 @@ export interface paths {
          */
         get: operations["adminEvents_admin_events_get"];
         put?: never;
+        /**
+         * Adminpostlisting
+         * @description Posts a listed LAN, convention, tournament or league, live at once, with no owner and no host
+         *     profile. It can already be underway, but not over. Upload its images afterwards, with
+         *     PUT /events/{event_id}/images/{image}. A 422 lists every problem in `errors`, each with the field
+         *     it's on, and posts nothing; one on `allowDuplicate` names an event with the same name, game and
+         *     type. 503 if the address search is down. Audit logged.
+         */
+        post: operations["adminPostListing_admin_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/events/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Adminfindlistings
+         * @description Up to 50 listed events with this in their name: tournaments, LANs, conventions and leagues, Past
+         *     and Cancelled ones included. The latest to start come first.
+         */
+        get: operations["adminFindListings_admin_events_search_get"];
+        put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Adminlistingtoedit
+         * @description A listed event as it is now, in the fields PATCH /events/{event_id} takes, with how many passes
+         *     people have paid for. At any stage, cancelled included. 409 for a hosted event.
+         */
+        get: operations["adminListingToEdit_admin_events__event_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/addresses/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adminsearchaddresses
+         * @description POST /addresses/search for posting a listing: up to 5 matches in the United States and Canada,
+         *     where `state` is the province's two letters.
+         */
+        post: operations["adminSearchAddresses_admin_addresses_search_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1293,6 +1528,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/league-parents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create League Parent
+         * @description Creates a League Parent, live at once. uSync makes its URL from its name. It isn't verified
+         *     unless the form says so. A 422 lists every problem in `errors`, each with the field it's on.
+         *     Audit logged.
+         */
+        post: operations["create_league_parent_admin_league_parents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/league-parents/{parent_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get League Parent
+         * @description A League Parent's current values, to edit. GET /admin/events lists them with their ids.
+         */
+        get: operations["get_league_parent_admin_league_parents__parent_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete League Parent
+         * @description Deletes a League Parent for good. 409 while it has divisions, past and cancelled ones included.
+         *     Audit logged.
+         */
+        delete: operations["delete_league_parent_admin_league_parents__parent_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit League Parent
+         * @description Changes the fields sent and keeps the rest. Its divisions follow a new name. The URL never
+         *     changes, nor does the game while it has divisions. A null clears the SEO text. A 422 is as when
+         *     creating one. Audit logged with the old and new values.
+         */
+        patch: operations["edit_league_parent_admin_league_parents__parent_id__patch"];
+        trace?: never;
+    };
+    "/admin/league-parents/{parent_id}/images/{image}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Upload League Parent Image
+         * @description Uploads or replaces a League Parent's Banner or Header Image, as on an event. Its header shows
+         *     even if it isn't verified. Returns both of its own images. Audit logged.
+         */
+        put: operations["upload_league_parent_image_admin_league_parents__parent_id__images__image__put"];
+        post?: never;
+        /**
+         * Remove League Parent Image
+         * @description Removes the image, so uSync's default shows instead. Returns both of its own images. Audit
+         *     logged.
+         */
+        delete: operations["remove_league_parent_image_admin_league_parents__parent_id__images__image__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/host/event-claims/events/{event_id}": {
         parameters: {
             query?: never;
@@ -1376,6 +1690,77 @@ export interface paths {
         patch: operations["saveEventDraft_event_drafts__draft_id__patch"];
         trace?: never;
     };
+    "/event-drafts/{draft_id}/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pickeventdraftaddress
+         * @description Saves a LAN's or convention's address with the match the host picked for it. The match is
+         *     looked up again, so its coordinates and timezone never come from the client. A 422 means it
+         *     isn't found any more, a 503 that the search is down, and a 409 that the draft's address, city,
+         *     state or timezone was changed meanwhile: all leave the draft as it was. Saving a different
+         *     `address` on the draft afterwards clears the match.
+         */
+        put: operations["pickEventDraftAddress_event_drafts__draft_id__address_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-drafts/{draft_id}/images/{image}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Uploadeventdraftimage
+         * @description Uploads or replaces the draft's Banner or Header Image: a JPEG, PNG or WebP of up to 5 MB. A
+         *     Banner Image is cropped to a centred square. Returns both of the draft's images.
+         */
+        put: operations["uploadEventDraftImage_event_drafts__draft_id__images__image__put"];
+        post?: never;
+        /**
+         * Removeeventdraftimage
+         * @description Removes the image, so uSync's default shows instead. Returns both of the draft's images.
+         */
+        delete: operations["removeEventDraftImage_event_drafts__draft_id__images__image__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-drafts/{draft_id}/problems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Geteventdraftproblems
+         * @description Everything that would stop the draft from being published, found by the checks publishing runs.
+         *     Both lists are empty when nothing would. It changes nothing. A name refused by moderation, and
+         *     a wallet that's frozen or short of the guarantee, only show up when publishing.
+         */
+        get: operations["getEventDraftProblems_event_drafts__draft_id__problems_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/event-drafts/{draft_id}/publish": {
         parameters: {
             query?: never;
@@ -1391,6 +1776,27 @@ export interface paths {
          *     problem with the draft in `errors`, each with the field it's on, and leaves the draft as it was.
          */
         post: operations["publishEventDraft_event_drafts__draft_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/addresses/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Searchaddresses
+         * @description Up to 5 United States matches for an address. No matches means nothing was found, and a 503
+         *     means the search is down. For a find button, not search-as-you-type.
+         */
+        post: operations["searchAddresses_addresses_search_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2328,6 +2734,52 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AddressMatchOut
+         * @description `reference` is what to send back when this match is picked. It has no other meaning.
+         */
+        AddressMatchOut: {
+            /** Reference */
+            reference: string;
+            /** Address */
+            address: string;
+            /** City */
+            city: string;
+            /** State */
+            state: string;
+            /**
+             * Exact
+             * @description Whether it's a building or venue. If not, its pin is shown as approximate.
+             */
+            exact: boolean;
+        };
+        /** AddressMatchesOut */
+        AddressMatchesOut: {
+            /** Matches */
+            matches: components["schemas"]["AddressMatchOut"][];
+        };
+        /**
+         * AddressPickIn
+         * @description The match a host picked for an address. Anything else is refused, coordinates and timezone
+         *     included: those only come from the lookup.
+         */
+        AddressPickIn: {
+            /**
+             * Address
+             * @description What the host typed and searched for
+             */
+            address: string;
+            /**
+             * Reference
+             * @description The picked match's `reference`, from POST /addresses/search
+             */
+            reference: string;
+        };
+        /** AddressSearchIn */
+        AddressSearchIn: {
+            /** Address */
+            address: string;
+        };
         /** AdminAccount */
         AdminAccount: {
             /**
@@ -2644,6 +3096,21 @@ export interface components {
             /** Picture */
             picture: string;
         };
+        /** Body_uploadEventDraftImage_event_drafts__draft_id__images__image__put */
+        Body_uploadEventDraftImage_event_drafts__draft_id__images__image__put: {
+            /** File */
+            file: string;
+        };
+        /** Body_upload_event_image_events__event_id__images__image__put */
+        Body_upload_event_image_events__event_id__images__image__put: {
+            /** File */
+            file: string;
+        };
+        /** Body_upload_league_parent_image_admin_league_parents__parent_id__images__image__put */
+        Body_upload_league_parent_image_admin_league_parents__parent_id__images__image__put: {
+            /** File */
+            file: string;
+        };
         /** BracketOut */
         BracketOut: {
             /**
@@ -2898,6 +3365,99 @@ export interface components {
             /** Ruled */
             ruled: boolean;
         };
+        /**
+         * ConversionForm
+         * @description What a host fills in to convert a listed event to hosted. Unset fields are missing, as when
+         *     publishing. A key it doesn't know is refused, so a client can't think it changed something the
+         *     event keeps, such as its name.
+         */
+        ConversionForm: {
+            /** Gametitle */
+            gameTitle?: string | null;
+            /** Gamemode */
+            gameMode?: string | null;
+            /** Platform */
+            platform?: string | null;
+            /** Teamsize */
+            teamSize?: string | null;
+            /** Bestof */
+            bestOf?: number | null;
+            /** Hostprofile */
+            hostProfile?: string | null;
+            /** Entryfeecents */
+            entryFeeCents?: number | null;
+            /** Prizefunding */
+            prizeFunding?: ("guaranteed" | "entry_funded") | null;
+            /** Guaranteecents */
+            guaranteeCents?: number | null;
+            /** Hostcutbps */
+            hostCutBps?: number | null;
+            /** Payoutstructure */
+            payoutStructure?: number[] | null;
+            /** Admins */
+            admins?: string[] | null;
+            /** Format */
+            format?: string | null;
+            /** Ruleset */
+            ruleset?: string | null;
+            /** Finalbestof */
+            finalBestOf?: number | null;
+            /** Maxentrants */
+            maxEntrants?: number | null;
+            /** Minentrants */
+            minEntrants?: number | null;
+            /** Restrictions */
+            restrictions?: string[] | null;
+            /** Entryfee */
+            entryFee?: string | null;
+            /** Prize */
+            prize?: string | null;
+            /** Noshowminutes */
+            noShowMinutes?: number | null;
+            signupForm?: components["schemas"]["SignupForm"] | null;
+        };
+        /**
+         * ConversionStartOut
+         * @description What the listing already says, named as in ConversionForm. Null where it doesn't say. A listed
+         *     event's facts can be outside a hosted event's limits, which converting checks.
+         */
+        ConversionStartOut: {
+            /** Hostprofile */
+            hostProfile: string | null;
+            /** Entryfeecents */
+            entryFeeCents: number | null;
+            /** Teamsize */
+            teamSize: string | null;
+            /** Gametitle */
+            gameTitle: string | null;
+            /** Gamemode */
+            gameMode: string | null;
+            /** Bestof */
+            bestOf: number | null;
+            /** Platform */
+            platform: string | null;
+            /** Prizecents */
+            prizeCents: number | null;
+            /** Prizebasis */
+            prizeBasis: ("guaranteed" | "entrant_based") | null;
+        };
+        /** ConvertedEventOut */
+        ConvertedEventOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Hosting
+             * @enum {string}
+             */
+            hosting: "listed" | "hosted";
+            /** Path */
+            path: string;
+            /** Bracketpublicid */
+            bracketPublicId: string;
+        };
         /** DecisionResultView */
         DecisionResultView: {
             /**
@@ -2975,6 +3535,19 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** DraftProblemsOut */
+        DraftProblemsOut: {
+            /**
+             * Errors
+             * @description What's wrong with the form, as in the 422 publishing answers with. A field can have more than one
+             */
+            errors: components["schemas"]["FieldErrorOut"][];
+            /**
+             * Refusals
+             * @description Why the account can't publish it whatever the form's other fields say, such as bracket hosting being off or being at the event limit
+             */
+            refusals: string[];
+        };
         /** EntrantOut */
         EntrantOut: {
             /** Id */
@@ -3011,6 +3584,22 @@ export interface components {
             } | null;
             /** Pass */
             pass: string | null;
+        };
+        /**
+         * EventAddressOut
+         * @description Both null for an event with no address, such as an online one or an older LAN.
+         */
+        EventAddressOut: {
+            /**
+             * Address
+             * @description As the host typed it
+             */
+            address: string | null;
+            /**
+             * Matchedaddress
+             * @description The match they picked for it
+             */
+            matchedAddress: string | null;
         };
         /** EventCancelIn */
         EventCancelIn: {
@@ -3167,107 +3756,10 @@ export interface components {
             at: string;
         };
         /**
-         * EventDraftFields
-         * @description Everything a draft's form can hold, for listed and hosted events together, so a draft can
-         *     switch between them without losing anything.
-         */
-        EventDraftFields: {
-            /** Hosting */
-            hosting?: ("listed" | "hosted") | null;
-            /** Eventtype */
-            eventType?: ("league" | "lan" | "tournament" | "convention") | null;
-            /** Hostprofile */
-            hostProfile?: string | null;
-            /** Name */
-            name?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Game */
-            game?: string | null;
-            /** Gametitle */
-            gameTitle?: string | null;
-            /** Gamemode */
-            gameMode?: string | null;
-            /** Platform */
-            platform?: string | null;
-            /** Teamsize */
-            teamSize?: string | null;
-            /** Bestof */
-            bestOf?: number | null;
-            /** Startsat */
-            startsAt?: string | null;
-            /** Headerimg */
-            headerImg?: string | null;
-            /** Bannerimg */
-            bannerImg?: string | null;
-            /** Entryfeecents */
-            entryFeeCents?: number | null;
-            /** Prizefunding */
-            prizeFunding?: ("guaranteed" | "entry_funded") | null;
-            /** Guaranteecents */
-            guaranteeCents?: number | null;
-            /** Hostcutbps */
-            hostCutBps?: number | null;
-            /** Payoutstructure */
-            payoutStructure?: number[] | null;
-            /** Admins */
-            admins?: string[] | null;
-            /** Format */
-            format?: string | null;
-            /** Ruleset */
-            ruleset?: string | null;
-            /** Finalbestof */
-            finalBestOf?: number | null;
-            /** Maxentrants */
-            maxEntrants?: number | null;
-            /** Minentrants */
-            minEntrants?: number | null;
-            /** Restrictions */
-            restrictions?: string[] | null;
-            /** Venue */
-            venue?: string | null;
-            /** Entryfee */
-            entryFee?: string | null;
-            /** Prize */
-            prize?: string | null;
-            /** Noshowminutes */
-            noShowMinutes?: number | null;
-            payments?: components["schemas"]["PaymentsData"] | null;
-            signupForm?: components["schemas"]["SignupForm"] | null;
-            /** Externalurl */
-            externalUrl?: string | null;
-            /** Prizecents */
-            prizeCents?: number | null;
-            /** Prizebasis */
-            prizeBasis?: ("guaranteed" | "entrant_based") | null;
-            /** Regions */
-            regions?: ("ALL" | "NA" | "USA" | "EU" | "UK" | "APAC" | "OCE" | "SA" | "ME")[] | null;
-            /** Skills */
-            skills?: string[] | null;
-            /** Location */
-            location?: string | null;
-            /** Enddate */
-            endDate?: string | null;
-            /** Timezone */
-            timezone?: string | null;
-        };
-        /**
          * EventDraftForm
          * @description What a host saves. A key it doesn't know is refused, so a typo doesn't lose their work.
          */
         EventDraftForm: {
-            /** Hosting */
-            hosting?: ("listed" | "hosted") | null;
-            /** Eventtype */
-            eventType?: ("league" | "lan" | "tournament" | "convention") | null;
-            /** Hostprofile */
-            hostProfile?: string | null;
-            /** Name */
-            name?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Game */
-            game?: string | null;
             /** Gametitle */
             gameTitle?: string | null;
             /** Gamemode */
@@ -3278,12 +3770,20 @@ export interface components {
             teamSize?: string | null;
             /** Bestof */
             bestOf?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Game */
+            game?: string | null;
             /** Startsat */
             startsAt?: string | null;
-            /** Headerimg */
-            headerImg?: string | null;
-            /** Bannerimg */
-            bannerImg?: string | null;
+            /** Eventtype */
+            eventType?: ("league" | "lan" | "tournament" | "convention") | null;
+            /** Hostprofile */
+            hostProfile?: string | null;
+            /** Hosting */
+            hosting?: ("listed" | "hosted") | null;
             /** Entryfeecents */
             entryFeeCents?: number | null;
             /** Prizefunding */
@@ -3308,16 +3808,22 @@ export interface components {
             minEntrants?: number | null;
             /** Restrictions */
             restrictions?: string[] | null;
-            /** Venue */
-            venue?: string | null;
             /** Entryfee */
             entryFee?: string | null;
             /** Prize */
             prize?: string | null;
             /** Noshowminutes */
             noShowMinutes?: number | null;
-            payments?: components["schemas"]["PaymentsData"] | null;
             signupForm?: components["schemas"]["SignupForm"] | null;
+            /** Address */
+            address?: string | null;
+            /** City */
+            city?: string | null;
+            /** State */
+            state?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+            payments?: components["schemas"]["PaymentsData"] | null;
             /** Externalurl */
             externalUrl?: string | null;
             /** Prizecents */
@@ -3327,13 +3833,12 @@ export interface components {
             /** Regions */
             regions?: ("ALL" | "NA" | "USA" | "EU" | "UK" | "APAC" | "OCE" | "SA" | "ME")[] | null;
             /** Skills */
-            skills?: string[] | null;
-            /** Location */
-            location?: string | null;
-            /** Enddate */
+            skills?: ("Novice" | "Amateur" | "Expert" | "Agent" | "Master" | "Challenger")[] | null;
+            /**
+             * Enddate
+             * @description Needed for a LAN or convention. A tournament without one is over once it starts, and one with it needs its `timezone` too
+             */
             endDate?: string | null;
-            /** Timezone */
-            timezone?: string | null;
         };
         /** EventDraftOut */
         EventDraftOut: {
@@ -3342,7 +3847,7 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            form: components["schemas"]["EventDraftFields"];
+            form: components["schemas"]["SavedDraftFields"];
             /**
              * Createdat
              * Format: date-time
@@ -3383,10 +3888,24 @@ export interface components {
         };
         /** EventOut */
         EventOut: {
+            /** Lat */
+            lat: number | null;
+            /** Long */
+            long: number | null;
+            /** Pinisapproximate */
+            pinIsApproximate: boolean;
+            /** Bannerimg */
+            bannerImg: string;
+            /** Headerimg */
+            headerImg: string;
+            /** Headerimgisdefault */
+            headerImgIsDefault: boolean;
             /** Id */
             id: string;
             /** Name */
             name: string;
+            /** Verified */
+            verified: boolean;
             /** Eventtype */
             eventType: string;
             /** Game */
@@ -3427,6 +3946,8 @@ export interface components {
             restrictions: string[];
             /** Startsat */
             startsAt: string;
+            /** Timezone */
+            timezone: string | null;
             /** Locationtype */
             locationType: string;
             /** Venue */
@@ -3463,6 +3984,8 @@ export interface components {
             entrants: components["schemas"]["EntrantOut"][];
             /** Canmanage */
             canManage: boolean;
+            /** Canchangehostsmoney */
+            canChangeHostsMoney: boolean;
             /** Candelete */
             canDelete: boolean;
             /** Iseventowner */
@@ -3483,6 +4006,10 @@ export interface components {
              * @default false
              */
             listedLan: boolean;
+            /** Seotitle */
+            seoTitle: string;
+            /** Seodescription */
+            seoDescription: string;
         };
         /** EventPage */
         EventPage: {
@@ -3575,10 +4102,18 @@ export interface components {
         };
         /** EventSummary */
         EventSummary: {
+            /** Bannerimg */
+            bannerImg: string;
+            /** Headerimg */
+            headerImg: string;
+            /** Headerimgisdefault */
+            headerImgIsDefault: boolean;
             /** Id */
             id: string;
             /** Name */
             name: string;
+            /** Verified */
+            verified: boolean;
             /** Eventtype */
             eventType: string;
             /** Game */
@@ -3670,6 +4205,16 @@ export interface components {
             /** Noshowminutes */
             noShowMinutes?: number | null;
         };
+        /** FieldErrorOut */
+        FieldErrorOut: {
+            /**
+             * Field
+             * @description The form's key, such as `startsAt`. A player who can't be an event admin is on `admins.` and their profile id, such as `admins.k3v9x2m1qa`, one error for each
+             */
+            field: string;
+            /** Message */
+            message: string;
+        };
         /** FormatMeta */
         FormatMeta: {
             /** Key */
@@ -3682,6 +4227,50 @@ export interface components {
             hasFinal: boolean;
             /** Minentrants */
             minEntrants: number;
+        };
+        /** FoundListingOut */
+        FoundListingOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Eventtype
+             * @enum {string}
+             */
+            eventType: "league" | "lan" | "tournament" | "convention";
+            /**
+             * Game
+             * @description Null for a convention
+             */
+            game: string | null;
+            /** Path */
+            path: string;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
+            /**
+             * Date
+             * @description Null for a league without dates
+             */
+            date: string | null;
+            /**
+             * Location
+             * @description Null unless it's a LAN or convention
+             */
+            location: string | null;
+            /** Hasowner */
+            hasOwner: boolean;
+        };
+        /** FoundListingsOut */
+        FoundListingsOut: {
+            /** Events */
+            events: components["schemas"]["FoundListingOut"][];
         };
         /** GameInterest */
         GameInterest: {
@@ -3794,10 +4383,24 @@ export interface components {
          *     (open issues, admin flags, the viewer's entry) and nothing the event page wouldn't show.
          */
         HostedEventCard: {
+            /** Lat */
+            lat: number | null;
+            /** Long */
+            long: number | null;
+            /** Pinisapproximate */
+            pinIsApproximate: boolean;
+            /** Bannerimg */
+            bannerImg: string;
+            /** Headerimg */
+            headerImg: string;
+            /** Headerimgisdefault */
+            headerImgIsDefault: boolean;
             /** Id */
             id: string;
             /** Name */
             name: string;
+            /** Verified */
+            verified: boolean;
             /** Eventtype */
             eventType: string;
             /** Hostprofile */
@@ -3885,7 +4488,7 @@ export interface components {
         };
         /**
          * LanBracketOut
-         * @description A listed LAN's published bracket, which its page links to ("View bracket").
+         * @description A LAN's published bracket, which its page links to ("View bracket").
          */
         LanBracketOut: {
             /**
@@ -3898,6 +4501,67 @@ export interface components {
              * @enum {string}
              */
             status: "published" | "complete";
+        };
+        /**
+         * LanInformationOut
+         * @description A LAN's information page. A hosted one's `url` is its bracket's public page.
+         */
+        LanInformationOut: {
+            /**
+             * Hosting
+             * @enum {string}
+             */
+            hosting: "listed" | "hosted";
+            /**
+             * Bracket Public Id
+             * @description A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a staff-built bracket.
+             */
+            bracket_public_id: string | null;
+            /** Stage */
+            stage: ("upcoming" | "underway" | "complete" | "cancelled") | ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled");
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /** Date */
+            date: string;
+            /** Location */
+            location: string;
+            /** Details */
+            details: string[];
+            /** Fee Details */
+            fee_details: string[];
+            /** Url */
+            url: string;
+            /** Header Img */
+            header_img: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Header Img Is Default */
+            header_img_is_default: boolean;
+            /** Verified */
+            verified: boolean;
+            /** Archived */
+            archived: boolean;
+            /** Path */
+            path: string;
+            /** Lat */
+            lat: number;
+            /** Long */
+            long: number;
+            /**
+             * Pin Is Approximate
+             * @description Whether the pin is only near the venue
+             */
+            pin_is_approximate: boolean;
+            /** Game */
+            game: string;
+            /** Seo Title */
+            seo_title: string;
+            /** Seo Description */
+            seo_description: string;
+            /** Usync Pass */
+            usync_pass: boolean;
         };
         /**
          * LansOut
@@ -3922,13 +4586,10 @@ export interface components {
             header_img: string;
             /** Banner Img */
             banner_img: string;
+            /** Header Img Is Default */
+            header_img_is_default: boolean;
             /** Verified */
             verified: boolean;
-            /**
-             * Stage
-             * @enum {string}
-             */
-            stage: "upcoming" | "underway" | "complete" | "cancelled";
             /** Archived */
             archived: boolean;
             /** Path */
@@ -3937,14 +4598,73 @@ export interface components {
             lat: number;
             /** Long */
             long: number;
+            /**
+             * Pin Is Approximate
+             * @description Whether the pin is only near the venue
+             */
+            pin_is_approximate: boolean;
             /** Game */
             game: string;
             /** Seo Title */
-            seo_title: string | null;
+            seo_title: string;
             /** Seo Description */
-            seo_description: string | null;
+            seo_description: string;
             /** Usync Pass */
             usync_pass: boolean;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
+        };
+        /**
+         * LeagueParentForm
+         * @description What uSync staff fill in for a League Parent. A new one needs a name, game and league type. An
+         *     edit keeps what it doesn't send. A key it doesn't know is refused, so nobody thinks they changed
+         *     the URL.
+         */
+        LeagueParentForm: {
+            /** Name */
+            name?: string | null;
+            /** Game */
+            game?: string | null;
+            /** Leaguetype */
+            leagueType?: ("standard" | "high_school" | "collegiate") | null;
+            /** Verified */
+            verified?: boolean | null;
+            /** Seotitle */
+            seoTitle?: string | null;
+            /** Seodescription */
+            seoDescription?: string | null;
+        };
+        /** LeagueParentOut */
+        LeagueParentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Game */
+            game: string;
+            /**
+             * Leaguetype
+             * @enum {string}
+             */
+            leagueType: "standard" | "high_school" | "collegiate";
+            /** Verified */
+            verified: boolean;
+            /** Path */
+            path: string;
+            /** Seotitle */
+            seoTitle: string | null;
+            /** Seodescription */
+            seoDescription: string | null;
+            /** Bannerimg */
+            bannerImg: string;
+            /** Headerimg */
+            headerImg: string;
         };
         /**
          * LeagueParentsOut
@@ -3988,8 +4708,36 @@ export interface components {
             event_id?: string | null;
             /** Name */
             name: string;
-            /** Seasonality */
+            /**
+             * Seasonality
+             * @description When the league runs, as one text: its old season text, or else its seasons, or else its dates.
+             */
             seasonality: string;
+            /**
+             * Seasons
+             * @description The seasons it runs in, in the order of the year.
+             */
+            seasons: ("spring" | "summer" | "fall" | "winter")[];
+            /**
+             * Season Text
+             * @description Only for a league from before `seasons`, until someone gives it seasons or a start date.
+             */
+            season_text: string | null;
+            /**
+             * Start Date
+             * @description Null if it has no start, or it's between seasons: the last season's dates aren't shown.
+             */
+            start_date: string | null;
+            /**
+             * End Date
+             * @description Its last day. Null if unknown, or as start_date is.
+             */
+            end_date: string | null;
+            /**
+             * Timezone
+             * @description Which timezone its dates are in. Null without any.
+             */
+            timezone: string | null;
             /** Details */
             details: string[];
             /** Region */
@@ -4004,6 +4752,8 @@ export interface components {
             header_img: string;
             /** Banner Img */
             banner_img: string;
+            /** Header Img Is Default */
+            header_img_is_default: boolean;
             /** Verified */
             verified: boolean;
             /**
@@ -4020,11 +4770,256 @@ export interface components {
             /** Is College */
             is_college: boolean;
             /** Seo Title */
-            seo_title: string | null;
+            seo_title: string;
             /** Seo Description */
-            seo_description: string | null;
+            seo_description: string;
             /** Game */
             game: string;
+        };
+        /**
+         * ListingEditForm
+         * @description What to change of a listed event. A field that isn't sent stays as it is, and null empties it.
+         *     Its type and URL can't change, so they're refused like any other key it doesn't know.
+         */
+        ListingEditForm: {
+            /** Gametitle */
+            gameTitle?: string | null;
+            /** Gamemode */
+            gameMode?: string | null;
+            /** Platform */
+            platform?: string | null;
+            /**
+             * Teamsize
+             * @description Such as "4v4". A league's can be more than one size, such as "1v1 - 5v5"
+             */
+            teamSize?: string | null;
+            /** Bestof */
+            bestOf?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Game */
+            game?: string | null;
+            /** Startsat */
+            startsAt?: string | null;
+            /** Address */
+            address?: string | null;
+            /** City */
+            city?: string | null;
+            /**
+             * State
+             * @description Two letters, of a state or a Canadian province
+             */
+            state?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+            /** Externalurl */
+            externalUrl?: string | null;
+            /** Entryfeecents */
+            entryFeeCents?: number | null;
+            /** Prizecents */
+            prizeCents?: number | null;
+            /** Prizebasis */
+            prizeBasis?: ("guaranteed" | "entrant_based") | null;
+            /** Regions */
+            regions?: ("ALL" | "NA" | "USA" | "EU" | "UK" | "APAC" | "OCE" | "SA" | "ME")[] | null;
+            /** Skills */
+            skills?: ("Novice" | "Amateur" | "Expert" | "Agent" | "Master" | "Challenger")[] | null;
+            /**
+             * Enddate
+             * @description Needed for a LAN or convention. A tournament without one is over once it starts, and one with it needs its `timezone` too
+             */
+            endDate?: string | null;
+            /**
+             * Seasons
+             * @description A league needs these or a start date, and can have both
+             */
+            seasons?: ("spring" | "summer" | "fall" | "winter")[] | null;
+            /**
+             * Startdate
+             * @description Only for a league, instead of `startsAt`. Its dates are Eastern unless there's a `timezone`
+             */
+            startDate?: string | null;
+            /**
+             * Region
+             * @description Where a league's players can be from, as text, such as "North America"
+             */
+            region?: string | null;
+            /** Leaguetype */
+            leagueType?: ("standard" | "high_school" | "collegiate") | null;
+            /**
+             * Leagueparent
+             * @description The id of the league parent this is a division of, if it is one
+             */
+            leagueParent?: string | null;
+            /**
+             * Reference
+             * @description The match picked for `address`, from POST /admin/addresses/search. Without one, the city, state and timezone are entered by hand
+             */
+            reference?: string | null;
+            /**
+             * Details
+             * @description Shown instead of the description and team size
+             */
+            details?: string[] | null;
+            /**
+             * Feedetails
+             * @description Shown instead of the entry fee and prize. Needed for a league, or if there's no entry fee
+             */
+            feeDetails?: string[] | null;
+            /**
+             * Verified
+             * @description Not verified unless it's true
+             */
+            verified?: boolean | null;
+            /**
+             * Seotitle
+             * @description Built from the event if it's blank
+             */
+            seoTitle?: string | null;
+            /**
+             * Seodescription
+             * @description Built from the event if it's blank
+             */
+            seoDescription?: string | null;
+        };
+        /**
+         * ListingToEditOut
+         * @description What uSync staff see of a listed event before they change it.
+         */
+        ListingToEditOut: {
+            /** Name */
+            name: string | null;
+            /** Description */
+            description: string;
+            /** Startsat */
+            startsAt: string | null;
+            /** Enddate */
+            endDate: string | null;
+            /** Timezone */
+            timezone: string | null;
+            /**
+             * Game
+             * @description Its key. Null for a convention
+             */
+            game: string | null;
+            /** Teamsize */
+            teamSize: string | null;
+            /** Externalurl */
+            externalUrl: string | null;
+            /** Entryfeecents */
+            entryFeeCents: number | null;
+            /** Prizecents */
+            prizeCents: number | null;
+            /** Prizebasis */
+            prizeBasis: ("guaranteed" | "entrant_based") | null;
+            /** Details */
+            details: string[];
+            /** Feedetails */
+            feeDetails: string[];
+            /**
+             * Verified
+             * @description Its host's, if it has a host
+             */
+            verified: boolean;
+            /** Seotitle */
+            seoTitle: string | null;
+            /** Seodescription */
+            seoDescription: string | null;
+            /**
+             * Address
+             * @description Null for an older LAN too, whose place is only text
+             */
+            address: string | null;
+            /** City */
+            city: string | null;
+            /** State */
+            state: string | null;
+            /**
+             * Location
+             * @description As its page shows it
+             */
+            location: string | null;
+            /**
+             * Matchedaddress
+             * @description The match picked for `address`. Null if its city was entered by hand
+             */
+            matchedAddress: string | null;
+            /** Gametitle */
+            gameTitle: string | null;
+            /** Gamemode */
+            gameMode: string | null;
+            /** Platform */
+            platform: string | null;
+            /** Bestof */
+            bestOf: number | null;
+            /** Regions */
+            regions: ("ALL" | "NA" | "USA" | "EU" | "UK" | "APAC" | "OCE" | "SA" | "ME")[];
+            /** Skills */
+            skills: string[];
+            /** Seasons */
+            seasons: ("spring" | "summer" | "fall" | "winter")[];
+            /**
+             * Seasontext
+             * @description An older league's text for when it runs. Picking seasons or a start date removes it
+             */
+            seasonText: string | null;
+            /**
+             * Startdate
+             * @description A seasonal league's last season's too, which its page no longer shows
+             */
+            startDate: string | null;
+            /** Region */
+            region: string | null;
+            /** Leaguetype */
+            leagueType: ("standard" | "high_school" | "collegiate") | null;
+            /**
+             * Leagueparent
+             * @description Only uSync staff can change it
+             */
+            leagueParent: string | null;
+            /** Bannerimg */
+            bannerImg?: string | null;
+            /** Headerimg */
+            headerImg?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Eventtype
+             * @enum {string}
+             */
+            eventType: "league" | "lan" | "tournament" | "convention";
+            /** Path */
+            path: string;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
+            /**
+             * Hasowner
+             * @description Its owner is told about every staff change
+             */
+            hasOwner: boolean;
+            /**
+             * Hashost
+             * @description Its host decides whether it's verified
+             */
+            hasHost: boolean;
+            /**
+             * Hasstaffbuiltbracket
+             * @description Its game and team size can't change then
+             */
+            hasStaffBuiltBracket: boolean;
+            /**
+             * Paidpasses
+             * @description Passes people have paid for and not had refunded
+             */
+            paidPasses: number;
         };
         /** ManualMoveIn */
         ManualMoveIn: {
@@ -4098,12 +5093,12 @@ export interface components {
         Me: {
             /** Verified */
             verified: boolean;
-            default_profile?: components["schemas"]["ProfileSummary"] | null;
+            default_profile?: components["schemas"]["OwnProfileSummary"] | null;
             /**
              * Profiles
              * @default []
              */
-            profiles: components["schemas"]["ProfileSummary"][];
+            profiles: components["schemas"]["OwnProfileSummary"][];
         };
         /** MetaOut */
         MetaOut: {
@@ -4161,6 +5156,10 @@ export interface components {
             need?: number;
             /** Starts At */
             starts_at?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+            /** Location */
+            location?: string | null;
             /** Reason */
             reason?: string;
             /** Issue Type */
@@ -4242,6 +5241,92 @@ export interface components {
             contact_email?: string | null;
         };
         /**
+         * OwnImagesOut
+         * @description The images of a draft's or published event's own, each null while uSync's default stands in.
+         *     The header is here even if the event isn't verified, so its page still shows the default one.
+         */
+        OwnImagesOut: {
+            /** Bannerimg */
+            bannerImg?: string | null;
+            /** Headerimg */
+            headerImg?: string | null;
+        };
+        /** OwnListingOut */
+        OwnListingOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Eventtype
+             * @enum {string}
+             */
+            eventType: "league" | "lan" | "tournament" | "convention";
+            /**
+             * Game
+             * @description Its name. Null for a convention
+             */
+            game: string | null;
+            /**
+             * Startsat
+             * @description Null, with the last day and timezone, for a league without dates or between seasons
+             */
+            startsAt: string | null;
+            /**
+             * Enddate
+             * @description The last day, in its timezone
+             */
+            endDate: string | null;
+            /**
+             * Timezone
+             * @description A LAN's or convention's is the venue's. Eastern if the event doesn't say
+             */
+            timezone: string | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
+            /**
+             * Path
+             * @description With its leading slash. A league's is under its game's leagues. A listed tournament has one before it has a page
+             */
+            path: string;
+        };
+        /** OwnListingsOut */
+        OwnListingsOut: {
+            /** Events */
+            events: components["schemas"]["OwnListingOut"][];
+            /**
+             * Nextcursor
+             * @description Null on the last page
+             */
+            nextCursor: string | null;
+        };
+        /**
+         * OwnProfileSummary
+         * @description A summary of one of the signed in user's own profiles. Bracket hosting is kept out of
+         *     ProfileSummary because that one is also shown to everyone else.
+         */
+        OwnProfileSummary: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "player" | "host" | "venue" | "org";
+            /** Username */
+            username: string;
+            /** Public Id */
+            public_id: string;
+            /** Profile Picture */
+            profile_picture?: string | null;
+            /** Bracket Hosting */
+            bracket_hosting: boolean;
+        };
+        /**
          * PassField
          * @description One question on a pass's sign-up form.
          */
@@ -4298,6 +5383,29 @@ export interface components {
             notifyEmail?: string;
             /** Tiers */
             tiers?: components["schemas"]["PassTierData"][];
+        };
+        /**
+         * PickedMatch
+         * @description A match as the lookup gave it when it was picked, kept so that it's never asked for again.
+         */
+        PickedMatch: {
+            /** Address */
+            address: string;
+            /** City */
+            city: string;
+            /** State */
+            state: string;
+            /**
+             * Exact
+             * @description Whether it's a building or venue. If not, its pin is shown as approximate.
+             */
+            exact: boolean;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Timezone */
+            timezone: string;
         };
         /** PlayerPublic */
         PlayerPublic: {
@@ -4493,6 +5601,26 @@ export interface components {
             /** Tiers */
             tiers: components["schemas"]["PassTierView"][];
         };
+        /** PublishedDraftOut */
+        PublishedDraftOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Hosting
+             * @enum {string}
+             */
+            hosting: "listed" | "hosted";
+            /** Path */
+            path: string;
+            /**
+             * Bracketpublicid
+             * @description What a hosted event's pages are found by. Null for a listed event
+             */
+            bracketPublicId: string | null;
+        };
         /** PublishedEventOut */
         PublishedEventOut: {
             /**
@@ -4514,6 +5642,54 @@ export interface components {
             open: components["schemas"]["IssueOut"][];
             /** Closed */
             closed: components["schemas"]["IssueOut"][];
+        };
+        /**
+         * ReadForm
+         * @description ::param _unusable the keys left out of the fields because their types refuse their values
+         */
+        ReadForm_ConversionForm_: {
+            _fields: components["schemas"]["ConversionForm"];
+            /**
+             * Unusable
+             * @default []
+             */
+            _unusable: string[];
+        };
+        /**
+         * ReadForm
+         * @description ::param _unusable the keys left out of the fields because their types refuse their values
+         */
+        ReadForm_LeagueParentForm_: {
+            _fields: components["schemas"]["LeagueParentForm"];
+            /**
+             * Unusable
+             * @default []
+             */
+            _unusable: string[];
+        };
+        /**
+         * ReadForm
+         * @description ::param _unusable the keys left out of the fields because their types refuse their values
+         */
+        ReadForm_ListingEditForm_: {
+            _fields: components["schemas"]["ListingEditForm"];
+            /**
+             * Unusable
+             * @default []
+             */
+            _unusable: string[];
+        };
+        /**
+         * ReadForm
+         * @description ::param _unusable the keys left out of the fields because their types refuse their values
+         */
+        ReadForm_StaffListingForm_: {
+            _fields: components["schemas"]["StaffListingForm"];
+            /**
+             * Unusable
+             * @default []
+             */
+            _unusable: string[];
         };
         /**
          * ReceiptOut
@@ -4631,6 +5807,97 @@ export interface components {
              */
             forfeit: boolean;
         };
+        /**
+         * SavedDraftFields
+         * @description A draft's form as its owner reads it. Only uploads change its images, and only picking an
+         *     address sets its match, never the form.
+         */
+        SavedDraftFields: {
+            /** Gametitle */
+            gameTitle?: string | null;
+            /** Gamemode */
+            gameMode?: string | null;
+            /** Platform */
+            platform?: string | null;
+            /** Teamsize */
+            teamSize?: string | null;
+            /** Bestof */
+            bestOf?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Game */
+            game?: string | null;
+            /** Startsat */
+            startsAt?: string | null;
+            /** Eventtype */
+            eventType?: ("league" | "lan" | "tournament" | "convention") | null;
+            /** Hostprofile */
+            hostProfile?: string | null;
+            /** Hosting */
+            hosting?: ("listed" | "hosted") | null;
+            /** Entryfeecents */
+            entryFeeCents?: number | null;
+            /** Prizefunding */
+            prizeFunding?: ("guaranteed" | "entry_funded") | null;
+            /** Guaranteecents */
+            guaranteeCents?: number | null;
+            /** Hostcutbps */
+            hostCutBps?: number | null;
+            /** Payoutstructure */
+            payoutStructure?: number[] | null;
+            /** Admins */
+            admins?: string[] | null;
+            /** Format */
+            format?: string | null;
+            /** Ruleset */
+            ruleset?: string | null;
+            /** Finalbestof */
+            finalBestOf?: number | null;
+            /** Maxentrants */
+            maxEntrants?: number | null;
+            /** Minentrants */
+            minEntrants?: number | null;
+            /** Restrictions */
+            restrictions?: string[] | null;
+            /** Entryfee */
+            entryFee?: string | null;
+            /** Prize */
+            prize?: string | null;
+            /** Noshowminutes */
+            noShowMinutes?: number | null;
+            signupForm?: components["schemas"]["SignupForm"] | null;
+            /** Address */
+            address?: string | null;
+            /** City */
+            city?: string | null;
+            /** State */
+            state?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+            payments?: components["schemas"]["PaymentsData"] | null;
+            /** Externalurl */
+            externalUrl?: string | null;
+            /** Prizecents */
+            prizeCents?: number | null;
+            /** Prizebasis */
+            prizeBasis?: ("guaranteed" | "entrant_based") | null;
+            /** Regions */
+            regions?: ("ALL" | "NA" | "USA" | "EU" | "UK" | "APAC" | "OCE" | "SA" | "ME")[] | null;
+            /** Skills */
+            skills?: ("Novice" | "Amateur" | "Expert" | "Agent" | "Master" | "Challenger")[] | null;
+            /**
+             * Enddate
+             * @description Needed for a LAN or convention. A tournament without one is over once it starts, and one with it needs its `timezone` too
+             */
+            endDate?: string | null;
+            addressMatch?: components["schemas"]["PickedMatch"] | null;
+            /** Bannerimg */
+            bannerImg?: string | null;
+            /** Headerimg */
+            headerImg?: string | null;
+        };
         /** SeedsUpdate */
         SeedsUpdate: {
             /** Seeds */
@@ -4698,6 +5965,120 @@ export interface components {
             options: string;
             /** Required */
             required: boolean;
+        };
+        /**
+         * StaffListingForm
+         * @description A key it doesn't know is refused, so a typo can't leave something out of the event.
+         */
+        StaffListingForm: {
+            /** Gametitle */
+            gameTitle?: string | null;
+            /** Gamemode */
+            gameMode?: string | null;
+            /** Platform */
+            platform?: string | null;
+            /**
+             * Teamsize
+             * @description Such as "4v4". A league's can be more than one size, such as "1v1 - 5v5"
+             */
+            teamSize?: string | null;
+            /** Bestof */
+            bestOf?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Game */
+            game?: string | null;
+            /** Startsat */
+            startsAt?: string | null;
+            /** Eventtype */
+            eventType?: ("league" | "lan" | "tournament" | "convention") | null;
+            /** Address */
+            address?: string | null;
+            /** City */
+            city?: string | null;
+            /**
+             * State
+             * @description Two letters, of a state or a Canadian province
+             */
+            state?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+            /** Externalurl */
+            externalUrl?: string | null;
+            /** Entryfeecents */
+            entryFeeCents?: number | null;
+            /** Prizecents */
+            prizeCents?: number | null;
+            /** Prizebasis */
+            prizeBasis?: ("guaranteed" | "entrant_based") | null;
+            /** Regions */
+            regions?: ("ALL" | "NA" | "USA" | "EU" | "UK" | "APAC" | "OCE" | "SA" | "ME")[] | null;
+            /** Skills */
+            skills?: ("Novice" | "Amateur" | "Expert" | "Agent" | "Master" | "Challenger")[] | null;
+            /**
+             * Enddate
+             * @description Needed for a LAN or convention. A tournament without one is over once it starts, and one with it needs its `timezone` too
+             */
+            endDate?: string | null;
+            /**
+             * Seasons
+             * @description A league needs these or a start date, and can have both
+             */
+            seasons?: ("spring" | "summer" | "fall" | "winter")[] | null;
+            /**
+             * Startdate
+             * @description Only for a league, instead of `startsAt`. Its dates are Eastern unless there's a `timezone`
+             */
+            startDate?: string | null;
+            /**
+             * Region
+             * @description Where a league's players can be from, as text, such as "North America"
+             */
+            region?: string | null;
+            /** Leaguetype */
+            leagueType?: ("standard" | "high_school" | "collegiate") | null;
+            /**
+             * Leagueparent
+             * @description The id of the league parent this is a division of, if it is one
+             */
+            leagueParent?: string | null;
+            /**
+             * Reference
+             * @description The match picked for `address`, from POST /admin/addresses/search. Without one, the city, state and timezone are entered by hand
+             */
+            reference?: string | null;
+            /**
+             * Details
+             * @description Shown instead of the description and team size
+             */
+            details?: string[] | null;
+            /**
+             * Feedetails
+             * @description Shown instead of the entry fee and prize. Needed for a league, or if there's no entry fee
+             */
+            feeDetails?: string[] | null;
+            /**
+             * Verified
+             * @description Not verified unless it's true
+             */
+            verified?: boolean | null;
+            /**
+             * Seotitle
+             * @description Built from the event if it's blank
+             */
+            seoTitle?: string | null;
+            /**
+             * Seodescription
+             * @description Built from the event if it's blank
+             */
+            seoDescription?: string | null;
+            /**
+             * Allowduplicate
+             * @description Post it even if an event with the same name, game and type is listed
+             */
+            allowDuplicate?: boolean | null;
         };
         /**
          * StaffPassBracket
@@ -5378,9 +6759,21 @@ export interface components {
         };
         /**
          * TournamentOut
-         * @description A listed tournament's page.
+         * @description A tournament's information page. A hosted one's `url` is its bracket's public page.
          */
         TournamentOut: {
+            /**
+             * Hosting
+             * @enum {string}
+             */
+            hosting: "listed" | "hosted";
+            /**
+             * Bracket Public Id
+             * @description A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a staff-built bracket.
+             */
+            bracket_public_id: string | null;
+            /** Stage */
+            stage: ("upcoming" | "underway" | "complete" | "cancelled") | ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled");
             /**
              * Event Id
              * Format: uuid
@@ -5408,31 +6801,59 @@ export interface components {
             /** Skills */
             skills: string[];
             /**
+             * Details
+             * @description What uSync wrote of a listed event, or else its description and team size
+             */
+            details: string[];
+            /**
+             * Fee Details
+             * @description What uSync wrote of a listed event's cost, or else its entry fee and prize
+             */
+            fee_details: string[];
+            /**
              * Starts At
              * Format: date-time
              */
             starts_at: string;
+            /**
+             * End Date
+             * @description Its last day, in `timezone`. Null if it doesn't say
+             */
+            end_date: string | null;
+            /** Timezone */
+            timezone: string | null;
             /** Entry Fee Cents */
             entry_fee_cents: number | null;
             /** Prize Cents */
             prize_cents: number | null;
             /** Prize Basis */
             prize_basis: ("guaranteed" | "entrant_based") | null;
+            /**
+             * Entry Fee Text
+             * @description What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event.
+             */
+            entry_fee_text: string | null;
+            /**
+             * Prize Text
+             * @description What a hosted event's host says of its prize. Null if they say nothing, and for a listed event.
+             */
+            prize_text: string | null;
             /** Url */
             url: string;
             /** Header Img */
             header_img: string;
             /** Banner Img */
             banner_img: string;
+            /** Header Img Is Default */
+            header_img_is_default: boolean;
             /** Verified */
             verified: boolean;
-            /**
-             * Stage
-             * @enum {string}
-             */
-            stage: "upcoming" | "underway" | "complete" | "cancelled";
             /** Path */
             path: string;
+            /** Seo Title */
+            seo_title: string;
+            /** Seo Description */
+            seo_description: string;
         };
         /** UndecidedMatchView */
         UndecidedMatchView: {
@@ -5902,6 +7323,38 @@ export interface operations {
             };
         };
     };
+    own_listed_events_events_listed_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnListingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     lan_information_events_lans__path__information_get: {
         parameters: {
             query?: never;
@@ -5919,7 +7372,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LeaguesOut"] | components["schemas"]["LansOut"] | components["schemas"]["WagersOut"] | components["schemas"]["XpsOut"];
+                    "application/json": components["schemas"]["LanInformationOut"];
                 };
             };
             /** @description Validation Error */
@@ -6187,6 +7640,72 @@ export interface operations {
             };
         };
     };
+    event_address_events__event_id__address_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventAddressOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_event_address_events__event_id__address_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressPickIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventAddressOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     delete_event_events__event_id__delete: {
         parameters: {
             query?: never;
@@ -6204,6 +7723,175 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_listed_event_events__event_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListingEditForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    conversion_starting_values_events__event_id__conversion_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversionStartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    convert_event_events__event_id__convert_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversionForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConvertedEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_event_image_events__event_id__images__image__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                image: "banner" | "header";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_event_image_events__event_id__images__image__put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnImagesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_event_image_events__event_id__images__image__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                image: "banner" | "header";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnImagesOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -6905,6 +8593,135 @@ export interface operations {
             };
         };
     };
+    adminPostListing_admin_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffListingForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminFindListings_admin_events_search_get: {
+        parameters: {
+            query: {
+                /** @description Any part of the event's name */
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundListingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminListingToEdit_admin_events__event_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingToEditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminSearchAddresses_admin_addresses_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressSearchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressMatchesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     adminAccounts_admin_accounts_get: {
         parameters: {
             query?: never;
@@ -7583,6 +9400,202 @@ export interface operations {
             };
         };
     };
+    create_league_parent_admin_league_parents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeagueParentForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueParentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_league_parent_admin_league_parents__parent_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueParentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_league_parent_admin_league_parents__parent_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_league_parent_admin_league_parents__parent_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeagueParentForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueParentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_league_parent_image_admin_league_parents__parent_id__images__image__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parent_id: string;
+                image: "banner" | "header";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_league_parent_image_admin_league_parents__parent_id__images__image__put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnImagesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_league_parent_image_admin_league_parents__parent_id__images__image__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parent_id: string;
+                image: "banner" | "header";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnImagesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     claimTarget_host_event_claims_events__event_id__get: {
         parameters: {
             query?: never;
@@ -7795,6 +9808,140 @@ export interface operations {
             };
         };
     };
+    pickEventDraftAddress_event_drafts__draft_id__address_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressPickIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    uploadEventDraftImage_event_drafts__draft_id__images__image__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+                image: "banner" | "header";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_uploadEventDraftImage_event_drafts__draft_id__images__image__put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnImagesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removeEventDraftImage_event_drafts__draft_id__images__image__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+                image: "banner" | "header";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnImagesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getEventDraftProblems_event_drafts__draft_id__problems_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftProblemsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     publishEventDraft_event_drafts__draft_id__publish_post: {
         parameters: {
             query?: never;
@@ -7812,7 +9959,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PublishedEventOut"];
+                    "application/json": components["schemas"]["PublishedDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    searchAddresses_addresses_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressSearchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressMatchesOut"];
                 };
             };
             /** @description Validation Error */

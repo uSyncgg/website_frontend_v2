@@ -19,10 +19,6 @@ export type MatchView = ApiSchema<'MatchView'>;
 // The generated types require request fields that have a default, but the backend lets a request leave them out.
 type WithOptional<Fields, Defaulted extends keyof Fields> = Omit<Fields, Defaulted> & Partial<Pick<Fields, Defaulted>>;
 export type MatchRuling = WithOptional<ApiSchema<'Ruling'>, 'forfeit'>;
-export type NewEvent = WithOptional<
-    ApiSchema<'EventCreate'>,
-    'platform' | 'venue' | 'entryFee' | 'prize' | 'description' | 'rules' | 'registrationOpen'
->;
 
 export type EventCallResult = { event: HostedEvent; error?: undefined } | { event?: undefined; error: string };
 
@@ -155,10 +151,13 @@ const url = (id: string, rest = '') => `/brackets/${encodeURIComponent(id)}${res
 
 // ---- one event -------------------------------------------------------------
 
+/** The event as it is now, without keeping it for other pages. Throws if it can't be loaded. */
+export const getHostedEvent = (id: string): Promise<HostedEvent> =>
+    apiClient.get<ApiResponse<'/brackets/{event_id}', 'get'>>(url(id)).then((res) => res.data);
+
 export const fetchEvent = (id: string) =>
-    apiClient
-        .get<ApiResponse<'/brackets/{event_id}', 'get'>>(url(id))
-        .then((res) => put(res.data))
+    getHostedEvent(id)
+        .then(put)
         .catch((err: unknown) => {
             if (apiErrorStatus(err) === 404) set((s) => ({ events: { ...s.events, [id]: null } }));
         });
@@ -271,12 +270,38 @@ export const useBracketMeta = () => {
     return useSyncExternalStore(subscribe, () => state.meta);
 };
 
+// The modes a host can pick for a game (an entry from meta.games) and title: the title's own, or
+// all of the game's until a title is picked.
+export const modesFor = (
+    gameEntry: Pick<ApiSchema<'GameMeta'>, 'modes' | 'titles'> | null | undefined,
+    titleKey: string | null | undefined,
+): ApiSchema<'ModeMeta'>[] => {
+    const title = gameEntry?.titles.find(({ key }) => key === titleKey);
+    return (gameEntry?.modes ?? []).filter(({ key }) => !title || title.modes.includes(key));
+};
+
 // The rulesets a host can pick for a game (an entry from meta.games) and title: the game's
 // general ones plus the title's own. Once there are any, the event has to pick one.
 export const rulesetsFor = (
     gameEntry: Pick<ApiSchema<'GameMeta'>, 'rulesets'> | null | undefined,
     titleKey: string | null | undefined,
 ): Ruleset[] => (gameEntry?.rulesets ?? []).filter((r) => !r.title || r.title === titleKey);
+
+type GamePicks = { gameTitle: string; gameMode: string; ruleset: string };
+
+// What's picked for a game, without what this game, or this title of it, doesn't have. The API
+// refuses those, and a game without titles, modes or rulesets has no field to remove them in.
+export const fittingPicks = (
+    gameEntry: ApiSchema<'GameMeta'> | null | undefined,
+    { gameTitle, gameMode, ruleset }: GamePicks,
+): GamePicks => {
+    const fittingTitle = gameEntry?.titles.some(({ key }) => key === gameTitle) ? gameTitle : '';
+    return {
+        gameTitle: fittingTitle,
+        gameMode: modesFor(gameEntry, fittingTitle).some(({ key }) => key === gameMode) ? gameMode : '',
+        ruleset: rulesetsFor(gameEntry, fittingTitle).some(({ key }) => key === ruleset) ? ruleset : '',
+    };
+};
 
 // ---- reading an event ---------------------------------------------------------
 
@@ -370,10 +395,6 @@ export const viewerMatch = (
 };
 
 // ---- writes ----------------------------------------------------------------
-
-// Resolves to the new event's id (or null).
-export const createEvent = async (fields: NewEvent): Promise<string | null> =>
-    (await eventCall(apiClient.post<ApiResponse<'/brackets', 'post'>>('/brackets', fields)))?.id ?? null;
 
 export const updateEvent = (id: string, fields: ApiSchema<'EventUpdate'>) =>
     eventCall(apiClient.patch<ApiResponse<'/brackets/{event_id}', 'patch'>>(url(id), fields));

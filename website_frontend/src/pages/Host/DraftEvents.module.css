@@ -1,0 +1,28 @@
+.section {
+    margin-bottom: 1.75rem;
+}
+
+/* The margin keeps it clear of the fixed navbar when it's focused. */
+.heading {
+    scroll-margin-top: 90px;
+    outline: none;
+}
+
+.name {
+    overflow-wrap: anywhere;
+}
+
+.name a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.name a:hover {
+    text-decoration: underline;
+}
+
+.limit {
+    margin: 0 0 1rem;
+    color: var(--gold);
+    font-size: 0.88rem;
+}
