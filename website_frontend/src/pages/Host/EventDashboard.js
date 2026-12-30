@@ -8,6 +8,7 @@ import { formatMoney } from 'utils/moneyFormat';
 import { EVENT_TYPES, gameDisplayName, matchUrl } from 'utils/hostEvents';
 import { PROFILE_LABELS, addProfileUrl, canHostBrackets, isHostingProfile, settingsUrl } from 'utils/profiles';
 import { getApiErrorMessage } from 'utils/apiError';
+import { PublishedEventNotice } from './PublishedEventNotice';
 import { TeamsTab } from './TeamsTab';
 import { BracketError, ShareButton, StageChip, formatDate, formatLabel } from './hostShared';
 import styles from './Host.module.css';
@@ -437,6 +438,7 @@ export const EventDashboard = () => {
 
             <div className={styles.inner}>
                 <BracketError />
+                <PublishedEventNotice />
 
                 <div className={styles.pageHeader}>
                     <div>

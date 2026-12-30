@@ -1,5 +1,6 @@
 import type { DraftFields, SavedDraftFields } from 'services/eventDrafts';
 import { TOURNAMENT_GAME_KEY } from 'utils/hostEvents';
+import { formatMoney, parseMoneyInput, toMoneyInput } from 'utils/moneyFormat';
 import { browserTimezone, localStartIn, startAt } from 'utils/zonedTime';
 
 // Turns a saved form into the event form's state and back. Everything a saved field needs to be
@@ -8,6 +9,10 @@ import { browserTimezone, localStartIn, startAt } from 'utils/zonedTime';
 export type SavedField = keyof DraftFields;
 export type EventHosting = NonNullable<DraftFields['hosting']>;
 export type DraftEventType = NonNullable<DraftFields['eventType']>;
+export type Platform = 'pc_allowed' | 'console_only';
+export type Region = NonNullable<DraftFields['regions']>[number];
+export type SkillLevel = NonNullable<DraftFields['skills']>[number];
+export type PrizeKind = 'none' | NonNullable<DraftFields['prizeBasis']>;
 
 /** What the host sees and types, saveable or not. '' is a field with nothing in it. */
 export type EventForm = {
@@ -26,6 +31,19 @@ export type EventForm = {
     /** Only asked for tournaments: everything else always has a last day. */
     runsSeveralDays: boolean;
     lastDay: string;
+    description: string;
+    bestOf: string;
+    gameTitle: string;
+    gameMode: string;
+    platform: string;
+    regions: Region[];
+    skills: SkillLevel[];
+    pricing: 'free' | 'paid' | '';
+    /** Per player, in dollars. Only counts for a paid event. */
+    entryFee: string;
+    /** A listed event's prize. */
+    prizeKind: PrizeKind | '';
+    prize: string;
 };
 
 /** Why something in the form can't be saved. Only a value the API would refuse is refused. */
@@ -38,7 +56,9 @@ export type EventFormReading = { values: DraftFields; unsaved: UnsavedFields };
 // The API's limits (its schemas/brackets.py and schemas/event_drafts.py), so a value it would
 // refuse is explained without sending it. It still checks everything itself.
 export const MAX_NAME_LENGTH = 80;
+export const MAX_DESCRIPTION_LENGTH = 5000;
 const MAX_LINK_LENGTH = 2048;
+const MAX_CENTS = 2_147_483_647;
 const FIRST_YEAR = 2000;
 const LAST_YEAR = 2100;
 
@@ -59,6 +79,17 @@ export const blankEventForm = ({
     timezone: '',
     runsSeveralDays: false,
     lastDay: '',
+    description: '',
+    bestOf: '',
+    gameTitle: '',
+    gameMode: '',
+    platform: '',
+    regions: [],
+    skills: [],
+    pricing: '',
+    entryFee: '',
+    prizeKind: '',
+    prize: '',
 });
 
 export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
@@ -77,7 +108,23 @@ export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
         timezone,
         runsSeveralDays: !!saved.endDate,
         lastDay: saved.endDate ?? '',
+        description: saved.description ?? '',
+        bestOf: saved.bestOf ? String(saved.bestOf) : '',
+        gameTitle: saved.gameTitle ?? '',
+        gameMode: saved.gameMode ?? '',
+        platform: saved.platform ?? '',
+        regions: saved.regions ?? [],
+        skills: saved.skills ?? [],
+        pricing: savedPricing(saved),
+        entryFee: saved.entryFeeCents ? toMoneyInput(saved.entryFeeCents) : '',
+        prizeKind: saved.prizeCents === 0 ? 'none' : (saved.prizeBasis ?? ''),
+        prize: saved.prizeCents ? toMoneyInput(saved.prizeCents) : '',
     };
+};
+
+const savedPricing = ({ entryFeeCents }: SavedDraftFields): EventForm['pricing'] => {
+    if (entryFeeCents === undefined || entryFeeCents === null) return '';
+    return entryFeeCents === 0 ? 'free' : 'paid';
 };
 
 /** The timezone the start is entered in, or '' while it isn't known. */
@@ -93,6 +140,13 @@ export const readEventForm = (form: EventForm): EventFormReading => {
         name: form.name.trim() || null,
         game: (isTournament ? TOURNAMENT_GAME_KEY : form.game) || null,
         teamSize: form.teamSize || null,
+        description: form.description.trim() ? form.description : null,
+        bestOf: form.bestOf ? Number(form.bestOf) : null,
+        gameTitle: form.gameTitle || null,
+        gameMode: form.gameMode || null,
+        platform: form.platform || null,
+        regions: form.regions.length > 0 ? form.regions : null,
+        skills: form.skills.length > 0 ? form.skills : null,
     };
     const unsaved: UnsavedFields = {};
     const refuse = (field: SavedField, reason: string) => {
@@ -108,6 +162,25 @@ export const readEventForm = (form: EventForm): EventFormReading => {
         const problem = link && linkProblem(link);
         if (problem) refuse('externalUrl', problem);
         else values.externalUrl = link || null;
+
+        if (form.prizeKind === 'none') {
+            values.prizeCents = 0;
+            values.prizeBasis = null;
+        } else if (form.prizeKind) {
+            values.prizeBasis = form.prizeKind;
+            const { cents, problem: prizeProblem } = readAmount(form.prize, 'None');
+            if (prizeProblem) refuse('prizeCents', prizeProblem);
+            else values.prizeCents = cents;
+        }
+    }
+
+    if (form.pricing === 'free') {
+        values.entryFeeCents = 0;
+    } else if (form.pricing === 'paid') {
+        // A blank fee is cleared, or one saved as free earlier would stay free.
+        const { cents, problem } = readAmount(form.entryFee, 'Free');
+        if (problem) refuse('entryFeeCents', problem);
+        else values.entryFeeCents = cents;
     }
 
     const timezone = startTimezone(form);
@@ -173,6 +246,15 @@ const isFullHttpsLink = (link: string): boolean => {
 const linkProblem = (link: string): string => {
     if (!isFullHttpsLink(link)) return 'Enter a full link that starts with https://.';
     return link.length > MAX_LINK_LENGTH ? `Use a link of up to ${MAX_LINK_LENGTH} characters.` : '';
+};
+
+/** `insteadOfZero` is the choice that says the amount is $0. */
+const readAmount = (text: string, insteadOfZero: string): { cents: number | null; problem: string } => {
+    if (!text.trim()) return { cents: null, problem: '' };
+    const cents = parseMoneyInput(text);
+    if (cents === null) return { cents, problem: 'Enter an amount in dollars, like 25 or 25.50.' };
+    if (cents === 0) return { cents, problem: `Enter an amount above $0, or pick ${insteadOfZero}.` };
+    return { cents, problem: cents > MAX_CENTS ? `Enter an amount of up to ${formatMoney(MAX_CENTS)}.` : '' };
 };
 
 const dayProblem = (day: string): string => {

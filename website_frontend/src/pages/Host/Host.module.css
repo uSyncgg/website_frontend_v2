@@ -40,6 +40,19 @@
     cursor: pointer;
 }
 
+/* The look of .mockBanner, for good news. */
+.publishedNotice {
+    composes: mockBanner;
+    border-color: rgba(107, 207, 143, 0.45);
+    background: rgba(107, 207, 143, 0.07);
+    color: var(--win);
+}
+
+.publishedNotice a,
+.publishedNotice button {
+    color: inherit;
+}
+
 /* ---- headings ---- */
 
 .pageHeader {

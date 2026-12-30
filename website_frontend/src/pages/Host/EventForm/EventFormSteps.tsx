@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { eventFormUrl } from 'utils/eventFormUrl';
+import { HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
+import { publishedTournamentState } from '../PublishedEventNotice';
 import styles from './EventForm.module.css';
 import { EventFormContext } from './EventFormContext';
 import type { EventFormSession } from './eventFormSession';
-import { fieldId } from './fields';
+import { focusField } from './fields';
 import { LeaveGuard } from './LeaveGuard';
+import { publishProblems } from './publishProblems';
 import { SavingStatus } from './SavingStatus';
 import { stepsFor } from './steps';
 
@@ -22,13 +25,15 @@ type EventFormStepsProps = {
 /** The form's frame: the steps, the one that's open, and moving between them. */
 export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps) => {
     const navigate = useNavigate();
+    const linkedField = useLocation().hash.slice(1);
     const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
-    const { form, draftId, problems } = snapshot;
+    const { form, draftId, problems, check } = snapshot;
     const [isMoving, setIsMoving] = useState(false);
     const heading = useRef<HTMLHeadingElement>(null);
     const openStep = useRef<string | null>(null);
 
-    const steps = stepsFor(form);
+    const steps = useMemo(() => stepsFor(form), [form]);
+    const whatIsWrong = useMemo(() => publishProblems(steps, { problems, check }), [steps, problems, check]);
     const step = steps.find(({ name }) => name === stepName) ?? steps[0];
     const index = steps.indexOf(step);
     const refusals = step.fields.flatMap((field) => {
@@ -36,14 +41,14 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
         return problem?.isRefused ? [{ field, reason: problem.reason }] : [];
     });
 
-    // However the step changed: Next, a step's link or the back button.
+    // However the step changed: Next, a step's or field's link, or the back button.
     useEffect(() => {
-        const hasChangedStep = openStep.current !== null && openStep.current !== step.name;
+        const previousStep = openStep.current;
+        if (previousStep === step.name) return;
         openStep.current = step.name;
-        if (!hasChangedStep) return;
-        void session.save();
-        heading.current?.focus();
-    }, [session, step.name]);
+        void session.check();
+        if (previousStep !== null && !(linkedField && focusField(linkedField))) heading.current?.focus();
+    }, [session, step.name, linkedField]);
 
     useEffect(
         () => () => {
@@ -55,7 +60,7 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
 
     const goToNextStep = async (event: FormEvent) => {
         event.preventDefault();
-        if (isMoving) return;
+        if (isMoving || index === steps.length - 1) return;
         setIsMoving(true);
         await session.save({ start: true });
         setIsMoving(false);
@@ -63,13 +68,29 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
         if (openStep.current !== step.name) return;
         const saved = session.getSnapshot();
         const refused = step.fields.find((field) => saved.problems[field]?.isRefused);
-        if (refused) document.getElementById(fieldId(refused))?.focus();
+        if (refused) focusField(refused);
         else if (saved.draftId) void navigate(eventFormUrl({ draftId: saved.draftId, step: steps[index + 1].name }));
     };
 
     const openForm = useMemo(
-        () => ({ ...snapshot, edit: session.edit, withDraft: session.withDraft, adopt: session.adopt, host }),
-        [snapshot, session, host],
+        () => ({
+            ...snapshot,
+            edit: session.edit,
+            withDraft: session.withDraft,
+            adopt: session.adopt,
+            checkAgain: () => void session.check(),
+            publish: async () => {
+                const published = await session.publish();
+                // They may have left for another page while it was on its way.
+                if (!published || openStep.current === null) return;
+                // Replaced, as the Draft Event at this address is gone.
+                void navigate(HOSTING_DASHBOARD_PATH, { replace: true, state: publishedTournamentState(form.name) });
+            },
+            host,
+            steps,
+            publishProblems: whatIsWrong,
+        }),
+        [snapshot, session, host, steps, whatIsWrong, navigate, form.name],
     );
 
     return (
@@ -77,17 +98,21 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
             <LeaveGuard session={session} />
             <nav aria-label="Steps">
                 <ol className={styles.steps}>
-                    {steps.map(({ name, title }, position) => (
-                        <li key={name}>
-                            <Link
-                                to={eventFormUrl({ draftId, step: name })}
-                                className={`${styles.step} ${name === step.name ? styles.stepOpen : ''}`}
-                                aria-current={name === step.name ? 'step' : undefined}
-                            >
-                                <span className={styles.stepNumber}>{position + 1}</span> {title}
-                            </Link>
-                        </li>
-                    ))}
+                    {steps.map(({ name, title }, position) => {
+                        const isUnfinished = whatIsWrong.some((problem) => problem.step?.name === name);
+                        return (
+                            <li key={name}>
+                                <Link
+                                    to={eventFormUrl({ draftId, step: name })}
+                                    className={`${styles.step} ${name === step.name ? styles.stepOpen : ''} ${isUnfinished ? styles.stepUnfinished : ''}`}
+                                    aria-current={name === step.name ? 'step' : undefined}
+                                >
+                                    <span className={styles.stepNumber}>{position + 1}</span> {title}
+                                    {isUnfinished && <span className={styles.srOnly}> (unfinished)</span>}
+                                </Link>
+                            </li>
+                        );
+                    })}
                 </ol>
             </nav>
             <SavingStatus onTryAgain={() => void session.save()} />

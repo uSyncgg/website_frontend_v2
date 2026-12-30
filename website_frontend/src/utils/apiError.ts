@@ -1,3 +1,4 @@
+import type { ApiSchema } from 'types/api';
 import { apiErrorStatus } from './apiErrorStatus';
 
 const STATUS_FALLBACKS: Record<number, string> = {
@@ -12,6 +13,26 @@ export const RATE_LIMIT_MESSAGE = "You're making requests too quickly. Please wa
 export const isRateLimited = (err: unknown): boolean => apiErrorStatus(err) === 429;
 
 export const isNotFound = (err: unknown): boolean => apiErrorStatus(err) === 404;
+
+export type FieldError = ApiSchema<'FieldErrorOut'>;
+
+const isFieldError = (value: unknown): value is FieldError =>
+    typeof value === 'object' &&
+    value !== null &&
+    'field' in value &&
+    typeof value.field === 'string' &&
+    'message' in value &&
+    typeof value.message === 'string';
+
+/** Every problem in a 422 that names the fields it's about, in the API's order. A field can have several. */
+export const getFieldErrors = (err: unknown): FieldError[] => {
+    if (apiErrorStatus(err) !== 422 || typeof err !== 'object' || err === null || !('response' in err)) return [];
+    const { response } = err;
+    if (typeof response !== 'object' || response === null || !('data' in response)) return [];
+    const { data } = response;
+    if (typeof data !== 'object' || data === null || !('errors' in data) || !Array.isArray(data.errors)) return [];
+    return data.errors.filter(isFieldError);
+};
 
 // For "couldn't load" screens: the rate-limit message on a 429, otherwise the page's own fallback text.
 export const getLoadErrorMessage = (err: unknown, fallback: string): string =>

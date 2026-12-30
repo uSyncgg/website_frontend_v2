@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { FaPlus, FaTrash } from 'react-icons/fa';
 import { useCurrentUser } from 'hooks';
-import { createEvent, useHostEvent, useBracketMeta, rulesetsFor, teamSizeOf } from 'services/brackets';
+import { createEvent, useHostEvent, useBracketMeta, modesFor, rulesetsFor, teamSizeOf } from 'services/brackets';
 import { useWallet } from 'services/wallet';
 import { formatMoney, parseMoneyInput, toMoneyInput } from 'utils/moneyFormat';
 import { PROFILE_LABELS, canHostBrackets, profileUrl } from 'utils/profiles';
@@ -265,10 +265,7 @@ export const CreateEvent = () => {
     // Tournament, which is always Call of Duty) drops one from the old game rather than saving a
     // mismatch. Games without titles never show the title picker.
     const gameTitle = titles.some((t) => t.value === form.gameTitle) ? form.gameTitle : '';
-    const titleEntry = gameEntry?.titles.find((t) => t.key === gameTitle);
-    const modes = (gameEntry?.modes ?? [])
-        .filter((m) => !titleEntry || titleEntry.modes.includes(m.key))
-        .map((m) => ({ value: m.key, label: m.name }));
+    const modes = modesFor(gameEntry, gameTitle).map((m) => ({ value: m.key, label: m.name }));
     const gameMode = modes.some((m) => m.value === form.gameMode) ? form.gameMode : '';
     // Rulesets work the same way: a general one survives a title change, a title's own doesn't.
     const rulesetEntries = rulesetsFor(gameEntry, gameTitle);

@@ -1,14 +1,15 @@
 import { Link } from 'react-router';
 import { TOURNAMENT_GAME, TOURNAMENT_PAGE_PATH } from 'utils/hostEvents';
 import { canHostBrackets, settingsUrl } from 'utils/profiles';
-import { timezoneLabel } from 'utils/zonedTime';
+import { longDateTime, longDay, startAt, timezoneLabel } from 'utils/zonedTime';
 import { TEAM_SIZES } from '../hostShared';
 import hostStyles from '../Host.module.css';
 import { useEventForm } from './EventFormContext';
 import { MAX_NAME_LENGTH, startTimezone } from './eventForm';
-import type { DraftEventType, EventHosting } from './eventForm';
+import type { DraftEventType, EventForm, EventHosting } from './eventForm';
 import { ChoiceField, SelectField, TextField, useFieldProblem } from './fields';
 import type { Choice } from './fields';
+import { SummaryRow } from './SummaryRow';
 
 export const BasicsStep = () => {
     const { form, edit } = useEventForm();
@@ -68,6 +69,40 @@ export const BasicsStep = () => {
     );
 };
 
+export const BasicsSummary = () => {
+    const { form, host } = useEventForm();
+    const isListed = form.hosting === 'listed';
+    const isTournament = form.eventType === 'tournament';
+    const hosting = HOSTING_CHOICES.find(({ value }) => value === form.hosting);
+    const type = [...HOSTED_TYPES, CONVENTION].find(({ value }) => value === form.eventType);
+    return (
+        <>
+            <SummaryRow label="Posted by">{host.username}</SummaryRow>
+            <SummaryRow label="Hosting">{hosting?.label}</SummaryRow>
+            <SummaryRow label="Type">{type?.label}</SummaryRow>
+            <SummaryRow label="Name">{form.name.trim()}</SummaryRow>
+            {isListed && <SummaryRow label="Link">{form.externalUrl.trim()}</SummaryRow>}
+            {isTournament && (
+                <>
+                    <SummaryRow label="Game">{TOURNAMENT_GAME}</SummaryRow>
+                    <SummaryRow label="Team size">{form.teamSize}</SummaryRow>
+                    <SummaryRow label="Starts">{startText(form)}</SummaryRow>
+                    {isListed && form.runsSeveralDays && (
+                        <SummaryRow label="Last day">{form.lastDay && longDay(form.lastDay)}</SummaryRow>
+                    )}
+                </>
+            )}
+        </>
+    );
+};
+
+const startText = (form: EventForm): string => {
+    const { startDate: date, startTime: time } = form;
+    const timezone = startTimezone(form);
+    if (!date || !time || !timezone) return '';
+    return `${longDateTime(startAt({ date, time }, timezone), timezone)}, ${timezoneLabel(timezone)}`;
+};
+
 const HOSTED_TYPES: Choice<DraftEventType>[] = [
     { value: 'tournament', label: 'Tournament', description: 'Played online.' },
     { value: 'lan', label: 'LAN', description: 'Played in person.' },
@@ -78,29 +113,29 @@ const CONVENTION: Choice<DraftEventType> = {
     description: 'In person, with more than one competition or none.',
 };
 
+const HOSTING_CHOICES: Choice<EventHosting>[] = [
+    {
+        value: 'hosted',
+        label: 'Hosted on uSync',
+        description: 'Players sign up here, and uSync runs the bracket and pays out prizes.',
+    },
+    {
+        value: 'listed',
+        label: 'Listed on uSync',
+        description: 'You run it somewhere else, and uSync helps players find it.',
+    },
+];
+
 const HostingField = () => {
     const { form, edit, host } = useEventForm();
     const canHost = canHostBrackets(host);
-    const choices: Choice<EventHosting>[] = [
-        {
-            value: 'hosted',
-            label: 'Hosted on uSync',
-            description: 'Players sign up here, and uSync runs the bracket and pays out prizes.',
-            disabled: !canHost,
-        },
-        {
-            value: 'listed',
-            label: 'Listed on uSync',
-            description: 'You run it somewhere else, and uSync helps players find it.',
-        },
-    ];
     return (
         <ChoiceField
             field="hosting"
             label="Will uSync host your event, or only list it?"
             value={form.hosting}
             onChange={(hosting) => edit({ hosting })}
-            choices={choices}
+            choices={HOSTING_CHOICES.map((choice) => ({ ...choice, disabled: choice.value === 'hosted' && !canHost }))}
             hint={
                 canHost ? undefined : (
                     <>
