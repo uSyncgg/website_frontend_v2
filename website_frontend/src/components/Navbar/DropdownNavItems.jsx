@@ -121,7 +121,7 @@ export const MoreNavItem = ({ closeMenu, isOpen, onToggle }) => {
                 <NavLink to="/more/verification" className={styles.dropdownItem} onClick={closeMenu}>
                     Verification
                 </NavLink>
-                {/* Opens the event form for hosts; anyone else gets the "needs a host profile" popup. */}
+                {/* Opens the event form for hosts; anyone else gets a popup saying what to do first. */}
                 <NavLink
                     to="/more/eventhost"
                     className={styles.dropdownItem}
