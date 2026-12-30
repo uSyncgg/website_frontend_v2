@@ -38,7 +38,8 @@ const cropToFile = async (src, area, sourceFile) => {
     return new File([blob], `${baseName}.${EXTENSIONS[blob.type]}`, { type: blob.type });
 };
 
-export const ImageCropModal = ({ file, onCancel, onApply, onError }) => {
+// Crops an image to a square. `shape` is the frame it's cropped in: 'round' for what's shown as a circle.
+export const ImageCropModal = ({ file, title = 'Crop your photo', shape = 'round', onCancel, onApply, onError }) => {
     const [src, setSrc] = useState(null);
     const [crop, setCrop] = useState({ x: 0, y: 0 });
     const [zoom, setZoom] = useState(MIN_ZOOM);
@@ -84,7 +85,7 @@ export const ImageCropModal = ({ file, onCancel, onApply, onError }) => {
         <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="pfp-crop-title">
             <div className={styles.modal}>
                 <h2 id="pfp-crop-title" className={styles.modalTitle}>
-                    Crop your photo
+                    {title}
                 </h2>
                 <p className={styles.modalHint}>Drag to reposition. Pinch, scroll or use the slider to zoom.</p>
 
@@ -97,8 +98,10 @@ export const ImageCropModal = ({ file, onCancel, onApply, onError }) => {
                             minZoom={MIN_ZOOM}
                             maxZoom={MAX_ZOOM}
                             aspect={1}
-                            cropShape="round"
+                            cropShape={shape}
                             showGrid={false}
+                            // Without this, a file the browser can't open leaves the dialog waiting for good.
+                            mediaProps={{ onError }}
                             onCropChange={setCrop}
                             onZoomChange={setZoom}
                             onCropComplete={onCropComplete}

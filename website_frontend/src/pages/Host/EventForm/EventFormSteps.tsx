@@ -80,6 +80,7 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
             edit: session.edit,
             withDraft: session.withDraft,
             adopt: session.adopt,
+            changeImage: session.changeImage,
             checkAgain: () => void session.check(),
             publish: async () => {
                 const published = await session.publish();

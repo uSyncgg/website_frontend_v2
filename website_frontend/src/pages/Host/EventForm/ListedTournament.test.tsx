@@ -258,6 +258,8 @@ describe('Review', () => {
             'Starts: Friday, March 5, 2027 at 7:00 PM, Eastern Time (America/New_York)',
             'Last day: Sunday, March 7, 2027',
             'Description: Double elimination.',
+            "Banner Image: uSync's default",
+            "Header Image: uSync's default",
             'Game title: Black Ops 7',
             'Game mode: Hardpoint',
             'Best of: 3',

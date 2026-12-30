@@ -70,6 +70,14 @@ describe('a saved form as an event form', () => {
     });
 });
 
+it("shows the event's own images, and never saves them", () => {
+    const form = eventFormFromSaved({ bannerImg: 'https://images.test/cup.png', headerImg: null });
+    expect(form).toMatchObject({ bannerImg: 'https://images.test/cup.png', headerImg: '' });
+    const { values } = readEventForm(form);
+    expect(values).not.toHaveProperty('bannerImg');
+    expect(values).not.toHaveProperty('headerImg');
+});
+
 describe('the entry fee and prize', () => {
     it('shows a fee as paid, no fee as free, and neither while nothing is saved', () => {
         expect(eventFormFromSaved(listedTournament)).toMatchObject({ pricing: 'paid', entryFee: '81.25' });

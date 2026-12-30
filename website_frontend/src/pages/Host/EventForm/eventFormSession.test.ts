@@ -3,7 +3,7 @@ import { failSaves, holdSaves, offline, savedDraft, savesSent } from 'test/fakeE
 import { blankEventForm } from './eventForm';
 import { EventFormSession } from './eventFormSession';
 
-// What an address pick or an image upload relies on.
+// What an address pick and an image upload rely on.
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
 
 const newEvent = () => new EventFormSession(blankEventForm({ hostProfile: 'hostpub', eventType: 'tournament' }));

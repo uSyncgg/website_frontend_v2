@@ -1,4 +1,4 @@
-import type { DraftFields, SavedDraftFields } from 'services/eventDrafts';
+import type { DraftFields, OwnImages, SavedDraftFields } from 'services/eventDrafts';
 import { TOURNAMENT_GAME_KEY } from 'utils/hostEvents';
 import { formatMoney, parseMoneyInput, toMoneyInput } from 'utils/moneyFormat';
 import { browserTimezone, localStartIn, startAt } from 'utils/zonedTime';
@@ -56,6 +56,9 @@ export type EventForm = {
     /** A listed event's prize. */
     prizeKind: PrizeKind | '';
     prize: string;
+    /** Links to the event's own images, '' for uSync's default. Uploading changes them, never a save. */
+    bannerImg: string;
+    headerImg: string;
 };
 
 /** Why something in the form can't be saved. Only a value the API would refuse is refused. */
@@ -109,6 +112,12 @@ export const blankEventForm = ({
     entryFee: '',
     prizeKind: '',
     prize: '',
+    ...imagesFromSaved({}),
+});
+
+export const imagesFromSaved = ({ bannerImg, headerImg }: OwnImages): Pick<EventForm, 'bannerImg' | 'headerImg'> => ({
+    bannerImg: bannerImg ?? '',
+    headerImg: headerImg ?? '',
 });
 
 export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
@@ -147,6 +156,7 @@ export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
         entryFee: saved.entryFeeCents ? toMoneyInput(saved.entryFeeCents) : '',
         prizeKind: saved.prizeCents === 0 ? 'none' : (saved.prizeBasis ?? ''),
         prize: saved.prizeCents ? toMoneyInput(saved.prizeCents) : '',
+        ...imagesFromSaved(saved),
     };
 };
 
