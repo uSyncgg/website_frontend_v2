@@ -95,7 +95,7 @@ export const WalletCard = () => {
             : '';
 
     return (
-        <div id="wallet">
+        <div id="wallet" className={styles.wallet}>
             <ProfileCard
                 title="Wallet"
                 action={

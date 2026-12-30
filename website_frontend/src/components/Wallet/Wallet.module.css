@@ -1,5 +1,10 @@
 /* Wallet balances (navbar dropdown and the owner's profile card) and the deposit dialog. */
 
+/* The margin keeps its heading and buttons clear of the fixed navbar when a wallet link scrolls to it. */
+.wallet {
+    scroll-margin-top: 90px;
+}
+
 .balances {
     display: grid;
     grid-template-columns: 1fr 1fr;
