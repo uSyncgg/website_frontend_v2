@@ -2,6 +2,8 @@ import type { DraftFields, OwnImages, SavedDraftFields } from 'services/eventDra
 import { TOURNAMENT_GAME_KEY } from 'utils/hostEvents';
 import { formatMoney, parseMoneyInput, toMoneyInput } from 'utils/moneyFormat';
 import { browserTimezone, localStartIn, startAt } from 'utils/zonedTime';
+import { HOSTED_DEFAULTS } from '../hostedEventDefaults';
+import type { SignupForm } from '../hostedEventDefaults';
 
 // Turns a saved form into the event form's state and back. Everything a saved field needs to be
 // shown and typed into is decided here, so the steps never see the API's shapes.
@@ -14,6 +16,19 @@ export type Region = NonNullable<DraftFields['regions']>[number];
 export type SkillLevel = NonNullable<DraftFields['skills']>[number];
 type AddressMatch = NonNullable<SavedDraftFields['addressMatch']>;
 export type PrizeKind = 'none' | NonNullable<DraftFields['prizeBasis']>;
+
+/** A number the host can turn off, and what's in its input either way. */
+export type OptionalNumber = { isOn: boolean; text: string };
+
+/** What only a hosted event has and starts with a default for, by the API's names. */
+export type HostedSettings = {
+    format: string;
+    finalBestOf: OptionalNumber;
+    maxEntrants: OptionalNumber;
+    minEntrants: OptionalNumber;
+    noShowMinutes: OptionalNumber;
+    signupForm: SignupForm;
+};
 
 /** What the host sees and types, saveable or not. '' is a field with nothing in it. */
 export type EventForm = {
@@ -44,18 +59,32 @@ export type EventForm = {
     runsSeveralDays: boolean;
     lastDay: string;
     description: string;
+    /** '' until the host picks one. A hosted event has a default, so use bestOfFor to read its. */
     bestOf: string;
     gameTitle: string;
     gameMode: string;
+    ruleset: string;
+    /** As bestOf: use platformFor to read a hosted event's. */
     platform: string;
     regions: Region[];
     skills: SkillLevel[];
+    /** One the host hasn't typed in yet is ''. It isn't saved. */
+    restrictions: string[];
+    /** The profile ids of the event admins to invite. */
+    admins: string[];
+    /**
+     * Only what the host or an earlier save has settled, so that a default is never saved for a listed
+     * event. Use hostedSettings to read them.
+     */
+    hosted: Partial<HostedSettings>;
     pricing: 'free' | 'paid' | '';
     /** Per player, in dollars. Only counts for a paid event. */
     entryFee: string;
     /** A listed event's prize. */
     prizeKind: PrizeKind | '';
     prize: string;
+    /** A hosted event's prize that isn't money. */
+    prizeDescription: string;
     /** Links to the event's own images, '' for uSync's default. Uploading changes them, never a save. */
     bannerImg: string;
     headerImg: string;
@@ -74,6 +103,10 @@ export const MAX_NAME_LENGTH = 80;
 export const MAX_DESCRIPTION_LENGTH = 5000;
 export const MAX_ADDRESS_LENGTH = 300;
 export const MAX_CITY_LENGTH = 100;
+export const MAX_PRIZE_DESCRIPTION_LENGTH = 200;
+export const MAX_EVENT_ADMINS = 10;
+const ENTRANT_LIMIT = { min: 2, max: 1024 };
+const NO_SHOW_MINUTES = { min: 0, max: 240 };
 const MAX_LINK_LENGTH = 2048;
 const MAX_CENTS = 2_147_483_647;
 const FIRST_YEAR = 2000;
@@ -105,13 +138,18 @@ export const blankEventForm = ({
     bestOf: '',
     gameTitle: '',
     gameMode: '',
+    ruleset: '',
     platform: '',
     regions: [],
     skills: [],
+    restrictions: [],
+    admins: [],
+    hosted: {},
     pricing: '',
     entryFee: '',
     prizeKind: '',
     prize: '',
+    prizeDescription: '',
     ...imagesFromSaved({}),
 });
 
@@ -121,7 +159,7 @@ export const imagesFromSaved = ({ bannerImg, headerImg }: OwnImages): Pick<Event
 });
 
 export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
-    const isAtVenue = isInPerson({ eventType: saved.eventType ?? '' });
+    const isAtVenue = startsAtVenue({ eventType: saved.eventType ?? '' });
     const savedTimezone = saved.timezone ?? '';
     const match = saved.addressMatch ?? null;
     const venueTimezone = match?.timezone ?? (isAtVenue ? savedTimezone : '');
@@ -146,19 +184,78 @@ export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
         runsSeveralDays: !!saved.endDate,
         lastDay: saved.endDate ?? '',
         description: saved.description ?? '',
-        bestOf: saved.bestOf ? String(saved.bestOf) : '',
+        bestOf: pickedBeyondDefault(saved, 'bestOf'),
         gameTitle: saved.gameTitle ?? '',
         gameMode: saved.gameMode ?? '',
-        platform: saved.platform ?? '',
+        ruleset: saved.ruleset ?? '',
+        platform: pickedBeyondDefault(saved, 'platform'),
         regions: saved.regions ?? [],
         skills: saved.skills ?? [],
+        restrictions: saved.restrictions ?? [],
+        admins: saved.admins ?? [],
+        hosted: hostedFromSaved(saved),
         pricing: savedPricing(saved),
         entryFee: saved.entryFeeCents ? toMoneyInput(saved.entryFeeCents) : '',
         prizeKind: saved.prizeCents === 0 ? 'none' : (saved.prizeBasis ?? ''),
         prize: saved.prizeCents ? toMoneyInput(saved.prizeCents) : '',
+        prizeDescription: saved.prize ?? '',
         ...imagesFromSaved(saved),
     };
 };
+
+/**
+ * A hosted event's default counts as not picked: it's saved without the host choosing it, and would
+ * become a listed event's if they switch.
+ */
+const pickedBeyondDefault = (saved: SavedDraftFields, field: 'bestOf' | 'platform'): string => {
+    const value = saved[field] ?? '';
+    return saved.hosting === 'hosted' && value === HOSTED_DEFAULTS[field] ? '' : String(value);
+};
+
+const optionalNumber = (saved: number | null | undefined, whenOff: number): OptionalNumber => ({
+    isOn: typeof saved === 'number',
+    text: String(saved ?? whenOff),
+});
+
+const hostedFromSaved = (saved: SavedDraftFields): Partial<HostedSettings> => {
+    const settled: Partial<HostedSettings> = {};
+    if (saved.format) settled.format = saved.format;
+    if (saved.finalBestOf) settled.finalBestOf = optionalNumber(saved.finalBestOf, HOSTED_DEFAULTS.finalBestOf);
+    if (saved.minEntrants) settled.minEntrants = optionalNumber(saved.minEntrants, HOSTED_DEFAULTS.minEntrants);
+    // Turned off and never saved look the same. The format can't be cleared, so with one saved, the
+    // others were saved too.
+    for (const field of ['maxEntrants', 'noShowMinutes'] as const) {
+        const isSaved = typeof saved[field] === 'number';
+        if (isSaved || saved.format) settled[field] = optionalNumber(saved[field], HOSTED_DEFAULTS[field]);
+    }
+    if (saved.signupForm) {
+        const { playerFields = [], questions = [] } = saved.signupForm;
+        settled.signupForm = { playerFields, questions };
+    }
+    return settled;
+};
+
+/** What a hosted event has: what's settled, and the defaults for the rest. */
+export const hostedSettings = ({ hosted }: Pick<EventForm, 'hosted'>): HostedSettings => ({
+    format: HOSTED_DEFAULTS.format,
+    finalBestOf: optionalNumber(null, HOSTED_DEFAULTS.finalBestOf),
+    maxEntrants: optionalNumber(HOSTED_DEFAULTS.maxEntrants, HOSTED_DEFAULTS.maxEntrants),
+    minEntrants: optionalNumber(null, HOSTED_DEFAULTS.minEntrants),
+    noShowMinutes: optionalNumber(HOSTED_DEFAULTS.noShowMinutes, HOSTED_DEFAULTS.noShowMinutes),
+    signupForm: HOSTED_DEFAULTS.signupForm,
+    ...hosted,
+});
+
+/** The best of its matches have, '' while a listed event has none. */
+export const bestOfFor = ({ hosting, bestOf }: Pick<EventForm, 'hosting' | 'bestOf'>): string =>
+    bestOf || (hosting === 'hosted' ? String(HOSTED_DEFAULTS.bestOf) : '');
+
+export const platformFor = ({ hosting, platform }: Pick<EventForm, 'hosting' | 'platform'>): string =>
+    platform || (hosting === 'hosted' ? HOSTED_DEFAULTS.platform : '');
+
+/** The game it's for: a tournament's is fixed, whatever the host picked for another type. */
+export const gameOf = ({ eventType, game }: Pick<EventForm, 'eventType' | 'game'>): string =>
+    eventType === 'tournament' ? TOURNAMENT_GAME_KEY : game;
 
 const savedPricing = ({ entryFeeCents }: SavedDraftFields): EventForm['pricing'] => {
     if (entryFeeCents === undefined || entryFeeCents === null) return '';
@@ -169,32 +266,45 @@ const savedPricing = ({ entryFeeCents }: SavedDraftFields): EventForm['pricing']
 export const isInPerson = ({ eventType }: Pick<EventForm, 'eventType'>): boolean =>
     eventType === 'lan' || eventType === 'convention';
 
+/**
+ * Whether its start is a venue's local time. One without a type is a convention that was switched to
+ * hosted: until the host picks another type, its start and timezone have to stay the venue's.
+ */
+const startsAtVenue = (form: Pick<EventForm, 'eventType'>): boolean => isInPerson(form) || form.eventType === '';
+
 /** The match picked for the address, or null once the address is another one. */
 export const pickedMatch = ({ address, addressPick }: EventForm): AddressMatch | null =>
     addressPick && addressPick.address === address.trim() ? addressPick.match : null;
 
 /** The timezone the start is entered in, or '' while it isn't known. */
 export const startTimezone = (form: EventForm): string => {
-    if (isInPerson(form)) return pickedMatch(form)?.timezone ?? form.venueTimezone;
+    if (startsAtVenue(form)) return pickedMatch(form)?.timezone ?? form.venueTimezone;
     return form.timezone || (form.eventType === 'tournament' ? browserTimezone() : '');
 };
 
 export const readEventForm = (form: EventForm): EventFormReading => {
     const isTournament = form.eventType === 'tournament';
+    const isHosted = form.hosting === 'hosted';
+    const restrictions = form.restrictions.map((restriction) => restriction.trim()).filter(Boolean);
     const values: DraftFields = {
         hostProfile: form.hostProfile || null,
         hosting: form.hosting || null,
         eventType: form.eventType || null,
         name: form.name.trim() || null,
-        game: (isTournament ? TOURNAMENT_GAME_KEY : form.game) || null,
+        game: gameOf(form) || null,
         teamSize: form.teamSize || null,
         description: form.description.trim() ? form.description : null,
-        bestOf: form.bestOf ? Number(form.bestOf) : null,
+        bestOf: bestOfFor(form) ? Number(bestOfFor(form)) : null,
         gameTitle: form.gameTitle || null,
         gameMode: form.gameMode || null,
-        platform: form.platform || null,
+        ruleset: form.ruleset || null,
+        platform: platformFor(form) || null,
         regions: form.regions.length > 0 ? form.regions : null,
         skills: form.skills.length > 0 ? form.skills : null,
+        restrictions: restrictions.length > 0 ? restrictions : null,
+        admins: form.admins.length > 0 ? form.admins : null,
+        prize: form.prizeDescription.trim() || null,
+        address: form.address.trim() || null,
     };
     const unsaved: UnsavedFields = {};
     const refuse = (field: SavedField, reason: string) => {
@@ -204,23 +314,29 @@ export const readEventForm = (form: EventForm): EventFormReading => {
         unsaved[field] = { reason, isRefused: false };
     };
 
-    // Hidden from a hosted event, so a problem with it could never be seen or fixed.
-    if (form.hosting !== 'hosted') {
-        const link = form.externalUrl.trim();
-        const problem = link && linkProblem(link);
-        if (problem) refuse('externalUrl', problem);
-        else values.externalUrl = link || null;
+    // What the other kind of event hides is saved too, as it may have been typed just before the switch.
+    // Only a problem with it is left out: it could never be seen or fixed.
+    const refuseListed = isHosted ? () => {} : refuse;
+    const link = form.externalUrl.trim();
+    const problem = link && linkProblem(link);
+    if (problem) refuseListed('externalUrl', problem);
+    else values.externalUrl = link || null;
 
-        if (form.prizeKind === 'none') {
-            values.prizeCents = 0;
-            values.prizeBasis = null;
-        } else if (form.prizeKind) {
-            values.prizeBasis = form.prizeKind;
-            const { cents, problem: prizeProblem } = readAmount(form.prize, 'None');
-            if (prizeProblem) refuse('prizeCents', prizeProblem);
-            else values.prizeCents = cents;
-        }
+    if (form.prizeKind === 'none') {
+        values.prizeCents = 0;
+        values.prizeBasis = null;
+    } else if (form.prizeKind) {
+        values.prizeBasis = form.prizeKind;
+        const { cents, problem: prizeProblem } = readAmount(form.prize, 'None');
+        if (prizeProblem) refuseListed('prizeCents', prizeProblem);
+        else values.prizeCents = cents;
     }
+
+    const hosted = readHostedSettings(form);
+    keysIn(hosted.values)
+        .filter((field) => isHosted || field in form.hosted)
+        .forEach((field) => copyField(hosted.values, values, field));
+    if (isHosted) Object.assign(unsaved, hosted.unsaved);
 
     if (form.pricing === 'free') {
         values.entryFeeCents = 0;
@@ -231,17 +347,14 @@ export const readEventForm = (form: EventForm): EventFormReading => {
         else values.entryFeeCents = cents;
     }
 
-    const isAtVenue = isInPerson(form);
-    if (isAtVenue) {
-        values.address = form.address.trim() || null;
-        // The API keeps a match's own city, state and timezone.
-        if (!pickedMatch(form)) {
-            const city = form.city.trim();
-            if (/[\d,]/.test(city)) refuse('city', 'Enter only the city, without numbers or commas.');
-            else values.city = city || null;
-            values.state = form.state || null;
-            values.timezone = form.venueTimezone || null;
-        }
+    const isAtVenue = startsAtVenue(form);
+    // The API keeps a match's own city, state and timezone.
+    if (!pickedMatch(form)) {
+        const city = form.city.trim();
+        if (!/[\d,]/.test(city)) values.city = city || null;
+        else if (isInPerson(form)) refuse('city', 'Enter only the city, without numbers or commas.');
+        values.state = form.state || null;
+        if (isAtVenue) values.timezone = form.venueTimezone || null;
     }
 
     const timezone = startTimezone(form);
@@ -267,6 +380,47 @@ export const readEventForm = (form: EventForm): EventFormReading => {
     else if (isTournament && !form.lastDay) leaveOut('endDate', 'Add the last day.');
     else values.endDate = form.lastDay || null;
 
+    return { values, unsaved };
+};
+
+/** Every hosted setting, whether or not it's settled. */
+const readHostedSettings = (form: EventForm): EventFormReading => {
+    const settings = hostedSettings(form);
+    const values: DraftFields = {
+        format: settings.format,
+        signupForm: {
+            playerFields: settings.signupForm.playerFields,
+            // In the API's order, since what's saved is compared as text.
+            questions: settings.signupForm.questions
+                .filter(({ label }) => label.trim())
+                .map(({ label, type, options, required }) => ({ label, type, options, required })),
+        },
+    };
+    const unsaved: UnsavedFields = {};
+    const readNumber = (
+        field: 'maxEntrants' | 'minEntrants' | 'noShowMinutes',
+        { min, max }: { min: number; max: number },
+        reason: string,
+    ) => {
+        const { isOn, text } = settings[field];
+        const number = Number(text);
+        if (!isOn) values[field] = null;
+        // Cleared, it would be saved as turned off.
+        else if (!text.trim()) unsaved[field] = { reason, isRefused: false };
+        else if (Number.isInteger(number) && number >= min && number <= max) values[field] = number;
+        else unsaved[field] = { reason, isRefused: true };
+    };
+    readNumber('maxEntrants', ENTRANT_LIMIT, 'Enter a whole number from 2 to 1,024, or tick "No cap".');
+    readNumber('minEntrants', ENTRANT_LIMIT, 'Enter a whole number from 2 to 1,024.');
+    readNumber('noShowMinutes', NO_SHOW_MINUTES, 'Enter a whole number from 0 to 240, or turn the timer off.');
+
+    const { isOn: hasFinalBestOf, text: finalBestOf } = settings.finalBestOf;
+    if (!hasFinalBestOf) values.finalBestOf = null;
+    else if (finalBestOf !== bestOfFor(form)) values.finalBestOf = Number(finalBestOf);
+    else {
+        const reason = 'Pick a different best of for the finals, or untick the box.';
+        unsaved.finalBestOf = { reason, isRefused: true };
+    }
     return { values, unsaved };
 };
 

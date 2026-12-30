@@ -1,5 +1,5 @@
 import type { SavedDraftFields } from 'services/eventDrafts';
-import { blankEventForm, changedFields, eventFormFromSaved, readEventForm } from './eventForm';
+import { blankEventForm, changedFields, eventFormFromSaved, hostedSettings, readEventForm } from './eventForm';
 import type { EventForm } from './eventForm';
 
 const listedTournament: SavedDraftFields = {
@@ -25,6 +25,44 @@ const listedTournament: SavedDraftFields = {
     prizeBasis: 'entrant_based',
 };
 
+const hostedDefaults: SavedDraftFields = {
+    format: 'single_elim',
+    platform: 'pc_allowed',
+    bestOf: 3,
+    maxEntrants: 16,
+    noShowMinutes: 10,
+    signupForm: { playerFields: ['Discord'], questions: [] },
+};
+const hostedTournament: SavedDraftFields = {
+    ...hostedDefaults,
+    hostProfile: 'hostpub',
+    hosting: 'hosted',
+    eventType: 'tournament',
+    name: 'Friday Cup',
+    game: 'call_of_duty',
+    gameTitle: 'black_ops_7',
+    gameMode: 'hardpoint',
+    ruleset: 'cdl',
+    teamSize: '4v4',
+    startsAt: '2027-03-06T00:00:00Z',
+    timezone: 'America/New_York',
+    format: 'double_elim',
+    platform: 'console_only',
+    bestOf: 5,
+    finalBestOf: 7,
+    maxEntrants: 32,
+    minEntrants: 8,
+    noShowMinutes: 0,
+    restrictions: ['No snipers'],
+    admins: ['admin-1', 'admin-2'],
+    signupForm: {
+        playerFields: [],
+        questions: [{ label: 'Shirt size', type: 'select', options: 'S, M', required: true }],
+    },
+    entryFeeCents: 0,
+    prize: 'A trophy',
+};
+
 const tournamentForm = (changes: Partial<EventForm> = {}): EventForm => ({
     ...eventFormFromSaved(listedTournament),
     ...changes,
@@ -45,7 +83,14 @@ describe('a saved form as an event form', () => {
         ['a listed tournament', listedTournament],
         ['one that runs for a day', { ...listedTournament, endDate: undefined }],
         ['one with only a name', { hosting: 'listed', eventType: 'tournament', game: 'call_of_duty', name: 'Cup' }],
-        ['a hosted tournament', { ...listedTournament, hosting: 'hosted' }],
+        ['a hosted tournament', hostedTournament],
+        ['one with the defaults', { ...hostedTournament, ...hostedDefaults }],
+        [
+            'one with no cap, minimum or no-show timer',
+            { hosting: 'hosted', ...hostedDefaults, maxEntrants: undefined, noShowMinutes: undefined },
+        ],
+        ['one switched to listed', { ...hostedTournament, hosting: 'listed' }],
+        ['a listed tournament switched to hosted', { ...listedTournament, ...hostedDefaults, hosting: 'hosted' }],
         ['a LAN with only a game', { hosting: 'listed', eventType: 'lan', game: 'halo' }],
         ['a convention', { hosting: 'listed', eventType: 'convention', name: 'GameCon' }],
         ['a league saved through the API', { eventType: 'league', name: 'Winter League' }],
@@ -124,7 +169,7 @@ describe('the entry fee and prize', () => {
     it("keeps a listed event's prize that the host switched away from, right or wrong", () => {
         const { values, unsaved } = readEventForm(tournamentForm({ hosting: 'hosted', prize: 'nope' }));
         expect(unsaved).toEqual({});
-        expect(changedFields(values, listedTournament)).toEqual({ hosting: 'hosted' });
+        expect(changedFields(values, { ...listedTournament, ...hostedDefaults })).toEqual({ hosting: 'hosted' });
     });
 });
 
@@ -187,7 +232,7 @@ describe('what an event form saves', () => {
     it('keeps a listed link that the host switched away from, right or wrong', () => {
         const { values, unsaved } = readEventForm(tournamentForm({ hosting: 'hosted', externalUrl: 'nope' }));
         expect(unsaved).toEqual({});
-        expect(changedFields(values, listedTournament)).toEqual({ hosting: 'hosted' });
+        expect(changedFields(values, { ...listedTournament, ...hostedDefaults })).toEqual({ hosting: 'hosted' });
     });
 });
 
@@ -306,5 +351,134 @@ describe('where a LAN or convention is, and its start there', () => {
             startsAt: null,
             timezone: null,
         });
+    });
+});
+
+const switchTo = (hosting: 'hosted' | 'listed', form: EventForm, changes: Partial<EventForm> = {}): EventForm => ({
+    ...form,
+    hosting,
+    ...changes,
+});
+/** What a reload after saving comes back with. */
+const reloaded = (form: EventForm, saved: SavedDraftFields): SavedDraftFields => ({
+    ...saved,
+    ...changedFields(readEventForm(form).values, saved),
+});
+
+describe('the settings only a hosted event has', () => {
+    it("saves today's defaults for a hosted event, and none of them for a listed one", () => {
+        const blank = blankEventForm({ hostProfile: 'hostpub', eventType: 'tournament' });
+        const base = { hostProfile: 'hostpub', eventType: 'tournament', game: 'call_of_duty' };
+        expect(changedFields(readEventForm(switchTo('hosted', blank)).values, {})).toEqual({
+            ...base,
+            hosting: 'hosted',
+            ...hostedDefaults,
+        });
+        expect(changedFields(readEventForm(switchTo('listed', blank)).values, {})).toEqual({
+            ...base,
+            hosting: 'listed',
+        });
+    });
+
+    it("doesn't pass a hosted event's default best of on to a listed one, even after a reload", () => {
+        const saved: SavedDraftFields = { ...hostedTournament, ...hostedDefaults };
+        const listed = switchTo('listed', eventFormFromSaved(saved));
+        expect(listed.bestOf).toBe('');
+        expect(changedFields(readEventForm(listed).values, saved)).toEqual({
+            hosting: 'listed',
+            bestOf: null,
+            platform: null,
+        });
+    });
+
+    it('keeps what a hosted event had after going to listed and back, with a reload each time', () => {
+        for (const saved of [hostedTournament, { ...hostedTournament, ...hostedDefaults }]) {
+            const listed = reloaded(switchTo('listed', eventFormFromSaved(saved)), saved);
+            const back = reloaded(switchTo('hosted', eventFormFromSaved(listed)), listed);
+            expect(changedFields(readEventForm(eventFormFromSaved(back)).values, saved)).toEqual({});
+        }
+    });
+
+    it('keeps no cap and no timer after going to listed and back', () => {
+        const saved: SavedDraftFields = { ...hostedTournament, maxEntrants: undefined, noShowMinutes: undefined };
+        const listed = reloaded(switchTo('listed', eventFormFromSaved(saved)), saved);
+        expect(hostedSettings(eventFormFromSaved(listed))).toMatchObject({
+            maxEntrants: { isOn: false },
+            noShowMinutes: { isOn: false },
+        });
+    });
+
+    it('saves what was typed just before a switch, though the other kind hides it', () => {
+        const typedLink = { externalUrl: 'https://example.gg/new', address: '1 Example Plaza' };
+        expect(
+            changedFields(readEventForm(switchTo('hosted', tournamentForm(), typedLink)).values, listedTournament),
+        ).toMatchObject(typedLink);
+        const typedMax = { hosted: { maxEntrants: { isOn: true, text: '64' } } };
+        expect(
+            changedFields(readEventForm(switchTo('listed', tournamentForm(), typedMax)).values, listedTournament),
+        ).toEqual({
+            maxEntrants: 64,
+        });
+    });
+
+    it.each([
+        ['maxEntrants', '1'],
+        ['maxEntrants', '1025'],
+        ['maxEntrants', '2.5'],
+        ['minEntrants', '1'],
+        ['noShowMinutes', '241'],
+        ['noShowMinutes', '-1'],
+    ] as const)('refuses %s of %s, but only while the event is hosted', (field, text) => {
+        const form = { ...eventFormFromSaved(hostedTournament), hosted: { [field]: { isOn: true, text } } };
+        const { values, unsaved } = readEventForm(form);
+        expect(unsaved).toEqual({ [field]: { reason: expect.stringContaining('whole number'), isRefused: true } });
+        expect(values).not.toHaveProperty(field);
+        expect(readEventForm(switchTo('listed', form)).unsaved).toEqual({});
+    });
+
+    it("doesn't save an emptied limit as no cap, and doesn't block Next with it", () => {
+        const form = { ...eventFormFromSaved(hostedTournament), hosted: { maxEntrants: { isOn: true, text: '' } } };
+        const { values, unsaved } = readEventForm(form);
+        expect(values).not.toHaveProperty('maxEntrants');
+        expect(unsaved.maxEntrants?.isRefused).toBe(false);
+    });
+
+    it('refuses finals with the best of every other match, the default one too', () => {
+        const form = {
+            ...eventFormFromSaved(hostedTournament),
+            bestOf: '',
+            hosted: { finalBestOf: { isOn: true, text: '3' } },
+        };
+        expect(readEventForm(form).unsaved.finalBestOf?.isRefused).toBe(true);
+    });
+
+    it('leaves out restrictions and questions nothing was typed in', () => {
+        const { signupForm } = hostedSettings(eventFormFromSaved(hostedTournament));
+        const { values } = readEventForm({
+            ...eventFormFromSaved(hostedTournament),
+            restrictions: ['', ' No snipers '],
+            hosted: {
+                signupForm: {
+                    ...signupForm,
+                    questions: [...signupForm.questions, { label: ' ', type: 'text', options: '', required: false }],
+                },
+            },
+        });
+        expect(values.restrictions).toEqual(['No snipers']);
+        expect(values.signupForm).toEqual(hostedTournament.signupForm);
+    });
+});
+
+describe('a convention switched to hosted, which has no type until the host picks one', () => {
+    it.each([
+        ['with a picked match', pickedLan],
+        ['entered by hand', { ...lanByHand, timezone: 'America/Los_Angeles', startsAt: '2027-03-06T03:00:00Z' }],
+    ])("keeps the venue's start through a reload: %s", (_how, lan) => {
+        const convention: SavedDraftFields = { ...lan, eventType: 'convention', game: undefined };
+        const saved = reloaded(switchTo('hosted', eventFormFromSaved(convention), { eventType: '' }), convention);
+        const form = eventFormFromSaved(saved);
+        expect(form).toMatchObject({ eventType: '', startDate: '2027-03-05', startTime: '19:00' });
+        expect(changedFields(readEventForm(form).values, saved)).toEqual({});
+        expect(changedFields(readEventForm({ ...form, eventType: 'lan' }).values, saved)).toEqual({ eventType: 'lan' });
     });
 });
