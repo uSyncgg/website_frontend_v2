@@ -1,12 +1,15 @@
 import { Link } from 'react-router';
 import { eventFormUrl } from 'utils/eventFormUrl';
+import { formatMoney } from 'utils/moneyFormat';
 import { canHostBrackets } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 import { BracketHostingOff } from './BracketHostingOff';
 import { useEventForm } from './EventFormContext';
+import { guaranteeToPay } from './eventForm';
 import { isChanging } from './eventFormSession';
 import { formField } from './publishProblems';
+import { WalletCover } from './WalletCover';
 
 /** What's still in the way, everything the host entered, and publishing it. */
 export const ReviewStep = () => {
@@ -92,6 +95,7 @@ const Problems = () => {
 
 const Publish = () => {
     const { form, admins, check, publishing, publish, imageChanges } = useEventForm();
+    const guarantee = guaranteeToPay(form);
     const isPublishing = publishing.state === 'publishing' || publishing.state === 'published';
     return (
         <div className={styles.publish}>
@@ -105,6 +109,14 @@ const Publish = () => {
                     Publishing opens registration: players can enter as soon as you publish it.
                     {admins.players.length > 0 && ' Your event admins get their invites then too.'}
                 </p>
+            )}
+            {guarantee !== null && (
+                <div>
+                    <p className={hostStyles.preWrap}>
+                        {`Publishing takes ${formatMoney(guarantee)} from your uSync wallet for your guaranteed prize. It's held for the event, and comes back if you cancel.`}
+                    </p>
+                    <WalletCover />
+                </div>
             )}
             {publishing.state === 'refused' && (
                 <p className={hostStyles.fieldError} role="alert">

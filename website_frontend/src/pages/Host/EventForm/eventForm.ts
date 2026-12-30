@@ -1,4 +1,7 @@
 import type { DraftFields, OwnImages, SavedDraftFields } from 'services/eventDrafts';
+import type { FieldError } from 'utils/apiError';
+import { blankPrizeMoney, eventMoneyProblems } from 'utils/eventPool';
+import type { EventMoneyForm, EventMoneyProblems } from 'utils/eventPool';
 import { TOURNAMENT_GAME_KEY } from 'utils/hostEvents';
 import { formatMoney, parseMoneyInput, toMoneyInput } from 'utils/moneyFormat';
 import { browserTimezone, localStartIn, startAt } from 'utils/zonedTime';
@@ -28,6 +31,13 @@ export type HostedSettings = {
     minEntrants: OptionalNumber;
     noShowMinutes: OptionalNumber;
     signupForm: SignupForm;
+    /** Use hostedMoney to read this and the prize settings below. */
+    prizeFunding: EventMoneyForm['prize'];
+    /** In whole dollars. */
+    guaranteeCents: string;
+    /** In whole percents, as each share of the payout structure is. */
+    hostCutBps: string;
+    payoutStructure: string[];
 };
 
 /** What the host sees and types, saveable or not. '' is a field with nothing in it. */
@@ -83,7 +93,7 @@ export type EventForm = {
     /** A listed event's prize. */
     prizeKind: PrizeKind | '';
     prize: string;
-    /** A hosted event's prize that isn't money. */
+    /** A hosted event's prize that isn't money. Only counts while it has no prize money. */
     prizeDescription: string;
     /** Links to the event's own images, '' for uSync's default. Uploading changes them, never a save. */
     bannerImg: string;
@@ -232,11 +242,18 @@ const hostedFromSaved = (saved: SavedDraftFields): Partial<HostedSettings> => {
         const { playerFields = [], questions = [] } = saved.signupForm;
         settled.signupForm = { playerFields, questions };
     }
+    if (saved.prizeFunding) settled.prizeFunding = saved.prizeFunding;
+    if (saved.guaranteeCents) settled.guaranteeCents = toMoneyInput(saved.guaranteeCents, { wholeDollars: true });
+    if (typeof saved.hostCutBps === 'number') settled.hostCutBps = percentText(saved.hostCutBps);
+    if (saved.payoutStructure) settled.payoutStructure = saved.payoutStructure.map(percentText);
     return settled;
 };
 
+const percentText = (basisPoints: number): string => String(basisPoints / 100);
+
 /** What a hosted event has: what's settled, and the defaults for the rest. */
 export const hostedSettings = ({ hosted }: Pick<EventForm, 'hosted'>): HostedSettings => ({
+    ...defaultPrizeMoney(),
     format: HOSTED_DEFAULTS.format,
     finalBestOf: optionalNumber(null, HOSTED_DEFAULTS.finalBestOf),
     maxEntrants: optionalNumber(HOSTED_DEFAULTS.maxEntrants, HOSTED_DEFAULTS.maxEntrants),
@@ -245,6 +262,62 @@ export const hostedSettings = ({ hosted }: Pick<EventForm, 'hosted'>): HostedSet
     signupForm: HOSTED_DEFAULTS.signupForm,
     ...hosted,
 });
+
+const defaultPrizeMoney = (): Pick<
+    HostedSettings,
+    'prizeFunding' | 'guaranteeCents' | 'hostCutBps' | 'payoutStructure'
+> => {
+    const { prize, guarantee, hostCut, split } = blankPrizeMoney();
+    return { prizeFunding: prize, guaranteeCents: guarantee, hostCutBps: hostCut, payoutStructure: split };
+};
+
+/** A hosted event's entry fee and prize money, as typed. */
+export const hostedMoney = (form: EventForm): EventMoneyForm => {
+    const { prizeFunding, guaranteeCents, hostCutBps, payoutStructure } = hostedSettings(form);
+    return {
+        fee: form.entryFee,
+        // A free event has no entry fees to pay a prize from.
+        prize: prizeFunding === 'entry_funded' && form.pricing === 'free' ? 'none' : prizeFunding,
+        guarantee: guaranteeCents,
+        hostCut: hostCutBps,
+        split: payoutStructure,
+    };
+};
+
+const hostedMoneyProblems = (form: EventForm): EventMoneyProblems =>
+    eventMoneyProblems(hostedMoney(form), { chargesEntryFee: form.pricing === 'paid' });
+
+/**
+ * What's wrong with the amounts typed for a hosted event, saveable or not, so the host knows at once
+ * why there's no preview. One that's still empty isn't wrong yet.
+ */
+export const hostedMoneyWarnings = (form: EventForm): Partial<Record<SavedField, string>> => {
+    if (form.hosting !== 'hosted') return {};
+    const { guarantee, split } = hostedMoney(form);
+    const problems = hostedMoneyProblems(form);
+    return {
+        entryFeeCents: form.entryFee.trim() ? problems.fee : undefined,
+        guaranteeCents: guarantee.trim() ? problems.guarantee : undefined,
+        hostCutBps: problems.hostCut,
+        payoutStructure: split.every((share) => share.trim()) ? problems.split : undefined,
+    };
+};
+
+/** What publishing takes from the host's wallet, or null if that's nothing or isn't known yet. */
+export const guaranteeToPay = (form: EventForm): number | null => {
+    const { prize, guarantee } = hostedMoney(form);
+    if (form.hosting !== 'hosted' || prize !== 'guaranteed' || hostedMoneyProblems(form).guarantee) return null;
+    return parseMoneyInput(guarantee);
+};
+
+/**
+ * Why a saved form can't be published that the API doesn't say: it publishes a hosted event without
+ * an entry fee as free, though its host never picked that.
+ */
+export const unpickedEntryFee = ({ hosting, entryFeeCents }: SavedDraftFields): FieldError | null =>
+    hosting === 'hosted' && typeof entryFeeCents !== 'number'
+        ? { field: 'entryFeeCents', message: "Pick Free or Paid, and add the entry fee if it's paid." }
+        : null;
 
 /** The best of its matches have, '' while a listed event has none. */
 export const bestOfFor = ({ hosting, bestOf }: Pick<EventForm, 'hosting' | 'bestOf'>): string =>
@@ -303,7 +376,7 @@ export const readEventForm = (form: EventForm): EventFormReading => {
         skills: form.skills.length > 0 ? form.skills : null,
         restrictions: restrictions.length > 0 ? restrictions : null,
         admins: form.admins.length > 0 ? form.admins : null,
-        prize: form.prizeDescription.trim() || null,
+        prize: hostedMoney(form).prize === 'none' ? form.prizeDescription.trim() || null : null,
         address: form.address.trim() || null,
     };
     const unsaved: UnsavedFields = {};
@@ -343,7 +416,7 @@ export const readEventForm = (form: EventForm): EventFormReading => {
     } else if (form.pricing === 'paid') {
         // A blank fee is cleared, or one saved as free earlier would stay free.
         const { cents, problem } = readAmount(form.entryFee, 'Free');
-        if (problem) refuse('entryFeeCents', problem);
+        if (problem) refuse('entryFeeCents', (isHosted && hostedMoneyProblems(form).fee) || problem);
         else values.entryFeeCents = cents;
     }
 
@@ -421,7 +494,58 @@ const readHostedSettings = (form: EventForm): EventFormReading => {
         const reason = 'Pick a different best of for the finals, or untick the box.';
         unsaved.finalBestOf = { reason, isRefused: true };
     }
+    const prizeMoney = readPrizeMoney(form);
+    return { values: { ...values, ...prizeMoney.values }, unsaved: { ...unsaved, ...prizeMoney.unsaved } };
+};
+
+/**
+ * The prize money, and what's settled for the ways to pay it that aren't picked: the API ignores those.
+ * A problem with one of them is left out, as it can't be seen or fixed.
+ */
+const readPrizeMoney = (form: EventForm): EventFormReading => {
+    const money = hostedMoney(form);
+    const { prize, guarantee, hostCut, split } = money;
+    const values: DraftFields = { prizeFunding: prize === 'none' ? null : prize };
+    const unsaved: UnsavedFields = {};
+    const read = <Field extends 'guaranteeCents' | 'hostCutBps' | 'payoutStructure'>(
+        field: Field,
+        isAsked: boolean,
+        problem: UnsavedField | null,
+        value: DraftFields[Field],
+    ) => {
+        if (!isAsked && !(field in form.hosted)) return;
+        if (!problem) values[field] = value;
+        else if (isAsked) unsaved[field] = problem;
+    };
+    const refusal = (reason: string | undefined): UnsavedField | null => (reason ? { reason, isRefused: true } : null);
+    const problemIf = (paidBy: EventMoneyForm['prize']) =>
+        eventMoneyProblems({ ...money, prize: paidBy }, { chargesEntryFee: false });
+
+    const hasGuarantee = guarantee.trim() !== '';
+    read(
+        'guaranteeCents',
+        prize === 'guaranteed',
+        hasGuarantee ? refusal(problemIf('guaranteed').guarantee) : null,
+        hasGuarantee ? parseMoneyInput(guarantee) : null,
+    );
+    read('hostCutBps', prize === 'entry_funded', refusal(problemIf('entry_funded').hostCut), Number(hostCut) * 100);
+    read(
+        'payoutStructure',
+        prize !== 'none',
+        shareProblem(split),
+        split.map((share) => Number(share) * 100),
+    );
     return { values, unsaved };
+};
+
+/** Shares that only don't add up or go down yet can be saved: publishing checks that. */
+const shareProblem = (split: string[]): UnsavedField | null => {
+    const isPercent = (share: string) => Number.isInteger(Number(share)) && Number(share) >= 0 && Number(share) <= 100;
+    if (split.every((share) => share.trim() && isPercent(share))) return null;
+    return {
+        reason: 'Every paid placement gets a whole percent, at least 1%',
+        isRefused: !split.every(isPercent),
+    };
 };
 
 /** The values that differ from what's saved, with a null for each one that was emptied. */

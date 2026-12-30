@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 import { useEventForm } from './EventFormContext';
+import { hostedMoneyWarnings } from './eventForm';
 import type { SavedField } from './eventForm';
 
 /** The id of a field's first input, for linking to it and focusing it. */
@@ -26,12 +27,13 @@ type ControlProps = {
 };
 
 /**
- * Why each of the fields couldn't be saved, and what their inputs need to point to it. Pass every
+ * Why each of the fields couldn't be saved or won't do, and what their inputs need to point to it. Pass every
  * field the API may refuse for what the host typed there.
  */
 export const useFieldProblem = (...fields: [SavedField, ...SavedField[]]) => {
-    const { problems } = useEventForm();
-    const reason = fields.map((field) => problems[field]?.reason).find(Boolean);
+    const { form, problems } = useEventForm();
+    const warnings = hostedMoneyWarnings(form);
+    const reason = fields.map((field) => problems[field]?.reason ?? warnings[field]).find(Boolean);
     const [first] = fields;
     const controlProps: ControlProps = {
         id: fieldId(first),
@@ -93,7 +95,7 @@ type TextFieldProps = FieldProps & {
     value: string;
     onChange: (value: string) => void;
     type?: 'text' | 'url' | 'date';
-    inputMode?: 'decimal';
+    inputMode?: 'decimal' | 'numeric';
     placeholder?: string;
     maxLength?: number;
 };

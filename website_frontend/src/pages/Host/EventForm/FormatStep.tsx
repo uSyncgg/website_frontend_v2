@@ -87,12 +87,13 @@ export const FormatSummary = () => {
     );
 };
 
-const useUnit = (): string => {
+/** What enters it: players or teams. */
+export const useUnit = (): string => {
     const { form } = useEventForm();
     return form.teamSize && teamSizeOf(form) === 1 ? 'players' : 'teams';
 };
 
-const useHostedSettings = () => {
+export const useHostedSettings = () => {
     const { form, edit } = useEventForm();
     return {
         settings: hostedSettings(form),

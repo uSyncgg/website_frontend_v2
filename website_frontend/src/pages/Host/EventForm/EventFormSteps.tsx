@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import type { PublishedDraft } from 'services/eventDrafts';
+import { refreshWallet } from 'services/wallet';
 import { buildEventPath } from 'utils/eventPaths';
 import { eventFormUrl } from 'utils/eventFormUrl';
 import { HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
@@ -11,7 +12,7 @@ import { publishedTournamentState } from '../PublishedEventNotice';
 import styles from './EventForm.module.css';
 import { EventFormContext } from './EventFormContext';
 import type { EventFormSession } from './eventFormSession';
-import { isInPerson } from './eventForm';
+import { guaranteeToPay, isInPerson } from './eventForm';
 import { focusField } from './fields';
 import { LeaveGuard } from './LeaveGuard';
 import { publishProblems } from './publishProblems';
@@ -99,6 +100,8 @@ export const EventFormSteps = ({ session, host, stepName }: EventFormStepsProps)
             if (!published || openStep.current === null) return;
             // Replaced, as the Draft Event at this address is gone.
             if (published.hosting === 'hosted') {
+                // The account menu shows it too.
+                if (guaranteeToPay(form) !== null) void refreshWallet();
                 void navigate(managePageUrl(published), { replace: true });
                 return;
             }

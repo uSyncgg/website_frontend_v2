@@ -8,8 +8,10 @@ import type {
 } from 'services/eventDrafts';
 import type { AddressMatch } from 'services/addresses';
 import type { BracketMeta } from 'services/brackets';
+import type { Wallet } from 'services/wallet';
 import type { FieldError } from 'utils/apiError';
 import type { OwnProfileSummary, ProfileSummary } from 'utils/profiles';
+import { formatMoney } from 'utils/moneyFormat';
 import { localStartIn, startAt } from 'utils/zonedTime';
 import { bracketSummary, page } from './bracketFixtures';
 
@@ -113,6 +115,7 @@ let heldPicks: Promise<void>;
 let imageChanges: ImageChange[];
 let players: ProfileSummary[];
 let lookUps: string[];
+let wallet: Wallet;
 
 beforeEach(() => {
     account = { profiles: [hostProfile] };
@@ -132,6 +135,7 @@ beforeEach(() => {
     imageChanges = [];
     players = [];
     lookUps = [];
+    haveWallet({ depositedCents: 0 });
 });
 
 const CREATED_AT = '2027-01-01T12:00:00Z';
@@ -213,6 +217,42 @@ export const havePlayers = (...usernames: string[]) => {
 };
 /** Every profile looked up by its id, failed ones too. */
 export const lookUpsSent = (): string[] => lookUps;
+
+/** What's in the host's wallet. Nothing by default. */
+export const haveWallet = ({
+    depositedCents = 0,
+    earningsCents = 0,
+    frozen = false,
+}: Partial<Pick<Wallet, 'depositedCents' | 'earningsCents' | 'frozen'>>) => {
+    wallet = {
+        depositedCents,
+        earningsCents,
+        totalCents: depositedCents + earningsCents,
+        pendingWithdrawalCents: 0,
+        frozen,
+        frozenAt: frozen ? CREATED_AT : null,
+        autoPayUntil: null,
+    };
+};
+export const walletTotal = (): number => wallet.totalCents;
+
+/** Takes a guaranteed prize from the wallet, or refuses to publish the event. */
+const payGuarantee = ({ hosting, prizeFunding, guaranteeCents }: SavedDraftFields) => {
+    if (hosting !== 'hosted' || prizeFunding !== 'guaranteed' || !guaranteeCents) return;
+    if (wallet.frozen) {
+        throw apiError(
+            409,
+            "Your wallet is frozen after a disputed deposit, so it can't pay guaranteed prizes. Contact uSync support.",
+        );
+    }
+    if (wallet.totalCents < guaranteeCents) {
+        throw apiError(
+            409,
+            `Sign-ups open once your ${formatMoney(guaranteeCents)} guaranteed prize is paid in, and your wallet doesn't have enough. Add funds, then open sign-ups.`,
+        );
+    }
+    haveWallet({ depositedCents: wallet.totalCents - guaranteeCents });
+};
 
 const draftEvent = (id: string, form: SavedDraftFields): DraftEvent => ({
     id,
@@ -296,6 +336,7 @@ const publish = async (path: string): Promise<{ data: PublishedDraft }> => {
     const { errors, refusals } = problemsWith(form);
     if (refusals.length > 0) throw apiError(403, refusals[0]);
     if (errors.length > 0) throw publishRefused(...errors);
+    payGuarantee(form);
     drafts.delete(id);
     if (form.hosting === 'hosted') {
         return { data: { id, hosting: 'hosted', path: '/friday-cup', bracketPublicId: 'bracket-1' } };
@@ -351,6 +392,7 @@ const fakeClient = {
             if (!player) throw apiError(404, 'Profile not found.');
             return { data: player };
         }
+        if (path === '/wallet') return { data: wallet };
         if (path === '/brackets/meta') return { data: bracketMeta };
         if (path.endsWith(PROBLEMS)) {
             const form = drafts.get(draftIdIn(path.replace(PROBLEMS, '')));

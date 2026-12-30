@@ -196,6 +196,8 @@ describe('eventMoneyProblems: guarantee on a Guaranteed Event', () => {
         ['0', GUARANTEE_MESSAGE],
         ['', GUARANTEE_MESSAGE],
         ['-5', GUARANTEE_MESSAGE],
+        ['100000', undefined],
+        ['100001', 'A guaranteed prize can be up to $100,000'],
     ])('guarantee %p -> %p', (guarantee, message) => {
         expect(
             eventMoneyProblems(moneyForm({ prize: 'guaranteed', guarantee }), { chargesEntryFee: true }).guarantee,
