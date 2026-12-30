@@ -4,27 +4,28 @@ import {
     click,
     next,
     NEW_YORK,
-    openForm,
     openStep,
     pick,
     savedTournament,
     setUpEventFormPage,
     stepTitle,
     type,
+    openAt,
+    check,
+    publish,
 } from 'test/eventFormPage';
 import {
     failNext,
     failPublishing,
     failSaves,
     fieldRefused,
-    haveDraft,
     havePlaces,
     offline,
     publishesSent,
     publishRefused,
     savedDraft,
 } from 'test/fakeEventApi';
-import { passSeconds, settle } from 'test/settle';
+import { passSeconds, settle, settleAll } from 'test/settle';
 
 // A problem the host can neither see nor fix would keep them from publishing for good.
 
@@ -50,36 +51,29 @@ const lanByHand: SavedDraftFields = {
     entryFeeCents: 0,
 };
 
-const open = async (form: SavedDraftFields, step = 'basics') => {
-    haveDraft('draft-1', form);
-    await openForm(`?draft=draft-1&step=${step}`);
-    await settle();
-};
-const publish = async () => {
+const reviewAndPublish = async () => {
     await openStep(/Review/);
-    await settle();
-    await click('button', 'Publish');
-    await settle();
-    await settle();
+    await settleAll();
+    await publish();
 };
 
 it("doesn't ask a hosted tournament for the last day it was going to have while it was listed", async () => {
-    await open(freeTournament);
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Does it run more than one day?' }));
+    await openAt('basics', freeTournament);
+    check('Does it run more than one day?');
     await openStep(/Details/);
     await openStep(/Basics/);
     pick(/Hosted on uSync/);
-    await publish();
+    await reviewAndPublish();
     expect(publishesSent()).toHaveLength(1);
 });
 
 it("doesn't stop a hosted LAN over the year of a last day mistyped while it was listed", async () => {
-    await open(lanByHand);
+    await openAt('basics', lanByHand);
     type('Last day', '0202-03-07');
     pick(/Hosted on uSync/);
     await next();
     expect(stepTitle()).toBe('Format');
-    await publish();
+    await reviewAndPublish();
     expect(publishesSent()).toHaveLength(1);
 });
 
@@ -87,7 +81,7 @@ it.each([
     ['half a start', 'Start time', ''],
     ['a mistyped year', 'Start date', '0202-03-05'],
 ])("doesn't mention %s of a convention once switching to hosted takes its type", async (_what, label, value) => {
-    await open({ ...lanByHand, eventType: 'convention', game: undefined, teamSize: undefined });
+    await openAt('basics', { ...lanByHand, eventType: 'convention', game: undefined, teamSize: undefined });
     type(label, value);
     await openStep(/Details/);
     await openStep(/Basics/);
@@ -111,12 +105,12 @@ it('forgets a wrong city entered by hand once a match is picked, even if the add
         exact: true,
         timezone: NEW_YORK,
     });
-    await open({ ...lanByHand, city: undefined });
+    await openAt('basics', { ...lanByHand, city: undefined });
     type('City', 'Dayton 45402');
     type('Address', '1 Example Plaza');
     await click('button', 'Find');
     fireEvent.click(screen.getByRole('button', { name: /^1, Example Plaza/ }));
-    for (let load = 0; load < 3; load += 1) await settle();
+    await settleAll();
     type('Address', '2 Example Plaza');
     expect(screen.queryByLabelText('City')).not.toBeInTheDocument();
     await next();
@@ -124,22 +118,20 @@ it('forgets a wrong city entered by hand once a match is picked, even if the add
 });
 
 it("doesn't stop a hosted event over a listed event's link the API refused", async () => {
-    await open(freeTournament);
+    await openAt('basics', freeTournament);
     failSaves(fieldRefused('externalUrl', 'Use another link.'));
     type('Link to your event', 'https://example.gg/refused');
     await passSeconds(5);
     expect(screen.getByLabelText('Link to your event')).toHaveAccessibleDescription('Use another link.');
     pick(/Hosted on uSync/);
-    await publish();
+    await reviewAndPublish();
     expect(publishesSent()).toHaveLength(1);
 });
 
 it("drops what publishing said about a listed event's field once the event is hosted", async () => {
-    await open(freeTournament, 'review');
+    await openAt('review', freeTournament);
     failPublishing(publishRefused({ field: 'regions', message: 'Pick at least one region.' }));
-    await click('button', 'Publish');
-    await settle();
-    await settle();
+    await publish();
     expect(screen.getByRole('link', { name: 'Pick at least one region.' })).toBeInTheDocument();
 
     await openStep(/Basics/);

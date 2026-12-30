@@ -13,6 +13,7 @@ import {
     setUpEventFormPage,
     stepTitle,
     type,
+    check,
 } from 'test/eventFormPage';
 import {
     apiError,
@@ -50,7 +51,7 @@ describe('starting an event', () => {
         type('Team size', '4v4');
         type('Start date', '2027-03-05');
         type('Start time', '19:00');
-        fireEvent.click(screen.getByRole('checkbox', { name: 'Does it run more than one day?' }));
+        check('Does it run more than one day?');
         type('Last day', '2027-03-07');
         await passSeconds(10);
         expect(savesSent()).toEqual([]);

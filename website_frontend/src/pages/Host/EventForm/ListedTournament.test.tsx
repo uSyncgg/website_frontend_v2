@@ -12,6 +12,9 @@ import {
     stepLinks,
     stepTitle,
     type,
+    openAt,
+    check,
+    publish,
 } from 'test/eventFormPage';
 import {
     apiError,
@@ -19,7 +22,6 @@ import {
     failNext,
     failPublishing,
     failSaves,
-    haveDraft,
     haveProblems,
     holdSaves,
     offline,
@@ -63,24 +65,12 @@ const missingFields = (form: SavedDraftFields) => ({
     errors: MISSING.filter(([field]) => form[field] === undefined).map(([field, message]) => ({ field, message })),
 });
 
-const openAt = async (step: string, form: SavedDraftFields = completeTournament) => {
-    haveDraft('draft-1', form);
-    const view = await openForm(`?draft=draft-1&step=${step}`);
-    await settle();
-    return view;
-};
-const check = (name: string) => fireEvent.click(screen.getByRole('checkbox', { name }));
 const expectChecked = (...names: string[]) =>
     expect(screen.queryAllByRole('checkbox', { checked: true })).toEqual(
         names.map((name) => screen.getByRole('checkbox', { name })),
     );
 const goTo = async (link: string) => {
     await click('link', link);
-    await settle();
-};
-const publish = async () => {
-    await click('button', 'Publish');
-    await settle();
     await settle();
 };
 const unfinishedSteps = () =>
@@ -147,7 +137,7 @@ describe('Details', () => {
     });
 
     it('has everything as it was left', async () => {
-        await openAt('details');
+        await openAt('details', completeTournament);
         expect(screen.getByLabelText('Description')).toHaveValue('Double elimination.');
         expect(screen.getByLabelText('Which Call of Duty game')).toHaveValue('black_ops_7');
         expect(screen.getByLabelText('Game mode (optional)')).toHaveValue('hardpoint');
@@ -159,13 +149,13 @@ describe('Details', () => {
     });
 
     it('takes a description of up to 5,000 characters', async () => {
-        await openAt('details');
+        await openAt('details', completeTournament);
         expect(screen.getByLabelText('Description')).toHaveAttribute('maxlength', '5000');
         expect(screen.getByText(/19 of 5,000 characters/)).toBeInTheDocument();
     });
 
     it('selects all six skill levels at once, and none', async () => {
-        await openAt('details');
+        await openAt('details', completeTournament);
         check('All skill levels');
         await passSeconds(5);
         expect(saveBodies()).toEqual([{ skills: ['Novice', 'Amateur', 'Expert', 'Agent', 'Master', 'Challenger'] }]);
@@ -180,7 +170,7 @@ describe('Details', () => {
     });
 
     it('never combines all regions with another one', async () => {
-        await openAt('details');
+        await openAt('details', completeTournament);
         check('All regions');
         expectChecked('All regions', 'Novice');
         await passSeconds(5);
@@ -191,7 +181,7 @@ describe('Details', () => {
     });
 
     it("drops the game mode when the new game doesn't have it", async () => {
-        await openAt('details');
+        await openAt('details', completeTournament);
         type('Which Call of Duty game', 'warzone');
         expect(screen.getByLabelText('Game mode (optional)')).toHaveValue('');
         expect(screen.queryByRole('option', { name: 'Hardpoint' })).not.toBeInTheDocument();
@@ -230,7 +220,7 @@ describe('Entry fee & prize', () => {
     });
 
     it("explains an amount that can't be saved beside it, and stays on the step", async () => {
-        await openAt('entry-fee');
+        await openAt('entry-fee', completeTournament);
         type('Entry fee per player', 'ten');
         await next();
         expect(stepTitle()).toBe('Entry fee & prize');
@@ -242,7 +232,7 @@ describe('Entry fee & prize', () => {
 
 describe('Review', () => {
     it('shows everything entered, and that publishing makes it live at once', async () => {
-        await openAt('review');
+        await openAt('review', completeTournament);
         const values = screen.getAllByRole('definition');
         const entered = screen
             .getAllByRole('term')
@@ -303,7 +293,7 @@ describe('Review', () => {
             ],
             refusals: ['You already have 20 events.'],
         }));
-        await openAt('review');
+        await openAt('review', completeTournament);
         expect(screen.getByRole('link', { name: 'First problem.' })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Second problem.' })).toBeInTheDocument();
         expect(screen.getByText('Not on any step.')).toBeInTheDocument();
@@ -326,7 +316,7 @@ describe('Review', () => {
 
     it("lists a value that couldn't be saved instead of what the API says about the old one", async () => {
         haveProblems(() => ({ errors: [{ field: 'externalUrl', message: 'About the saved link.' }] }));
-        await openAt('basics');
+        await openAt('basics', completeTournament);
         type('Link to your event', 'nope');
         await openStep(/Review/);
         await settle();
@@ -340,7 +330,7 @@ describe('Review', () => {
 
     it('says when checking failed, and checks again', async () => {
         failNext('get', '/event-drafts/draft-1/problems', offline);
-        await openAt('review');
+        await openAt('review', completeTournament);
         expect(screen.getByRole('alert')).toHaveTextContent("We couldn't check your event");
         await click('button', 'Try again');
         await settle();
@@ -350,7 +340,7 @@ describe('Review', () => {
 
 describe('publishing', () => {
     it('makes one event when pressed twice', async () => {
-        const view = await openAt('review');
+        const view = await openAt('review', completeTournament);
         const release = holdSaves();
         const button = screen.getByRole('button', { name: 'Publish' });
         fireEvent.click(button);
@@ -364,7 +354,7 @@ describe('publishing', () => {
     });
 
     it('shows a name refused by moderation until the name is changed, and keeps the Draft Event', async () => {
-        await openAt('review');
+        await openAt('review', completeTournament);
         failPublishing(publishRefused({ field: 'name', message: "That event name isn't allowed." }));
         await publish();
 
@@ -387,7 +377,7 @@ describe('publishing', () => {
     });
 
     it('shows a refusal about no field, along with the problems it hid', async () => {
-        await openAt('review');
+        await openAt('review', completeTournament);
         haveProblems(() => ({
             errors: [{ field: 'startsAt', message: 'This start time has already passed. Pick a later one.' }],
             refusals: ['You already have 20 events.'],
@@ -399,7 +389,7 @@ describe('publishing', () => {
     });
 
     it("says it can't tell when there's no answer, and that trying again is safe", async () => {
-        await openAt('review');
+        await openAt('review', completeTournament);
         failPublishing(offline);
         await publish();
         expect(screen.getByRole('alert')).toHaveTextContent("it won't be posted twice");
@@ -411,7 +401,7 @@ describe('publishing', () => {
     });
 
     it("doesn't publish when the latest edits can't be saved first", async () => {
-        await openAt('basics');
+        await openAt('basics', completeTournament);
         failSaves(apiError(500, 'down'), apiError(500, 'down'), apiError(500, 'down'));
         type('Event name', 'Saturday Cup');
         await openStep(/Review/);

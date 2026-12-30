@@ -147,6 +147,17 @@ beforeEach(() => {
     haveWallet({ depositedCents: 0 });
 });
 
+/** Makes a function that holds some requests until the function it returns is called. */
+const holder = (hold: (held: Promise<void>) => void) => (): (() => void) => {
+    let release = () => {};
+    hold(
+        new Promise((resolve) => {
+            release = resolve;
+        }),
+    );
+    return () => release();
+};
+
 const CREATED_AT = '2027-01-01T12:00:00Z';
 
 export const signInAs = (next: Account) => {
@@ -155,13 +166,9 @@ export const signInAs = (next: Account) => {
 /** Every profile the account asked to be viewed as, failed ones too. */
 export const switchesSent = (): ProfileType[] => switches;
 /** Switching profile waits for the function this returns to be called. */
-export const holdSwitches = (): (() => void) => {
-    let release = () => {};
-    heldSwitches = new Promise((resolve) => {
-        release = resolve;
-    });
-    return () => release();
-};
+export const holdSwitches = holder((held) => {
+    heldSwitches = held;
+});
 export const haveDraft = (id: string, form: SavedDraftFields, lastEdit = CREATED_AT) => {
     drafts.set(id, form);
     lastEdits.set(id, lastEdit);
@@ -202,13 +209,9 @@ export const failSaves = (...errors: ApiError[]) => {
 /** Every upload and removal of an image, refused ones too. */
 export const imageChangesSent = (): ImageChange[] => imageChanges;
 /** Saves, image uploads and publishing wait for the function this returns to be called. */
-export const holdSaves = (): (() => void) => {
-    let release = () => {};
-    heldSaves = new Promise((resolve) => {
-        release = resolve;
-    });
-    return () => release();
-};
+export const holdSaves = holder((held) => {
+    heldSaves = held;
+});
 
 /** A match, and the timezone picking it gives the event. */
 export type FoundPlace = AddressMatch & { timezone: string };
@@ -221,13 +224,9 @@ export const searchesSent = (): string[] => searches;
 /** Every match picked, refused ones too. */
 export const picksSent = (): AddressPick[] => picks;
 /** Picks wait for the function this returns to be called. */
-export const holdPicks = (): (() => void) => {
-    let release = () => {};
-    heldPicks = new Promise((resolve) => {
-        release = resolve;
-    });
-    return () => release();
-};
+export const holdPicks = holder((held) => {
+    heldPicks = held;
+});
 
 /** The players there are, to search for and to look up. */
 export const havePlayers = (...usernames: string[]) => {

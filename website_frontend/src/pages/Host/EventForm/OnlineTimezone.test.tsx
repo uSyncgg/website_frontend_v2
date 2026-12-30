@@ -5,15 +5,16 @@ import {
     inBrowserTimezone,
     next,
     NEW_YORK,
-    openForm,
     openStep,
     pick,
     savedTournament,
     setUpEventFormPage,
     stepTitle,
     type,
+    openAt,
+    publish,
 } from 'test/eventFormPage';
-import { haveDraft, haveUnknownTimezones, publishesSent, savedDraft } from 'test/fakeEventApi';
+import { haveUnknownTimezones, publishesSent, savedDraft } from 'test/fakeEventApi';
 import { passSeconds, settle } from 'test/settle';
 
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
@@ -34,10 +35,7 @@ const typeStart = () => {
     type('Start date', '2027-03-05');
     type('Start time', '19:00');
 };
-const open = async () => {
-    haveDraft('draft-1', withoutStart);
-    await openForm('?draft=draft-1');
-};
+const open = () => openAt('basics', withoutStart);
 
 it.each([
     [INDIANAPOLIS, 'Eastern Time', '2027-03-06T00:00:00.000Z'],
@@ -80,8 +78,7 @@ describe("a tournament in a timezone the API doesn't know", () => {
         });
         await openStep(/Review/);
         await settle();
-        await click('button', 'Publish');
-        await settle();
+        await publish();
         expect(publishesSent()).toHaveLength(1);
     });
 

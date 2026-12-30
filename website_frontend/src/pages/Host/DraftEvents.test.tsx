@@ -16,7 +16,7 @@ import {
     signInAs,
 } from 'test/fakeEventApi';
 import { renderPages } from 'test/renderPages';
-import { settle } from 'test/settle';
+import { settleAll } from 'test/settle';
 import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
 import { EVENT_DASHBOARD_PATH, HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 import { EventDashboard } from './EventDashboard';
@@ -41,10 +41,6 @@ const open = async (address: string) => {
     );
     await settleAll();
     return view;
-};
-// The account, then the page's lists, then the page they send the host to.
-const settleAll = async () => {
-    for (let load = 0; load < 5; load += 1) await settle();
 };
 const openDashboard = () => open(HOSTING_DASHBOARD_PATH);
 const click = async (role: 'button' | 'link', name: string) => {

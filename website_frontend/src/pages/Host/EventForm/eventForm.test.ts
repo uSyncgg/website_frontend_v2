@@ -1,6 +1,7 @@
 import type { HostedEvent } from 'services/brackets';
 import type { SavedDraftFields } from 'services/eventDrafts';
 import { inBrowserTimezone } from 'test/browserTimezone';
+import { hostedDefaults, savedTournament, unpricedHostedTournament } from 'test/savedEvents';
 import { eventAdmin, hostedEvent, hostedEventMoney } from 'test/hostedEvent';
 import { eventFormFromHosted } from './duplicatedEvent';
 import { blankEventForm, eventFormFromSaved, hostedSettings, readEventForm } from './eventForm';
@@ -10,16 +11,7 @@ import { changedFields } from './savedFields';
 import type { SavedField } from './savedFields';
 
 const listedTournament: SavedDraftFields = {
-    hostProfile: 'hostpub',
-    hosting: 'listed',
-    eventType: 'tournament',
-    name: 'Friday Cup',
-    externalUrl: 'https://example.gg/friday-cup',
-    game: 'call_of_duty',
-    teamSize: '4v4',
-    startsAt: '2027-03-06T00:00:00Z',
-    timezone: 'America/New_York',
-    endDate: '2027-03-07',
+    ...savedTournament,
     description: 'Double elimination.\nSpectators watch for free.',
     bestOf: 3,
     gameTitle: 'black_ops_7',
@@ -32,27 +24,8 @@ const listedTournament: SavedDraftFields = {
     prizeBasis: 'entrant_based',
 };
 
-const hostedDefaults: SavedDraftFields = {
-    format: 'single_elim',
-    platform: 'pc_allowed',
-    bestOf: 3,
-    maxEntrants: 16,
-    noShowMinutes: 10,
-    signupForm: { playerFields: ['Discord'], questions: [] },
-};
 const hostedTournament: SavedDraftFields = {
-    ...hostedDefaults,
-    hostProfile: 'hostpub',
-    hosting: 'hosted',
-    eventType: 'tournament',
-    name: 'Friday Cup',
-    game: 'call_of_duty',
-    gameTitle: 'black_ops_7',
-    gameMode: 'hardpoint',
-    ruleset: 'cdl',
-    teamSize: '4v4',
-    startsAt: '2027-03-06T00:00:00Z',
-    timezone: 'America/New_York',
+    ...unpricedHostedTournament,
     format: 'double_elim',
     platform: 'console_only',
     bestOf: 5,

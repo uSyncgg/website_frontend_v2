@@ -9,7 +9,9 @@ type AuthListener = (event: string, session: FakeSession | null) => void;
 const session = (token: string): FakeSession => ({ access_token: token, user: { id: 'user-1' } });
 
 let listeners: AuthListener[] = [];
+let isSignedIn = true;
 beforeEach(() => {
+    isSignedIn = true;
     listeners = [];
 });
 
@@ -20,7 +22,7 @@ export const supabase = {
     channel: () => quietChannel,
     removeChannel: () => Promise.resolve('ok'),
     auth: {
-        getSession: () => Promise.resolve({ data: { session: session('token-1') } }),
+        getSession: () => Promise.resolve({ data: { session: isSignedIn ? session('token-1') : null } }),
         onAuthStateChange: (listener: AuthListener) => {
             listeners.push(listener);
             const unsubscribe = () => {
@@ -29,6 +31,11 @@ export const supabase = {
             return { data: { subscription: { unsubscribe } } };
         },
     },
+};
+
+/** Before the page is opened. Everyone is signed in otherwise. */
+export const beSignedOut = () => {
+    isSignedIn = false;
 };
 
 /** What Supabase does in the background about once an hour. */
