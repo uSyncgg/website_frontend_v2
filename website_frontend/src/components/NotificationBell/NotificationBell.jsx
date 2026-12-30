@@ -5,15 +5,11 @@ import { useAuth, useCurrentUser } from 'hooks';
 import { getApiErrorMessage } from 'utils/apiError';
 import { EVENT_DASHBOARD_PATH } from 'utils/hostEvents';
 import { getMyInvites, respondToInvite } from 'services/teams';
-import {
-    getNotifications,
-    markNotificationsRead,
-    notificationText,
-    subscribeToNotifications,
-} from 'services/notifications';
+import { getNotifications, markNotificationsRead, subscribeToNotifications } from 'services/notifications';
 import { getAdminInvites, respondAdminInvite } from 'services/brackets';
 import { InviteCard } from 'components/Teams/TeamParts';
 import { timeAgo } from 'utils/humanize';
+import { notificationText } from 'utils/notificationCatalog';
 import styles from './NotificationBell.module.css';
 
 // The bell to the left of the profile avatar. Invites waiting on you come first (accept or

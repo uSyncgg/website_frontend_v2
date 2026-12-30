@@ -1,7 +1,4 @@
-import { notificationText } from './notifications';
-
-jest.mock('./apiClient', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
-jest.mock('./supabaseClient', () => ({ supabase: {} }));
+import { notificationText } from 'utils/notificationCatalog';
 
 // The wording carries the direction ("taken from", "added to"), so amounts always show positive.
 describe('notification money amounts', () => {
@@ -11,7 +8,10 @@ describe('notification money amounts', () => {
             "You won $1,500.00 in Cup (1st). It's in your Earnings.",
         ],
         [
-            { type: 'entry_fee_paid', data: { amount_cents: -2500, team_name: 'Reds', event_name: 'Cup' } },
+            {
+                type: 'entry_fee_paid',
+                data: { amount_cents: -2500, team_name: 'Reds', event_id: 'evt-abc', event_name: 'Cup' },
+            },
             "$25.00 was taken from your wallet for Reds's entry in Cup.",
         ],
         [{ type: 'wallet_adjusted', data: { amount_cents: -123456 } }, 'uSync removed $1,234.56 from your wallet.'],

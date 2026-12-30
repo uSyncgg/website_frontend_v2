@@ -1,8 +1,5 @@
-import { notificationText } from 'services/notifications';
 import type { ApiSchema } from 'types/api';
-
-jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
-jest.mock('services/supabaseClient', () => ({ supabase: {} }));
+import { notificationText } from './notificationCatalog';
 
 type NotificationType = ApiSchema<'NotificationOut'>['type'];
 type NotificationData = ApiSchema<'NotificationData'>;
