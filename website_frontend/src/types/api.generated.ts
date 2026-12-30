@@ -5023,12 +5023,12 @@ export interface components {
         Me: {
             /** Verified */
             verified: boolean;
-            default_profile?: components["schemas"]["ProfileSummary"] | null;
+            default_profile?: components["schemas"]["OwnProfileSummary"] | null;
             /**
              * Profiles
              * @default []
              */
-            profiles: components["schemas"]["ProfileSummary"][];
+            profiles: components["schemas"]["OwnProfileSummary"][];
         };
         /** MetaOut */
         MetaOut: {
@@ -5180,6 +5180,26 @@ export interface components {
             bannerImg?: string | null;
             /** Headerimg */
             headerImg?: string | null;
+        };
+        /**
+         * OwnProfileSummary
+         * @description A summary of one of the signed in user's own profiles. Bracket hosting is kept out of
+         *     ProfileSummary because that one is also shown to everyone else.
+         */
+        OwnProfileSummary: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "player" | "host" | "venue" | "org";
+            /** Username */
+            username: string;
+            /** Public Id */
+            public_id: string;
+            /** Profile Picture */
+            profile_picture?: string | null;
+            /** Bracket Hosting */
+            bracket_hosting: boolean;
         };
         /**
          * PassField

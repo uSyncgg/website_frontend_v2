@@ -6,7 +6,7 @@ import { useHostEvents, useEnteredEvents, isFinished } from 'services/brackets';
 import { ordinal } from 'utils/placement';
 import { formatMoney } from 'utils/moneyFormat';
 import { EVENT_TYPES, gameDisplayName, matchUrl } from 'utils/hostEvents';
-import { PROFILE_LABELS, addProfileUrl, canHostBrackets } from 'utils/profiles';
+import { PROFILE_LABELS, addProfileUrl, canHostBrackets, isHostingProfile, settingsUrl } from 'utils/profiles';
 import { getApiErrorMessage } from 'utils/apiError';
 import { TeamsTab } from './TeamsTab';
 import { BracketError, ShareButton, StageChip, formatDate, formatLabel } from './hostShared';
@@ -104,6 +104,13 @@ const EnteredTab = () => {
     );
 };
 
+const HostingOffNotice = ({ profileType }) => (
+    <p className={styles.muted}>
+        Bracket hosting is turned off for your {PROFILE_LABELS[profileType].toLowerCase()} profile. Turn it on to post
+        events. <Link to={settingsUrl(profileType)}>Open Settings</Link>
+    </p>
+);
+
 // The events you run. Only while viewing as a host or venue; from another view it offers to
 // switch (or to add a host profile if the account has none). Events you're an admin of show in
 // any view, since admins are player profiles.
@@ -115,8 +122,8 @@ const HostingTab = () => {
     const [switching, setSwitching] = useState(false);
     const [error, setError] = useState('');
 
-    if (!canHostBrackets(defaultProfile)) {
-        const hostProfile = profiles.find(canHostBrackets);
+    if (!isHostingProfile(defaultProfile)) {
+        const hostProfile = profiles.find(isHostingProfile);
         const switchTo = async () => {
             setSwitching(true);
             setError('');
@@ -166,20 +173,29 @@ const HostingTab = () => {
         );
     }
 
+    const canCreate = canHostBrackets(defaultProfile);
+
     if (!page.loading && events.length === 0) {
         return (
             <div className={styles.emptyState}>
                 <h2 className={styles.sectionTitle}>No events yet</h2>
-                <p className={styles.muted}>Create your first event to start taking sign-ups.</p>
-                <Link to="/host/events/new" className={styles.primaryBtn}>
-                    <FaPlus /> Create event
-                </Link>
+                {canCreate ? (
+                    <>
+                        <p className={styles.muted}>Create your first event to start taking sign-ups.</p>
+                        <Link to="/host/events/new" className={styles.primaryBtn}>
+                            <FaPlus /> Create event
+                        </Link>
+                    </>
+                ) : (
+                    <HostingOffNotice profileType={defaultProfile.type} />
+                )}
             </div>
         );
     }
 
     return (
         <>
+            {!canCreate && <HostingOffNotice profileType={defaultProfile.type} />}
             {adminEvents.length > 0 && (
                 <p className={styles.muted}>
                     Includes {adminEvents.length} event{adminEvents.length > 1 ? 's' : ''} you're an admin for.
@@ -266,6 +282,8 @@ const ARCHIVE_FILTERS = [
 // Finished events: the ones you ran (or helped run) and the ones you played in. Filter by which,
 // sort by date, see who won, and start a new event from one you hosted with Duplicate.
 const ArchivedTab = () => {
+    const { profiles } = useCurrentUser();
+    const canDuplicate = profiles.some(canHostBrackets);
     const hosting = useHostEvents();
     const entered = useEnteredEvents();
     const [filter, setFilter] = useState('all');
@@ -381,7 +399,7 @@ const ArchivedTab = () => {
                                     Results
                                 </Link>
                                 {/* Duplicating creates a new event, which only the host's own host/venue profile can do. */}
-                                {hosted && event.isEventOwner && (
+                                {canDuplicate && hosted && event.isEventOwner && (
                                     <Link
                                         to={`/host/events/new?from=${encodeURIComponent(event.id)}`}
                                         className={`${styles.ghostBtn} ${styles.smallBtn}`}
@@ -405,10 +423,10 @@ const ArchivedTab = () => {
 export const EventDashboard = () => {
     const { defaultProfile } = useCurrentUser();
     const [searchParams, setSearchParams] = useSearchParams();
-    const canHost = canHostBrackets(defaultProfile);
+    const isHosting = isHostingProfile(defaultProfile);
     const tab = TABS.some(([key]) => key === searchParams.get('tab'))
         ? searchParams.get('tab')
-        : canHost
+        : isHosting
           ? 'hosting'
           : 'entered';
 
@@ -426,10 +444,10 @@ export const EventDashboard = () => {
                         <h1 className={styles.title}>Your events</h1>
                         <p className={styles.subtitle}>
                             The events you've entered, your teams, and the ones you run
-                            {canHost ? '' : ' when you view as a host'}.
+                            {isHosting ? '' : ' when you view as a host'}.
                         </p>
                     </div>
-                    {canHost && tab === 'hosting' && (
+                    {canHostBrackets(defaultProfile) && tab === 'hosting' && (
                         <div className={styles.btnRow}>
                             <Link to="/host/events/new" className={styles.primaryBtn}>
                                 <FaPlus /> Create event
