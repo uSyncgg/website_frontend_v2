@@ -195,6 +195,7 @@ it('posts a hosted LAN at an address the host picks', async () => {
     await next();
 
     expect(screen.queryByLabelText(/Which .* game/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Game mode')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Ruleset')).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Platform' })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Max players')).toHaveValue(16);
