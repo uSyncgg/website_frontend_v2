@@ -381,6 +381,53 @@
         }
       }
     },
+    "/events/listed/tournaments/{game}": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Current Listed Tournaments",
+        "description": "A game's listed tournaments but Past and Cancelled Events, soonest first. The hosted ones are at\nGET /brackets/discover.\n\n::param game the game's name, such as \"Call of Duty\"",
+        "operationId": "current_listed_tournaments_events_listed_tournaments__game__get",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Game"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ListedTournamentOut"
+                  },
+                  "title": "Response Current Listed Tournaments Events Listed Tournaments  Game  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/events/lans/{path}/information": {
       "get": {
         "tags": [
@@ -14420,6 +14467,172 @@
         ],
         "title": "LeaguesOut",
         "description": "Validation class for the response payload information related to the /events/leagues endpoint."
+      },
+      "ListedTournamentOut": {
+        "properties": {
+          "hosting": {
+            "type": "string",
+            "enum": [
+              "listed",
+              "hosted"
+            ],
+            "title": "Hosting"
+          },
+          "bracket_public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bracket Public Id",
+            "description": "A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a staff-built bracket."
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "upcoming",
+                  "underway",
+                  "complete",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "registration",
+                  "seeding",
+                  "live",
+                  "complete",
+                  "paid_out",
+                  "cancelled"
+                ]
+              }
+            ],
+            "title": "Stage"
+          },
+          "team_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Size"
+          },
+          "staff_fee_details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Staff Fee Details",
+            "description": "What uSync staff wrote of a listed event's cost, shown instead of its entry fee and prize. Empty if they wrote nothing, and for a hosted event."
+          },
+          "entry_fee_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Fee Cents"
+          },
+          "prize_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Cents"
+          },
+          "prize_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guaranteed",
+                  "entrant_based"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Basis"
+          },
+          "entry_fee_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Fee Text",
+            "description": "What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event."
+          },
+          "prize_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Text",
+            "description": "What a hosted event's host says of its prize. Null if they say nothing, and for a listed event."
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hosting",
+          "bracket_public_id",
+          "stage",
+          "team_size",
+          "staff_fee_details",
+          "entry_fee_cents",
+          "prize_cents",
+          "prize_basis",
+          "entry_fee_text",
+          "prize_text",
+          "event_id",
+          "name",
+          "starts_at",
+          "path"
+        ],
+        "title": "ListedTournamentOut",
+        "description": "A listed tournament's card on its game's tournaments page."
       },
       "ListingEditForm": {
         "properties": {
