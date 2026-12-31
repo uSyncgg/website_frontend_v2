@@ -398,6 +398,8 @@ const shown = (notification: Parameters<typeof notificationText>[0]) => {
     return { text: text.replace(/\u202f/g, ' '), ...button };
 };
 
+afterEach(() => jest.restoreAllMocks());
+
 const isType = (key: string): key is NotificationType => key in everyType;
 
 test.each(Object.keys(everyType).filter(isType))('%s', (type) => {
