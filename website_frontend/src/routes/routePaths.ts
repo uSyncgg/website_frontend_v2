@@ -17,6 +17,7 @@ export const ROUTE_PATHS = {
     eventBracket: '/host/events/:eventId/bracket',
     eventIssueQueue: '/host/events/:eventId/queue',
     eventDashboard: '/dashboard',
+    editListedEvent: '/host/listed/:eventId/edit',
     claimEvent: '/claim-event/:eventId',
     team: '/teams/:teamId',
     ownProfile: '/profile',
@@ -41,6 +42,9 @@ export const eventEntrantsUrl = (eventId: string) => generatePath(ROUTE_PATHS.ev
 export const eventSeedingUrl = (eventId: string) => generatePath(ROUTE_PATHS.eventSeeding, { eventId });
 export const eventBracketUrl = (eventId: string) => generatePath(ROUTE_PATHS.eventBracket, { eventId });
 export const eventIssueQueueUrl = (eventId: string) => generatePath(ROUTE_PATHS.eventIssueQueue, { eventId });
+
+/** Takes the event's own id, not its bracket's. */
+export const editListedEventUrl = (eventId: string) => generatePath(ROUTE_PATHS.editListedEvent, { eventId });
 
 type EventDashboardTab = 'entered' | 'teams' | 'hosting' | 'archived';
 export const eventDashboardUrl = (tab?: EventDashboardTab) =>

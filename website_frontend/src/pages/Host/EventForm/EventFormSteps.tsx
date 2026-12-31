@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { createEventUrl, lanUrl, manageEventUrl, tournamentUrl } from 'routes/routePaths';
+import { createEventUrl, lanUrl, manageEventUrl, ROUTE_PATHS, tournamentUrl } from 'routes/routePaths';
 import type { PublishedDraft } from 'services/eventDrafts';
 import { refreshWallet } from 'services/wallet';
+import { readEventFormParams } from 'utils/eventFormUrl';
 import type { StepName } from 'utils/eventFormUrl';
 import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
+import { EventFieldsContext } from './EventFieldsContext';
+import type { EventFields } from './EventFieldsContext';
 import { EventFormContext } from './EventFormContext';
 import type { EventFormSession } from './eventFormSession';
 import { isInPerson } from './eventForm';
@@ -21,6 +24,9 @@ import { useEventAdmins } from './useEventAdmins';
 
 // The same list every time, so nobody is looked up again.
 const NOBODY: string[] = [];
+
+/** Nobody has seen the event yet, so everything about it can still change. */
+const NOTHING: EventFields['locked'] = {};
 
 /** A hosted event's pages are found by its bracket. */
 const managePageUrl = ({ id, bracketPublicId }: PublishedDraft): string => {
@@ -74,6 +80,7 @@ export const EventFormSteps = ({ session, host, from, stepName }: EventFormSteps
         [session],
     );
 
+    const hasUnsavedEdits = useCallback(() => session.getSnapshot().hasUnsavedEdits, [session]);
     const stepUrl = (to: StepName, field?: string) => createEventUrl({ draftId, from, step: to, field });
 
     const goToNextStep = async (event: FormEvent) => {
@@ -120,62 +127,76 @@ export const EventFormSteps = ({ session, host, from, stepName }: EventFormSteps
 
     return (
         <EventFormContext.Provider value={openForm}>
-            <LeaveGuard session={session} from={from} />
-            <nav aria-label="Steps">
-                <ol className={styles.steps}>
-                    {steps.map(({ name, title }, position) => {
-                        const isUnfinished = whatIsWrong.some((problem) => problem.step?.name === name);
+            <EventFieldsContext.Provider value={{ form, edit: session.edit, problems, locked: NOTHING }}>
+                <LeaveGuard
+                    hasUnsavedEdits={hasUnsavedEdits}
+                    staysOnForm={({ pathname, search }) => {
+                        const next = readEventFormParams(new URLSearchParams(search));
+                        // Read now, as a Draft Event can be started between two renders.
+                        const openDraftId = session.getSnapshot().draftId;
                         return (
-                            <li key={name}>
-                                <Link
-                                    to={stepUrl(name)}
-                                    className={`${styles.step} ${name === step.name ? styles.stepOpen : ''} ${isUnfinished ? styles.stepUnfinished : ''}`}
-                                    aria-current={name === step.name ? 'step' : undefined}
-                                >
-                                    <span className={styles.stepNumber}>{position + 1}</span> {title}
-                                    {isUnfinished && <span className={styles.srOnly}> (unfinished)</span>}
-                                </Link>
-                            </li>
+                            pathname === ROUTE_PATHS.createEvent &&
+                            next.draftId === openDraftId &&
+                            (openDraftId !== null || next.from === from)
                         );
-                    })}
-                </ol>
-            </nav>
-            <SavingStatus onTryAgain={() => void session.save()} />
-            <form onSubmit={(event) => void goToNextStep(event)} noValidate>
-                <section className={`${hostStyles.card} ${hostStyles.form}`} aria-labelledby="event-form-step">
-                    <h2
-                        id="event-form-step"
-                        ref={heading}
-                        tabIndex={-1}
-                        className={`${hostStyles.sectionTitle} ${styles.stepTitle}`}
-                    >
-                        {step.title}
-                    </h2>
-                    <step.Content />
-                </section>
-                {refusals.length > 0 && (
-                    <div className={hostStyles.fieldError} role="alert">
-                        Fix this before the next step:
-                        <ul className={styles.refusals}>
-                            {refusals.map(({ field, reason }) => (
-                                <li key={field}>{reason}</li>
-                            ))}
-                        </ul>
+                    }}
+                />
+                <nav aria-label="Steps">
+                    <ol className={styles.steps}>
+                        {steps.map(({ name, title }, position) => {
+                            const isUnfinished = whatIsWrong.some((problem) => problem.step?.name === name);
+                            return (
+                                <li key={name}>
+                                    <Link
+                                        to={stepUrl(name)}
+                                        className={`${styles.step} ${name === step.name ? styles.stepOpen : ''} ${isUnfinished ? styles.stepUnfinished : ''}`}
+                                        aria-current={name === step.name ? 'step' : undefined}
+                                    >
+                                        <span className={styles.stepNumber}>{position + 1}</span> {title}
+                                        {isUnfinished && <span className={styles.srOnly}> (unfinished)</span>}
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                </nav>
+                <SavingStatus onTryAgain={() => void session.save()} />
+                <form onSubmit={(event) => void goToNextStep(event)} noValidate>
+                    <section className={`${hostStyles.card} ${hostStyles.form}`} aria-labelledby="event-form-step">
+                        <h2
+                            id="event-form-step"
+                            ref={heading}
+                            tabIndex={-1}
+                            className={`${hostStyles.sectionTitle} ${styles.stepTitle}`}
+                        >
+                            {step.title}
+                        </h2>
+                        <step.Content />
+                    </section>
+                    {refusals.length > 0 && (
+                        <div className={hostStyles.fieldError} role="alert">
+                            Fix this before the next step:
+                            <ul className={styles.refusals}>
+                                {refusals.map(({ field, reason }) => (
+                                    <li key={field}>{reason}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                    <div className={hostStyles.formActions}>
+                        {index > 0 && (
+                            <Link to={stepUrl(steps[index - 1].name)} className={hostStyles.ghostBtn}>
+                                Back
+                            </Link>
+                        )}
+                        {index < steps.length - 1 && (
+                            <button type="submit" className={hostStyles.primaryBtn} disabled={isMoving}>
+                                {isMoving ? 'Saving…' : 'Next'}
+                            </button>
+                        )}
                     </div>
-                )}
-                <div className={hostStyles.formActions}>
-                    {index > 0 && (
-                        <Link to={stepUrl(steps[index - 1].name)} className={hostStyles.ghostBtn}>
-                            Back
-                        </Link>
-                    )}
-                    {index < steps.length - 1 && (
-                        <button type="submit" className={hostStyles.primaryBtn} disabled={isMoving}>
-                            {isMoving ? 'Saving…' : 'Next'}
-                        </button>
-                    )}
-                </div>
-            </form>
+                </form>
+            </EventFieldsContext.Provider>
         </EventFormContext.Provider>
     );
 };

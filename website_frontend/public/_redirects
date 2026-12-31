@@ -125,6 +125,7 @@
 /teams/* /200.html 200
 /host/events /200.html 200
 /host/events/* /200.html 200
+/host/listed/* /200.html 200
 /brackets/* /200.html 200
 /claim-event/* /200.html 200
 
