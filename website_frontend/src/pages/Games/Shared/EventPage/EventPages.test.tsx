@@ -1,15 +1,21 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import apiClient from 'services/apiClient';
 import { apiGetFrom } from 'test/bracketFixtures';
+import { inBrowserTimezone } from 'test/browserTimezone';
+import { pageSeo } from 'test/pageSeo';
 import { renderPages } from 'test/renderPages';
 import { settleAll } from 'test/settle';
+import { tournamentPage } from 'test/tournamentPage';
+import type { TournamentPage } from 'test/tournamentPage';
 import type { ApiSchema } from 'types/api';
 import { Site } from '../../../../Site';
 
-// What a LAN's or league's Event Page says at each stage: its main button, cost, dates and name.
+// What a LAN's, tournament's or league's Event Page says at each stage: its main button, cost, dates and name.
 
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
 jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
+// The tournaments page loads scraped tournaments without the API client.
+jest.mock('axios', () => ({ __esModule: true, default: { get: () => Promise.resolve({ data: [] }) } }));
 
 const get = jest.mocked(apiClient.get);
 
@@ -92,8 +98,9 @@ const league: League = {
 
 const open = async (address: string, responses: Record<string, unknown>) => {
     get.mockImplementation(apiGetFrom(responses));
-    renderPages(<Site />, [address]);
+    const view = renderPages(<Site />, [address]);
     await settleAll();
+    return view;
 };
 const openLan = (lan: LanPage, bracket: ApiSchema<'LanBracketOut'> | null = null) =>
     open('/lans/big-lan', { '/events/lans/big-lan/information': lan, '/events/lans/big-lan/bracket': bracket });
@@ -345,4 +352,151 @@ it("says which of a League Parent's leagues are underway", async () => {
     expect(cardOf('Gold').getByText('Underway')).toBeInTheDocument();
     expect(cardOf('Silver').queryByText(/Underway|Upcoming/)).toBeNull();
     expect(main().getByRole('heading', { level: 2, name: 'Scholars League' })).toBeInTheDocument();
+});
+
+describe('A tournament', () => {
+    const openTournament = (fields: Partial<TournamentPage> = {}) =>
+        open('/tournaments/friday-cup', { '/events/tournaments/friday-cup/information': tournamentPage(fields) });
+    const hosted: Partial<TournamentPage> = {
+        hosting: 'hosted',
+        bracket_public_id: 'evt-1',
+        url: 'https://www.usync.gg/brackets/evt-1',
+        stage: 'registration',
+        regions: [],
+        skills: [],
+        end_date: null,
+    };
+    const TOURNAMENT_SITE = 'https://example.gg/friday-cup';
+
+    it.each<[string, Partial<TournamentPage>, string, string[]]>([
+        ['upcoming', {}, 'Upcoming', [`Join Now -> ${TOURNAMENT_SITE}`]],
+        ['underway', { stage: 'underway' }, 'Underway', [`Visit event site -> ${TOURNAMENT_SITE}`]],
+        ['completed', { stage: 'complete' }, 'Complete', [`Visit event site -> ${TOURNAMENT_SITE}`]],
+        ['cancelled', { stage: 'cancelled' }, 'Cancelled', []],
+        ['hosted, taking sign-ups', hosted, 'Registration open', ['Register -> /brackets/evt-1']],
+        ['hosted and live', { ...hosted, stage: 'live' }, 'Live', ['View bracket -> /brackets/evt-1']],
+        ['hosted, cancelled', { ...hosted, stage: 'cancelled' }, 'Cancelled', []],
+    ])('that is %s says so and has the button for it', async (_case, fields, stage, links) => {
+        await openTournament(fields);
+        expect(main().getByText(stage)).toBeInTheDocument();
+        expect(entryLinks()).toEqual(links);
+    });
+
+    it('shows its name, details, cost and host', async () => {
+        await openTournament({ prize_cents: 50_000, prize_basis: 'entrant_based' });
+
+        expect(main().getByRole('heading', { level: 2, name: 'Friday Cup' })).toBeInTheDocument();
+        expect(main().getByText('Double elimination.')).toBeInTheDocument();
+        expect(feeLines()).toEqual([
+            '$25 per player · $100 per team',
+            '$500 prize pool · Based on entrants',
+            'Prize paid by the host, not uSync',
+        ]);
+        expect(main().getByRole('link', { name: 'HostCo' })).toHaveAttribute('href', '/profile/hostpub/HostCo');
+        expect(pageSeo()).toEqual({
+            title: 'uSync | Friday Cup - Call of Duty',
+            description: '4v4 Call of Duty tournament.',
+            canonicalUrl: 'https://www.usync.gg/tournaments/friday-cup',
+        });
+    });
+
+    /** The match settings, as "label: value". */
+    const settings = () => {
+        const region = within(main().getByRole('region', { name: 'Match settings' }));
+        const values = region.getAllByRole('definition');
+        return region.getAllByRole('term').map((term, index) => `${term.textContent}: ${values[index].textContent}`);
+    };
+
+    it('shows its match settings', async () => {
+        await openTournament();
+        expect(settings()).toEqual([
+            'Game: Call of Duty: Black Ops 7',
+            'Game mode: Hardpoint',
+            'Best of: 3',
+            'Platform: Console only',
+            'Regions: North America, Europe',
+            'Skill levels: Novice, Amateur',
+        ]);
+    });
+
+    it('is open to all regions and skill levels in so many words', async () => {
+        await openTournament({
+            regions: ['ALL'],
+            skills: ['Novice', 'Amateur', 'Expert', 'Agent', 'Master', 'Challenger'],
+        });
+        expect(settings()).toEqual(expect.arrayContaining(['Regions: All regions', 'Skill levels: All skill levels']));
+    });
+
+    it("leaves out what it doesn't have", async () => {
+        await openTournament({ ...hosted, host: null, game_title: null, game_mode: null, platform: 'pc_allowed' });
+        expect(settings()).toEqual(['Game: Call of Duty', 'Best of: 3', 'Platform: PC allowed']);
+        expect(main().queryByText(/Hosted by|Through/)).toBeNull();
+    });
+
+    it.each([
+        ['in New York', 'America/New_York', '2027-01-10T01:00:00Z', 'Sat, Jan 9 · 8:00 PM EST'],
+        ['further west', 'America/Los_Angeles', '2027-01-10T01:00:00Z', 'Sat, Jan 9 · 5:00 PM PST'],
+        ['where it is already the next day', 'UTC', '2027-01-10T01:00:00Z', 'Sun, Jan 10 · 1:00 AM UTC'],
+        ['just before the clocks go forward', 'America/New_York', '2027-03-14T06:30:00Z', 'Sun, Mar 14 · 1:30 AM EST'],
+        ['just after the clocks go forward', 'America/New_York', '2027-03-14T07:30:00Z', 'Sun, Mar 14 · 3:30 AM EDT'],
+        ['just before the clocks go back', 'America/New_York', '2027-11-07T05:30:00Z', 'Sun, Nov 7 · 1:30 AM EDT'],
+        ['just after the clocks go back', 'America/New_York', '2027-11-07T06:30:00Z', 'Sun, Nov 7 · 1:30 AM EST'],
+    ])("shows its start in the viewer's own time %s", async (_case, timezone, starts_at, text) => {
+        inBrowserTimezone(timezone);
+        await openTournament({ starts_at });
+        expect(main().getByText(text)).toBeInTheDocument();
+    });
+
+    it.each(['Pacific/Honolulu', 'Pacific/Kiritimati'])(
+        "shows its last day as the host's, to a viewer in %s",
+        async (timezone) => {
+            inBrowserTimezone(timezone);
+            await openTournament();
+            expect(main().getByText('Through Jan 10')).toBeInTheDocument();
+        },
+    );
+
+    it('can be claimed when nobody owns it', async () => {
+        await openTournament({ has_owner: false });
+        const claim = main().getByText(/Own this event/);
+        expect(within(claim).getByRole('link', { name: 'here' })).toHaveAttribute(
+            'href',
+            '/claim-event/33333333-3333-4333-8333-333333333333',
+        );
+    });
+
+    it.each<[string, Partial<TournamentPage>]>([
+        ['has an owner', { has_owner: true }],
+        ['is cancelled', { has_owner: false, stage: 'cancelled' }],
+        ['is hosted', { ...hosted, has_owner: false }],
+    ])("can't be claimed when it %s", async (_case, fields) => {
+        await openTournament(fields);
+        expect(main().getByRole('heading', { level: 2, name: 'Friday Cup' })).toBeInTheDocument();
+        expect(main().queryByText(/Own this event/)).toBeNull();
+    });
+
+    it('goes back to the tournaments page', async () => {
+        const view = await openTournament();
+        fireEvent.click(main().getByRole('button', { name: 'Back' }));
+        await settleAll();
+        expect(view.address()).toBe('/tournaments/call-of-duty-tournaments');
+    });
+
+    it('is Not Found at a path no tournament has', async () => {
+        await open('/tournaments/no-such-cup', {});
+        expect(main().getByRole('heading', { name: '404 Not Found' })).toBeInTheDocument();
+    });
+
+    it("says when it couldn't be loaded", async () => {
+        get.mockRejectedValue({ response: { status: 500 } });
+        renderPages(<Site />, ['/tournaments/friday-cup']);
+        await settleAll();
+        expect(main().getByText(/Unable to load this tournament right now/)).toBeInTheDocument();
+    });
+});
+
+it('keeps the tournaments page at its own address', async () => {
+    await open('/tournaments/call-of-duty-tournaments', {});
+    expect(get).not.toHaveBeenCalledWith(expect.stringContaining('/events/tournaments/'));
+    expect(main().getByRole('heading', { name: 'CALL OF DUTY' })).toBeInTheDocument();
 });

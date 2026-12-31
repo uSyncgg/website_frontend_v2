@@ -76,6 +76,15 @@ describe('static URL lists', () => {
         expect(redirectFor(`${path}/some-result`)).toBe('/200.html 200');
     });
 
+    it.each([
+        ["a tournament's Event Page", '/tournaments/friday-cup', '/200.html 200'],
+        ['the Event Dashboard', '/dashboard', '/200.html 200'],
+        ['the tournaments page', '/tournaments/call-of-duty-tournaments', '/index.html 200'],
+        ['every tournament', '/tournaments', '/index.html 200'],
+    ])('open %s at its own address', (_page, url, target) => {
+        expect(redirectFor(url)).toBe(target);
+    });
+
     // So a page added to one list is missed from neither the others nor this test.
     it('have no other game pages', () => {
         const gamePages = [...GAME_PAGES].sort();

@@ -1,10 +1,8 @@
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { FaCalendarAlt } from 'react-icons/fa';
-import { findGameByApiName } from 'data/games';
 import type { OwnListedEvent, OwnListedEvents } from 'hooks/useOwnListedEvents';
-import { lanUrl } from 'routes/routePaths';
-import { buildEventPath } from 'utils/eventPaths';
+import { eventPageUrl } from 'utils/eventPageUrl';
 import { EVENT_TYPES } from 'utils/hostEvents';
 import { localStartIn } from 'utils/zonedTime';
 import { StageChip, formatDate } from './hostShared';
@@ -13,13 +11,6 @@ import type { AskListedEventAction } from './ListedEventActions';
 import styles from './Host.module.css';
 
 const TYPE_LABELS: Record<OwnListedEvent['eventType'], string> = { ...EVENT_TYPES, convention: 'Convention' };
-
-// Null for a listed tournament, which has no page yet (home-repository#175).
-const eventPageUrl = ({ eventType, game, path }: OwnListedEvent): string | null => {
-    if (eventType === 'lan' || eventType === 'convention') return lanUrl(path);
-    const leagues = eventType === 'league' && game ? findGameByApiName(game)?.sections.leagues : undefined;
-    return leagues ? buildEventPath(leagues.path, path) : null;
-};
 
 // Both days are read as UTC midnights, so the viewer's own timezone can't move them.
 const DAYS = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });

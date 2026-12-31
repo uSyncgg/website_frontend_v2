@@ -1,10 +1,11 @@
 import { teamSizeOf } from 'services/brackets';
+import { REGION_NAMES, regionsText, SKILL_LEVELS, skillLevelsText } from 'utils/matchSettings';
+import type { Region } from 'utils/matchSettings';
 import hostStyles from '../Host.module.css';
 import { SignupFormEditor } from '../SignupFormEditor';
 import styles from './EventForm.module.css';
 import { useEventForm } from './EventFormContext';
 import { hostedSettings, isAsked, MAX_DESCRIPTION_LENGTH } from './eventForm';
-import type { Region, SkillLevel } from './eventForm';
 import { CheckboxField, FieldGroup, TextAreaField } from './fields';
 import {
     BestOfField,
@@ -97,7 +98,7 @@ const TournamentDetails = () => {
                 picked={form.skills}
                 onChange={(skills) => edit({ skills })}
                 options={SKILL_LEVELS.map((level) => ({ value: level, label: level }))}
-                everything={{ label: 'All skill levels', picks: SKILL_LEVELS }}
+                everything={{ label: 'All skill levels', picks: [...SKILL_LEVELS] }}
             />
         </>
     );
@@ -106,35 +107,17 @@ const TournamentDetails = () => {
 const TournamentSummary = () => {
     const { form } = useEventForm();
     const game = useEventGame();
-    const regions = form.regions.includes('ALL') ? ['All regions'] : form.regions.map((region) => REGION_NAMES[region]);
     return (
         <>
             <GameTitleRow game={game} />
             {form.gameMode && <GameModeRow game={game} />}
             <SummaryRow label="Best of">{form.bestOf}</SummaryRow>
-            <SummaryRow label="Regions">{regions.join(', ')}</SummaryRow>
+            <SummaryRow label="Regions">{regionsText(form.regions)}</SummaryRow>
             <PlatformRow />
-            <SummaryRow label="Skill levels">
-                {SKILL_LEVELS.every((level) => form.skills.includes(level))
-                    ? 'All skill levels'
-                    : form.skills.join(', ')}
-            </SummaryRow>
+            <SummaryRow label="Skill levels">{skillLevelsText(form.skills)}</SummaryRow>
         </>
     );
 };
 
-const REGION_NAMES: Record<Region, string> = {
-    ALL: 'All regions',
-    NA: 'North America',
-    USA: 'United States',
-    EU: 'Europe',
-    UK: 'United Kingdom',
-    APAC: 'Asia-Pacific',
-    OCE: 'Oceania',
-    SA: 'South America',
-    ME: 'Middle East',
-};
 const PICKABLE_REGIONS: Region[] = ['NA', 'USA', 'EU', 'UK', 'APAC', 'OCE', 'SA', 'ME'];
 const REGIONS = PICKABLE_REGIONS.map((region) => ({ value: region, label: REGION_NAMES[region] }));
-
-const SKILL_LEVELS: SkillLevel[] = ['Novice', 'Amateur', 'Expert', 'Agent', 'Master', 'Challenger'];

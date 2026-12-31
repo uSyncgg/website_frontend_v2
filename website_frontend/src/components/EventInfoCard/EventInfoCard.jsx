@@ -15,6 +15,11 @@ const BUBBLE_CONFIG = {
 
 const FEE_TITLES = new Set(['Entry Fee', 'Fees']);
 
+/**
+ * @param {{
+ *   title: string, infoList: string[], regionTitle?: string, regionInfoList?: string[], footer?: React.ReactNode,
+ * }} props
+ */
 export const EventInfoCard = ({ title, infoList, regionTitle, regionInfoList, footer }) => {
     const bubbleDef = BUBBLE_CONFIG[title];
     const { isLoggedIn, loading } = useAuth();

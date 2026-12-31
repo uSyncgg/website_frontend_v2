@@ -77,7 +77,7 @@ const unfinishedSteps = () =>
         .queryAllByRole('link', { name: /unfinished/ })
         .map((link) => link.textContent?.replace(/^\d | \(unfinished\)$/g, ''));
 
-it('posts a listed tournament, from an empty form to the dashboard', async () => {
+it('posts a listed tournament, from an empty form to its Event Page', async () => {
     haveProblems(missingFields);
     const view = await openForm();
     pick(/Listed on uSync/);
@@ -118,11 +118,7 @@ it('posts a listed tournament, from an empty form to the dashboard', async () =>
     await publish();
 
     expect(publishesSent()).toEqual(['/event-drafts/draft-1/publish']);
-    expect(view.address()).toBe('/dashboard?tab=hosting');
-    expect(screen.getByText(/is live\./)).toHaveTextContent('Friday Cup is live.');
-
-    await click('button', 'Dismiss');
-    expect(screen.queryByText(/is live\./)).not.toBeInTheDocument();
+    expect(view.address()).toBe('/tournaments/friday-cup');
 });
 
 describe('Details', () => {
@@ -349,11 +345,11 @@ describe('publishing', () => {
         await act(async () => release());
         await settle();
         expect(publishesSent()).toHaveLength(1);
-        expect(view.address()).toBe('/dashboard?tab=hosting');
+        expect(view.address()).toBe('/tournaments/friday-cup');
     });
 
     it('shows a name refused by moderation until the name is changed, and keeps the Draft Event', async () => {
-        await openAt('review', completeTournament);
+        const view = await openAt('review', completeTournament);
         failPublishing(publishRefused({ field: 'name', message: "That event name isn't allowed." }));
         await publish();
 
@@ -372,7 +368,7 @@ describe('publishing', () => {
         expect(unfinishedSteps()).toEqual([]);
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
         await publish();
-        expect(screen.getByText(/is live\./)).toHaveTextContent('Saturday Cup is live.');
+        expect(view.address()).toBe('/tournaments/friday-cup');
     });
 
     it('shows a refusal about no field, along with the problems it hid', async () => {

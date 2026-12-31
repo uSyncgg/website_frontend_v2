@@ -51,7 +51,7 @@ export const eventContextFromPath = (pathname: string): EventContext => {
 };
 
 // "Call of Duty: Black Ops 7", or just the game when no title was picked.
-export const gameDisplayName = (event: Pick<EventOut, 'game' | 'gameTitle'>): string => {
+export const gameDisplayName = (event: { game: string; gameTitle: string | null }): string => {
     if (!event.gameTitle) return event.game;
     return event.gameTitle.toLowerCase().startsWith(event.game.toLowerCase().split(' ')[0])
         ? event.gameTitle
@@ -70,3 +70,7 @@ export const statedPrize = (event: { prize?: string | null }): string => {
 };
 
 export const PLATFORMS = { pc_allowed: 'PC allowed', console_only: 'Console only' };
+
+/** The API types an event's platform as any text, though it only stores these two. */
+export const platformText = (platform: string): string =>
+    Object.entries(PLATFORMS).find(([key]) => key === platform)?.[1] ?? platform;
