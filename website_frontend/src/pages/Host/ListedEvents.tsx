@@ -10,13 +10,18 @@ import { useListedEventActions } from './ListedEventActions';
 import type { AskListedEventAction } from './ListedEventActions';
 import styles from './Host.module.css';
 
-const TYPE_LABELS: Record<OwnListedEvent['eventType'], string> = { ...EVENT_TYPES, convention: 'Convention' };
+export const TYPE_LABELS: Record<OwnListedEvent['eventType'], string> = { ...EVENT_TYPES, convention: 'Convention' };
 
 // Both days are read as UTC midnights, so the viewer's own timezone can't move them.
 const DAYS = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 // A tournament is played online, so its start is in the viewer's own time. The others are days where the event is.
-const dateText = ({ eventType, startsAt, endDate, timezone }: OwnListedEvent): string => {
+export const dateText = ({
+    eventType,
+    startsAt,
+    endDate,
+    timezone,
+}: Pick<OwnListedEvent, 'eventType' | 'startsAt' | 'endDate' | 'timezone'>): string => {
     if (startsAt === null || timezone === null) return 'No dates set';
     if (eventType === 'tournament') return formatDate(startsAt);
     const firstDay = localStartIn(startsAt, timezone).date;
