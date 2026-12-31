@@ -314,3 +314,35 @@ describe('A league', () => {
         expect(main().queryAllByText(/2030|Seasons|month/)).toHaveLength(texts.length);
     });
 });
+
+it("says which of a League Parent's leagues are underway", async () => {
+    const parent: ApiSchema<'LeagueParentsOut'> = {
+        event_id: null,
+        name: 'Scholars League',
+        banner_img: 'banner.webp',
+        header_img: 'header.webp',
+        verified: false,
+        path: 'scholars',
+        game: 'Halo',
+        leagues: [
+            { ...league, name: 'Gold', path: '/scholars/gold', stage: 'underway' },
+            { ...league, name: 'Silver', path: '/scholars/silver', stage: 'upcoming' },
+        ],
+        is_hs: true,
+        is_college: false,
+        seo_title: null,
+        seo_description: null,
+    };
+    await open('/games/halo/leagues/scholars', { '/events/leagues/Halo/scholars/information': parent });
+
+    const cardOf = (name: string) => {
+        const card = main()
+            .getAllByRole('link')
+            .find((link) => within(link).queryByRole('heading', { name }) && within(link).queryByRole('button'));
+        if (!card) throw new Error(`No card for ${name}`);
+        return within(card);
+    };
+    expect(cardOf('Gold').getByText('Underway')).toBeInTheDocument();
+    expect(cardOf('Silver').queryByText(/Underway|Upcoming/)).toBeNull();
+    expect(main().getByRole('heading', { level: 2, name: 'Scholars League' })).toBeInTheDocument();
+});

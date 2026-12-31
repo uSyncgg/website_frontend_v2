@@ -64,7 +64,7 @@ export const LeagueDetail = ({ game, sectionPath }) => {
                             const childPath = buildEventPath(sectionPath, child.path);
                             return (
                                 <HostBanner key={childPath} path={childPath}>
-                                    <HostBanner.Title path={childPath} verified={child.verified}>
+                                    <HostBanner.Title path={childPath} verified={child.verified} stage={child.stage}>
                                         {child.name}
                                     </HostBanner.Title>
                                     <HostBanner.Image
