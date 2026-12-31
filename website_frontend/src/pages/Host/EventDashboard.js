@@ -18,7 +18,8 @@ import { EVENT_TYPES, gameDisplayName } from 'utils/hostEvents';
 import { PROFILE_LABELS, canPostEvents, isHostingProfile, isOfferedPosting, postingProfile } from 'utils/profiles';
 import { getApiErrorMessage } from 'utils/apiError';
 import { DraftEvents } from './DraftEvents';
-import { ListedEvents } from './ListedEvents';
+import { useListedEventActions } from './ListedEventActions';
+import { ListedEventCard, ListedEvents } from './ListedEvents';
 import { PublishedEventNotice } from './PublishedEventNotice';
 import { TeamsTab } from './TeamsTab';
 import { BracketError, ShareButton, StageChip, formatDate, formatLabel } from './hostShared';
@@ -39,10 +40,10 @@ const unitOf = (event) => (isTeam(event) ? 'teams' : 'players');
 const capacityOf = (event) =>
     event.maxEntrants == null ? `${event.signedUp} (no cap)` : `${event.signedUp} / ${event.maxEntrants}`;
 
-const LoadMore = ({ page }) =>
-    page.nextCursor ? (
+const LoadMore = ({ hasMore, onClick }) =>
+    hasMore ? (
         <div className={styles.btnRow} style={{ justifyContent: 'center', marginTop: '1rem' }}>
-            <button type="button" className={styles.ghostBtn} onClick={page.loadMore}>
+            <button type="button" className={styles.ghostBtn} onClick={onClick}>
                 Load more
             </button>
         </div>
@@ -111,7 +112,7 @@ const EnteredTab = () => {
                     </div>
                 ))}
             </div>
-            <LoadMore page={page} />
+            <LoadMore hasMore={!!page.nextCursor} onClick={page.loadMore} />
         </>
     );
 };
@@ -122,7 +123,7 @@ const EnteredTab = () => {
 const HostingTab = () => {
     const { defaultProfile, profiles, switchProfile } = useCurrentUser();
     const page = useHostEvents();
-    const listed = useOwnListedEvents({ skip: !isHostingProfile(defaultProfile) });
+    const listed = useOwnListedEvents({ only: 'current', skip: !isHostingProfile(defaultProfile) });
     const events = page.events.filter((e) => !isFinished(e));
     const adminEvents = events.filter((e) => !e.isEventOwner);
     const [switching, setSwitching] = useState(false);
@@ -210,7 +211,7 @@ const HostingTab = () => {
                 </p>
             )}
             <HostedGrid events={events} />
-            <LoadMore page={page} />
+            <LoadMore hasMore={!!page.nextCursor} onClick={page.loadMore} />
             <ListedEvents list={listed} />
         </>
     );
@@ -286,15 +287,29 @@ const ARCHIVE_FILTERS = [
     ['all', 'All'],
     ['hosted', 'Hosted'],
     ['played', 'Played'],
+    ['listed', 'Listed'],
 ];
+const ARCHIVE_EMPTY = {
+    all: 'No finished events yet',
+    hosted: 'No finished events you hosted yet',
+    played: 'No finished events you played in yet',
+    listed: 'No finished events you listed yet',
+};
 
-// Finished events: the ones you ran (or helped run) and the ones you played in. Filter by which,
-// sort by date, see who won, and start a new event from one you hosted with Duplicate.
+// An event with no dates to show comes first among the newest, as the API sorts them.
+const startOf = ({ event }) => (event.startsAt === null ? Infinity : new Date(event.startsAt).getTime());
+const byOldest = (x, y) => (startOf(x) === startOf(y) ? 0 : startOf(x) < startOf(y) ? -1 : 1);
+
+// Finished events: the ones you ran (or helped run), the ones you played in and the ones you listed.
+// Filter by which, sort by date, see who won, start a new event from one you hosted with Duplicate,
+// and delete a cancelled one you listed.
 const ArchivedTab = () => {
     const { defaultProfile, profiles } = useCurrentUser();
     const canDuplicate = !!postingProfile(profiles) && isOfferedPosting(defaultProfile);
     const hosting = useHostEvents();
     const entered = useEnteredEvents();
+    const listed = useOwnListedEvents({ only: 'finished' });
+    const { ask, doneNotice, dialog } = useListedEventActions(listed.reload);
     const [filter, setFilter] = useState('all');
     const [sort, setSort] = useState('newest');
 
@@ -305,10 +320,18 @@ const ArchivedTab = () => {
         for (const event of entered.events.filter(isFinished)) {
             byId.set(event.id, { ...(byId.get(event.id) ?? { event, hosted: false }), event, played: true });
         }
-        const list = [...byId.values()].filter((r) => filter === 'all' || (filter === 'hosted' ? r.hosted : r.played));
-        const time = (r) => new Date(r.event.startsAt).getTime();
-        return list.sort((x, y) => (sort === 'newest' ? time(y) - time(x) : time(x) - time(y)));
-    }, [hosting.events, entered.events, filter, sort]);
+        const list = [...byId.values(), ...listed.events.map((event) => ({ event, listed: true }))];
+        return list
+            .filter((r) => filter === 'all' || r[filter])
+            .sort((x, y) => (sort === 'newest' ? byOldest(y, x) : byOldest(x, y)));
+    }, [hosting.events, entered.events, listed.events, filter, sort]);
+
+    const showsListed = filter === 'all' || filter === 'listed';
+    const listedError = showsListed ? listed.error : '';
+    const loadsMore = [
+        filter !== 'listed' && hosting.nextCursor && hosting.loadMore,
+        showsListed && !listedError && listed.hasMore && listed.loadMore,
+    ].filter(Boolean);
 
     return (
         <>
@@ -341,83 +364,105 @@ const ArchivedTab = () => {
                 </label>
             </div>
 
+            {doneNotice}
             {rows.length === 0 ? (
-                <div className={styles.emptyState}>
-                    <h2 className={styles.sectionTitle}>
-                        No finished events
-                        {filter === 'all' ? '' : ` you ${filter === 'hosted' ? 'hosted' : 'played in'}`} yet
-                    </h2>
-                    <p className={styles.muted}>Events move here once every match is played.</p>
-                </div>
+                // Until the listed ones are known, there may be some.
+                !(showsListed && listed.loading) &&
+                !listedError && (
+                    <div className={styles.emptyState}>
+                        <h2 className={styles.sectionTitle}>{ARCHIVE_EMPTY[filter]}</h2>
+                        <p className={styles.muted}>
+                            {filter === 'listed'
+                                ? "Listed events move here once they're over or cancelled."
+                                : 'Events move here once every match is played.'}
+                        </p>
+                    </div>
+                )
             ) : (
                 <div className={styles.eventGrid}>
-                    {rows.map(({ event, hosted, played }) => (
-                        <div key={event.id} className={styles.eventCard}>
-                            <Link to={bracketUrl(event.id)} className={styles.eventCardLink}>
-                                <div className={styles.eventCardTop}>
-                                    <div>
-                                        <h2 className={styles.eventName}>{event.name}</h2>
-                                        <p className={styles.eventGame}>
-                                            {gameDisplayName(event)} · {EVENT_TYPES[event.eventType] ?? 'Event'} ·{' '}
-                                            {event.teamSize}
-                                        </p>
-                                    </div>
-                                    <div className={styles.btnRow}>
-                                        {hosted && (
-                                            <span className={styles.chip}>
-                                                {event.isEventOwner ? 'Hosted' : 'Admin'}
-                                            </span>
-                                        )}
-                                        {played && <span className={styles.chip}>Played</span>}
-                                    </div>
-                                </div>
-                                <div className={styles.metaRow}>
-                                    <span>
-                                        <FaCalendarAlt /> {formatDate(event.startsAt)}
-                                    </span>
-                                    <span>
-                                        <FaSitemap /> {formatLabel(event)}
-                                    </span>
-                                </div>
-                                <p className={styles.blurb}>
-                                    {event.winner && (
-                                        <>
-                                            Winner: <strong>{event.winner}</strong>
-                                        </>
-                                    )}
-                                    {played && event.viewerEntrantName && (
-                                        <>
-                                            {event.winner ? ' · ' : ''}You played as{' '}
-                                            <strong>{event.viewerEntrantName}</strong>
-                                            {event.viewerPlace ? ` (${ordinal(event.viewerPlace)})` : ''}
-                                            {event.viewerPrizeCents > 0 && (
-                                                <>
-                                                    {' '}
-                                                    · won <strong>{formatMoney(event.viewerPrizeCents)}</strong>
-                                                </>
+                    {rows.map(({ event, hosted, played, listed: isListed }) =>
+                        isListed ? (
+                            <ListedEventCard key={event.id} event={event} onAct={ask} inArchive />
+                        ) : (
+                            <div key={event.id} className={styles.eventCard}>
+                                <Link to={bracketUrl(event.id)} className={styles.eventCardLink}>
+                                    <div className={styles.eventCardTop}>
+                                        <div>
+                                            <h2 className={styles.eventName}>{event.name}</h2>
+                                            <p className={styles.eventGame}>
+                                                {gameDisplayName(event)} · {EVENT_TYPES[event.eventType] ?? 'Event'} ·{' '}
+                                                {event.teamSize}
+                                            </p>
+                                        </div>
+                                        <div className={styles.btnRow}>
+                                            {hosted && (
+                                                <span className={styles.chip}>
+                                                    {event.isEventOwner ? 'Hosted' : 'Admin'}
+                                                </span>
                                             )}
-                                        </>
-                                    )}
-                                </p>
-                            </Link>
-                            <div className={styles.eventCardActions}>
-                                <Link to={bracketUrl(event.id)} className={`${styles.secondaryBtn} ${styles.smallBtn}`}>
-                                    Results
+                                            {played && <span className={styles.chip}>Played</span>}
+                                        </div>
+                                    </div>
+                                    <div className={styles.metaRow}>
+                                        <span>
+                                            <FaCalendarAlt /> {formatDate(event.startsAt)}
+                                        </span>
+                                        <span>
+                                            <FaSitemap /> {formatLabel(event)}
+                                        </span>
+                                    </div>
+                                    <p className={styles.blurb}>
+                                        {event.winner && (
+                                            <>
+                                                Winner: <strong>{event.winner}</strong>
+                                            </>
+                                        )}
+                                        {played && event.viewerEntrantName && (
+                                            <>
+                                                {event.winner ? ' · ' : ''}You played as{' '}
+                                                <strong>{event.viewerEntrantName}</strong>
+                                                {event.viewerPlace ? ` (${ordinal(event.viewerPlace)})` : ''}
+                                                {event.viewerPrizeCents > 0 && (
+                                                    <>
+                                                        {' '}
+                                                        · won <strong>{formatMoney(event.viewerPrizeCents)}</strong>
+                                                    </>
+                                                )}
+                                            </>
+                                        )}
+                                    </p>
                                 </Link>
-                                {canDuplicate && hosted && event.isEventOwner && (
+                                <div className={styles.eventCardActions}>
                                     <Link
-                                        to={createEventUrl({ from: event.id })}
-                                        className={`${styles.ghostBtn} ${styles.smallBtn}`}
+                                        to={bracketUrl(event.id)}
+                                        className={`${styles.secondaryBtn} ${styles.smallBtn}`}
                                     >
-                                        Duplicate
+                                        Results
                                     </Link>
-                                )}
+                                    {canDuplicate && hosted && event.isEventOwner && (
+                                        <Link
+                                            to={createEventUrl({ from: event.id })}
+                                            className={`${styles.ghostBtn} ${styles.smallBtn}`}
+                                        >
+                                            Duplicate
+                                        </Link>
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        ),
+                    )}
                 </div>
             )}
-            <LoadMore page={hosting} />
+            {listedError && (
+                <div role="alert" className={styles.dashboardSection}>
+                    <p className={styles.fieldError}>{listedError}</p>
+                    <button type="button" className={`${styles.ghostBtn} ${styles.smallBtn}`} onClick={listed.loadMore}>
+                        Try again
+                    </button>
+                </div>
+            )}
+            <LoadMore hasMore={loadsMore.length > 0} onClick={() => loadsMore.forEach((loadMore) => loadMore())} />
+            {dialog}
         </>
     );
 };

@@ -28,5 +28,9 @@ export type ApiResponse<Path extends ApiPath, Method extends ApiMethod<Path>> = 
     SuccessResponse<Operation<Path, Method>['responses']>
 >;
 
+// What a call can send in its URL's query, for axios's `params`.
+export type ApiQuery<Path extends ApiPath, Method extends ApiMethod<Path>> =
+    Operation<Path, Method> extends { parameters: { query?: infer Query } } ? NonNullable<Query> : never;
+
 // A named schema, for request bodies and for naming a response's parts.
 export type ApiSchema<Name extends keyof components['schemas']> = components['schemas'][Name];

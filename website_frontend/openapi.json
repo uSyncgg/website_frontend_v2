@@ -300,7 +300,7 @@
           "Events"
         ],
         "summary": "Own Listed Events",
-        "description": "The signed in account's own listed events, a page at a time: current ones, then Past and\nCancelled ones. The hosted ones are at GET /brackets/hosting.\n\n::param cursor the previous page's nextCursor",
+        "description": "The signed in account's own listed events, a page at a time: current ones, then Past and\nCancelled ones. The hosted ones are at GET /brackets/hosting.\n\n::param only current ones, or finished ones: Past and Cancelled. Both if left out\n::param cursor the previous page's nextCursor, for the same `only`",
         "operationId": "own_listed_events_events_listed_get",
         "security": [
           {
@@ -308,6 +308,26 @@
           }
         ],
         "parameters": [
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "current",
+                    "finished"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Only"
+            }
+          },
           {
             "name": "cursor",
             "in": "query",
@@ -15983,6 +16003,40 @@
             "type": "string",
             "title": "Path",
             "description": "With its leading slash. A league's is under its game's leagues. A listed tournament has one before it has a page"
+          },
+          "paidPasses": {
+            "type": "integer",
+            "title": "Paidpasses",
+            "description": "How many are paid and not refunded. uSync staff refund them if it's cancelled"
+          },
+          "canEdit": {
+            "type": "boolean",
+            "title": "Canedit"
+          },
+          "canConvert": {
+            "type": "boolean",
+            "title": "Canconvert",
+            "description": "To a hosted event"
+          },
+          "cantConvertReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantconvertreason",
+            "description": "Set for a LAN that could convert but for its passes or staff-built bracket. Null for any other event that can't"
+          },
+          "canCancel": {
+            "type": "boolean",
+            "title": "Cancancel"
+          },
+          "canDelete": {
+            "type": "boolean",
+            "title": "Candelete"
           }
         },
         "type": "object",
@@ -15995,7 +16049,13 @@
           "endDate",
           "timezone",
           "stage",
-          "path"
+          "path",
+          "paidPasses",
+          "canEdit",
+          "canConvert",
+          "cantConvertReason",
+          "canCancel",
+          "canDelete"
         ],
         "title": "OwnListingOut"
       },
