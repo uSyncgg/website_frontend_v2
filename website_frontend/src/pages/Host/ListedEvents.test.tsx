@@ -3,8 +3,10 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { CurrentUserProvider } from 'hooks';
 import apiClient from 'services/apiClient';
 import { bracketSummary, page } from 'test/bracketFixtures';
+import { ownListing } from 'test/ownListings';
+import type { OwnListing as Listing } from 'test/ownListings';
 import { settle } from 'test/settle';
-import type { ApiResponse, ApiSchema } from 'types/api';
+import type { ApiResponse } from 'types/api';
 import { EventDashboard } from './EventDashboard';
 
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn() } }));
@@ -12,7 +14,6 @@ jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
 
 type Me = ApiResponse<'/users/me', 'get'>;
 type OwnProfile = Me['profiles'][number];
-type Listing = ApiSchema<'OwnListingOut'>;
 type ListingsPage = ApiResponse<'/events/listed', 'get'>;
 
 const get = apiClient.get as jest.Mock;
@@ -28,17 +29,11 @@ const hostingOff: OwnProfile = { ...host, bracket_hosting: false };
 const player: OwnProfile = { ...host, type: 'player', username: 'Plays', public_id: 'playpub' };
 
 // 11 PM on Friday in Honolulu is already Saturday in most other timezones.
-const lan: Listing = {
-    id: 'lan',
-    name: 'Island LAN',
-    eventType: 'lan',
-    game: 'Halo',
+const lan = ownListing({
     startsAt: '2030-01-05T09:00:00Z',
     endDate: '2030-01-06',
     timezone: 'Pacific/Honolulu',
-    stage: 'upcoming',
-    path: '/island-lan',
-};
+});
 const convention: Listing = {
     ...lan,
     id: 'convention',
@@ -205,7 +200,7 @@ test('loads more from where the last page ended, showing an event that moved bet
     await settle();
 
     expect(await namesShown()).toEqual(['Island LAN', 'Comic Weekend', 'Autumn League']);
-    expect(listedRequests()[1][1]).toEqual({ params: { cursor: 'after-convention' } });
+    expect(listedRequests()[1][1]).toEqual({ params: { only: 'current', cursor: 'after-convention' } });
     expect(within(await section()).queryByRole('button', { name: 'Load more' })).toBeNull();
 });
 
@@ -225,7 +220,7 @@ test('keeps the events already shown when loading more fails, and can try again'
 
     expect(await namesShown()).toEqual(['Island LAN', 'Autumn League']);
     expect(within(await section()).queryByRole('alert')).toBeNull();
-    expect(listedRequests()[2][1]).toEqual({ params: { cursor: 'after-lan' } });
+    expect(listedRequests()[2][1]).toEqual({ params: { only: 'current', cursor: 'after-lan' } });
 });
 
 test("says when the listed events couldn't be loaded, and can try again", async () => {

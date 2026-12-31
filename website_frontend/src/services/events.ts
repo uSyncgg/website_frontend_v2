@@ -1,5 +1,5 @@
 import apiClient from './apiClient';
-import type { ApiResponse } from 'types/api';
+import type { ApiQuery, ApiResponse } from 'types/api';
 
 export const getLeagueEvents = ({ game }: { game: string }) =>
     apiClient
@@ -64,8 +64,18 @@ export const getVerifiedEventsByType = ({ event_type }: { event_type: string }) 
         )
         .then((res) => res.data);
 
-// The signed-in account's own, a page at a time.
-export const getOwnListedEvents = (cursor: string | null) =>
+type OwnListedQuery = ApiQuery<'/events/listed', 'get'>;
+export type ListedGroup = NonNullable<OwnListedQuery['only']>;
+
+// The signed-in account's own, a page at a time. "finished" is the Completed and Cancelled ones.
+export const getOwnListedEvents = (only: ListedGroup, cursor: string | null) => {
+    const params: OwnListedQuery = cursor ? { only, cursor } : { only };
+    return apiClient.get<ApiResponse<'/events/listed', 'get'>>('/events/listed', { params }).then((res) => res.data);
+};
+
+export const cancelListedEvent = (eventId: string) =>
     apiClient
-        .get<ApiResponse<'/events/listed', 'get'>>('/events/listed', { params: cursor ? { cursor } : {} })
+        .post<ApiResponse<'/events/{event_id}/cancel', 'post'>>(`/events/${encodeURIComponent(eventId)}/cancel`)
         .then((res) => res.data);
+
+export const deleteListedEvent = (eventId: string) => apiClient.delete(`/events/${encodeURIComponent(eventId)}`);
