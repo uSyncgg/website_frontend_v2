@@ -447,20 +447,36 @@ const throwPlannedFailure = (method: PlannedFailure, path: string) => {
     if (error) throw error;
 };
 
-const IMAGE_PATH = /^\/event-drafts\/([^/]+)\/images\/(banner|header)$/;
+const IMAGE_PATH = /^\/(event-drafts|events)\/([^/]+)\/images\/(banner|header)$/;
 
 /** Where an uploaded image is, by the name of its file. */
 export const imageUrl = (file: string) => `https://images.test/${file}`;
 
+/** A published event's images. A hosted one's own Header Image isn't the shown one, as its host isn't verified. */
+const changeEventImage = (id: string, change: Partial<OwnImages>): { data: OwnImages } => {
+    const listing = listings.get(id);
+    if (listing) {
+        const changed = { ...listing, ...change };
+        listings.set(id, changed);
+        return { data: { bannerImg: changed.bannerImg, headerImg: changed.headerImg } };
+    }
+    const full = fullEvents.get(id);
+    if (!full?.event.ownImages) throw apiError(404, 'Event not found.');
+    const ownImages = { ...full.event.ownImages, ...change };
+    fullEvents.set(id, { ...full, event: { ...full.event, ownImages } });
+    return { data: ownImages };
+};
+
 const changeImage = async (method: 'put' | 'delete', path: string, file: File | null) => {
-    const [, id, image] = IMAGE_PATH.exec(path) ?? [];
+    const [, kind, id, image] = IMAGE_PATH.exec(path) ?? [];
     if (!id) throw new Error(`unexpected ${method} ${path}`);
     imageChanges.push({ path, file: file?.name ?? null });
     await heldSaves;
     throwPlannedFailure(method, path);
+    const field = image === 'banner' ? 'bannerImg' : 'headerImg';
+    if (kind === 'events') return changeEventImage(id, { [field]: file ? imageUrl(file.name) : null });
     const saved = drafts.get(id);
     if (!saved) throw notFound();
-    const field = image === 'banner' ? 'bannerImg' : 'headerImg';
     const form = { ...saved, [field]: file ? imageUrl(file.name) : undefined };
     drafts.set(id, form);
     const images: OwnImages = { bannerImg: form.bannerImg ?? null, headerImg: form.headerImg ?? null };

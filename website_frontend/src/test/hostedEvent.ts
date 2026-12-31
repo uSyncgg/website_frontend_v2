@@ -57,6 +57,7 @@ export const hostedEvent = (overrides: Partial<HostedEvent> = {}): HostedEvent =
     canDelete: false,
     isEventOwner: true,
     admins: [],
+    ownImages: { bannerImg: null, headerImg: null },
     openIssues: 0,
     viewerEntrantId: null,
     viewerCanAct: false,

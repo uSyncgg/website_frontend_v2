@@ -1,4 +1,5 @@
 import type { ApiResponse, ApiSchema } from 'types/api';
+import { imagePayload } from 'utils/imageUpload';
 import apiClient from './apiClient';
 
 export type DraftEvent = ApiSchema<'EventDraftOut'>;
@@ -6,7 +7,7 @@ export type DraftEvent = ApiSchema<'EventDraftOut'>;
 export type DraftFields = ApiSchema<'EventDraftForm'>;
 export type SavedDraftFields = ApiSchema<'SavedDraftFields'>;
 export type DraftProblems = ApiSchema<'DraftProblemsOut'>;
-/** Which of its own images a Draft Event has. One it doesn't have is uSync's default. */
+/** Which of its own images a Draft Event or published event has. One it doesn't have is uSync's default. */
 export type OwnImages = ApiSchema<'OwnImagesOut'>;
 export type EventImage = 'banner' | 'header';
 export type PublishedDraft = ApiSchema<'PublishedDraftOut'>;
@@ -38,13 +39,13 @@ export const checkEventDraft = (draftId: string) =>
 
 const imageUrl = (draftId: string, image: EventImage) => `${draftUrl(draftId)}/images/${image}`;
 
-export const uploadDraftImage = (draftId: string, image: EventImage, file: File) => {
-    const payload = new FormData();
-    payload.append('file', file);
-    return apiClient
-        .put<ApiResponse<'/event-drafts/{draft_id}/images/{image}', 'put'>>(imageUrl(draftId, image), payload)
+export const uploadDraftImage = (draftId: string, image: EventImage, file: File) =>
+    apiClient
+        .put<ApiResponse<'/event-drafts/{draft_id}/images/{image}', 'put'>>(
+            imageUrl(draftId, image),
+            imagePayload(file),
+        )
         .then((res) => res.data);
-};
 
 export const removeDraftImage = (draftId: string, image: EventImage) =>
     apiClient

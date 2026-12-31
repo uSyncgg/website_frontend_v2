@@ -11915,6 +11915,16 @@
             "type": "array",
             "title": "Admins"
           },
+          "ownImages": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnImagesOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "openIssues": {
             "type": "integer",
             "title": "Openissues"
@@ -12021,6 +12031,7 @@
           "canDelete",
           "isEventOwner",
           "admins",
+          "ownImages",
           "openIssues",
           "viewerEntrantId",
           "viewerCanAct",
