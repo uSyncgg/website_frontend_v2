@@ -6860,6 +6860,11 @@ export interface components {
             /** Description */
             description: string;
             host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
             /** Game */
             game: string;
             /** Game Title */

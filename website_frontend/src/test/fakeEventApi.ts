@@ -14,6 +14,7 @@ import type { OwnProfileSummary, ProfileSummary, ProfileType } from 'utils/profi
 import { formatMoney } from 'utils/moneyFormat';
 import { localStartIn, startAt } from 'utils/zonedTime';
 import { bracketSummary, page } from './bracketFixtures';
+import type { TournamentPage } from './tournamentPage';
 
 // Stands in for services/apiClient on the event form's pages and the Event Dashboard, and keeps Draft Events as the API does.
 // Use with jest.mock('services/apiClient', () => require('test/fakeEventApi')).
@@ -105,6 +106,7 @@ let heldSwitches: Promise<void>;
 let drafts: Map<string, SavedDraftFields>;
 let lastEdits: Map<string, string>;
 let hostedEvents: ReturnType<typeof bracketSummary>[];
+let tournamentPages: Map<string, TournamentPage>;
 let fullEvents: Map<string, { event: HostedEvent; address: string | null }>;
 let failures: Map<string, ApiError>;
 let requests: SentRequest[];
@@ -129,6 +131,7 @@ beforeEach(() => {
     drafts = new Map();
     lastEdits = new Map();
     hostedEvents = [];
+    tournamentPages = new Map();
     fullEvents = new Map();
     failures = new Map();
     requests = [];
@@ -179,6 +182,10 @@ export const haveHostedEvents = (...events: ReturnType<typeof bracketSummary>[])
 /** One hosted event with everything about it. `address` is a LAN's as its host typed it. */
 export const haveFullEvent = (event: HostedEvent, address: string | null = null) => {
     fullEvents.set(event.id, { event, address });
+};
+/** What the Event Page at its path loads. */
+export const haveTournamentPage = (tournament: TournamentPage) => {
+    tournamentPages.set(`/events/tournaments${tournament.path}/information`, tournament);
 };
 /** The next request to this address fails with this, once. */
 export const failNext = (method: PlannedFailure, path: string, error: ApiError) => {
@@ -463,6 +470,8 @@ const fakeClient = {
         if (path === '/brackets/hosting') return { data: page(hostedEvents) };
         if (path === '/brackets/entered') return { data: page([]) };
         if (path === '/events/listed') return { data: { events: [], nextCursor: null } };
+        const tournament = tournamentPages.get(path);
+        if (tournament) return { data: tournament };
         const [, , eventId] = path.split('/');
         const full = fullEvents.get(eventId);
         if (path === `/brackets/${eventId}`) {

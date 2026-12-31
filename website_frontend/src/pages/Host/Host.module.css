@@ -48,11 +48,6 @@
     color: var(--win);
 }
 
-.publishedNotice a,
-.publishedNotice button {
-    color: inherit;
-}
-
 /* ---- headings ---- */
 
 .pageHeader {

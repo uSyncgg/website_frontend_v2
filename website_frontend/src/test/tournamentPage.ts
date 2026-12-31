@@ -1,0 +1,43 @@
+import type { ApiSchema } from 'types/api';
+
+export type TournamentPage = ApiSchema<'TournamentOut'>;
+
+/** What a tournament's Event Page loads: an Upcoming listed one with an owner, unless told otherwise. */
+export const tournamentPage = (fields: Partial<TournamentPage> = {}): TournamentPage => ({
+    event_id: '33333333-3333-4333-8333-333333333333',
+    hosting: 'listed',
+    bracket_public_id: null,
+    name: 'Friday Cup',
+    description: 'Double elimination.',
+    host: { type: 'host', username: 'HostCo', public_id: 'hostpub', profile_picture: null },
+    has_owner: true,
+    game: 'Call of Duty',
+    game_title: 'Black Ops 7',
+    game_mode: 'Hardpoint',
+    platform: 'console_only',
+    best_of: 3,
+    regions: ['NA', 'EU'],
+    skills: ['Novice', 'Amateur'],
+    team_size: '4v4',
+    details: ['Double elimination.', '4v4'],
+    fee_details: ['$25.00 per player'],
+    staff_fee_details: [],
+    entry_fee_cents: 2500,
+    entry_fee_text: null,
+    prize_cents: null,
+    prize_basis: null,
+    prize_text: null,
+    starts_at: '2027-01-10T01:00:00Z',
+    end_date: '2027-01-10',
+    timezone: 'America/New_York',
+    url: 'https://example.gg/friday-cup',
+    header_img: 'header.webp',
+    banner_img: 'banner.webp',
+    header_img_is_default: true,
+    verified: false,
+    stage: 'upcoming',
+    path: '/friday-cup',
+    seo_title: 'Friday Cup - Call of Duty',
+    seo_description: '4v4 Call of Duty tournament.',
+    ...fields,
+});

@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { createEventUrl, eventDashboardUrl, lanUrl, manageEventUrl } from 'routes/routePaths';
+import { createEventUrl, lanUrl, manageEventUrl, tournamentUrl } from 'routes/routePaths';
 import type { PublishedDraft } from 'services/eventDrafts';
 import { refreshWallet } from 'services/wallet';
 import type { StepName } from 'utils/eventFormUrl';
 import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
-import { publishedTournamentState } from '../PublishedEventNotice';
 import styles from './EventForm.module.css';
 import { EventFormContext } from './EventFormContext';
 import type { EventFormSession } from './eventFormSession';
@@ -109,11 +108,8 @@ export const EventFormSteps = ({ session, host, from, stepName }: EventFormSteps
                 void navigate(managePageUrl(published), { replace: true });
                 return;
             }
-            if (published.hosting === 'listed' && isInPerson(form)) {
-                void navigate(lanUrl(published.path), { replace: true });
-                return;
-            }
-            void navigate(eventDashboardUrl('hosting'), { replace: true, state: publishedTournamentState(form.name) });
+            const eventPage = isInPerson(form) ? lanUrl(published.path) : tournamentUrl(published.path);
+            void navigate(eventPage, { replace: true });
         },
         host,
         steps,

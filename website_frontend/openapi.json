@@ -20326,6 +20326,11 @@
               }
             ]
           },
+          "has_owner": {
+            "type": "boolean",
+            "title": "Has Owner",
+            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
+          },
           "game": {
             "type": "string",
             "title": "Game"
@@ -20479,6 +20484,7 @@
           "name",
           "description",
           "host",
+          "has_owner",
           "game",
           "game_title",
           "game_mode",

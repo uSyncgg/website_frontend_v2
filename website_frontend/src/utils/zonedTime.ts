@@ -51,6 +51,22 @@ export const longDateTime = (at: string, timezone: string): string =>
         new Date(at),
     );
 
+/** { day: "Sat, Jan 9", time: "8:00 PM EST" } for a moment in a timezone. */
+export const dayAndTime = (at: string, timezone: string): { day: string; time: string } => ({
+    day: new Intl.DateTimeFormat('en-US', {
+        timeZone: timezone,
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+    }).format(new Date(at)),
+    time: new Intl.DateTimeFormat('en-US', {
+        timeZone: timezone,
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short',
+    }).format(new Date(at)),
+});
+
 /** "Friday, March 5, 2027" for "2027-03-05". */
 export const longDay = (day: string): string =>
     new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', dateStyle: 'full' }).format(new Date(`${day}T00:00:00Z`));

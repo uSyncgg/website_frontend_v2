@@ -150,14 +150,14 @@ test("shows a tournament's start time", async () => {
     expect((await cardOf('Friday Cup')).getByText(/^Sat, Jan 5, \d+:\d\d [AP]M$/)).toBeInTheDocument();
 });
 
-test("links each event to its page, except a tournament, which hasn't got one yet", async () => {
+test('links each event to its Event Page', async () => {
     await openHosting({ answers: [listings([lan, convention, league, tournament])] });
 
     const linkOf = async (name: string) => (await cardOf(name)).getByRole('link', { name: `${name} event page` });
     expect(await linkOf('Island LAN')).toHaveAttribute('href', '/lans/island-lan');
     expect(await linkOf('Comic Weekend')).toHaveAttribute('href', '/lans/comic-weekend');
     expect(await linkOf('Autumn League')).toHaveAttribute('href', '/games/CS2/leagues/autumn-league');
-    expect((await cardOf('Friday Cup')).queryByRole('link')).toBeNull();
+    expect(await linkOf('Friday Cup')).toHaveAttribute('href', '/tournaments/friday-cup');
 });
 
 test('a host with bracket hosting off sees the events they list and the ones they host', async () => {
