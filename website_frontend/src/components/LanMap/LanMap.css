@@ -266,12 +266,22 @@
     flex-shrink: 0;
 }
 
+.lanMapPopupApproximate {
+    color: #d8d0ea;
+    font-size: 0.8rem;
+    line-height: 1.35;
+}
+
 /* ── Marker dot ── */
 .lanMarkerDot {
     width: 14px;
     height: 14px;
     border-radius: 50%;
     border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.lanMarkerDot.approximate {
+    border: 2px dashed #ffffff;
 }
 
 /* ── Ctrl+scroll hint ── */
