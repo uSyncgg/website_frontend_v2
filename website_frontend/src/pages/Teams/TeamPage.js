@@ -4,9 +4,9 @@ import { FaCrown } from 'react-icons/fa';
 import { LoadingWheel, SeoData } from 'components';
 import { useAuth } from 'hooks';
 import { NotFound } from 'pages/NotFound';
+import { eventDashboardUrl, profileUrl } from 'routes/routePaths';
 import { getApiErrorMessage } from 'utils/apiError';
-import { EVENT_DASHBOARD_PATH } from 'utils/hostEvents';
-import { PROFILE_LABELS, profileUrl } from 'utils/profiles';
+import { PROFILE_LABELS } from 'utils/profiles';
 import {
     getTeam,
     getMyInvites,
@@ -120,19 +120,19 @@ export const TeamPage = () => {
 
     const remove = async () => {
         if (!window.confirm(`Delete ${team.name}? Its roster and invites go with it.`)) return;
-        if (await run((t) => deleteTeam(team.public_id, t))) navigate(`${EVENT_DASHBOARD_PATH}?tab=teams`);
+        if (await run((t) => deleteTeam(team.public_id, t))) navigate(eventDashboardUrl('teams'));
     };
 
     const leave = async () => {
         if (!window.confirm(`Leave ${team.name}?`)) return;
-        if (await run((t) => leaveTeam(team.public_id, t))) navigate(`${EVENT_DASHBOARD_PATH}?tab=teams`);
+        if (await run((t) => leaveTeam(team.public_id, t))) navigate(eventDashboardUrl('teams'));
     };
 
     return (
         <div className={`standardContainer ${host.page}`}>
             <SeoData title={`${team.name} | uSync`} description={`${team.name}, a team on uSync.`} />
             <div className={`${host.inner} ${host.narrow}`}>
-                <Link to={`${EVENT_DASHBOARD_PATH}?tab=teams`} className={host.muted}>
+                <Link to={eventDashboardUrl('teams')} className={host.muted}>
                     ← Teams
                 </Link>
 

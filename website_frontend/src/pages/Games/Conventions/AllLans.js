@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { SeoData, HostBanner, NoEvents, LanMap, EventListFilters, AddYourEventButton } from 'components';
 import { useAllLans } from 'hooks';
 import { toLanMarkers } from 'data/lanMarkers';
-import { buildEventPath } from 'utils/eventPaths';
 import '../EventBanners.css';
+import { lanUrl } from 'routes/routePaths';
 import { getLoadErrorMessage } from 'utils/apiError';
 
 // Display labels for the game filter, in the order they should appear.
@@ -20,7 +20,7 @@ const GAME_BY_FILTER_LABEL = {
 
 const normalizeLan = (event) => ({
     name: event.name,
-    path: buildEventPath('/lans', event.path),
+    path: lanUrl(event.path),
     imgUrl: event.banner_img,
     alt: event.name,
     verified: !!event.verified,

@@ -289,7 +289,7 @@ describe('profiles', () => {
         const links = await screen.findAllByRole('link', { name: 'View event' });
         expect(links.map((link) => link.getAttribute('href'))).toEqual([
             '/games/CS2/leagues/some-league',
-            '/games/LoL/lans/some-lan',
+            '/lans/some-lan',
             '/games/halo/wagers/some-wager',
             '/games/RocketLeague/head-to-head/some-h2h',
         ]);

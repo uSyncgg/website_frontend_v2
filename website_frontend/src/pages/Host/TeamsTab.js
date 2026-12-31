@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router';
 import { FaPlus } from 'react-icons/fa';
 import { useAuth } from 'hooks';
 import { getApiErrorMessage } from 'utils/apiError';
-import { getMyInvites, getMyTeams, respondToInvite, teamUrl } from 'services/teams';
+import { teamUrl } from 'routes/routePaths';
+import { getMyInvites, getMyTeams, respondToInvite } from 'services/teams';
 import { CreateTeamModal } from 'components/Teams/CreateTeamModal';
 import { InviteCard, TeamCard } from 'components/Teams/TeamParts';
 import styles from 'components/Teams/Teams.module.css';
@@ -120,7 +121,7 @@ export const TeamsTab = ({ ownerType = null }) => {
                 <CreateTeamModal
                     ownerType={ownerType}
                     onClose={() => setCreating(false)}
-                    onCreated={(team) => navigate(teamUrl(team))}
+                    onCreated={(team) => navigate(teamUrl(team.public_id))}
                 />
             )}
         </div>

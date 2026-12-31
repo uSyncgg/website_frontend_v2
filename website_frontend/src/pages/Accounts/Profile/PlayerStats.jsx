@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { ProfileCard } from 'components';
-import { profileUrl, statsUrl } from 'utils/profiles';
+import { profileUrl, statsUrl } from 'routes/routePaths';
 import { gameEmblem, playerGames } from './profileGames';
 import styles from './Profile.module.css';
 

@@ -3,16 +3,10 @@ import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { LinkAccountsModal, LoadingWheel, ProfileSettingsWizard, SignUpFormWizard } from 'components';
 import { useAuth, useCurrentUser, useSettings } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
+import { addProfileUrl, settingsUrl } from 'routes/routePaths';
 import { getMe } from 'services/user';
 import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
-import {
-    PROFILE_LABELS,
-    PROFILE_TYPES,
-    addProfileUrl,
-    byProfileType,
-    missingProfileTypes,
-    settingsUrl,
-} from 'utils/profiles';
+import { PROFILE_LABELS, PROFILE_TYPES, byProfileType, missingProfileTypes } from 'utils/profiles';
 import styles from './ProfileSettings.module.css';
 
 const Loading = () => (

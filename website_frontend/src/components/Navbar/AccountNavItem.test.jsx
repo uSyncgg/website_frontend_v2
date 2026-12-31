@@ -72,7 +72,7 @@ describe('AccountNavItem', () => {
         renderMenu();
         fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
         const wallet = await screen.findByRole('menuitem', { name: /Wallet: \$25\.00 deposited, \$10\.50 earnings/ });
-        expect(wallet.getAttribute('href')).toMatch(/hostpub.*#wallet$/);
+        expect(wallet).toHaveAttribute('href', '/profile#wallet');
         const items = screen.getAllByRole('menuitem');
         expect(items[0]).toBe(wallet);
     });

@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { createEventUrl, eventDashboardUrl, lanUrl, manageEventUrl } from 'routes/routePaths';
 import type { PublishedDraft } from 'services/eventDrafts';
 import { refreshWallet } from 'services/wallet';
-import { buildEventPath } from 'utils/eventPaths';
-import { eventFormUrl } from 'utils/eventFormUrl';
 import type { StepName } from 'utils/eventFormUrl';
-import { HOSTING_DASHBOARD_PATH } from 'utils/hostEvents';
 import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
 import { publishedTournamentState } from '../PublishedEventNotice';
@@ -28,7 +26,7 @@ const NOBODY: string[] = [];
 /** A hosted event's pages are found by its bracket. */
 const managePageUrl = ({ id, bracketPublicId }: PublishedDraft): string => {
     if (!bracketPublicId) throw new Error(`The hosted event ${id} was published without a bracket.`);
-    return `/host/events/${encodeURIComponent(bracketPublicId)}`;
+    return manageEventUrl(bracketPublicId);
 };
 
 type EventFormStepsProps = {
@@ -77,7 +75,7 @@ export const EventFormSteps = ({ session, host, from, stepName }: EventFormSteps
         [session],
     );
 
-    const stepUrl = (to: StepName, field?: string) => eventFormUrl({ draftId, from, step: to, field });
+    const stepUrl = (to: StepName, field?: string) => createEventUrl({ draftId, from, step: to, field });
 
     const goToNextStep = async (event: FormEvent) => {
         event.preventDefault();
@@ -90,7 +88,7 @@ export const EventFormSteps = ({ session, host, from, stepName }: EventFormSteps
         const saved = session.getSnapshot();
         const refused = step.fields.find((field) => saved.problems[field]?.isRefused);
         if (refused) focusField(refused);
-        else if (saved.draftId) void navigate(eventFormUrl({ draftId: saved.draftId, step: steps[index + 1].name }));
+        else if (saved.draftId) void navigate(createEventUrl({ draftId: saved.draftId, step: steps[index + 1].name }));
     };
 
     const openForm = {
@@ -112,10 +110,10 @@ export const EventFormSteps = ({ session, host, from, stepName }: EventFormSteps
                 return;
             }
             if (published.hosting === 'listed' && isInPerson(form)) {
-                void navigate(buildEventPath('/lans', published.path), { replace: true });
+                void navigate(lanUrl(published.path), { replace: true });
                 return;
             }
-            void navigate(HOSTING_DASHBOARD_PATH, { replace: true, state: publishedTournamentState(form.name) });
+            void navigate(eventDashboardUrl('hosting'), { replace: true, state: publishedTournamentState(form.name) });
         },
         host,
         steps,

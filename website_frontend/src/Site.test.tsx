@@ -89,3 +89,21 @@ it.each([
     await settleAll();
     expect(view.address()).toBe(opens);
 });
+
+it.each([
+    ["an event's passes", '/passes/big-lan', 'Event Passes'],
+    ["an event's passes, when its path has several parts", '/passes/series/big-lan', 'Event Passes'],
+    ['a pass order to pay for', '/passes/order/order-1/payment', 'Payment'],
+    ["a pass order's receipt", '/passes/order/order-1/receipt', 'Finalizing Your Payment'],
+])('opens %s', async (_, address, heading) => {
+    renderPages(<Site />, [address]);
+    await settleAll();
+    expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+});
+
+it("goes on from a wallet link to the wallet on the user's own profile", async () => {
+    const view = renderPages(<Site />, ['/profile#wallet']);
+    await settleAll();
+    expect(view.address()).toBe('/profile/hostpub/HostCo');
+    expect(view.hash()).toBe('#wallet');
+});

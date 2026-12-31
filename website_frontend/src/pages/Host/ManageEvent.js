@@ -19,6 +19,15 @@ import {
     isFinished,
     isLive,
 } from 'services/brackets';
+import {
+    bracketUrl,
+    eventBracketUrl,
+    eventDashboardUrl,
+    eventEntrantsUrl,
+    eventIssueQueueUrl,
+    eventSeedingUrl,
+    manageEventUrl,
+} from 'routes/routePaths';
 import { refreshWallet } from 'services/wallet';
 import { formatMoney } from 'utils/moneyFormat';
 import { Avatar, PlayerPicker } from 'components/Teams/TeamParts';
@@ -40,7 +49,7 @@ import {
 } from './hostShared';
 import { SearchSelect } from './SearchSelect';
 import styles from './Host.module.css';
-import { HOSTING_DASHBOARD_PATH, isListedLan, statedPrize } from 'utils/hostEvents';
+import { isListedLan, statedPrize } from 'utils/hostEvents';
 
 export const useManagedEvent = () => useOutletContext();
 
@@ -54,7 +63,7 @@ export const ManageEvent = () => {
         return (
             <EventLoading
                 event={event === undefined ? undefined : null}
-                backTo={HOSTING_DASHBOARD_PATH}
+                backTo={eventDashboardUrl('hosting')}
                 backLabel="Back to your events"
             />
         );
@@ -64,11 +73,11 @@ export const ManageEvent = () => {
     // A listed LAN's bracket: uSync staff change its entrants on the staff pass page and decide its
     // matches in person, so it has no entrant list or issue queue here.
     const tabs = [
-        { to: '', label: 'Overview', end: true },
-        !isListedLan(event) && { to: 'entrants', label: 'Entrants', count: event.entrants.length },
-        { to: 'seeding', label: 'Seeding' },
-        { to: 'bracket', label: 'Bracket' },
-        !isListedLan(event) && { to: 'queue', label: 'Queue', count: event.openIssues || null },
+        { to: manageEventUrl(event.id), label: 'Overview', end: true },
+        !isListedLan(event) && { to: eventEntrantsUrl(event.id), label: 'Entrants', count: event.entrants.length },
+        { to: eventSeedingUrl(event.id), label: 'Seeding' },
+        { to: eventBracketUrl(event.id), label: 'Bracket' },
+        !isListedLan(event) && { to: eventIssueQueueUrl(event.id), label: 'Queue', count: event.openIssues || null },
     ].filter(Boolean);
 
     return (
@@ -82,7 +91,7 @@ export const ManageEvent = () => {
                 <div className={styles.pageHeader}>
                     <div>
                         <p className={styles.eyebrow}>
-                            <Link to={HOSTING_DASHBOARD_PATH} className={styles.eyebrow}>
+                            <Link to={eventDashboardUrl('hosting')} className={styles.eyebrow}>
                                 Event Dashboard
                             </Link>{' '}
                             / Manage event
@@ -107,7 +116,7 @@ export const ManageEvent = () => {
                     </div>
                     <div className={styles.btnRow}>
                         <ShareButton event={event} />
-                        <Link to={`/brackets/${event.id}`} className={styles.ghostBtn}>
+                        <Link to={bracketUrl(event.id)} className={styles.ghostBtn}>
                             View public page
                         </Link>
                     </div>
@@ -138,37 +147,37 @@ export const ManageEvent = () => {
 const NEXT_STEPS = {
     registration: {
         text: "Sign-ups are open. Share the event to get players in. When you're ready to build the bracket, close registration and head to Seeding.",
-        to: 'entrants',
+        sectionUrl: eventEntrantsUrl,
         label: 'Review entrants',
     },
     seedingWithoutDraft: {
         text: 'Registration is closed. Set the seeding order and generate your bracket.',
-        to: 'seeding',
+        sectionUrl: eventSeedingUrl,
         label: 'Set seeding',
     },
     seeding: {
         text: 'Your bracket draft is ready. Check the matchups, then publish it so players can see it.',
-        to: 'bracket',
+        sectionUrl: eventBracketUrl,
         label: 'Review bracket',
     },
     live: {
         text: 'The bracket is live. Players report their own scores - step in when a match is disputed or a no-show is reported.',
-        to: 'bracket',
+        sectionUrl: eventBracketUrl,
         label: 'Open bracket',
     },
     complete: {
         text: 'Every match is done. Congratulations to your champion!',
-        to: 'bracket',
+        sectionUrl: eventBracketUrl,
         label: 'See final bracket',
     },
     paid_out: {
         text: 'Every match is done. Congratulations to your champion! Prizes and your share have been paid out to wallets.',
-        to: 'bracket',
+        sectionUrl: eventBracketUrl,
         label: 'See final bracket',
     },
     cancelled: {
         text: 'This event was cancelled. Every entry fee and guaranteed prize went back to the wallet it came from.',
-        to: 'entrants',
+        sectionUrl: eventEntrantsUrl,
         label: 'See entrants',
     },
 };
@@ -368,7 +377,7 @@ export const EventOverview = () => {
     const payout = payoutStatus(event);
     const remove = async () => {
         if (!window.confirm(`Delete "${event.name}"? This can't be undone.`)) return;
-        if (await deleteEvent(event.id)) navigate(HOSTING_DASHBOARD_PATH);
+        if (await deleteEvent(event.id)) navigate(eventDashboardUrl('hosting'));
     };
     const callOff = async () => {
         const refunds = heldMoney(event)
@@ -450,7 +459,7 @@ export const EventOverview = () => {
                                 payout &&
                                 ` Prizes and your share pay out ${formatDate(payout.at)}. Settle anything in your queue first: an open issue holds the payout.`}
                         </p>
-                        <Link to={next.to} className={styles.primaryBtn}>
+                        <Link to={next.sectionUrl(event.id)} className={styles.primaryBtn}>
                             {next.label}
                         </Link>
                     </section>

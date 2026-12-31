@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { getQueue, claimIssue, dismissIssue, fetchEvent } from 'services/brackets';
 import { getApiErrorMessage } from 'utils/apiError';
 import { timeAgo } from 'utils/humanize';
-import { matchUrl } from 'utils/hostEvents';
+import { eventBracketUrl, matchUrl } from 'routes/routePaths';
 import { useManagedEvent } from './ManageEvent';
 import styles from './Host.module.css';
 
@@ -47,7 +47,7 @@ export const EventQueue = () => {
         setMessage('');
         try {
             const { matchId } = await claimIssue(event.id, issue.id);
-            navigate(matchId ? matchUrl(event.id, matchId) : `/host/events/${event.id}/bracket`);
+            navigate(matchId ? matchUrl(event.id, matchId) : eventBracketUrl(event.id));
         } catch (err) {
             setMessage(getApiErrorMessage(err));
             load();

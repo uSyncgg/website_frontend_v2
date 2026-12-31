@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
+import { createEventUrl } from 'routes/routePaths';
 import type { DraftEvent } from 'services/eventDrafts';
 import { draftEventName, timeLeftLabel } from 'utils/draftEvents';
-import { eventFormUrl } from 'utils/eventFormUrl';
 import { formatDate } from '../hostShared';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
@@ -15,7 +15,7 @@ export const ResumeOffer = ({ drafts }: { drafts: DraftEvent[] }) => (
         <ul>
             {drafts.map((draft) => (
                 <li key={draft.id}>
-                    <Link to={eventFormUrl({ draftId: draft.id })} className={hostStyles.externalLink}>
+                    <Link to={createEventUrl({ draftId: draft.id })} className={hostStyles.externalLink}>
                         {draftEventName(draft)}
                     </Link>
                     <span className={hostStyles.muted}>

@@ -3,22 +3,22 @@ import { ProfileCard } from 'components';
 import { useAuth } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
 import { findGameByApiName, SECTION_LABELS } from 'data/games';
+import { bracketUrl, createEventUrl, eventDashboardUrl, lanUrl, manageEventUrl } from 'routes/routePaths';
 import { getProfileEvents } from 'services/user';
 import { useHostEvents, useEnteredEvents, useProfileBracketEvents, STAGE_LABELS } from 'services/brackets';
 import { getMyTeams } from 'services/teams';
 import { TeamCard } from 'components/Teams/TeamParts';
 import teamStyles from 'components/Teams/Teams.module.css';
 import { buildEventPath } from 'utils/eventPaths';
-import { EVENT_DASHBOARD_PATH, EVENT_TYPES } from 'utils/hostEvents';
-import { eventFormUrl } from 'utils/eventFormUrl';
+import { EVENT_TYPES } from 'utils/hostEvents';
 import { canPostEvents } from 'utils/profiles';
 import { formatDate } from 'pages/Host/hostShared';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
 
-// Which Game Section (and so which page) each kind of event lives under. Bracket events
-// aren't in one: their path is already the public bracket page.
-const KIND_SECTION = { lan: 'lans', league: 'leagues', wager: 'wagers', h2h: 'headToHead' };
+// Which Game Section (and so which page) each other kind of event lives under. LANs, conventions
+// included, have their own pages, and a bracket event's path is already its public bracket page.
+const KIND_SECTION = { league: 'leagues', wager: 'wagers', h2h: 'headToHead' };
 const KIND_LABEL = {
     lan: 'LAN',
     league: 'League',
@@ -27,10 +27,10 @@ const KIND_LABEL = {
     bracket: 'Bracket',
 };
 
-// An event's page on the site: its game's section plus the event's path, as the game pages
-// link them. Events whose game uSync doesn't support have no page to link to.
+// Null when the event would be under a Game Section and uSync doesn't support its game: it has no page.
 const eventUrl = (event) => {
     if (event.kind === 'bracket') return event.path;
+    if (event.kind === 'lan') return lanUrl(event.path);
     const section = findGameByApiName(event.game)?.sections[KIND_SECTION[event.kind]];
     return section ? buildEventPath(section.path, event.path) : null;
 };
@@ -42,7 +42,7 @@ const bracketRows = (events) =>
         event_type: e.eventType,
         name: e.name,
         game: e.game,
-        path: `/brackets/${e.id}`,
+        path: bracketUrl(e.id),
         date: e.startsAt,
     }));
 
@@ -119,17 +119,17 @@ export const OwnerEventsCard = ({ profile }) => {
               .filter((event) => event.hostProfile === profile.public_id)
               .map((event) => ({
                   event,
-                  url: `/host/events/${event.id}`,
+                  url: manageEventUrl(event.id),
                   action: 'Manage',
                   note: `${event.signedUp} signed up`,
               }))
         : entered.map((event) => ({
               event,
-              url: `/brackets/${event.id}`,
+              url: bracketUrl(event.id),
               action: 'View event',
               note: `Entered as ${event.viewerEntrantName}`,
           }));
-    const dashboardUrl = `${EVENT_DASHBOARD_PATH}?tab=${hosting ? 'hosting' : 'entered'}`;
+    const dashboardUrl = eventDashboardUrl(hosting ? 'hosting' : 'entered');
 
     return (
         <ProfileCard
@@ -137,7 +137,7 @@ export const OwnerEventsCard = ({ profile }) => {
             action={
                 <div className={styles.cardActions}>
                     {canPostEvents(profile) && (
-                        <Link to={eventFormUrl()} className={styles.cardAction}>
+                        <Link to={createEventUrl()} className={styles.cardAction}>
                             + Add event
                         </Link>
                     )}
@@ -201,7 +201,7 @@ export const OwnerTeamsCard = ({ profile }) => {
         <ProfileCard
             title="Your teams"
             action={
-                <Link to={`${EVENT_DASHBOARD_PATH}?tab=teams`} className={styles.cardAction}>
+                <Link to={eventDashboardUrl('teams')} className={styles.cardAction}>
                     Manage teams
                 </Link>
             }

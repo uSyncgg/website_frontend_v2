@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link } from 'react-router';
 import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
+import { useRouteParams } from 'hooks/useRouteParams';
 import { useStaffPassEvent } from 'hooks/useStaffPasses';
+import { ROUTE_PATHS, staffPassesTabUrl } from 'routes/routePaths';
 import type { StaffPassEventHeader, PassOrderStatus } from 'services/staffPasses';
 import { StaffPassTierCounts } from './StaffPassTierCounts';
 import { getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { StaffPassOrders } from './StaffPassOrders';
 import { StaffPassBracketSection } from './StaffPassBracket';
 import { StaffPassEntrants } from './StaffPassEntrants';
-import { PASSES_TAB_URL } from './staffPassUrls';
 import styles from './AdminAnalytics.module.css';
 
 // /admin/passes/:eventId - one listed LAN's pass page for uSync Staff. Read-only, apart from
@@ -65,7 +66,7 @@ const PassEventDetails = ({ eventId }: { eventId: string }) => {
 };
 
 export const StaffPassEvent = () => {
-    const { eventId } = useParams();
+    const { eventId } = useRouteParams(ROUTE_PATHS.staffPassPage);
 
     return (
         <div className={`standardContainer ${styles.page}`}>
@@ -74,9 +75,9 @@ export const StaffPassEvent = () => {
 
             <div className={styles.inner}>
                 <p>
-                    <Link to={PASSES_TAB_URL}>Back to Passes</Link>
+                    <Link to={staffPassesTabUrl()}>Back to Passes</Link>
                 </p>
-                {eventId ? <PassEventDetails eventId={eventId} /> : <p className={styles.error}>No event was given.</p>}
+                <PassEventDetails eventId={eventId} />
             </div>
         </div>
     );

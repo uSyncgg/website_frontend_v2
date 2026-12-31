@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { FaMapMarkedAlt, FaTrophy, FaBookOpen, FaChartLine, FaLayerGroup } from 'react-icons/fa';
 import { SeoData } from 'components/SeoData/SeoData';
 import { articleList } from 'pages/More/Articles/articlesData';
+import { articleUrl } from 'routes/routePaths';
 import styles from './ArticleLayout.module.css';
 
 const BASE_URL = 'https://usync.gg';
@@ -34,7 +35,7 @@ const CardCover = ({ category }) => {
 };
 
 export const ArticleLayout = ({ article, takeaways, faqs, children }) => {
-    const url = `${BASE_URL}/more/articles/${article.slug}`;
+    const url = `${BASE_URL}${articleUrl(article.slug)}`;
     const related = articleList
         .filter((a) => a.slug !== article.slug)
         .sort((a, b) => (b.category === article.category) - (a.category === article.category))
@@ -95,7 +96,7 @@ export const ArticleLayout = ({ article, takeaways, faqs, children }) => {
             <SeoData
                 title={article.title}
                 description={article.description}
-                canonicalPath={`/more/articles/${article.slug}`}
+                canonicalPath={articleUrl(article.slug)}
                 image={article.image}
                 type="article"
                 publishedTime={article.datePublished}
@@ -192,7 +193,7 @@ export const ArticleLayout = ({ article, takeaways, faqs, children }) => {
                         <h2>More From uSync</h2>
                         <div className={styles.relatedGrid}>
                             {related.map((a) => (
-                                <Link to={`/more/articles/${a.slug}`} className={styles.relatedCard} key={a.slug}>
+                                <Link to={articleUrl(a.slug)} className={styles.relatedCard} key={a.slug}>
                                     <CardCover category={a.category} />
                                     <div className={styles.relatedInfo}>
                                         <span className={styles.relatedCategory}>{a.category}</span>

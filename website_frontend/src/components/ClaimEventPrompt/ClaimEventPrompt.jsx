@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { useCurrentUser } from 'hooks';
+import { claimEventUrl } from 'routes/routePaths';
 import styles from './ClaimEventPrompt.module.css';
 
 // Bottom of an event page: "Own this event? Claim here". Everyone sees it; the claim page
@@ -16,7 +17,7 @@ export const ClaimEventPrompt = ({ eventId }) => {
     return (
         <p className={styles.prompt}>
             Own this event? Claim{' '}
-            <Link to={`/claim-event/${eventId}`} state={{ eventPath: location.pathname }} className={styles.link}>
+            <Link to={claimEventUrl(eventId)} state={{ eventPath: location.pathname }} className={styles.link}>
                 here
             </Link>
         </p>

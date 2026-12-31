@@ -1,18 +1,19 @@
-import { eventFormUrl, readEventFormParams } from './eventFormUrl';
+import { createEventUrl } from 'routes/routePaths';
+import { readEventFormParams } from './eventFormUrl';
 
 const read = (search: string) => readEventFormParams(new URLSearchParams(search));
 
 describe('a link to the event form', () => {
     it('is the address links have always had, with what it fills in', () => {
-        expect(eventFormUrl()).toBe('/host/events/new');
-        expect(eventFormUrl({ type: 'tournament', game: 'Call of Duty' })).toBe(
+        expect(createEventUrl()).toBe('/host/events/new');
+        expect(createEventUrl({ type: 'tournament', game: 'Call of Duty' })).toBe(
             '/host/events/new?type=tournament&game=Call+of+Duty',
         );
-        expect(eventFormUrl({ from: 'evt/1' })).toBe('/host/events/new?from=evt%2F1');
+        expect(createEventUrl({ from: 'evt/1' })).toBe('/host/events/new?from=evt%2F1');
     });
 
     it('leaves out a type or game the page has none of', () => {
-        expect(eventFormUrl({ type: 'lan', game: null })).toBe('/host/events/new?type=lan');
+        expect(createEventUrl({ type: 'lan', game: null })).toBe('/host/events/new?type=lan');
     });
 
     it('is still read when it names a profile, as saved ones do', () => {

@@ -4,6 +4,7 @@ import { ManageEvent } from './ManageEvent';
 import { EventBracket } from './EventBracket';
 import apiClient from 'services/apiClient';
 import { bracketEvent, bracketEntrant, builtMatch, apiGetFrom } from 'test/bracketFixtures';
+import 'test/noResizeObserver';
 
 // A hosted event's host rules on matches from Manage > Bracket. A ruling that fails shows its error
 // by the match it's about, not at the top of the page (#157).
@@ -16,16 +17,6 @@ jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.
 
 const get = apiClient.get as jest.Mock;
 const post = apiClient.post as jest.Mock;
-
-// jsdom has no ResizeObserver, which the drawn bracket uses to size itself.
-class NoResizeObserver {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-}
-beforeAll(() => {
-    globalThis.ResizeObserver = NoResizeObserver;
-});
 
 const CLEAR_ERROR = 'The match this one fed has been played. Clear that match first.';
 

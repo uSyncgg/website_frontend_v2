@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { SeoData, HostBanner, NoEvents, LanMap, EventListFilters } from 'components';
 import { useLanEvents } from 'hooks';
 import { toLanMarkers } from 'data/lanMarkers';
-import { buildEventPath } from 'utils/eventPaths';
+import { lanUrl } from 'routes/routePaths';
 import { getStateFromLocation } from 'utils/location';
 import '../EventBanners.css';
 import { getLoadErrorMessage } from 'utils/apiError';
@@ -11,7 +11,7 @@ const GAME = 'Conventions';
 
 const normalizeLan = (event) => ({
     name: event.name,
-    path: buildEventPath('/lans', event.path),
+    path: lanUrl(event.path),
     imgUrl: event.banner_img,
     alt: event.name,
     verified: !!event.verified,

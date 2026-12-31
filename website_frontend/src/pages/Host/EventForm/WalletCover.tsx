@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { walletUrl } from 'routes/routePaths';
 import { useWallet } from 'services/wallet';
 import { formatMoney } from 'utils/moneyFormat';
 import hostStyles from '../Host.module.css';
@@ -33,8 +34,6 @@ export const WalletCover = () => {
     );
 };
 
-const WALLET_PATH = '/profile#wallet';
-
 const AddFunds = () => {
     const { withDraft } = useEventForm();
     const navigate = useNavigate();
@@ -44,10 +43,10 @@ const AddFunds = () => {
         event.preventDefault();
         // If it can't be saved, leaving asks about it.
         await withDraft(() => Promise.resolve()).catch(() => undefined);
-        void navigate(WALLET_PATH);
+        void navigate(walletUrl());
     };
     return (
-        <Link to={WALLET_PATH} className={hostStyles.externalLink} onClick={(event) => void saveAndGo(event)}>
+        <Link to={walletUrl()} className={hostStyles.externalLink} onClick={(event) => void saveAndGo(event)}>
             Add funds
         </Link>
     );

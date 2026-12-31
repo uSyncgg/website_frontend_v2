@@ -11,7 +11,6 @@ import { beSignedOut } from 'test/fakeLogin';
 import { renderPages } from 'test/renderPages';
 import { settle } from 'test/settle';
 import type { ApiResponse, ApiSchema } from 'types/api';
-import { EVENT_FORM_PATH } from 'utils/eventFormUrl';
 import { PostYourEventEntry } from './PostYourEventEntry';
 
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn(), patch: jest.fn() } }));
@@ -59,7 +58,7 @@ const openSite = async (path: string) => {
                 <Route path="/profile/*" element={<p>Profile page</p>} />
                 <Route path="/settings/profile/:type" element={<ProfileSettings />} />
                 <Route path="/more/eventhost" element={<PostYourEventEntry />} />
-                <Route path={EVENT_FORM_PATH} element={<EventFormPage />} />
+                <Route path="/host/events/new" element={<EventFormPage />} />
             </Routes>
         </CurrentUserProvider>,
         [path],

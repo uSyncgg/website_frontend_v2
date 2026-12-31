@@ -1,10 +1,10 @@
 import { Link } from 'react-router';
 import { LoadingWheel } from 'components/LoadingWheel/LoadingWheel';
 import { useStaffPassEvents } from 'hooks/useStaffPasses';
+import { staffPassPageUrl } from 'routes/routePaths';
 import type { StaffPassEventSummary } from 'services/staffPasses';
 import { getLoadErrorMessage } from 'utils/apiError';
 import { formatPassCount } from 'utils/passCountFormat';
-import { staffPassPageUrl } from './staffPassUrls';
 import styles from './AdminAnalytics.module.css';
 
 const PassEventRow = ({ event }: { event: StaffPassEventSummary }) => (

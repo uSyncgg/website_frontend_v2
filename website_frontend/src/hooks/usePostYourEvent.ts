@@ -1,8 +1,8 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router';
 import { useCurrentUser } from 'hooks/UseAuth/CurrentUserContext';
+import { createEventUrl } from 'routes/routePaths';
 import { getApiErrorMessage } from 'utils/apiError';
-import { eventFormUrl } from 'utils/eventFormUrl';
 import { canPostEvents, postingProfile } from 'utils/profiles';
 import type { CurrentUser } from './UseAuth/CurrentUserContext';
 
@@ -78,7 +78,7 @@ export const usePostYourEvent = () => {
                     return false;
                 }
             }
-            void navigate(eventFormUrl(), { replace });
+            void navigate(createEventUrl(), { replace });
             return true;
         },
         [status, profiles, defaultProfile, switchProfile, navigate],

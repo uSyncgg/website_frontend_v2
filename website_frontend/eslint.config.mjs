@@ -18,6 +18,14 @@ const useBeforeDefineOptions = { functions: false, classes: false, variables: fa
 const testFiles = ['**/__tests__/**/*.{js,jsx,ts,tsx}', '**/*.{spec,test}.{js,jsx,ts,tsx}'];
 const dynamicImportMessage = 'Please use import() instead.';
 
+// A link built in a variable first, or passed through another prop, gets past these.
+const handBuiltLinkMessage = 'Build links with routes/routePaths, so changing a route changes its links.';
+const templateStartingWithSlash = 'TemplateLiteral[quasis.0.value.raw=/^\\//]';
+const handBuiltLinks = [
+    `JSXAttribute[name.name='to'] ${templateStartingWithSlash}`,
+    `CallExpression[callee.name='navigate'] ${templateStartingWithSlash}`,
+].map((selector) => ({ selector, message: handBuiltLinkMessage }));
+
 const coreRules = {
     'array-callback-return': 'error',
     'default-case': ['error', { commentPattern: '^no default$' }],
@@ -78,7 +86,7 @@ const coreRules = {
         { object: 'require', property: 'ensure', message: dynamicImportMessage },
         { object: 'System', property: 'import', message: dynamicImportMessage },
     ],
-    'no-restricted-syntax': ['error', 'WithStatement'],
+    'no-restricted-syntax': ['error', 'WithStatement', ...handBuiltLinks],
     'no-script-url': 'error',
     'no-self-assign': 'error',
     'no-self-compare': 'error',

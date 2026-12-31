@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { bracketUrl } from 'routes/routePaths';
 import { getLanBracket, type LanBracket } from 'services/lanBracket';
 import styles from './LanBracketLink.module.css';
 
@@ -37,7 +38,7 @@ export const LanBracketLink = ({ path }: { path: string }) => {
     if (!bracket) return null;
     return (
         <div className={styles.container}>
-            <Link to={`/brackets/${encodeURIComponent(bracket.public_id)}`} className={styles.link}>
+            <Link to={bracketUrl(bracket.public_id)} className={styles.link}>
                 View bracket
             </Link>
         </div>

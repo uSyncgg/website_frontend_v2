@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { BEST_OF } from 'pages/Host/hostShared';
+import { bracketUrl, eventSeedingUrl } from 'routes/routePaths';
 import {
     createStaffPassBracket,
     getBracketFormats,
@@ -315,9 +316,9 @@ export const StaffPassBracketSection = ({
                 </div>
                 {bracket &&
                     (bracket.status === 'draft' ? (
-                        <Link to={`/host/events/${bracket.public_id}/seeding`}>Seed bracket</Link>
+                        <Link to={eventSeedingUrl(bracket.public_id)}>Seed bracket</Link>
                     ) : (
-                        <Link to={`/brackets/${bracket.public_id}`}>View bracket</Link>
+                        <Link to={bracketUrl(bracket.public_id)}>View bracket</Link>
                     ))}
                 {bracket && bracket.status !== 'draft' && (
                     <UnpublishButton bracket={bracket} onUnpublished={onChanged} />

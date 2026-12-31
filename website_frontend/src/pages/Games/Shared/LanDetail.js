@@ -10,10 +10,10 @@ import {
 } from 'components';
 import { useParams } from 'react-router';
 import { useLanInfo } from 'hooks';
-import { buildEventPath } from 'utils/eventPaths';
 import { findLanGroup } from 'data/lanMarkers';
 import { NotFound } from 'pages/NotFound';
 import '../EventInformation.css';
+import { lanUrl, passesUrl } from 'routes/routePaths';
 import { getLoadErrorMessage } from 'utils/apiError';
 import { LanBracketLink } from './LanBracketLink';
 
@@ -30,11 +30,7 @@ export const LanDetail = () => {
 
     return (
         <div className="standardContainer">
-            <SeoData
-                title={data?.seo_title}
-                description={data?.seo_description}
-                canonicalPath={buildEventPath('/lans', slug)}
-            />
+            <SeoData title={data?.seo_title} description={data?.seo_description} canonicalPath={lanUrl(slug)} />
             <HeaderImage imageUrl={data?.header_img} title={data?.verified ? undefined : data?.name} />
             <AddYourEventButton type="lan" game={data?.game} />
 
@@ -71,7 +67,7 @@ export const LanDetail = () => {
                                     host={data.name}
                                     blank={!data.usync_pass}
                                     title={'Join Now'}
-                                    path={data.usync_pass ? `/passes/${slug}` : data.url}
+                                    path={data.usync_pass ? passesUrl(slug) : data.url}
                                 />
                             }
                         />
