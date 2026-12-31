@@ -9,7 +9,9 @@ export type LanGroup = {
     path: string;
 };
 
-export type LanMarkerEvent = Pick<ApiSchema<'LansOut'>, 'name' | 'path' | 'lat' | 'long'> & { game?: string };
+export type LanMarkerEvent = Pick<ApiSchema<'LansOut'>, 'name' | 'path' | 'lat' | 'long' | 'pin_is_approximate'> & {
+    game?: string;
+};
 
 export type LanMarker = {
     lat: number;
@@ -17,6 +19,7 @@ export type LanMarker = {
     name: string;
     link: string;
     game: string | undefined;
+    isApproximate: boolean;
 };
 
 type GameWithLans = Game & { sections: { lans: LansSection } };
@@ -52,6 +55,7 @@ const toLanMarker = (event: LanMarkerEvent): LanMarker => ({
     name: event.name,
     link: lanUrl(event.path),
     game: event.game,
+    isApproximate: event.pin_is_approximate,
 });
 
 export const toLanMarkers = (events: LanMarkerEvent[] | null | undefined, game?: string): LanMarker[] =>

@@ -50,6 +50,20 @@
         border-color 0.15s ease;
 }
 
+.underwayPill {
+    flex: none;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #3ddc97;
+    background: rgba(61, 220, 151, 0.1);
+    border: 1px solid rgba(61, 220, 151, 0.6);
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+}
+
 .verifiedPill:hover {
     background: rgba(136, 107, 200, 0.28);
     border-color: rgb(167, 139, 224);
@@ -81,5 +95,15 @@
     .verifiedPill {
         font-size: 0.6rem;
         padding: 2px 7px 2px 4px;
+    }
+
+    /* Two pills beside the name would leave it no room on a phone. */
+    .bannerTitle:has(.underwayPill) {
+        flex-wrap: wrap;
+    }
+
+    .underwayPill {
+        font-size: 0.6rem;
+        padding: 2px 7px;
     }
 }

@@ -9,9 +9,10 @@ import { PaymentForm, DynamicFormField, PaymentCart, LoadingWheel, CheckoutSteps
 import { useEventPasses } from 'hooks';
 import { passPaymentUrl } from 'routes/routePaths';
 import { submitPassOrder } from 'services/pass_orders';
-import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
+import { getApiErrorMessage } from 'utils/apiError';
 import { formatMoney } from 'utils/moneyFormat';
 import { passPricing } from 'utils/platformFee';
+import { NothingOnSale, PassesLoadError } from './NothingOnSale';
 
 const STEPS = ['Pass', 'Payment', 'Confirmation'];
 
@@ -130,10 +131,10 @@ function PassSelection() {
 
             {loading ? (
                 <LoadingWheel />
-            ) : error || !tiers || !tiers.length ? (
-                <p style={{ textAlign: 'center', color: 'white', fontSize: '1.5rem', padding: '2rem 0' }}>
-                    {getLoadErrorMessage(error, 'Unable to load passes for this event right now.')}
-                </p>
+            ) : error || !tiers ? (
+                <PassesLoadError error={error} />
+            ) : !tiers.length ? (
+                <NothingOnSale eventPath={slug} />
             ) : (
                 <FormProvider {...methods}>
                     <div className={styles.generalFormContainer}>
