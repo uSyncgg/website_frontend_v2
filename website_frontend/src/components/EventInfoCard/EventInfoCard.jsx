@@ -1,5 +1,5 @@
 import styles from './EventInfoCard.module.css';
-import React from 'react';
+import React, { useId } from 'react';
 import { FaCalendarAlt, FaMapMarkerAlt, FaInfoCircle, FaWallet, FaTag, FaGlobe } from 'react-icons/fa';
 import { useAuth } from 'hooks';
 import { Link, useLocation } from 'react-router';
@@ -19,6 +19,7 @@ export const EventInfoCard = ({ title, infoList, regionTitle, regionInfoList, fo
     const bubbleDef = BUBBLE_CONFIG[title];
     const { isLoggedIn, loading } = useAuth();
     const location = useLocation();
+    const titleId = useId();
     const detailsLocked = !loading && !isLoggedIn && infoList.length === 0;
 
     if (bubbleDef) {
@@ -47,21 +48,23 @@ export const EventInfoCard = ({ title, infoList, regionTitle, regionInfoList, fo
 
     if (FEE_TITLES.has(title)) {
         return (
-            <div className={styles.feeCallout} data-fee-callout="true">
+            <div className={styles.feeCallout} data-fee-callout="true" role="group" aria-labelledby={titleId}>
                 <div className={styles.feeHeader}>
                     <span className={styles.feeIcon}>
                         <FaWallet />
                     </span>
-                    <span className={styles.feeLabel}>{title}</span>
+                    <span id={titleId} className={styles.feeLabel}>
+                        {title}
+                    </span>
                 </div>
-                <div className={styles.feeItems}>
+                <ul className={styles.feeItems}>
                     {infoList.map((item, index) => (
-                        <div key={index} className={styles.feeItem}>
+                        <li key={index} className={styles.feeItem}>
                             <span className={styles.feeDot}></span>
                             <span className={styles.feeItemText}>{item}</span>
-                        </div>
+                        </li>
                     ))}
-                </div>
+                </ul>
                 {footer && <div className={styles.feeFooter}> {footer} </div>}
             </div>
         );

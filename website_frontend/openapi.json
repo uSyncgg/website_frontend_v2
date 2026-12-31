@@ -13609,6 +13609,86 @@
             ],
             "title": "Stage"
           },
+          "team_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Size"
+          },
+          "staff_fee_details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Staff Fee Details",
+            "description": "What uSync staff wrote of a listed event's cost, shown instead of its entry fee and prize. Empty if they wrote nothing, and for a hosted event."
+          },
+          "entry_fee_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Fee Cents"
+          },
+          "prize_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Cents"
+          },
+          "prize_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guaranteed",
+                  "entrant_based"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Basis"
+          },
+          "entry_fee_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Fee Text",
+            "description": "What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event."
+          },
+          "prize_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Text",
+            "description": "What a hosted event's host says of its prize. Null if they say nothing, and for a listed event."
+          },
           "event_id": {
             "anyOf": [
               {
@@ -13703,6 +13783,11 @@
           "usync_pass": {
             "type": "boolean",
             "title": "Usync Pass"
+          },
+          "passes_on_sale": {
+            "type": "boolean",
+            "title": "Passes On Sale",
+            "description": "Whether its pass page has any pass to show now, sold out or not. Always false for a hosted LAN, which has no pass page."
           }
         },
         "type": "object",
@@ -13710,6 +13795,13 @@
           "hosting",
           "bracket_public_id",
           "stage",
+          "team_size",
+          "staff_fee_details",
+          "entry_fee_cents",
+          "prize_cents",
+          "prize_basis",
+          "entry_fee_text",
+          "prize_text",
           "name",
           "date",
           "location",
@@ -13728,7 +13820,8 @@
           "game",
           "seo_title",
           "seo_description",
-          "usync_pass"
+          "usync_pass",
+          "passes_on_sale"
         ],
         "title": "LanInformationOut",
         "description": "A LAN's information page. A hosted one's `url` is its bracket's public page."
@@ -20130,6 +20223,86 @@
             ],
             "title": "Stage"
           },
+          "team_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Size"
+          },
+          "staff_fee_details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Staff Fee Details",
+            "description": "What uSync staff wrote of a listed event's cost, shown instead of its entry fee and prize. Empty if they wrote nothing, and for a hosted event."
+          },
+          "entry_fee_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Fee Cents"
+          },
+          "prize_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Cents"
+          },
+          "prize_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guaranteed",
+                  "entrant_based"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Basis"
+          },
+          "entry_fee_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Fee Text",
+            "description": "What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event."
+          },
+          "prize_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Text",
+            "description": "What a hosted event's host says of its prize. Null if they say nothing, and for a listed event."
+          },
           "event_id": {
             "type": "string",
             "format": "uuid",
@@ -20182,17 +20355,6 @@
           "platform": {
             "type": "string",
             "title": "Platform"
-          },
-          "team_size": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Team Size"
           },
           "best_of": {
             "type": "integer",
@@ -20268,67 +20430,6 @@
             ],
             "title": "Timezone"
           },
-          "entry_fee_cents": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Entry Fee Cents"
-          },
-          "prize_cents": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Prize Cents"
-          },
-          "prize_basis": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "guaranteed",
-                  "entrant_based"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Prize Basis"
-          },
-          "entry_fee_text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Entry Fee Text",
-            "description": "What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event."
-          },
-          "prize_text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Prize Text",
-            "description": "What a hosted event's host says of its prize. Null if they say nothing, and for a listed event."
-          },
           "url": {
             "type": "string",
             "title": "Url"
@@ -20367,6 +20468,13 @@
           "hosting",
           "bracket_public_id",
           "stage",
+          "team_size",
+          "staff_fee_details",
+          "entry_fee_cents",
+          "prize_cents",
+          "prize_basis",
+          "entry_fee_text",
+          "prize_text",
           "event_id",
           "name",
           "description",
@@ -20375,7 +20483,6 @@
           "game_title",
           "game_mode",
           "platform",
-          "team_size",
           "best_of",
           "regions",
           "skills",
@@ -20384,11 +20491,6 @@
           "starts_at",
           "end_date",
           "timezone",
-          "entry_fee_cents",
-          "prize_cents",
-          "prize_basis",
-          "entry_fee_text",
-          "prize_text",
           "url",
           "header_img",
           "banner_img",
