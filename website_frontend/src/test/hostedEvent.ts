@@ -88,7 +88,7 @@ export const hostedEventMoney = (overrides: Partial<HostedEvent['money']> = {}):
     ...overrides,
 });
 
-export const eventAdmin = (username: string, status: 'accepted' | 'invited' | 'declined') => ({
+export const eventAdmin = (username: string, status: 'accepted' | 'pending' | 'invited' | 'declined') => ({
     id: `admin-${username}`,
     status,
     username,

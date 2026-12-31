@@ -9,6 +9,12 @@ import styles from './Host.module.css';
 
 const REFRESH_MS = 15000;
 
+// The API never names uSync staff. Only a person can dismiss an issue, so one with no name was staff.
+const closedByText = ({ status, closedBy }) => {
+    if (closedBy) return `by ${closedBy}`;
+    return status === 'dismissed' ? 'by uSync staff' : 'automatically';
+};
+
 // /host/events/:eventId/queue - the event's admin queue, for the host and admins only.
 // Everything that needs someone to step in (a disputed score, a one-sided report nobody answered
 // for 5 minutes, a no-show, a dispute after a team advanced) waits here, oldest first.
@@ -131,8 +137,7 @@ export const EventQueue = () => {
                                 <div>
                                     <span className={styles.logMatch}>{issue.label}</span>
                                     <span className={styles.logDetail}>
-                                        {issue.status === 'dismissed' ? 'Dismissed' : 'Resolved'}
-                                        {issue.closedBy ? ` by ${issue.closedBy}` : ' automatically'}
+                                        {issue.status === 'dismissed' ? 'Dismissed' : 'Resolved'} {closedByText(issue)}
                                         {issue.closedAt && ` · ${timeAgo(issue.closedAt)}`}
                                     </span>
                                 </div>
