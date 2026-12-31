@@ -494,6 +494,31 @@ export interface paths {
         patch: operations["edit_listed_event_events__event_id__patch"];
         trace?: never;
     };
+    "/events/{event_id}/listing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Listed Event
+         * @description A listed event as it is now, for its owner to change with PATCH /events/{event_id}: its fields,
+         *     its own images, how many passes people have paid for, and what can't be changed. A field can
+         *     have an older value that's refused if it's sent back, so send only what changes. 404 for anyone
+         *     but its owner, and a 409 that says why for an event that's over, cancelled or hosted.
+         *
+         *     ::param event_id the event's own id, or its bracket's public id
+         */
+        get: operations["own_listed_event_events__event_id__listing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{event_id}/conversion": {
         parameters: {
             query?: never;
@@ -4915,7 +4940,7 @@ export interface components {
         };
         /**
          * ListingToEditOut
-         * @description What uSync staff see of a listed event before they change it.
+         * @description What there is to edit of a listed event, and what to know before changing it.
          */
         ListingToEditOut: {
             /** Name */
@@ -5348,6 +5373,158 @@ export interface components {
             canCancel: boolean;
             /** Candelete */
             canDelete: boolean;
+        };
+        /**
+         * OwnListingToEditOut
+         * @description What an event's owner sees of it before they change it.
+         */
+        OwnListingToEditOut: {
+            /** Name */
+            name: string | null;
+            /** Description */
+            description: string;
+            /** Startsat */
+            startsAt: string | null;
+            /** Enddate */
+            endDate: string | null;
+            /** Timezone */
+            timezone: string | null;
+            /**
+             * Game
+             * @description Its key. Null for a convention
+             */
+            game: string | null;
+            /** Teamsize */
+            teamSize: string | null;
+            /** Externalurl */
+            externalUrl: string | null;
+            /** Entryfeecents */
+            entryFeeCents: number | null;
+            /** Prizecents */
+            prizeCents: number | null;
+            /** Prizebasis */
+            prizeBasis: ("guaranteed" | "entrant_based") | null;
+            /** Details */
+            details: string[];
+            /** Feedetails */
+            feeDetails: string[];
+            /**
+             * Verified
+             * @description Its host's, if it has a host
+             */
+            verified: boolean;
+            /** Seotitle */
+            seoTitle: string | null;
+            /** Seodescription */
+            seoDescription: string | null;
+            /**
+             * Address
+             * @description Null for an older LAN too, whose place is only text
+             */
+            address: string | null;
+            /** City */
+            city: string | null;
+            /** State */
+            state: string | null;
+            /**
+             * Location
+             * @description As its page shows it
+             */
+            location: string | null;
+            /**
+             * Matchedaddress
+             * @description The match picked for `address`. Null if its city was entered by hand
+             */
+            matchedAddress: string | null;
+            /** Gametitle */
+            gameTitle: string | null;
+            /** Gamemode */
+            gameMode: string | null;
+            /** Platform */
+            platform: string | null;
+            /** Bestof */
+            bestOf: number | null;
+            /** Regions */
+            regions: ("ALL" | "NA" | "USA" | "EU" | "UK" | "APAC" | "OCE" | "SA" | "ME")[];
+            /** Skills */
+            skills: string[];
+            /** Seasons */
+            seasons: ("spring" | "summer" | "fall" | "winter")[];
+            /**
+             * Seasontext
+             * @description An older league's text for when it runs. Picking seasons or a start date removes it
+             */
+            seasonText: string | null;
+            /**
+             * Startdate
+             * @description A seasonal league's last season's too, which its page no longer shows
+             */
+            startDate: string | null;
+            /** Region */
+            region: string | null;
+            /** Leaguetype */
+            leagueType: ("standard" | "high_school" | "collegiate") | null;
+            /**
+             * Leagueparent
+             * @description Only uSync staff can change it
+             */
+            leagueParent: string | null;
+            /** Bannerimg */
+            bannerImg?: string | null;
+            /** Headerimg */
+            headerImg?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Eventtype
+             * @enum {string}
+             */
+            eventType: "league" | "lan" | "tournament" | "convention";
+            /** Path */
+            path: string;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
+            /**
+             * Hasowner
+             * @description Its owner is told about every staff change
+             */
+            hasOwner: boolean;
+            /**
+             * Hashost
+             * @description Its host decides whether it's verified
+             */
+            hasHost: boolean;
+            /**
+             * Hasstaffbuiltbracket
+             * @description Its game and team size can't change then
+             */
+            hasStaffBuiltBracket: boolean;
+            /**
+             * Paidpasses
+             * @description Passes people have paid for and not had refunded
+             */
+            paidPasses: number;
+            /**
+             * Leagueparentname
+             * @description Null unless it's a league in one
+             */
+            leagueParentName: string | null;
+            /**
+             * Betweenseasons
+             * @description Whether a seasonal league's dates are the last season's. The next season needs both a start and a last day
+             */
+            betweenSeasons: boolean;
+            /**
+             * Cantmovestartreason
+             * @description Null while its owner can move it
+             */
+            cantMoveStartReason: string | null;
         };
         /** OwnListingsOut */
         OwnListingsOut: {
@@ -7821,6 +7998,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublishedEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_listed_event_events__event_id__listing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnListingToEditOut"];
                 };
             };
             /** @description Validation Error */
