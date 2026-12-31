@@ -12,6 +12,7 @@ import {
     PayoutStructureEditor,
     prizeChoices,
 } from '../PrizeMoney';
+import { useEventFields } from './EventFieldsContext';
 import { useEventForm } from './EventFormContext';
 import { hostedSettings, isAsked } from './eventForm';
 import type { EventForm, PrizeKind } from './eventForm';
@@ -23,8 +24,12 @@ import { SummaryRow } from './SummaryRow';
 import { WalletCover } from './WalletCover';
 
 export const EntryFeeStep = () => {
-    const { form, edit } = useEventForm();
-    if (form.hosting === 'hosted') return <HostedEntryFee />;
+    const { form } = useEventFields();
+    return form.hosting === 'hosted' ? <HostedEntryFee /> : <ListedEntryFee />;
+};
+
+export const ListedEntryFee = () => {
+    const { form, edit } = useEventFields();
     return (
         <>
             {form.hosting === 'listed' && (
@@ -56,7 +61,7 @@ export const EntryFeeStep = () => {
 };
 
 export const EntryFeeSummary = () => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     return (
         <>
             <SummaryRow label={isPerPerson(form) ? 'Price' : 'Entry fee'}>
@@ -68,7 +73,7 @@ export const EntryFeeSummary = () => {
 };
 
 const HostedPrizeRows = () => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     const { prize, hostCut, split } = hostedMoney(form);
     if (prize === 'none') return <SummaryRow label="Prize">{form.prizeDescription.trim() || 'None'}</SummaryRow>;
     const guarantee = guaranteeToPay(form);
@@ -90,7 +95,7 @@ const HostedPrizeRows = () => {
 };
 
 const HostedEntryFee = () => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     const { editSettings } = useHostedSettings();
     const { prize } = hostedMoney(form);
     return (
@@ -184,7 +189,7 @@ const PrizeMoney = () => {
 };
 
 const PricingField = () => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     return (
         <ChoiceField
             field="entryFeeCents"
@@ -198,7 +203,7 @@ const PricingField = () => {
 };
 
 const EntryFeeInput = () => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     return (
         <>
             <TextField

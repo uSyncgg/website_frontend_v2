@@ -3,21 +3,24 @@ import { GAMES } from 'data/games';
 import { TOURNAMENT_GAME, TOURNAMENT_PAGE_PATH } from 'utils/hostEvents';
 import { canHostBrackets } from 'utils/profiles';
 import { longDateTime, longDay, startAt, timezoneLabel } from 'utils/zonedTime';
-import { TEAM_SIZES } from '../hostShared';
 import hostStyles from '../Host.module.css';
 import { AddressField } from './AddressField';
+import { LanGameField, LastDayField, LinkField, NameField, TeamSizeField, TournamentLastDay } from './basicsFields';
 import { BracketHostingOff } from './BracketHostingOff';
+import { useEventFields } from './EventFieldsContext';
 import { useEventForm } from './EventFormContext';
-import { isAsked, isInPerson, MAX_NAME_LENGTH, pickedMatch, startTimezone } from './eventForm';
+import { isAsked, isInPerson, pickedMatch, startTimezone } from './eventForm';
 import type { DraftEventType, EventForm, EventHosting } from './eventForm';
-import { ChoiceField, SelectField, TextField } from './fields';
+import { ChoiceField } from './fields';
 import type { Choice } from './fields';
 import { useChangeGame } from './gameFields';
 import { OnlineStart, VenueStart } from './StartFields';
 import { SummaryRow } from './SummaryRow';
+import { usePickForDraft } from './usePickForDraft';
 
 export const BasicsStep = () => {
-    const { form, edit } = useEventForm();
+    const { form } = useEventFields();
+    const pickMatch = usePickForDraft();
     const changeGame = useChangeGame();
     const isListed = form.hosting === 'listed';
     const isTournament = form.eventType === 'tournament';
@@ -37,25 +40,8 @@ export const BasicsStep = () => {
                 }
                 choices={form.hosting === 'hosted' ? HOSTED_TYPES : [...HOSTED_TYPES, CONVENTION]}
             />
-            <TextField
-                field="name"
-                label="Event name"
-                value={form.name}
-                onChange={(name) => edit({ name })}
-                placeholder="e.g. Friday Night 4v4s"
-                maxLength={MAX_NAME_LENGTH}
-            />
-            {isAsked(form, 'externalUrl') && (
-                <TextField
-                    field="externalUrl"
-                    label="Link to your event"
-                    hint="Where players sign up or find out more."
-                    type="url"
-                    value={form.externalUrl}
-                    onChange={(externalUrl) => edit({ externalUrl })}
-                    placeholder="https://"
-                />
-            )}
+            <NameField />
+            {isAsked(form, 'externalUrl') && <LinkField />}
             {isTournament && (
                 <>
                     <div>
@@ -71,20 +57,13 @@ export const BasicsStep = () => {
             )}
             {form.eventType === 'lan' && (
                 <>
-                    <SelectField
-                        field="game"
-                        label="Game"
-                        value={form.game}
-                        onChange={(game) => changeGame({ game })}
-                        placeholder="Choose a game"
-                        options={GAMES.map(({ bracketKey, name }) => ({ value: bracketKey, label: name }))}
-                    />
+                    <LanGameField />
                     <TeamSizeField />
                 </>
             )}
             {isInPerson(form) && (
                 <>
-                    <AddressField />
+                    <AddressField onPick={pickMatch} />
                     <VenueStart />
                     {isAsked(form, 'endDate') && (
                         <LastDayField hint="If it only runs for a day, pick the start date again." />
@@ -190,7 +169,7 @@ const LISTINGS_PATHS: Record<DraftEventType, string> = {
 };
 
 const ClaimInstead = () => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     return (
         <p className={hostStyles.muted}>
             Already on uSync?{' '}
@@ -199,50 +178,5 @@ const ClaimInstead = () => {
             </Link>{' '}
             instead.
         </p>
-    );
-};
-
-const TeamSizeField = () => {
-    const { form, edit } = useEventForm();
-    return (
-        <SelectField
-            field="teamSize"
-            label="Team size"
-            value={form.teamSize}
-            onChange={(teamSize) => edit({ teamSize })}
-            placeholder="Choose a team size"
-            options={TEAM_SIZES.map((size) => ({ value: size, label: size }))}
-        />
-    );
-};
-
-const TournamentLastDay = () => {
-    const { form, edit } = useEventForm();
-    return (
-        <>
-            <label className={hostStyles.checkRow}>
-                <input
-                    type="checkbox"
-                    checked={form.runsSeveralDays}
-                    onChange={(event) => edit({ runsSeveralDays: event.target.checked })}
-                />
-                Does it run more than one day?
-            </label>
-            {isAsked(form, 'endDate') && <LastDayField />}
-        </>
-    );
-};
-
-const LastDayField = ({ hint }: { hint?: string }) => {
-    const { form, edit } = useEventForm();
-    return (
-        <TextField
-            field="endDate"
-            label="Last day"
-            type="date"
-            hint={hint}
-            value={form.lastDay}
-            onChange={(lastDay) => edit({ lastDay })}
-        />
     );
 };

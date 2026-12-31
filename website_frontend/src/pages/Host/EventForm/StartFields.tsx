@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { clockTime, localStartIn, startAt, timezoneLabel, timezoneName } from 'utils/zonedTime';
 import hostStyles from '../Host.module.css';
-import { useEventForm } from './EventFormContext';
+import { useEventFields } from './EventFieldsContext';
 import { startTimezone } from './eventForm';
 import type { EventForm } from './eventForm';
 import { useFieldProblem } from './fields';
@@ -10,7 +10,7 @@ import { TimezoneField } from './TimezoneField';
 
 /** When an online event starts, in the host's own timezone. They only pick it if the API refuses their browser's. */
 export const OnlineStart = () => {
-    const { form, edit, problems } = useEventForm();
+    const { form, edit, problems } = useEventFields();
     // Stays once they've picked one, so they can still change it.
     const [isOffered, setIsOffered] = useState(false);
     if (problems.timezone && !isOffered) setIsOffered(true);
@@ -28,7 +28,7 @@ export const OnlineStart = () => {
 
 /** When a LAN or convention starts, as the clocks there show it. It needs an AddressField, which gives the timezone. */
 export const VenueStart = () => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     const fieldProblem = useFieldProblem('startsAt');
     const keptTime = useKeptTime(form);
     const timezone = startTimezone(form);
@@ -80,7 +80,7 @@ const keptTimeNote = (form: EventForm, before: Pick<Shown, 'timezone' | 'time'>)
 type StartInputsProps = ReturnType<typeof useFieldProblem> & { hint: ReactNode; isLocked?: boolean };
 
 const StartInputs = ({ controlProps, problem, hint, isLocked = false }: StartInputsProps) => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     const timeId = `${controlProps.id}-time`;
     return (
         <div className={hostStyles.field}>
@@ -92,7 +92,7 @@ const StartInputs = ({ controlProps, problem, hint, isLocked = false }: StartInp
                         type="date"
                         className={hostStyles.input}
                         value={form.startDate}
-                        disabled={isLocked}
+                        disabled={isLocked || controlProps.disabled}
                         onChange={(event) => edit({ startDate: event.target.value })}
                     />
                 </div>
@@ -104,7 +104,7 @@ const StartInputs = ({ controlProps, problem, hint, isLocked = false }: StartInp
                         type="time"
                         className={hostStyles.input}
                         value={form.startTime}
-                        disabled={isLocked}
+                        disabled={isLocked || controlProps.disabled}
                         onChange={(event) => edit({ startTime: event.target.value })}
                     />
                 </div>

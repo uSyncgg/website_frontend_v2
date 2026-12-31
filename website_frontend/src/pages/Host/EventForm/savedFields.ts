@@ -1,12 +1,16 @@
 import type { DraftFields, SavedDraftFields } from 'services/eventDrafts';
+import type { ListingChanges } from 'services/events';
 
 // The fields a Draft Event is saved with, by the API's names, and comparing and copying them.
 
 export type SavedField = keyof DraftFields;
+/** Any field the form's inputs can be for: a listed event has some that a Draft Event doesn't. */
+export type FieldName = SavedField | keyof ListingChanges;
 
 /** Why something in the form can't be saved. Only a value the API would refuse is refused. */
 export type UnsavedField = { reason: string; isRefused: boolean };
 export type UnsavedFields = Partial<Record<SavedField, UnsavedField>>;
+export type FieldProblems = Partial<Record<FieldName, Pick<UnsavedField, 'reason'>>>;
 
 /** Fields in neither are kept as they're saved. */
 export type EventFormReading = { values: DraftFields; unsaved: UnsavedFields };
