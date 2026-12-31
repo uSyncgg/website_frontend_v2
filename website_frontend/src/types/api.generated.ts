@@ -5165,6 +5165,8 @@ export interface components {
             event_id?: string;
             /** Event Name */
             event_name?: string;
+            /** Event Path */
+            event_path?: string;
             /** Match Id */
             match_id?: string;
             /** Opponent */

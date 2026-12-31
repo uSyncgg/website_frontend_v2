@@ -1,3 +1,4 @@
+import { inBrowserTimezone } from 'test/browserTimezone';
 import type { ApiSchema } from 'types/api';
 import { notificationText } from './notificationCatalog';
 
@@ -6,6 +7,8 @@ type NotificationData = ApiSchema<'NotificationData'>;
 type Shown = { text: string; to: string | null; action: string | null };
 
 const cup = { event_id: 'evt-1', event_name: 'Cup' };
+// Named by its own id, as it has no bracket.
+const fragFest = { event_id: '7f0c9a52-6d0e-4f0b-9a39-1f2f6c1f7e11', event_name: 'Frag Fest' };
 const match = { ...cup, match_id: 'r0m0', opponent: 'Blues' };
 
 // Holds every type, so a new one fails the type check here until its text is tested.
@@ -56,8 +59,12 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
         },
     ],
     event_moved: [
-        { ...cup, location: 'Chicago, IL', starts_at: '2030-01-05T19:30:00Z', timezone: 'America/Chicago' },
-        { text: 'You have a new notification.', to: null, action: null },
+        { ...cup, location: 'Columbus, OH', starts_at: '2027-01-10T00:00:00Z', timezone: 'America/New_York' },
+        {
+            text: 'Cup is now in Columbus, OH. It starts Sat, Jan 9, 7:00 PM EST.',
+            to: '/brackets/evt-1',
+            action: 'Go to event',
+        },
     ],
     match_ready: [
         match,
@@ -155,7 +162,7 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
     ],
     staff_changed_event: [
         { ...cup, summary: 'uSync staff edited Cup.' },
-        { text: 'You have a new notification.', to: null, action: null },
+        { text: 'uSync staff edited Cup.', to: '/host/events/evt-1', action: 'Go to event' },
     ],
     event_deleted: [cup, { text: 'Cup was deleted by uSync.', to: null, action: null }],
     wallet_deposit: [
@@ -270,10 +277,58 @@ const variants: [string, NotificationType, NotificationData, Shown][] = [
         },
     ],
     [
+        'a move to a place that is only text',
+        'event_moved',
+        { ...cup, location: null, starts_at: '2027-01-10T00:00:00Z', timezone: 'America/Chicago' },
+        {
+            text: 'The location of Cup has changed. It starts Sat, Jan 9, 6:00 PM CST.',
+            to: '/brackets/evt-1',
+            action: 'Go to event',
+        },
+    ],
+    [
         'a cancelled listed event',
         'event_cancelled',
-        { event_id: '7f0c9a52-6d0e-4f0b-9a39-1f2f6c1f7e11', event_name: 'Frag Fest', reason: 'admin' },
+        { ...fragFest, event_path: '/lans/frag-fest', reason: 'admin' },
+        { text: 'Frag Fest was cancelled.', to: '/lans/frag-fest', action: 'Go to event' },
+    ],
+    [
+        'a cancelled listed LAN with a bracket',
+        'event_cancelled',
+        { ...cup, event_path: '/lans/cup', reason: 'host' },
+        { text: 'Cup was cancelled.', to: '/lans/cup', action: 'Go to event' },
+    ],
+    [
+        'a cancelled listed event, from before its path was sent',
+        'event_cancelled',
+        { ...fragFest, reason: 'admin' },
         { text: 'Frag Fest was cancelled.', to: null, action: null },
+    ],
+    [
+        'a staff change to a listed league',
+        'staff_changed_event',
+        {
+            ...fragFest,
+            event_path: '/games/halo/leagues/frag-fest',
+            summary: 'uSync staff edited Frag Fest.',
+        },
+        {
+            text: 'uSync staff edited Frag Fest.',
+            to: '/games/halo/leagues/frag-fest',
+            action: 'Go to event',
+        },
+    ],
+    [
+        'a staff change to a listed LAN with a bracket',
+        'staff_changed_event',
+        { ...cup, event_path: '/lans/cup', summary: 'uSync staff moved the start of Cup.' },
+        { text: 'uSync staff moved the start of Cup.', to: '/lans/cup', action: 'Go to event' },
+    ],
+    [
+        'a staff change to a listed event, from before its path was sent',
+        'staff_changed_event',
+        { ...fragFest, summary: 'uSync staff edited Frag Fest.' },
+        { text: 'uSync staff edited Frag Fest.', to: null, action: null },
     ],
     [
         'money added without a reason',
@@ -352,6 +407,16 @@ test.each(Object.keys(everyType).filter(isType))('%s', (type) => {
 
 test.each(variants)('%s', (_, type, data, expected) => {
     expect(shown({ type, data })).toEqual(expected);
+});
+
+test("a move without a timezone names the reader's own", () => {
+    inBrowserTimezone('America/Los_Angeles');
+    const data = { ...cup, location: 'Columbus, OH', starts_at: '2027-01-10T00:00:00Z', timezone: null };
+    expect(shown({ type: 'event_moved', data })).toEqual({
+        text: 'Cup is now in Columbus, OH. It starts Sat, Jan 9, 4:00 PM PST.',
+        to: '/brackets/evt-1',
+        action: 'Go to event',
+    });
 });
 
 describe('a notification the catalog cannot show', () => {

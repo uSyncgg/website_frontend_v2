@@ -15666,6 +15666,10 @@
             "type": "string",
             "title": "Event Name"
           },
+          "event_path": {
+            "type": "string",
+            "title": "Event Path"
+          },
           "match_id": {
             "type": "string",
             "title": "Match Id"
