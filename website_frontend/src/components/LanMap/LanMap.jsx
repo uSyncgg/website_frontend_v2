@@ -16,11 +16,11 @@ const getColor = (name) => (findLanGroup(name) ?? findLanGroup(CONVENTIONS)).col
 // the selection id. Falls back to coordinates when a marker has no link.
 const markerId = (m) => m.link ?? `${m.lat},${m.lng}`;
 
-function createMarkerIcon(game) {
+function createMarkerIcon({ game, isApproximate }) {
     const color = getColor(game);
     return L.divIcon({
         className: '',
-        html: `<div class="lanMarkerDot" style="background-color:${color};box-shadow:0 0 8px ${color}99"></div>`,
+        html: `<div class="lanMarkerDot${isApproximate ? ' approximate' : ''}" style="background-color:${color};box-shadow:0 0 8px ${color}99"></div>`,
         iconSize: [14, 14],
         iconAnchor: [7, 7],
         popupAnchor: [0, -12],
@@ -338,7 +338,8 @@ export const LanMap = ({ markers = [], className = 'lanMap', game = null, showAl
                     <Marker
                         key={markerId(marker)}
                         position={[marker.lat, marker.lng]}
-                        icon={createMarkerIcon(marker.game)}
+                        icon={createMarkerIcon(marker)}
+                        title={marker.isApproximate ? `${marker.name} (approximate location)` : undefined}
                         ref={(el) => {
                             if (el) markerRefs.current.set(markerId(marker), el);
                             else markerRefs.current.delete(markerId(marker));
@@ -346,6 +347,11 @@ export const LanMap = ({ markers = [], className = 'lanMap', game = null, showAl
                     >
                         <Popup>
                             <strong>{marker.name}</strong>
+                            {marker.isApproximate && (
+                                <span className="lanMapPopupApproximate">
+                                    Approximate location: this pin is only near the venue.
+                                </span>
+                            )}
                             <div
                                 className="lanMapPopupGame"
                                 style={{

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { EventListFilters, HostBanner } from 'components';
+import type { ApiSchema } from 'types/api';
 import { getLoadErrorMessage } from 'utils/apiError';
 import '../EventBanners.css';
 
@@ -8,6 +9,8 @@ export interface Listing {
     path: string;
     imageUrl: string;
     verified: boolean;
+    /** Only events have one: not a Listed Platform or a League Parent. */
+    stage?: ApiSchema<'LansOut'>['stage'];
 }
 
 interface ChipFilter<Item> {
@@ -123,7 +126,7 @@ interface ListingBannerProps {
 
 export const ListingBanner = ({ listing, detail, buttonTitle = 'More Info' }: ListingBannerProps) => (
     <HostBanner path={listing.path}>
-        <HostBanner.Title path={listing.path} verified={listing.verified}>
+        <HostBanner.Title path={listing.path} verified={listing.verified} stage={listing.stage}>
             {listing.name}
         </HostBanner.Title>
         <HostBanner.Image path={listing.path} imgUrl={listing.imageUrl} alt={listing.name} />
