@@ -4,8 +4,8 @@ import { SignupFormEditor } from '../SignupFormEditor';
 import styles from './EventForm.module.css';
 import { useEventFields } from './EventFieldsContext';
 import { useEventForm } from './EventFormContext';
-import { hostedSettings, isAsked, MAX_DESCRIPTION_LENGTH } from './eventForm';
-import type { Region, SkillLevel } from './eventForm';
+import { hostedSettings, isAsked, MAX_DESCRIPTION_LENGTH, SKILL_LEVELS } from './eventForm';
+import type { Region } from './eventForm';
 import { CheckboxField, FieldGroup, TextAreaField } from './fields';
 import {
     BestOfField,
@@ -166,5 +166,3 @@ const REGION_NAMES: Record<Region, string> = {
 };
 const PICKABLE_REGIONS: Region[] = ['NA', 'USA', 'EU', 'UK', 'APAC', 'OCE', 'SA', 'ME'];
 const REGIONS = PICKABLE_REGIONS.map((region) => ({ value: region, label: REGION_NAMES[region] }));
-
-const SKILL_LEVELS: SkillLevel[] = ['Novice', 'Amateur', 'Expert', 'Agent', 'Master', 'Challenger'];

@@ -1,6 +1,6 @@
 import type { SavedDraftFields } from 'services/eventDrafts';
 import type { ListingChanges, ListingToEdit } from 'services/events';
-import { eventFormFromSaved, readEventForm } from '../EventForm/eventForm';
+import { eventFormFromSaved, readEventForm, SKILL_LEVELS } from '../EventForm/eventForm';
 import type { EventForm, SkillLevel } from '../EventForm/eventForm';
 import { isSameValue, keysIn, pickFields } from '../EventForm/savedFields';
 import type { FieldName, UnsavedFields } from '../EventForm/savedFields';
@@ -16,16 +16,7 @@ export type ListingForm = EventForm & {
 
 type ListingReading = { values: ListingChanges; unsaved: UnsavedFields };
 
-// Every level, so that a new one has to be added here.
-const SKILL_LEVELS: Record<SkillLevel, true> = {
-    Novice: true,
-    Amateur: true,
-    Expert: true,
-    Agent: true,
-    Master: true,
-    Challenger: true,
-};
-const isSkillLevel = (skill: string): skill is SkillLevel => skill in SKILL_LEVELS;
+const isSkillLevel = (skill: string): skill is SkillLevel => SKILL_LEVELS.some((level) => level === skill);
 
 /** The skill levels of an older tournament that can't be picked any more. The form can't show them. */
 export const formerSkillLevels = ({ skills }: ListingToEdit): string[] =>

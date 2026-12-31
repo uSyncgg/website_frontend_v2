@@ -64,7 +64,9 @@ const OpenListing = ({ listing, ...props }: OpenListingProps) => {
     if (!editor) {
         return (
             <EmptyState title="This event can't be edited here yet">
-                <p className={hostStyles.muted}>Only listed tournaments can be edited on the site for now.</p>
+                <p className={hostStyles.muted}>
+                    This type of event can't be edited on the site for now. Contact uSync support to change it.
+                </p>
                 <DashboardLink />
             </EmptyState>
         );
