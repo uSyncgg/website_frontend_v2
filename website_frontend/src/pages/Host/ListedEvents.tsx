@@ -8,6 +8,8 @@ import { buildEventPath } from 'utils/eventPaths';
 import { EVENT_TYPES } from 'utils/hostEvents';
 import { localStartIn } from 'utils/zonedTime';
 import { StageChip, formatDate } from './hostShared';
+import { useListedEventActions } from './ListedEventActions';
+import type { AskListedEventAction } from './ListedEventActions';
 import styles from './Host.module.css';
 
 const TYPE_LABELS: Record<OwnListedEvent['eventType'], string> = { ...EVENT_TYPES, convention: 'Convention' };
@@ -30,43 +32,78 @@ const dateText = ({ eventType, startsAt, endDate, timezone }: OwnListedEvent): s
     return DAYS.formatRange(new Date(firstDay), new Date(endDate ?? firstDay));
 };
 
-const ListedEventCard = ({ event }: { event: OwnListedEvent }) => {
+type ListedEventCardProps = {
+    event: OwnListedEvent;
+    onAct: AskListedEventAction;
+    /** Under Archived the card is among hosted and played ones, with no heading of their own above them. */
+    inArchive?: boolean;
+};
+
+export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEventCardProps) => {
     const pageUrl = eventPageUrl(event);
+    const Card = inArchive ? 'div' : 'li';
+    const Name = inArchive ? 'h2' : 'h3';
     return (
-        <li className={styles.eventCard}>
+        <Card className={styles.eventCard}>
             <div className={styles.eventCardTop}>
                 <div>
-                    <h3 className={styles.eventName}>{event.name}</h3>
+                    <Name className={styles.eventName}>{event.name}</Name>
                     <p className={styles.eventGame}>
                         {[event.game, TYPE_LABELS[event.eventType]].filter(Boolean).join(' · ')}
                     </p>
                 </div>
-                <StageChip stage={event.stage} />
+                <div className={styles.btnRow}>
+                    {inArchive && <span className={styles.chip}>Listed</span>}
+                    <StageChip stage={event.stage} />
+                </div>
             </div>
             <div className={styles.metaRow}>
                 <span>
                     <FaCalendarAlt aria-hidden="true" /> <span>{dateText(event)}</span>
                 </span>
             </div>
-            {pageUrl && (
+            {(pageUrl || event.canCancel || event.canDelete) && (
                 <div className={styles.eventCardActions}>
-                    <Link
-                        to={pageUrl}
-                        className={`${styles.secondaryBtn} ${styles.smallBtn}`}
-                        aria-label={`${event.name} event page`}
-                    >
-                        Event page
-                    </Link>
+                    {pageUrl && (
+                        <Link
+                            to={pageUrl}
+                            className={`${styles.secondaryBtn} ${styles.smallBtn}`}
+                            aria-label={`${event.name} event page`}
+                        >
+                            Event page
+                        </Link>
+                    )}
+                    {event.canCancel && (
+                        <button
+                            type="button"
+                            className={`${styles.dangerBtn} ${styles.smallBtn}`}
+                            aria-label={`Cancel ${event.name}`}
+                            onClick={() => onAct(event, 'cancel')}
+                        >
+                            Cancel
+                        </button>
+                    )}
+                    {event.canDelete && (
+                        <button
+                            type="button"
+                            className={`${styles.dangerBtn} ${styles.smallBtn}`}
+                            aria-label={`Delete ${event.name}`}
+                            onClick={() => onAct(event, 'delete')}
+                        >
+                            Delete
+                        </button>
+                    )}
                 </div>
             )}
-        </li>
+        </Card>
     );
 };
 
 export const ListedEvents = ({ list }: { list: OwnListedEvents }) => {
     const titleId = useId();
-    const { events, loading, error, hasMore, loadMore } = list;
-    if (events.length === 0 && !error) return null;
+    const { events, loading, error, hasMore, loadMore, reload } = list;
+    const { ask, doneNotice, dialog } = useListedEventActions(reload);
+    if (events.length === 0 && !error && !doneNotice) return null;
 
     const loadedNone = events.length === 0;
     return (
@@ -74,9 +111,10 @@ export const ListedEvents = ({ list }: { list: OwnListedEvents }) => {
             <h2 id={titleId} className={styles.sectionTitle}>
                 Listed events
             </h2>
+            {doneNotice}
             <ul className={`${styles.eventGrid} ${styles.plainList}`}>
                 {events.map((event) => (
-                    <ListedEventCard key={event.id} event={event} />
+                    <ListedEventCard key={event.id} event={event} onAct={ask} />
                 ))}
             </ul>
             {error && (
@@ -84,7 +122,7 @@ export const ListedEvents = ({ list }: { list: OwnListedEvents }) => {
                     {error}
                 </p>
             )}
-            {(hasMore || loadedNone) && (
+            {(hasMore || (error && loadedNone)) && (
                 <div className={styles.btnRow} style={{ justifyContent: 'center', marginTop: '1rem' }}>
                     <button
                         type="button"
@@ -96,6 +134,7 @@ export const ListedEvents = ({ list }: { list: OwnListedEvents }) => {
                     </button>
                 </div>
             )}
+            {dialog}
         </section>
     );
 };

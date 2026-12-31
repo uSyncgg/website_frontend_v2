@@ -181,7 +181,8 @@ export interface paths {
          * @description The signed in account's own listed events, a page at a time: current ones, then Past and
          *     Cancelled ones. The hosted ones are at GET /brackets/hosting.
          *
-         *     ::param cursor the previous page's nextCursor
+         *     ::param only current ones, or finished ones: Past and Cancelled. Both if left out
+         *     ::param cursor the previous page's nextCursor, for the same `only`
          */
         get: operations["own_listed_events_events_listed_get"];
         put?: never;
@@ -5326,6 +5327,27 @@ export interface components {
              * @description With its leading slash. A league's is under its game's leagues. A listed tournament has one before it has a page
              */
             path: string;
+            /**
+             * Paidpasses
+             * @description How many are paid and not refunded. uSync staff refund them if it's cancelled
+             */
+            paidPasses: number;
+            /** Canedit */
+            canEdit: boolean;
+            /**
+             * Canconvert
+             * @description To a hosted event
+             */
+            canConvert: boolean;
+            /**
+             * Cantconvertreason
+             * @description Set for a LAN that could convert but for its passes or staff-built bracket. Null for any other event that can't
+             */
+            cantConvertReason: string | null;
+            /** Cancancel */
+            canCancel: boolean;
+            /** Candelete */
+            canDelete: boolean;
         };
         /** OwnListingsOut */
         OwnListingsOut: {
@@ -7362,6 +7384,7 @@ export interface operations {
     own_listed_events_events_listed_get: {
         parameters: {
             query?: {
+                only?: ("current" | "finished") | null;
                 cursor?: string | null;
                 limit?: number;
             };
