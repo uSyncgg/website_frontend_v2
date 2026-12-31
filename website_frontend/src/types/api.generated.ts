@@ -4519,6 +4519,29 @@ export interface components {
             bracket_public_id: string | null;
             /** Stage */
             stage: ("upcoming" | "underway" | "complete" | "cancelled") | ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled");
+            /** Team Size */
+            team_size: string | null;
+            /**
+             * Staff Fee Details
+             * @description What uSync staff wrote of a listed event's cost, shown instead of its entry fee and prize. Empty if they wrote nothing, and for a hosted event.
+             */
+            staff_fee_details: string[];
+            /** Entry Fee Cents */
+            entry_fee_cents: number | null;
+            /** Prize Cents */
+            prize_cents: number | null;
+            /** Prize Basis */
+            prize_basis: ("guaranteed" | "entrant_based") | null;
+            /**
+             * Entry Fee Text
+             * @description What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event.
+             */
+            entry_fee_text: string | null;
+            /**
+             * Prize Text
+             * @description What a hosted event's host says of its prize. Null if they say nothing, and for a listed event.
+             */
+            prize_text: string | null;
             /** Event Id */
             event_id?: string | null;
             /** Name */
@@ -4562,6 +4585,11 @@ export interface components {
             seo_description: string;
             /** Usync Pass */
             usync_pass: boolean;
+            /**
+             * Passes On Sale
+             * @description Whether its pass page has any pass to show now, sold out or not. Always false for a hosted LAN, which has no pass page.
+             */
+            passes_on_sale: boolean;
         };
         /**
          * LansOut
@@ -6777,6 +6805,29 @@ export interface components {
             bracket_public_id: string | null;
             /** Stage */
             stage: ("upcoming" | "underway" | "complete" | "cancelled") | ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled");
+            /** Team Size */
+            team_size: string | null;
+            /**
+             * Staff Fee Details
+             * @description What uSync staff wrote of a listed event's cost, shown instead of its entry fee and prize. Empty if they wrote nothing, and for a hosted event.
+             */
+            staff_fee_details: string[];
+            /** Entry Fee Cents */
+            entry_fee_cents: number | null;
+            /** Prize Cents */
+            prize_cents: number | null;
+            /** Prize Basis */
+            prize_basis: ("guaranteed" | "entrant_based") | null;
+            /**
+             * Entry Fee Text
+             * @description What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event.
+             */
+            entry_fee_text: string | null;
+            /**
+             * Prize Text
+             * @description What a hosted event's host says of its prize. Null if they say nothing, and for a listed event.
+             */
+            prize_text: string | null;
             /**
              * Event Id
              * Format: uuid
@@ -6795,8 +6846,6 @@ export interface components {
             game_mode: string | null;
             /** Platform */
             platform: string;
-            /** Team Size */
-            team_size: string | null;
             /** Best Of */
             best_of: number;
             /** Regions */
@@ -6825,22 +6874,6 @@ export interface components {
             end_date: string | null;
             /** Timezone */
             timezone: string | null;
-            /** Entry Fee Cents */
-            entry_fee_cents: number | null;
-            /** Prize Cents */
-            prize_cents: number | null;
-            /** Prize Basis */
-            prize_basis: ("guaranteed" | "entrant_based") | null;
-            /**
-             * Entry Fee Text
-             * @description What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event.
-             */
-            entry_fee_text: string | null;
-            /**
-             * Prize Text
-             * @description What a hosted event's host says of its prize. Null if they say nothing, and for a listed event.
-             */
-            prize_text: string | null;
             /** Url */
             url: string;
             /** Header Img */

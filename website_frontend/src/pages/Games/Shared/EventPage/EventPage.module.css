@@ -1,0 +1,27 @@
+.stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding-inline: 16px;
+    font-size: 1.25rem;
+}
+
+.cancelled {
+    margin: 0;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.offSale {
+    text-align: center;
+}
+
+.offSale p {
+    margin: 0;
+    color: white;
+    font-weight: 700;
+}

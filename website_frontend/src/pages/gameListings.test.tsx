@@ -255,7 +255,15 @@ describe('the LAN map', () => {
         ['CS2', '/lans/all'],
     ])("goes back from a %s LAN's page to %s", async (game, path) => {
         apiAnswers({
-            '/events/lans/some-lan/information': { name: 'Some LAN', game, details: [], fee_details: [] },
+            '/events/lans/some-lan/information': {
+                name: 'Some LAN',
+                game,
+                details: [],
+                staff_fee_details: ['$100 per team'],
+                hosting: 'listed',
+                stage: 'upcoming',
+                url: 'https://example.gg/some-lan',
+            },
         });
         await open('/lans/some-lan');
         await screen.findByRole('button', { name: 'Join Now' });

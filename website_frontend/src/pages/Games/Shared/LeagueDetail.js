@@ -1,8 +1,6 @@
 import {
     SeoData,
     EventInfoCard,
-    HeaderImage,
-    ExternalButton,
     BackButton,
     VerifiedText,
     HostBanner,
@@ -15,6 +13,10 @@ import { buildEventPath } from 'utils/eventPaths';
 import { NotFound } from 'pages/NotFound';
 import '../EventInformation.css';
 import { getLoadErrorMessage } from 'utils/apiError';
+import { EventHeader } from './EventPage/EventHeader';
+import { EventMainButton } from './EventPage/EventMainButton';
+import { EventStageNotice } from './EventPage/EventStageNotice';
+import { leagueTimes } from './EventPage/leagueTimes';
 
 export const LeagueDetail = ({ game, sectionPath }) => {
     const params = useParams();
@@ -36,7 +38,7 @@ export const LeagueDetail = ({ game, sectionPath }) => {
                 description={data?.seo_description}
                 canonicalPath={buildEventPath(sectionPath, slug)}
             />
-            <HeaderImage imageUrl={data?.header_img} title={data?.verified ? undefined : data?.name} />
+            <EventHeader event={data} />
             <AddYourEventButton type="league" game={game} />
 
             {data?.verified && (
@@ -78,28 +80,33 @@ export const LeagueDetail = ({ game, sectionPath }) => {
                         })}
                 </div>
             ) : (
-                <div className="eventInfoCardContainer">
-                    <div>
-                        <EventInfoCard
-                            title={'Date'}
-                            infoList={[data.seasonality]}
-                            regionTitle={'Region/Type'}
-                            regionInfoList={[`${data.team_size} - ${data.region}`]}
-                        />
-                    </div>
+                <>
+                    <EventStageNotice stage={data.stage} />
+                    <div className="eventInfoCardContainer">
+                        <div>
+                            <EventInfoCard
+                                title={'Date'}
+                                infoList={leagueTimes(data)}
+                                regionTitle={'Region/Type'}
+                                regionInfoList={[`${data.team_size} - ${data.region}`]}
+                            />
+                        </div>
 
-                    <div>
-                        <EventInfoCard title={'Details'} infoList={data.details} />
-                    </div>
+                        <div>
+                            <EventInfoCard title={'Details'} infoList={data.details} />
+                        </div>
 
-                    <div>
-                        <EventInfoCard
-                            title={'Entry Fee'}
-                            infoList={data.fee_details}
-                            footer={<ExternalButton host={data.name} blank={true} title={'Join Now'} path={data.url} />}
-                        />
+                        <div>
+                            <EventInfoCard
+                                title={'Entry Fee'}
+                                infoList={data.fee_details}
+                                footer={
+                                    <EventMainButton event={{ ...data, hosting: 'listed', bracket_public_id: null }} />
+                                }
+                            />
+                        </div>
                     </div>
-                </div>
+                </>
             )}
 
             {!loading && data && <ClaimEventPrompt eventId={data.event_id} />}

@@ -4,6 +4,7 @@ import { getApiErrorMessage } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { allMatches, type BuiltBracket, type BuiltMatch } from 'utils/bracket';
 import { eventPoolBreakdown, type EventMoneyInputs, type EventPoolBreakdown } from 'utils/eventPool';
+import { EVENT_STAGE_LABELS } from 'utils/eventStage';
 import { isListedLan, type EventType } from 'utils/hostEvents';
 import type { AxiosResponse } from 'axios';
 import type { ApiResponse, ApiSchema } from 'types/api';
@@ -339,14 +340,7 @@ export const isBeforeLive = (event: Pick<HostedEvent, 'stage'>): boolean =>
 export const canDelayStart = (event: Pick<HostedEvent, 'listedLan' | 'stage'>): boolean =>
     isListedLan(event) || isBeforeLive(event);
 
-export const STAGE_LABELS: Partial<Record<string, string>> = {
-    registration: 'Registration open',
-    seeding: 'Seeding',
-    live: 'Live',
-    complete: 'Complete',
-    paid_out: 'Paid out',
-    cancelled: 'Cancelled',
-};
+export const STAGE_LABELS: Partial<Record<string, string>> = EVENT_STAGE_LABELS;
 
 // ---- money ------------------------------------------------------------------
 

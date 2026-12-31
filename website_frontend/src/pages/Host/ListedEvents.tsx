@@ -7,17 +7,10 @@ import { lanUrl } from 'routes/routePaths';
 import { buildEventPath } from 'utils/eventPaths';
 import { EVENT_TYPES } from 'utils/hostEvents';
 import { localStartIn } from 'utils/zonedTime';
-import { formatDate } from './hostShared';
+import { StageChip, formatDate } from './hostShared';
 import styles from './Host.module.css';
 
 const TYPE_LABELS: Record<OwnListedEvent['eventType'], string> = { ...EVENT_TYPES, convention: 'Convention' };
-
-const STAGE_LABELS: Record<OwnListedEvent['stage'], string> = {
-    upcoming: 'Upcoming',
-    underway: 'Underway',
-    complete: 'Complete',
-    cancelled: 'Cancelled',
-};
 
 // Null for a listed tournament, which has no page yet (home-repository#175).
 const eventPageUrl = ({ eventType, game, path }: OwnListedEvent): string | null => {
@@ -48,7 +41,7 @@ const ListedEventCard = ({ event }: { event: OwnListedEvent }) => {
                         {[event.game, TYPE_LABELS[event.eventType]].filter(Boolean).join(' · ')}
                     </p>
                 </div>
-                <span className={`${styles.chip} ${styles[`stage_${event.stage}`]}`}>{STAGE_LABELS[event.stage]}</span>
+                <StageChip stage={event.stage} />
             </div>
             <div className={styles.metaRow}>
                 <span>

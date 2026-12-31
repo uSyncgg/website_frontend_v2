@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { teamSizeOf } from 'services/brackets';
-import { entryCostCents, eventPoolPreview } from 'utils/eventPool';
+import { entryFeeText } from 'utils/entryFeeText';
+import { eventPoolPreview } from 'utils/eventPool';
 import { formatMoney, parseMoneyInput } from 'utils/moneyFormat';
 import { ordinal } from 'utils/placement';
 import { unitLabel } from '../hostShared';
@@ -233,17 +234,13 @@ const PRIZE_KINDS: Choice<PrizeKind>[] = [
 
 const dollars = (cents: number): string => formatMoney(cents, { wholeDollars: true });
 
-/** A convention has no teams, and not everyone there plays. */
 const isPerPerson = ({ eventType }: EventForm): boolean => eventType === 'convention';
 
-/** "$81.25 per player · $325 per team", or '' until there's an amount. */
+/** '' until there's an amount. */
 const feeText = (form: EventForm): string => {
     const entryFeeCents = parseMoneyInput(form.entryFee);
     if (form.pricing !== 'paid' || !entryFeeCents) return '';
-    if (isPerPerson(form)) return `${dollars(entryFeeCents)} per person`;
-    const teamSize = teamSizeOf(form);
-    const perPlayer = `${dollars(entryFeeCents)} per player`;
-    return teamSize > 1 ? `${perPlayer} · ${dollars(entryCostCents({ entryFeeCents, teamSize }))} per team` : perPlayer;
+    return entryFeeText({ entryFeeCents, teamSize: teamSizeOf(form), payer: isPerPerson(form) ? 'person' : 'player' });
 };
 
 const prizeText = (form: EventForm): string => {
