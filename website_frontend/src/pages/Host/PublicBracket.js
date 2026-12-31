@@ -13,6 +13,7 @@ import {
     FaTicketAlt,
     FaTrophy,
 } from 'react-icons/fa';
+import { SeoData } from 'components';
 import { Bracket } from 'components/Bracket/Bracket';
 import { PlayoffPreview, ResetPlayoff } from './PlayoffPreview';
 import {
@@ -37,7 +38,7 @@ import {
     clearBracketError,
     payoutStatus,
 } from 'services/brackets';
-import { eventDashboardUrl, matchUrl, walletUrl } from 'routes/routePaths';
+import { bracketUrl, eventDashboardUrl, matchUrl, walletUrl } from 'routes/routePaths';
 import { useWallet, refreshWallet } from 'services/wallet';
 import { formatMoney, parseMoneyInput } from 'utils/moneyFormat';
 import { getMyTeams, getTeam } from 'services/teams';
@@ -649,7 +650,7 @@ const ListedLanTeams = ({ entrants, shown }) => (
     </section>
 );
 
-// /brackets/:eventId - the public event page: everything players need to know,
+// /brackets/:eventId - an event's Bracket Page: everything players need to know,
 // sign-up, and (once it's live) the bracket and their own match.
 export const PublicBracket = () => {
     const { eventId } = useParams();
@@ -766,7 +767,12 @@ export const PublicBracket = () => {
 
     return (
         <div className={`standardContainer ${styles.page}`}>
-            <title>{`uSync | ${event.name}`}</title>
+            {/* Search engines should show the Event Page, which outlives a conversion to hosted (ADR 0003). */}
+            <SeoData
+                title={event.seoTitle}
+                description={event.seoDescription}
+                canonicalPath={event.eventPagePath ?? bracketUrl(event.id)}
+            />
 
             <div className={styles.inner}>
                 <BracketError />
@@ -844,6 +850,11 @@ export const PublicBracket = () => {
                         </div>
                     </div>
                     <div className={styles.btnRow}>
+                        {event.eventPagePath !== null && (
+                            <Link to={event.eventPagePath} className={styles.ghostBtn}>
+                                Event page
+                            </Link>
+                        )}
                         <ShareButton event={event} className={styles.ghostBtn} />
                         {canRegister &&
                             (username ? (

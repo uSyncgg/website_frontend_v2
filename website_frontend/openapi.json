@@ -11956,6 +11956,17 @@
             "title": "Listedlan",
             "default": false
           },
+          "eventPagePath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eventpagepath"
+          },
           "seoTitle": {
             "type": "string",
             "title": "Seotitle"
@@ -12027,6 +12038,7 @@
           "viewerActsFor",
           "bracket",
           "listedLan",
+          "eventPagePath",
           "seoTitle",
           "seoDescription"
         ],
