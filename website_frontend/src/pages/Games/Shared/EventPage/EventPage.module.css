@@ -5,7 +5,11 @@
     gap: 0.5rem;
     margin-bottom: 1.25rem;
     padding-inline: 16px;
-    font-size: 1.25rem;
+}
+
+/* The chip is sized for cards. */
+.stage > span {
+    font-size: 1rem;
 }
 
 .cancelled {
