@@ -2,8 +2,16 @@ import { Link } from 'react-router';
 import { ProfileCard } from 'components';
 import { useAuth } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
+import { useOwnListedEvents } from 'hooks/useOwnListedEvents';
 import { findGameByApiName, SECTION_LABELS } from 'data/games';
-import { bracketUrl, createEventUrl, eventDashboardUrl, lanUrl, manageEventUrl } from 'routes/routePaths';
+import {
+    bracketUrl,
+    createEventUrl,
+    editListedEventUrl,
+    eventDashboardUrl,
+    lanUrl,
+    manageEventUrl,
+} from 'routes/routePaths';
 import { getProfileEvents } from 'services/user';
 import { useHostEvents, useEnteredEvents, useProfileBracketEvents, STAGE_LABELS } from 'services/brackets';
 import { getMyTeams } from 'services/teams';
@@ -12,7 +20,10 @@ import teamStyles from 'components/Teams/Teams.module.css';
 import { buildEventPath } from 'utils/eventPaths';
 import { EVENT_TYPES } from 'utils/hostEvents';
 import { canPostEvents } from 'utils/profiles';
+import { canEditOnSite } from 'pages/Host/EditListing/listingEditors';
 import { formatDate } from 'pages/Host/hostShared';
+import { LISTED_STAGE_LABELS, LISTED_TYPE_LABELS } from 'pages/Host/listedEventLabels';
+import { dateText, eventPageUrl } from 'pages/Host/ListedEvents';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
 
@@ -101,30 +112,61 @@ export const EventsCard = ({ profile }) => {
     );
 };
 
+const hostedRow = (event) => ({
+    id: event.id,
+    name: event.name,
+    about: [event.game, EVENT_TYPES[event.eventType] ?? 'Event', STAGE_LABELS[event.stage]],
+    startsAt: event.startsAt,
+    when: formatDate(event.startsAt),
+});
+
+const listedRow = (event) => ({
+    id: event.id,
+    name: event.name,
+    about: [event.game, LISTED_TYPE_LABELS[event.eventType], LISTED_STAGE_LABELS[event.stage]],
+    startsAt: event.startsAt,
+    when: dateText(event),
+    note: 'Listed',
+    ...(canEditOnSite(event)
+        ? { url: editListedEventUrl(event.id), action: 'Edit' }
+        : { url: eventPageUrl(event), action: 'View event' }),
+});
+
+// As both of the API's lists are: the latest start first, and before those the events without one.
+const byLatestStart = (one, other) => {
+    if (one.startsAt === null || other.startsAt === null) return (other.startsAt === null) - (one.startsAt === null);
+    return Date.parse(other.startsAt) - Date.parse(one.startsAt);
+};
+
 // How many rows "Your events" shows before pointing to the Event Dashboard.
 const OWNER_EVENTS_SHOWN = 5;
 
 /**
  * "Your events", only on your own profile (never shown to anyone else): on a player profile the
  * events you're entered in, on a host or venue profile the events you run (it takes the place of
- * the public Events card there, with "+ Add event" on a host's). Each row opens the event (the
- * manage page for ones you host), and the card links to the Event Dashboard.
+ * the public Events card there, with "+ Add event" on a host's). Listed events are on the host
+ * profile, which is what they're posted from. Each row opens the event (the manage page for ones
+ * you host, the edit page for listed ones), and the card links to the Event Dashboard.
  */
 export const OwnerEventsCard = ({ profile }) => {
     const entered = useEnteredEvents().events;
     const hosted = useHostEvents().events;
     const hosting = profile.type !== 'player';
+    const listed = useOwnListedEvents({ only: 'current', skip: !canPostEvents(profile) });
     const rows = hosting
-        ? hosted
-              .filter((event) => event.hostProfile === profile.public_id)
-              .map((event) => ({
-                  event,
-                  url: manageEventUrl(event.id),
-                  action: 'Manage',
-                  note: `${event.signedUp} signed up`,
-              }))
+        ? [
+              ...hosted
+                  .filter((event) => event.hostProfile === profile.public_id)
+                  .map((event) => ({
+                      ...hostedRow(event),
+                      url: manageEventUrl(event.id),
+                      action: 'Manage',
+                      note: `${event.signedUp} signed up`,
+                  })),
+              ...listed.events.map(listedRow),
+          ].sort(byLatestStart)
         : entered.map((event) => ({
-              event,
+              ...hostedRow(event),
               url: bracketUrl(event.id),
               action: 'View event',
               note: `Entered as ${event.viewerEntrantName}`,
@@ -147,33 +189,37 @@ export const OwnerEventsCard = ({ profile }) => {
                 </div>
             }
         >
+            {listed.error && <p className={styles.muted}>{listed.error}</p>}
             {rows.length === 0 ? (
-                <p className={styles.muted}>
-                    {hosting ? "You aren't running any events yet." : "You aren't entered in any events yet."}
-                </p>
+                !listed.error && (
+                    <p className={styles.muted}>
+                        {hosting ? "You aren't running any events yet." : "You aren't entered in any events yet."}
+                    </p>
+                )
             ) : (
                 <div>
-                    {rows.slice(0, OWNER_EVENTS_SHOWN).map(({ event, url, action, note }) => (
-                        <div key={event.id} className={styles.game}>
-                            <div className={styles.emblem}>{initials(event.name)}</div>
+                    {rows.slice(0, OWNER_EVENTS_SHOWN).map(({ id, name, about, when, url, action, note }) => (
+                        <div key={id} className={styles.game}>
+                            <div className={styles.emblem}>{initials(name)}</div>
                             <div>
-                                <div className={styles.eyebrow}>
-                                    {event.game} · {EVENT_TYPES[event.eventType] ?? 'Event'} ·{' '}
-                                    {STAGE_LABELS[event.stage]}
-                                </div>
-                                <div className={styles.gameName}>{event.name}</div>
+                                <div className={styles.eyebrow}>{about.filter(Boolean).join(' · ')}</div>
+                                <div className={styles.gameName}>{name}</div>
                                 <div className={styles.location}>
-                                    {formatDate(event.startsAt)} · {note}
+                                    {when} · {note}
                                 </div>
                             </div>
-                            <Link to={url} className={styles.gameLink}>
-                                {action}
-                            </Link>
+                            {url && (
+                                <Link to={url} className={styles.gameLink}>
+                                    {action}
+                                </Link>
+                            )}
                         </div>
                     ))}
                     {rows.length > OWNER_EVENTS_SHOWN && (
                         <p className={styles.muted}>
-                            <Link to={dashboardUrl}>See all {rows.length} in your Event Dashboard</Link>
+                            <Link to={dashboardUrl}>
+                                See all {listed.hasMore ? '' : `${rows.length} `}in your Event Dashboard
+                            </Link>
                         </p>
                     )}
                 </div>

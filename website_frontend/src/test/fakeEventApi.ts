@@ -9,11 +9,13 @@ import type {
 import type { AddressMatch } from 'services/addresses';
 import type { BracketMeta, HostedEvent } from 'services/brackets';
 import type { Wallet } from 'services/wallet';
+import type { ListingChanges, ListingToEdit } from 'services/events';
 import type { FieldError } from 'utils/apiError';
 import type { OwnProfileSummary, ProfileSummary, ProfileType } from 'utils/profiles';
 import { formatMoney } from 'utils/moneyFormat';
 import { localStartIn, startAt } from 'utils/zonedTime';
 import { bracketSummary, page } from './bracketFixtures';
+import { listingRow } from './ownListings';
 
 // Stands in for services/apiClient on the event form's pages and the Event Dashboard, and keeps Draft Events as the API does.
 // Use with jest.mock('services/apiClient', () => require('test/fakeEventApi')).
@@ -121,6 +123,8 @@ let players: ProfileSummary[];
 let lookUps: string[];
 let wallet: Wallet;
 let unknownTimezones: string[];
+let listings: Map<string, ListingToEdit>;
+let listingSaves: ListingChanges[];
 
 beforeEach(() => {
     account = { profiles: [hostProfile] };
@@ -144,6 +148,8 @@ beforeEach(() => {
     players = [];
     lookUps = [];
     unknownTimezones = [];
+    listings = new Map();
+    listingSaves = [];
     haveWallet({ depositedCents: 0 });
 });
 
@@ -180,6 +186,13 @@ export const haveHostedEvents = (...events: ReturnType<typeof bracketSummary>[])
 export const haveFullEvent = (event: HostedEvent, address: string | null = null) => {
     fullEvents.set(event.id, { event, address });
 };
+/** A listed event the account owns, which its dashboard lists and its edit page opens. */
+export const haveListing = (listing: ListingToEdit) => {
+    listings.set(listing.id, listing);
+};
+/** What every save of a listed event changed, refused ones too. */
+export const listingSavesSent = (): ListingChanges[] => listingSaves;
+
 /** The next request to this address fails with this, once. */
 export const failNext = (method: PlannedFailure, path: string, error: ApiError) => {
     failures.set(`${method} ${path}`, error);
@@ -355,6 +368,34 @@ const save = async (method: Method, path: string, body: DraftFields, id: string)
     return { data: draftEvent(id, form) };
 };
 
+const LISTING_PATH = /^\/events\/([^/]+)(\/listing)?$/;
+
+const listingAt = (path: string): ListingToEdit => {
+    const listing = listings.get(LISTING_PATH.exec(path)?.[1] ?? '');
+    if (!listing) throw apiError(404, 'Event not found.');
+    return listing;
+};
+
+// The API stores nothing as an empty text or list for some fields.
+const saveListing = async (path: string, { reference: _notStored, ...changes }: ListingChanges) => {
+    listingSaves.push(changes);
+    await heldSaves;
+    throwPlannedFailure('patch', path);
+    const listing = listingAt(path);
+    listings.set(listing.id, {
+        ...listing,
+        ...changes,
+        description: changes.description === undefined ? listing.description : (changes.description ?? ''),
+        details: changes.details === undefined ? listing.details : (changes.details ?? []),
+        feeDetails: changes.feeDetails === undefined ? listing.feeDetails : (changes.feeDetails ?? []),
+        regions: changes.regions === undefined ? listing.regions : (changes.regions ?? []),
+        skills: changes.skills === undefined ? listing.skills : (changes.skills ?? []),
+        seasons: changes.seasons === undefined ? listing.seasons : (changes.seasons ?? []),
+        verified: changes.verified ?? listing.verified,
+    });
+    return { data: { id: listing.id, hosting: 'listed', path: listing.path } };
+};
+
 export const DEFAULT_PROFILE = '/users/me/default-profile';
 const NAVBAR_LISTS = ['/notifications', '/chats', '/teams/invites/me', '/brackets/admin-invites'];
 const PROFILES = '/users/profiles/';
@@ -462,7 +503,9 @@ const fakeClient = {
         }
         if (path === '/brackets/hosting') return { data: page(hostedEvents) };
         if (path === '/brackets/entered') return { data: page([]) };
-        if (path === '/events/listed') return { data: { events: [], nextCursor: null } };
+        if (path === '/events/listed')
+            return { data: { events: [...listings.values()].map(listingRow), nextCursor: null } };
+        if (path.endsWith('/listing')) return { data: listingAt(path) };
         const [, , eventId] = path.split('/');
         const full = fullEvents.get(eventId);
         if (path === `/brackets/${eventId}`) {
@@ -497,8 +540,10 @@ const fakeClient = {
         if (path !== '/event-drafts') throw new Error(`unexpected POST ${path}`);
         return save('post', path, body, `draft-${drafts.size + 1}`);
     },
-    patch: async (path: string, body: DraftFields | { type: ProfileType }) =>
-        'type' in body ? switchTo(body.type) : save('patch', path, body, draftIdIn(path)),
+    patch: async (path: string, body: DraftFields | ListingChanges | { type: ProfileType }) => {
+        if ('type' in body) return switchTo(body.type);
+        return LISTING_PATH.test(path) ? saveListing(path, body) : save('patch', path, body, draftIdIn(path));
+    },
     put: async (path: string, body: AddressPick | FormData) => {
         if (!(body instanceof FormData)) {
             if (!path.endsWith(ADDRESS)) throw new Error(`unexpected PUT ${path}`);

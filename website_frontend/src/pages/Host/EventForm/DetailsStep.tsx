@@ -90,15 +90,25 @@ const SignupFormSummary = () => {
     return <SummaryRow label="Sign-up form">{['Gamertag', ...playerFields, ...asked].join(', ')}</SummaryRow>;
 };
 
+type MatchSettingsProps = {
+    skillsHint?: string;
+    /** Off for a game whose titles and modes can't be picked here. */
+    hasGamePicks?: boolean;
+};
+
 /** What a listed tournament is played on, by whom and how. */
-export const MatchSettings = () => {
+export const MatchSettings = ({ skillsHint, hasGamePicks = true }: MatchSettingsProps) => {
     const { form, edit } = useEventFields();
     const game = useEventGame();
     return (
         <>
             <div className={hostStyles.fieldRow}>
-                <GameTitleField game={game} />
-                <GameModeField game={game} isOptional />
+                {hasGamePicks && (
+                    <>
+                        <GameTitleField game={game} />
+                        <GameModeField game={game} isOptional />
+                    </>
+                )}
                 <BestOfField />
             </div>
             <CheckboxField
@@ -113,6 +123,7 @@ export const MatchSettings = () => {
             <CheckboxField
                 field="skills"
                 label="Skill levels"
+                hint={skillsHint}
                 picked={form.skills}
                 onChange={(skills) => edit({ skills })}
                 options={SKILL_LEVELS.map((level) => ({ value: level, label: level }))}

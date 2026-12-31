@@ -3,26 +3,18 @@ import { Link } from 'react-router';
 import { FaCalendarAlt } from 'react-icons/fa';
 import { findGameByApiName } from 'data/games';
 import type { OwnListedEvent, OwnListedEvents } from 'hooks/useOwnListedEvents';
-import { lanUrl } from 'routes/routePaths';
+import { editListedEventUrl, lanUrl } from 'routes/routePaths';
 import { buildEventPath } from 'utils/eventPaths';
-import { EVENT_TYPES } from 'utils/hostEvents';
 import { localStartIn } from 'utils/zonedTime';
 import { formatDate } from './hostShared';
+import { canEditOnSite } from './EditListing/listingEditors';
+import { LISTED_STAGE_LABELS, LISTED_TYPE_LABELS } from './listedEventLabels';
 import { useListedEventActions } from './ListedEventActions';
 import type { AskListedEventAction } from './ListedEventActions';
 import styles from './Host.module.css';
 
-const TYPE_LABELS: Record<OwnListedEvent['eventType'], string> = { ...EVENT_TYPES, convention: 'Convention' };
-
-const STAGE_LABELS: Record<OwnListedEvent['stage'], string> = {
-    upcoming: 'Upcoming',
-    underway: 'Underway',
-    complete: 'Complete',
-    cancelled: 'Cancelled',
-};
-
 // Null for a listed tournament, which has no page yet (home-repository#175).
-const eventPageUrl = ({ eventType, game, path }: OwnListedEvent): string | null => {
+export const eventPageUrl = ({ eventType, game, path }: OwnListedEvent): string | null => {
     if (eventType === 'lan' || eventType === 'convention') return lanUrl(path);
     const leagues = eventType === 'league' && game ? findGameByApiName(game)?.sections.leagues : undefined;
     return leagues ? buildEventPath(leagues.path, path) : null;
@@ -32,7 +24,7 @@ const eventPageUrl = ({ eventType, game, path }: OwnListedEvent): string | null 
 const DAYS = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 // A tournament is played online, so its start is in the viewer's own time. The others are days where the event is.
-const dateText = ({ eventType, startsAt, endDate, timezone }: OwnListedEvent): string => {
+export const dateText = ({ eventType, startsAt, endDate, timezone }: OwnListedEvent): string => {
     if (startsAt === null || timezone === null) return 'No dates set';
     if (eventType === 'tournament') return formatDate(startsAt);
     const firstDay = localStartIn(startsAt, timezone).date;
@@ -48,6 +40,7 @@ type ListedEventCardProps = {
 
 export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEventCardProps) => {
     const pageUrl = eventPageUrl(event);
+    const canEdit = canEditOnSite(event);
     const Card = inArchive ? 'div' : 'li';
     const Name = inArchive ? 'h2' : 'h3';
     return (
@@ -56,13 +49,13 @@ export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEvent
                 <div>
                     <Name className={styles.eventName}>{event.name}</Name>
                     <p className={styles.eventGame}>
-                        {[event.game, TYPE_LABELS[event.eventType]].filter(Boolean).join(' · ')}
+                        {[event.game, LISTED_TYPE_LABELS[event.eventType]].filter(Boolean).join(' · ')}
                     </p>
                 </div>
                 <div className={styles.btnRow}>
                     {inArchive && <span className={styles.chip}>Listed</span>}
                     <span className={`${styles.chip} ${styles[`stage_${event.stage}`]}`}>
-                        {STAGE_LABELS[event.stage]}
+                        {LISTED_STAGE_LABELS[event.stage]}
                     </span>
                 </div>
             </div>
@@ -71,7 +64,7 @@ export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEvent
                     <FaCalendarAlt aria-hidden="true" /> <span>{dateText(event)}</span>
                 </span>
             </div>
-            {(pageUrl || event.canCancel || event.canDelete) && (
+            {(pageUrl || canEdit || event.canCancel || event.canDelete) && (
                 <div className={styles.eventCardActions}>
                     {pageUrl && (
                         <Link
@@ -80,6 +73,15 @@ export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEvent
                             aria-label={`${event.name} event page`}
                         >
                             Event page
+                        </Link>
+                    )}
+                    {canEdit && (
+                        <Link
+                            to={editListedEventUrl(event.id)}
+                            className={`${styles.secondaryBtn} ${styles.smallBtn}`}
+                            aria-label={`Edit ${event.name}`}
+                        >
+                            Edit
                         </Link>
                     )}
                     {event.canCancel && (
