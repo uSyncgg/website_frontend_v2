@@ -18,7 +18,7 @@ export const VerifiedEvents = ({ events }) => {
         <div className={`eventBannerContainer ${styles.list}`}>
             {events.map((event) => (
                 <HostBanner key={`${event.section}-${event.path}`} path={event.path}>
-                    <HostBanner.Title path={event.path} verified={true}>
+                    <HostBanner.Title path={event.path} verified={true} stage={event.stage}>
                         {event.name}
                     </HostBanner.Title>
                     <HostBanner.Image path={event.path} imgUrl={event.imgUrl} alt={event.alt} verified={true} />

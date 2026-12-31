@@ -14,6 +14,7 @@ const mapBucket = (items, { urlOf, section, buttonTitle }) => {
         path: urlOf(item.path),
         imgUrl: item.banner_img,
         alt: item.name,
+        stage: item.stage,
         buttonTitle,
         section,
     }));

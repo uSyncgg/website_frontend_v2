@@ -30,6 +30,7 @@ const toListing = (league: League, sectionPath: string): LeagueListing => {
         path: buildEventPath(sectionPath, league.path),
         imageUrl: league.banner_img,
         verified: !!league.verified,
+        stage: 'stage' in league ? league.stage : undefined,
         region: (divisions.length > 0 ? divisions[0].region : region) || 'NA',
         leagueType: leagueType(league),
         hasDivisions: divisions.length > 0,
