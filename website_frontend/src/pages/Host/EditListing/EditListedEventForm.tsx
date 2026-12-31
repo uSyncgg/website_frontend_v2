@@ -36,9 +36,11 @@ export const EditListedEventForm = ({ listing, editor, onEdited, onSaved }: Edit
     const [warnings, setWarnings] = useState<string[]>([]);
     const changed = useMemo(() => listingEdit(listing, form), [listing, form]);
     const [images, setImages] = useState<OwnImages>({ bannerImg: listing.bannerImg, headerImg: listing.headerImg });
-    const { changes: imageChanges, changeImage, isChangingAny } = usePublishedImages(listing.id, (image) =>
-        setImages((before) => ({ ...before, ...image })),
-    );
+    const {
+        changes: imageChanges,
+        changeImage,
+        isChangingAny,
+    } = usePublishedImages(listing.id, (image) => setImages((before) => ({ ...before, ...image })));
     const { saving, problems, canSend, send } = useListingSave(listing, changed, onSaved);
 
     const hasEdits = keysIn(changed.changes).length > 0 || keysIn(changed.problems).length > 0;
