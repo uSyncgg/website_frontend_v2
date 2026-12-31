@@ -109,6 +109,22 @@ test.each([
     expect(buttons()).toEqual(['Dismiss', 'Go to match', 'Dismiss']);
 });
 
+test("opens a listed event's Event Page", async () => {
+    const view = await openBell([
+        row('cancelled', 'event_cancelled', {
+            event_id: '7f0c9a52-6d0e-4f0b-9a39-1f2f6c1f7e11',
+            event_name: 'Frag Fest',
+            event_path: '/games/halo/leagues/frag-fest',
+            reason: 'admin',
+        }),
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to event' }));
+    await settleAll();
+
+    expect(view.address()).toBe('/games/halo/leagues/frag-fest');
+});
+
 test('invites a player to be an event admin', async () => {
     await openBell(
         [],
