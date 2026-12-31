@@ -1,5 +1,5 @@
 import apiClient from './apiClient';
-import type { ApiQuery, ApiResponse } from 'types/api';
+import type { ApiQuery, ApiResponse, ApiSchema } from 'types/api';
 
 export const getLeagueEvents = ({ game }: { game: string }) =>
     apiClient
@@ -96,3 +96,18 @@ export const cancelListedEvent = (eventId: string) =>
         .then((res) => res.data);
 
 export const deleteListedEvent = (eventId: string) => apiClient.delete(`/events/${encodeURIComponent(eventId)}`);
+
+/** What a save takes. A null empties its field, and one left out stays as it is. */
+export type ListingChanges = ApiSchema<'ListingEditForm'>;
+/** A listed event as it is now, for its owner to change. */
+export type ListingToEdit = ApiSchema<'OwnListingToEditOut'>;
+
+export const getListingToEdit = (eventId: string) =>
+    apiClient
+        .get<ApiResponse<'/events/{event_id}/listing', 'get'>>(`/events/${encodeURIComponent(eventId)}/listing`)
+        .then((res) => res.data);
+
+export const saveListing = (eventId: string, changes: ListingChanges) =>
+    apiClient
+        .patch<ApiResponse<'/events/{event_id}', 'patch'>>(`/events/${encodeURIComponent(eventId)}`, changes)
+        .then((res) => res.data);

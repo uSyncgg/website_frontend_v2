@@ -2,15 +2,15 @@ import { useId } from 'react';
 import { Link } from 'react-router';
 import { FaCalendarAlt } from 'react-icons/fa';
 import type { OwnListedEvent, OwnListedEvents } from 'hooks/useOwnListedEvents';
+import { editListedEventUrl } from 'routes/routePaths';
 import { eventPageUrl } from 'utils/eventPageUrl';
-import { EVENT_TYPES } from 'utils/hostEvents';
 import { localStartIn } from 'utils/zonedTime';
 import { StageChip, formatDate } from './hostShared';
+import { canEditOnSite } from './EditListing/listingEditors';
+import { LISTED_TYPE_LABELS } from './listedEventLabels';
 import { useListedEventActions } from './ListedEventActions';
 import type { AskListedEventAction } from './ListedEventActions';
 import styles from './Host.module.css';
-
-export const TYPE_LABELS: Record<OwnListedEvent['eventType'], string> = { ...EVENT_TYPES, convention: 'Convention' };
 
 // Both days are read as UTC midnights, so the viewer's own timezone can't move them.
 const DAYS = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -37,6 +37,7 @@ type ListedEventCardProps = {
 
 export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEventCardProps) => {
     const pageUrl = eventPageUrl(event);
+    const canEdit = canEditOnSite(event);
     const Card = inArchive ? 'div' : 'li';
     const Name = inArchive ? 'h2' : 'h3';
     return (
@@ -45,7 +46,7 @@ export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEvent
                 <div>
                     <Name className={styles.eventName}>{event.name}</Name>
                     <p className={styles.eventGame}>
-                        {[event.game, TYPE_LABELS[event.eventType]].filter(Boolean).join(' · ')}
+                        {[event.game, LISTED_TYPE_LABELS[event.eventType]].filter(Boolean).join(' · ')}
                     </p>
                 </div>
                 <div className={styles.btnRow}>
@@ -58,7 +59,7 @@ export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEvent
                     <FaCalendarAlt aria-hidden="true" /> <span>{dateText(event)}</span>
                 </span>
             </div>
-            {(pageUrl || event.canCancel || event.canDelete) && (
+            {(pageUrl || canEdit || event.canCancel || event.canDelete) && (
                 <div className={styles.eventCardActions}>
                     {pageUrl && (
                         <Link
@@ -67,6 +68,15 @@ export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEvent
                             aria-label={`${event.name} event page`}
                         >
                             Event page
+                        </Link>
+                    )}
+                    {canEdit && (
+                        <Link
+                            to={editListedEventUrl(event.id)}
+                            className={`${styles.secondaryBtn} ${styles.smallBtn}`}
+                            aria-label={`Edit ${event.name}`}
+                        >
+                            Edit
                         </Link>
                     )}
                     {event.canCancel && (

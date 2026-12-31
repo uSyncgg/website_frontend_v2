@@ -2,7 +2,8 @@ import { Link } from 'react-router';
 import { ProfileCard } from 'components';
 import { useProfileEvents } from 'hooks/useProfileEvents';
 import type { ProfileEvent } from 'hooks/useProfileEvents';
-import { dateText, TYPE_LABELS } from 'pages/Host/ListedEvents';
+import { LISTED_TYPE_LABELS } from 'pages/Host/listedEventLabels';
+import { dateText } from 'pages/Host/ListedEvents';
 import { bracketUrl } from 'routes/routePaths';
 import { eventPageUrl } from 'utils/eventPageUrl';
 import { EVENT_STAGE_LABELS } from 'utils/eventStage';
@@ -11,7 +12,7 @@ import styles from './Profile.module.css';
 
 const EventRow = ({ event }: { event: ProfileEvent }) => {
     const url = event.bracketPublicId === null ? eventPageUrl(event) : bracketUrl(event.bracketPublicId);
-    const about = [event.game, TYPE_LABELS[event.eventType], event.stage && EVENT_STAGE_LABELS[event.stage]];
+    const about = [event.game, LISTED_TYPE_LABELS[event.eventType], event.stage && EVENT_STAGE_LABELS[event.stage]];
     return (
         <li className={styles.game}>
             <div className={styles.emblem} aria-hidden="true">

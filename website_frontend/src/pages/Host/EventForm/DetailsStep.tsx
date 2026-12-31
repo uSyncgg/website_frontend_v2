@@ -4,6 +4,7 @@ import type { Region } from 'utils/matchSettings';
 import hostStyles from '../Host.module.css';
 import { SignupFormEditor } from '../SignupFormEditor';
 import styles from './EventForm.module.css';
+import { useEventFields } from './EventFieldsContext';
 import { useEventForm } from './EventFormContext';
 import { hostedSettings, isAsked, MAX_DESCRIPTION_LENGTH } from './eventForm';
 import { CheckboxField, FieldGroup, TextAreaField } from './fields';
@@ -18,35 +19,52 @@ import {
     useEventGame,
 } from './gameFields';
 import { EventImages, EventImagesSummary } from './EventImages';
+import type { OwnEventImages } from './EventImages';
 import { SummaryRow } from './SummaryRow';
 
 export const DetailsStep = () => {
-    const { form, edit } = useEventForm();
+    const { form, changeImage } = useEventForm();
     return (
         <>
-            <TextAreaField
-                field="description"
-                label="Description"
-                hint="Rules, schedule, side events, spectator prices or non-cash prizes."
-                value={form.description}
-                onChange={(description) => edit({ description })}
-                maxLength={MAX_DESCRIPTION_LENGTH}
-            />
-            <EventImages />
-            {isAsked(form, 'regions') && <TournamentDetails />}
+            <DescriptionField />
+            <EventImages images={useDraftImages()} onChange={changeImage} />
+            {isAsked(form, 'regions') && <MatchSettings />}
             {isAsked(form, 'signupForm') && <SignupFormField />}
         </>
     );
 };
 
+export const DescriptionField = () => {
+    const { form, edit } = useEventFields();
+    return (
+        <TextAreaField
+            field="description"
+            label="Description"
+            hint="Rules, schedule, side events, spectator prices or non-cash prizes."
+            value={form.description}
+            onChange={(description) => edit({ description })}
+            maxLength={MAX_DESCRIPTION_LENGTH}
+        />
+    );
+};
+
+/** A Draft Event's images. */
+const useDraftImages = (): OwnEventImages => {
+    const { form, imageChanges } = useEventForm();
+    return {
+        banner: { url: form.bannerImg, change: imageChanges.banner },
+        header: { url: form.headerImg, change: imageChanges.header },
+    };
+};
+
 export const DetailsSummary = () => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     return (
         <>
             <SummaryRow label="Description">
                 {form.description.trim() && <span className={styles.asTyped}>{form.description}</span>}
             </SummaryRow>
-            <EventImagesSummary />
+            <EventImagesSummary images={useDraftImages()} />
             {isAsked(form, 'regions') && <TournamentSummary />}
             {isAsked(form, 'signupForm') && <SignupFormSummary />}
         </>
@@ -54,7 +72,7 @@ export const DetailsSummary = () => {
 };
 
 const SignupFormField = () => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     return (
         <FieldGroup field="signupForm" label="Sign-up form">
             <SignupFormEditor
@@ -67,20 +85,31 @@ const SignupFormField = () => {
 };
 
 const SignupFormSummary = () => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     const { playerFields, questions } = hostedSettings(form).signupForm;
     const asked = questions.map(({ label }) => label.trim()).filter(Boolean);
     return <SummaryRow label="Sign-up form">{['Gamertag', ...playerFields, ...asked].join(', ')}</SummaryRow>;
 };
 
-const TournamentDetails = () => {
-    const { form, edit } = useEventForm();
+type MatchSettingsProps = {
+    skillsHint?: string;
+    /** Off for a game whose titles and modes can't be picked here. */
+    hasGamePicks?: boolean;
+};
+
+/** What a listed tournament is played on, by whom and how. */
+export const MatchSettings = ({ skillsHint, hasGamePicks = true }: MatchSettingsProps) => {
+    const { form, edit } = useEventFields();
     const game = useEventGame();
     return (
         <>
             <div className={hostStyles.fieldRow}>
-                <GameTitleField game={game} />
-                <GameModeField game={game} isOptional />
+                {hasGamePicks && (
+                    <>
+                        <GameTitleField game={game} />
+                        <GameModeField game={game} isOptional />
+                    </>
+                )}
                 <BestOfField />
             </div>
             <CheckboxField
@@ -95,6 +124,7 @@ const TournamentDetails = () => {
             <CheckboxField
                 field="skills"
                 label="Skill levels"
+                hint={skillsHint}
                 picked={form.skills}
                 onChange={(skills) => edit({ skills })}
                 options={SKILL_LEVELS.map((level) => ({ value: level, label: level }))}
@@ -105,7 +135,7 @@ const TournamentDetails = () => {
 };
 
 const TournamentSummary = () => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     const game = useEventGame();
     return (
         <>
