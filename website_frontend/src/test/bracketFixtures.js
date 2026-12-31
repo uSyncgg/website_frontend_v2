@@ -54,6 +54,8 @@ export const bracketEvent = (overrides = {}) => ({
     host: { type: 'host', username: 'HostCo', public_id: 'hostpub', profile_picture: null },
     entrants: [entrant('e1', 'Zyphr')],
     canManage: false,
+    // The API always lets an event's owner change its money.
+    canChangeHostsMoney: overrides.isEventOwner ?? false,
     canDelete: false,
     isEventOwner: false,
     admins: [],
