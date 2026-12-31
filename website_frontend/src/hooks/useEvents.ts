@@ -8,6 +8,7 @@ import {
     getEventByPath,
     getLanInformation,
     getLeagueInformation,
+    getTournamentInformation,
     getVerifiedEvents,
     getAllLans,
     getVerifiedEventsByType,
@@ -106,6 +107,10 @@ export function useEventByPath(eventType: string, game: string, path: string) {
 
 export function useLanInfo(path: string) {
     return useEventsAsync(() => getLanInformation({ path }), [path]);
+}
+
+export function useTournamentInfo(path: string) {
+    return useEventsAsync(() => getTournamentInformation({ path }), [path]);
 }
 
 export function useLeagueInfo(game: string, path: string) {

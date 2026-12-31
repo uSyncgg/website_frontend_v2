@@ -1,20 +1,15 @@
-import {
-    SeoData,
-    EventInfoCard,
-    HeaderImage,
-    ExternalButton,
-    BackButton,
-    VerifiedText,
-    AddYourEventButton,
-    ClaimEventPrompt,
-} from 'components';
+import { SeoData, EventInfoCard, BackButton, VerifiedText, AddYourEventButton, ClaimEventPrompt } from 'components';
 import { useParams } from 'react-router';
 import { useLanInfo } from 'hooks';
-import { findLanGroup } from 'data/lanMarkers';
+import { CONVENTIONS, findLanGroup } from 'data/lanMarkers';
 import { NotFound } from 'pages/NotFound';
 import '../EventInformation.css';
 import { lanUrl, passesUrl } from 'routes/routePaths';
 import { getLoadErrorMessage } from 'utils/apiError';
+import { costLines } from './EventPage/costLines';
+import { EventHeader } from './EventPage/EventHeader';
+import { EventMainButton } from './EventPage/EventMainButton';
+import { EventStageNotice } from './EventPage/EventStageNotice';
 import { LanBracketLink } from './LanBracketLink';
 
 export const LanDetail = () => {
@@ -27,11 +22,12 @@ export const LanDetail = () => {
     }
 
     const sectionPath = findLanGroup(data?.game)?.path ?? '/lans/all';
+    const mainButtonOpensBracket = data?.hosting === 'hosted' && data.stage !== 'cancelled';
 
     return (
         <div className="standardContainer">
             <SeoData title={data?.seo_title} description={data?.seo_description} canonicalPath={lanUrl(slug)} />
-            <HeaderImage imageUrl={data?.header_img} title={data?.verified ? undefined : data?.name} />
+            <EventHeader event={data} />
             <AddYourEventButton type="lan" game={data?.game} />
 
             {data?.verified && (
@@ -49,35 +45,40 @@ export const LanDetail = () => {
                     {getLoadErrorMessage(error, 'Unable to load this LAN right now.')}
                 </p>
             ) : (
-                <div className="eventInfoCardContainer">
-                    <div>
-                        <EventInfoCard title={'Date/Place'} infoList={[data.date, data.location]} />
-                    </div>
+                <>
+                    <EventStageNotice stage={data.stage} />
+                    <div className="eventInfoCardContainer">
+                        <div>
+                            <EventInfoCard title={'Date/Place'} infoList={[data.date, data.location]} />
+                        </div>
 
-                    <div>
-                        <EventInfoCard title={'Details'} infoList={data.details} />
-                    </div>
+                        <div>
+                            <EventInfoCard title={'Details'} infoList={data.details} />
+                        </div>
 
-                    <div>
-                        <EventInfoCard
-                            title={'Entry Fee'}
-                            infoList={data.fee_details}
-                            footer={
-                                <ExternalButton
-                                    host={data.name}
-                                    blank={!data.usync_pass}
-                                    title={'Join Now'}
-                                    path={data.usync_pass ? passesUrl(slug) : data.url}
-                                />
-                            }
-                        />
+                        <div>
+                            <EventInfoCard
+                                title={'Entry Fee'}
+                                infoList={costLines(data, data.game === CONVENTIONS ? 'person' : 'player')}
+                                footer={
+                                    <EventMainButton
+                                        event={data}
+                                        passes={
+                                            data.usync_pass
+                                                ? { url: passesUrl(slug), onSale: data.passes_on_sale }
+                                                : null
+                                        }
+                                    />
+                                }
+                            />
+                        </div>
                     </div>
-                </div>
+                </>
             )}
 
-            {!loading && data && <LanBracketLink path={slug} />}
+            {!loading && data && !mainButtonOpensBracket && <LanBracketLink path={slug} />}
 
-            {!loading && data && <ClaimEventPrompt eventId={data.event_id} />}
+            {!loading && data?.hosting === 'listed' && <ClaimEventPrompt eventId={data.event_id} />}
 
             <div className="backButtonContainer">
                 <BackButton path={sectionPath} />

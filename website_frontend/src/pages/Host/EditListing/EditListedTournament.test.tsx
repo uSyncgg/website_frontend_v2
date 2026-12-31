@@ -41,13 +41,8 @@ afterEach(() => {
 const saveButton = () => screen.getByRole('button', { name: 'Save' });
 const question = () => screen.queryByRole('dialog');
 
-it('opens from the dashboard with the current values, and saves only what changed', async () => {
-    const view = await openListing(listingToEdit({ startsAt: '2027-04-03T00:00:00Z', endDate: '2027-04-04' }));
-    await view.goTo('/dashboard?tab=hosting');
-    await settleAll();
-    await click('link', 'Edit Friday Cup');
-    await settleAll();
-    expect(view.address()).toBe('/host/listed/cup/edit');
+it('starts with the current values', async () => {
+    await openListing(listingToEdit({ startsAt: '2027-04-03T00:00:00Z', endDate: '2027-04-04' }));
 
     expect(screen.getByLabelText('Event name')).toHaveValue('Friday Cup');
     expect(screen.getByLabelText('Link to your event')).toHaveValue('https://example.gg/friday-cup');
@@ -66,6 +61,15 @@ it('opens from the dashboard with the current values, and saves only what change
     expect(screen.getByLabelText('Prize pool')).toHaveValue('1000.00');
     expect(screen.getByText("Tournament. Its type and page address can't be changed.")).toBeInTheDocument();
     expect(saveButton()).toBeDisabled();
+});
+
+it('opens from the dashboard and saves only what changed', async () => {
+    const view = await openListing(listingToEdit());
+    await view.goTo('/dashboard?tab=hosting');
+    await settleAll();
+    await click('link', 'Edit Friday Cup');
+    await settleAll();
+    expect(view.address()).toBe('/host/listed/cup/edit');
 
     type('Event name', 'Saturday Cup');
     type('Entry fee per player', '7.50');

@@ -1,6 +1,7 @@
 import type { SavedDraftFields } from 'services/eventDrafts';
 import type { ListingChanges, ListingToEdit } from 'services/events';
-import { eventFormFromSaved, readEventForm, SKILL_LEVELS } from '../EventForm/eventForm';
+import { SKILL_LEVELS } from 'utils/matchSettings';
+import { eventFormFromSaved, readEventForm } from '../EventForm/eventForm';
 import type { EventForm, SkillLevel } from '../EventForm/eventForm';
 import { isSameValue, keysIn, pickFields } from '../EventForm/savedFields';
 import type { FieldName, UnsavedFields } from '../EventForm/savedFields';

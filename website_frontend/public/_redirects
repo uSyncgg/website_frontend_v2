@@ -119,6 +119,7 @@
 /profile /200.html 200
 /profile/* /200.html 200
 /settings/* /200.html 200
+/dashboard /200.html 200
 
 # Teams, hosted events, brackets and event claims. Client-only, same /200.html app shell.
 /teams/* /200.html 200
@@ -136,5 +137,8 @@
 /LanMap /index.html 200
 /other-lans /index.html 200
 /lans/* /200.html 200
+
+# Tournaments. The tournaments page has its own rule above, which has to stay first.
+/tournaments/* /200.html 200
 
 /404.html 404

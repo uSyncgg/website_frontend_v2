@@ -31,6 +31,7 @@ export const ROUTE_PATHS = {
     adminAnalytics: '/admin/analytics',
     staffPassPage: '/admin/passes/:eventId',
     lan: '/lans/*',
+    tournament: '/tournaments/*',
 } as const;
 
 export const bracketUrl = (eventId: string) => generatePath(ROUTE_PATHS.bracket, { eventId });
@@ -102,6 +103,7 @@ export const staffPassesTabUrl = () => `${ROUTE_PATHS.adminAnalytics}?tab=passes
 export const staffPassPageUrl = (eventId: string) => generatePath(ROUTE_PATHS.staffPassPage, { eventId });
 
 export const lanUrl = (path: string) => generatePath(ROUTE_PATHS.lan, { '*': withoutFirstSlash(path) });
+export const tournamentUrl = (path: string) => generatePath(ROUTE_PATHS.tournament, { '*': withoutFirstSlash(path) });
 
 /** Has no pattern, because each article has its own fixed route. */
 export const articleUrl = (slug: string) => `/more/articles/${slug}`;

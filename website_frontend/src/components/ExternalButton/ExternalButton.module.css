@@ -26,6 +26,18 @@
     color: rgb(141, 125, 181);
 }
 
+.buttonQuiet {
+    border-color: transparent;
+    background: none;
+    color: rgb(190, 177, 220);
+    font-weight: normal;
+    text-decoration: underline;
+}
+
+.buttonQuiet:hover {
+    color: white;
+}
+
 .buttonStandard:hover {
     background-color: rgb(141, 125, 181);
     color: rgb(49, 49, 49);

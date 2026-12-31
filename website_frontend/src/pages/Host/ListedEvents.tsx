@@ -1,24 +1,16 @@
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { FaCalendarAlt } from 'react-icons/fa';
-import { findGameByApiName } from 'data/games';
 import type { OwnListedEvent, OwnListedEvents } from 'hooks/useOwnListedEvents';
-import { editListedEventUrl, lanUrl } from 'routes/routePaths';
-import { buildEventPath } from 'utils/eventPaths';
+import { editListedEventUrl } from 'routes/routePaths';
+import { eventPageUrl } from 'utils/eventPageUrl';
 import { localStartIn } from 'utils/zonedTime';
-import { formatDate } from './hostShared';
+import { StageChip, formatDate } from './hostShared';
 import { canEditOnSite } from './EditListing/listingEditors';
-import { LISTED_STAGE_LABELS, LISTED_TYPE_LABELS } from './listedEventLabels';
+import { LISTED_TYPE_LABELS } from './listedEventLabels';
 import { useListedEventActions } from './ListedEventActions';
 import type { AskListedEventAction } from './ListedEventActions';
 import styles from './Host.module.css';
-
-// Null for a listed tournament, which has no page yet (home-repository#175).
-export const eventPageUrl = ({ eventType, game, path }: OwnListedEvent): string | null => {
-    if (eventType === 'lan' || eventType === 'convention') return lanUrl(path);
-    const leagues = eventType === 'league' && game ? findGameByApiName(game)?.sections.leagues : undefined;
-    return leagues ? buildEventPath(leagues.path, path) : null;
-};
 
 // Both days are read as UTC midnights, so the viewer's own timezone can't move them.
 const DAYS = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -54,9 +46,7 @@ export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEvent
                 </div>
                 <div className={styles.btnRow}>
                     {inArchive && <span className={styles.chip}>Listed</span>}
-                    <span className={`${styles.chip} ${styles[`stage_${event.stage}`]}`}>
-                        {LISTED_STAGE_LABELS[event.stage]}
-                    </span>
+                    <StageChip stage={event.stage} />
                 </div>
             </div>
             <div className={styles.metaRow}>

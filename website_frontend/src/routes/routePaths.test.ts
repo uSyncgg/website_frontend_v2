@@ -22,6 +22,7 @@ import {
     staffPassPageUrl,
     statsUrl,
     teamUrl,
+    tournamentUrl,
     walletUrl,
 } from './routePaths';
 
@@ -58,6 +59,8 @@ it.each([
     ['an article', articleUrl('How-We-Fix-It'), '/more/articles/How-We-Fix-It'],
     ['a LAN', lanUrl('big-lan'), '/lans/big-lan'],
     ['a LAN, from its path', lanUrl('/series/big-lan'), '/lans/series/big-lan'],
+    ['a tournament', tournamentUrl('friday-cup'), '/tournaments/friday-cup'],
+    ['a tournament, from its path', tournamentUrl('/friday-cup'), '/tournaments/friday-cup'],
     [
         'a field of a Draft Event, which is no longer a copy',
         createEventUrl({ draftId: 'draft-1', from: 'evt-1', step: 'entry-fee', field: 'prize' }),

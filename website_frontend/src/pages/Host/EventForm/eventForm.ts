@@ -16,8 +16,6 @@ export type EventHosting = NonNullable<DraftFields['hosting']>;
 export type DraftEventType = NonNullable<DraftFields['eventType']>;
 export type Region = NonNullable<DraftFields['regions']>[number];
 export type SkillLevel = NonNullable<DraftFields['skills']>[number];
-/** In the order they're offered. */
-export const SKILL_LEVELS: SkillLevel[] = ['Novice', 'Amateur', 'Expert', 'Agent', 'Master', 'Challenger'];
 type AddressMatch = NonNullable<SavedDraftFields['addressMatch']>;
 export type PrizeKind = 'none' | NonNullable<DraftFields['prizeBasis']>;
 

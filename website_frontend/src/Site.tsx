@@ -98,7 +98,7 @@ export const Site = () => (
                             {gameRoutes}
 
                             {/* Tournaments */}
-                            <Route path="/tournaments/*" element={<TournamentRoutes />} />
+                            <Route path={ROUTE_PATHS.tournament} element={<TournamentRoutes />} />
 
                             {/* Event Pass Portal */}
                             {passRoutes}

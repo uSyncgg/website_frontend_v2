@@ -17,13 +17,14 @@ import { useHostEvents, useEnteredEvents, useProfileBracketEvents, STAGE_LABELS 
 import { getMyTeams } from 'services/teams';
 import { TeamCard } from 'components/Teams/TeamParts';
 import teamStyles from 'components/Teams/Teams.module.css';
+import { eventPageUrl } from 'utils/eventPageUrl';
 import { buildEventPath } from 'utils/eventPaths';
 import { EVENT_TYPES } from 'utils/hostEvents';
 import { canPostEvents } from 'utils/profiles';
 import { canEditOnSite } from 'pages/Host/EditListing/listingEditors';
 import { formatDate } from 'pages/Host/hostShared';
-import { LISTED_STAGE_LABELS, LISTED_TYPE_LABELS } from 'pages/Host/listedEventLabels';
-import { dateText, eventPageUrl } from 'pages/Host/ListedEvents';
+import { LISTED_TYPE_LABELS } from 'pages/Host/listedEventLabels';
+import { dateText } from 'pages/Host/ListedEvents';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
 
@@ -123,7 +124,7 @@ const hostedRow = (event) => ({
 const listedRow = (event) => ({
     id: event.id,
     name: event.name,
-    about: [event.game, LISTED_TYPE_LABELS[event.eventType], LISTED_STAGE_LABELS[event.stage]],
+    about: [event.game, LISTED_TYPE_LABELS[event.eventType], STAGE_LABELS[event.stage]],
     startsAt: event.startsAt,
     when: dateText(event),
     note: 'Listed',

@@ -99,7 +99,19 @@ const lan: ApiSchema<'LansOut'> = {
     usync_pass: true,
     stage: 'upcoming',
 };
-const lanInformation: ApiSchema<'LanInformationOut'> = { ...lan, hosting: 'listed', bracket_public_id: null };
+const lanInformation: ApiSchema<'LanInformationOut'> = {
+    ...lan,
+    hosting: 'listed',
+    bracket_public_id: null,
+    team_size: '4v4',
+    staff_fee_details: [],
+    entry_fee_cents: 0,
+    entry_fee_text: null,
+    prize_cents: null,
+    prize_basis: null,
+    prize_text: null,
+    passes_on_sale: true,
+};
 
 const open = async (address: string, responses: Record<string, unknown> = {}) => {
     get.mockImplementation(
@@ -280,7 +292,7 @@ describe('A profile', () => {
         });
         fireEvent.click(main().getByRole('link', { name: 'View event' }));
         await settleAll();
-        expectLink('Join Now', '/passes/series/big-lan');
+        expectLink('Get passes', '/passes/series/big-lan');
         expect(view.address()).toBe('/lans/series/big-lan');
     });
 
@@ -316,7 +328,7 @@ describe('Settings', () => {
 describe('A LAN', () => {
     it('links to its passes and to claiming it', async () => {
         await open('/lans/series/big-lan', { '/events/lans/series%2Fbig-lan/information': lanInformation });
-        expectLink('Join Now', '/passes/series/big-lan');
+        expectLink('Get passes', '/passes/series/big-lan');
         expectLink('here', '/claim-event/11111111-1111-4111-8111-111111111111');
         expect(pageSeo().canonicalUrl).toBe('https://www.usync.gg/lans/series/big-lan');
     });

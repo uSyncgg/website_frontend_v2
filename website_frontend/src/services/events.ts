@@ -52,6 +52,13 @@ export const getLeagueInformation = ({ game, path }: { game: string; path: strin
         )
         .then((res) => res.data);
 
+export const getTournamentInformation = ({ path }: { path: string }) =>
+    apiClient
+        .get<ApiResponse<'/events/tournaments/{path}/information', 'get'>>(
+            `/events/tournaments/${encodeURIComponent(path)}/information`,
+        )
+        .then((res) => res.data);
+
 export const getVerifiedEvents = ({ game }: { game: string }) =>
     apiClient
         .get<ApiResponse<'/events/{game}/verified', 'get'>>(`/events/${encodeURIComponent(game)}/verified`)
