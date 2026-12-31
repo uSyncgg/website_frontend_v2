@@ -75,6 +75,34 @@ export const listingToEdit = (fields: Partial<ListingToEdit> = {}): ListingToEdi
     ...fields,
 });
 
+/** A listed league as its edit page starts with it: one in fall and winter without dates, unless told otherwise. */
+export const leagueToEdit = (fields: Partial<ListingToEdit> = {}): ListingToEdit =>
+    listingToEdit({
+        id: 'league',
+        eventType: 'league',
+        path: '/autumn-league',
+        name: 'Autumn League',
+        startsAt: null,
+        endDate: null,
+        timezone: null,
+        game: 'halo',
+        teamSize: '2v2 - 4v4',
+        entryFeeCents: null,
+        prizeCents: null,
+        prizeBasis: null,
+        feeDetails: ['Team Fee: $100'],
+        gameTitle: null,
+        gameMode: null,
+        platform: null,
+        bestOf: null,
+        regions: [],
+        skills: [],
+        seasons: ['fall', 'winter'],
+        region: 'North America',
+        leagueType: 'collegiate',
+        ...fields,
+    });
+
 /** The same event in its owner's list. It can be edited until it's over, as the API has it. */
 export const listingRow = (listing: ListingToEdit): OwnListing =>
     ownListing({
