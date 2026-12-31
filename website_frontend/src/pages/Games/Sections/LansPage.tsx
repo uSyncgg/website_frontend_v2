@@ -21,6 +21,7 @@ const toListing = (lan: Lan): LanListing => ({
     path: lanUrl(lan.path),
     imageUrl: lan.banner_img,
     verified: !!lan.verified,
+    stage: lan.stage,
     location: lan.location,
     state: getStateFromLocation(lan.location),
 });
