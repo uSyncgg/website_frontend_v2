@@ -288,6 +288,38 @@ const variants: [string, NotificationType, NotificationData, Shown][] = [
         { text: 'uSync removed $7.00 from your wallet: Paid twice', to: '/profile#wallet', action: 'View wallet' },
     ],
     [
+        'money removed without a reason',
+        'wallet_adjusted',
+        { amount_cents: -123456 },
+        { text: 'uSync removed $1,234.56 from your wallet.', to: '/profile#wallet', action: 'View wallet' },
+    ],
+    [
+        'an entry fee sent as a negative amount',
+        'entry_fee_paid',
+        { ...cup, team_name: 'Reds', amount_cents: -2500 },
+        {
+            text: "$25.00 was taken from your wallet for Reds's entry in Cup.",
+            to: '/brackets/evt-1',
+            action: 'Go to event',
+        },
+    ],
+    [
+        'a first place prize',
+        'prize_paid',
+        { ...cup, amount_cents: 150000, placement: 1 },
+        {
+            text: "You won $1,500.00 in Cup (1st). It's in your Earnings.",
+            to: '/profile#wallet',
+            action: 'View wallet',
+        },
+    ],
+    [
+        'a five-figure withdrawal',
+        'withdrawal_completed',
+        { amount_cents: 1000000 },
+        { text: 'Your $10,000.00 withdrawal was sent.', to: '/profile#wallet', action: 'View wallet' },
+    ],
+    [
         'a returned withdrawal without a reason',
         'withdrawal_returned',
         { amount_cents: 4000, reason: '' },
