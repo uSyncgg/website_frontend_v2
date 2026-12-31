@@ -125,7 +125,7 @@ export const ManageEvent = () => {
                     <div className={styles.btnRow}>
                         <ShareButton event={event} />
                         <Link to={bracketUrl(event.id)} className={styles.ghostBtn}>
-                            View public page
+                            View bracket page
                         </Link>
                     </div>
                 </div>

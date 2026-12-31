@@ -4033,6 +4033,8 @@ export interface components {
              * @default false
              */
             listedLan: boolean;
+            /** Eventpagepath */
+            eventPagePath: string | null;
             /** Seotitle */
             seoTitle: string;
             /** Seodescription */

@@ -4,6 +4,14 @@ import { bracketUrl } from 'routes/routePaths';
 import { getLanBracket, type LanBracket } from 'services/lanBracket';
 import styles from './LanBracketLink.module.css';
 
+export const BracketLink = ({ bracketId }: { bracketId: string }) => (
+    <div className={styles.container}>
+        <Link to={bracketUrl(bracketId)} className={styles.link}>
+            View bracket
+        </Link>
+    </div>
+);
+
 // "View bracket" on a listed LAN's page, once uSync staff have published its bracket. Until then the page
 // has no link; if the lookup fails it says so, as there may be a bracket the visitor can't reach from here.
 export const LanBracketLink = ({ path }: { path: string }) => {
@@ -36,11 +44,5 @@ export const LanBracketLink = ({ path }: { path: string }) => {
         );
     }
     if (!bracket) return null;
-    return (
-        <div className={styles.container}>
-            <Link to={bracketUrl(bracket.public_id)} className={styles.link}>
-                View bracket
-            </Link>
-        </div>
-    );
+    return <BracketLink bracketId={bracket.public_id} />;
 };

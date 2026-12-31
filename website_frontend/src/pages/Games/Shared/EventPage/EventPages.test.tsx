@@ -177,14 +177,15 @@ describe("A LAN's main button", () => {
         expect(main().queryByText(/on sale/)).toBeNull();
     });
 
-    it.each([
-        ['listed', { ...listedLan, ...selling, stage: 'cancelled' }],
-        ['hosted', { ...hostedLan, stage: 'cancelled' }],
-    ] satisfies [string, LanPage][])('is missing from a cancelled %s LAN, which says so', async (_hosting, lan) => {
+    it.each<[string, LanPage, string[]]>([
+        ['listed', { ...listedLan, ...selling, stage: 'cancelled' }, []],
+        ['hosted', { ...hostedLan, stage: 'cancelled' }, ['View bracket -> /brackets/evt-1']],
+    ])('is missing from a cancelled %s LAN, which says so', async (_hosting, lan, links) => {
         await openLan(lan);
         expect(main().getByText('Cancelled')).toBeInTheDocument();
         expect(main().getByText("This event was cancelled, so it won't take place.")).toBeInTheDocument();
-        expect(entryLinks()).toEqual([]);
+        expect(entryLinks()).toEqual(links);
+        expect(within(main().getByRole('group', { name: 'Entry Fee' })).queryByRole('link')).toBeNull();
         expect(main().queryByText(/on sale/)).toBeNull();
     });
 
@@ -375,7 +376,7 @@ describe('A tournament', () => {
         ['cancelled', { stage: 'cancelled' }, 'Cancelled', []],
         ['hosted, taking sign-ups', hosted, 'Registration open', ['Register -> /brackets/evt-1']],
         ['hosted and live', { ...hosted, stage: 'live' }, 'Live', ['View bracket -> /brackets/evt-1']],
-        ['hosted, cancelled', { ...hosted, stage: 'cancelled' }, 'Cancelled', []],
+        ['hosted, cancelled', { ...hosted, stage: 'cancelled' }, 'Cancelled', ['View bracket -> /brackets/evt-1']],
     ])('that is %s says so and has the button for it', async (_case, fields, stage, links) => {
         await openTournament(fields);
         expect(main().getByText(stage)).toBeInTheDocument();

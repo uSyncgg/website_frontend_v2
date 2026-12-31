@@ -128,7 +128,7 @@ export const Modal = ({ title, onClose, children }) => {
     );
 };
 
-// Share the public event page (where people can see the details and sign up), with the site's
+// Share the Bracket Page (where people can see the details and sign up), with the site's
 // one ShareButton (copy link, share sheet, X, email).
 export const ShareButton = ({ event, className }) => (
     <SiteShareButton
@@ -139,7 +139,7 @@ export const ShareButton = ({ event, className }) => (
     />
 );
 
-// The Details card on the staff overview and the public page. Each page passes its own hosted-only
+// The Details card on the staff overview and the Bracket Page. Each page passes its own hosted-only
 // rows (staff and players see them worded differently); a listed LAN shows only its stated prize instead.
 export const EventDetailsCard = ({ event, hostedRows }) => {
     const titleId = useId();
