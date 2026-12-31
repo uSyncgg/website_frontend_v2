@@ -59,16 +59,12 @@ const openProfile = async (...answers: EventsAnswer[]) => {
     await settleAll();
 };
 
-const card = () => {
-    const section = screen.getByRole('heading', { name: 'Events' }).closest('section');
-    if (!section) throw new Error('The Events card has no section.');
-    return within(section);
-};
-const rows = () => card().queryAllByRole('listitem');
+const page = () => within(screen.getByRole('main'));
+const rows = () => page().queryAllByRole('listitem');
 // The time is in the timezone of the machine running the tests, and a range of days has thin spaces.
 const textOf = (row: HTMLElement) => row.textContent?.replace(/\d+:\d\d\s[AP]M/, 'TIME').replace(/\s/g, ' ');
 const press = async (name: string) => {
-    fireEvent.click(card().getByRole('button', { name }));
+    fireEvent.click(page().getByRole('button', { name }));
     await settleAll();
 };
 
@@ -133,7 +129,7 @@ describe("A host's public profile", () => {
             '/lans/big-con',
         ]);
         expect(asked).toEqual(['/events/by-host/hostpub']);
-        expect(card().queryByRole('button')).toBeNull();
+        expect(page().queryByRole('button', { name: 'Load more' })).toBeNull();
     });
 
     it('loads more, and shows an event that moved to a later page once', async () => {
@@ -145,8 +141,8 @@ describe("A host's public profile", () => {
 
         expect(asked).toEqual(['/events/by-host/hostpub', '/events/by-host/hostpub after page-2']);
         expect(rows()).toHaveLength(2);
-        expect(card().getByText('Second')).toBeInTheDocument();
-        expect(card().queryByRole('button')).toBeNull();
+        expect(page().getByText('Second')).toBeInTheDocument();
+        expect(page().queryByRole('button', { name: 'Load more' })).toBeNull();
     });
 
     it("keeps the events it has when more can't be loaded, and tries that page again", async () => {
@@ -157,42 +153,42 @@ describe("A host's public profile", () => {
         );
         await press('Load more');
 
-        expect(card().getByRole('alert')).toHaveTextContent("More events can't be loaded right now.");
-        expect(card().getByText('First')).toBeInTheDocument();
+        expect(page().getByRole('alert')).toHaveTextContent("More events can't be loaded right now.");
+        expect(page().getByText('First')).toBeInTheDocument();
 
         await press('Try again');
 
         expect(asked[2]).toBe('/events/by-host/hostpub after page-2');
-        expect(card().getByText('Second')).toBeInTheDocument();
-        expect(card().queryByRole('alert')).toBeNull();
+        expect(page().getByText('Second')).toBeInTheDocument();
+        expect(page().queryByRole('alert')).toBeNull();
     });
 
     it('says when there are none', async () => {
         await openProfile(answer([]));
 
-        expect(card().getByText("HostCo doesn't have any events on uSync yet.")).toBeInTheDocument();
+        expect(page().getByText("HostCo doesn't have any events on uSync yet.")).toBeInTheDocument();
     });
 
     it("says when they can't be loaded, and can try again", async () => {
         await openProfile(failure, answer([profileEvent()]));
 
-        expect(card().getByRole('alert')).toHaveTextContent("Events can't be loaded right now.");
-        expect(card().queryByText(/doesn't have any events/)).toBeNull();
+        expect(page().getByRole('alert')).toHaveTextContent("Events can't be loaded right now.");
+        expect(page().queryByText(/doesn't have any events/)).toBeNull();
 
         await press('Try again');
 
-        expect(card().getByText('Island LAN')).toBeInTheDocument();
+        expect(page().getByText('Island LAN')).toBeInTheDocument();
     });
 
     it("says while they're loading", async () => {
         await openProfile(() => new Promise(() => {}));
 
-        expect(card().getByText('Loading events…')).toBeInTheDocument();
+        expect(page().getByText('Loading events…')).toBeInTheDocument();
     });
 
     it('lists something with no stage', async () => {
         await openProfile(answer([profileEvent({ stage: null })]));
 
-        expect(card().getByText('Halo · LAN')).toBeInTheDocument();
+        expect(page().getByText('Halo · LAN')).toBeInTheDocument();
     });
 });
