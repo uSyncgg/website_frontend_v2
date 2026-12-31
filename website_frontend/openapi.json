@@ -1068,6 +1068,54 @@
         }
       }
     },
+    "/events/{event_id}/listing": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Own Listed Event",
+        "description": "A listed event as it is now, for its owner to change with PATCH /events/{event_id}: its fields,\nits own images, how many passes people have paid for, and what can't be changed. A field can\nhave an older value that's refused if it's sent back, so send only what changes. 404 for anyone\nbut its owner, and a 409 that says why for an event that's over, cancelled or hosted.\n\n::param event_id the event's own id, or its bracket's public id",
+        "operationId": "own_listed_event_events__event_id__listing_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnListingToEditOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/events/{event_id}/conversion": {
       "get": {
         "tags": [
@@ -15263,7 +15311,7 @@
           "paidPasses"
         ],
         "title": "ListingToEditOut",
-        "description": "What uSync staff see of a listed event before they change it."
+        "description": "What there is to edit of a listed event, and what to know before changing it."
       },
       "ManualMoveIn": {
         "properties": {
@@ -16058,6 +16106,526 @@
           "canDelete"
         ],
         "title": "OwnListingOut"
+      },
+      "OwnListingToEditOut": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startsat"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "game": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game",
+            "description": "Its key. Null for a convention"
+          },
+          "teamSize": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teamsize"
+          },
+          "externalUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Externalurl"
+          },
+          "entryFeeCents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entryfeecents"
+          },
+          "prizeCents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prizecents"
+          },
+          "prizeBasis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guaranteed",
+                  "entrant_based"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prizebasis"
+          },
+          "details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Details"
+          },
+          "feeDetails": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Feedetails"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified",
+            "description": "Its host's, if it has a host"
+          },
+          "seoTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seotitle"
+          },
+          "seoDescription": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seodescription"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address",
+            "description": "Null for an older LAN too, whose place is only text"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location",
+            "description": "As its page shows it"
+          },
+          "matchedAddress": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matchedaddress",
+            "description": "The match picked for `address`. Null if its city was entered by hand"
+          },
+          "gameTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gametitle"
+          },
+          "gameMode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gamemode"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform"
+          },
+          "bestOf": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestof"
+          },
+          "regions": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "ALL",
+                "NA",
+                "USA",
+                "EU",
+                "UK",
+                "APAC",
+                "OCE",
+                "SA",
+                "ME"
+              ]
+            },
+            "type": "array",
+            "title": "Regions"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "seasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "spring",
+                "summer",
+                "fall",
+                "winter"
+              ]
+            },
+            "type": "array",
+            "title": "Seasons"
+          },
+          "seasonText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seasontext",
+            "description": "An older league's text for when it runs. Picking seasons or a start date removes it"
+          },
+          "startDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startdate",
+            "description": "A seasonal league's last season's too, which its page no longer shows"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "leagueType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "high_school",
+                  "collegiate"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leaguetype"
+          },
+          "leagueParent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leagueparent",
+            "description": "Only uSync staff can change it"
+          },
+          "bannerImg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bannerimg"
+          },
+          "headerImg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headerimg"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "league",
+              "lan",
+              "tournament",
+              "convention"
+            ],
+            "title": "Eventtype"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "underway",
+              "complete",
+              "cancelled"
+            ],
+            "title": "Stage"
+          },
+          "hasOwner": {
+            "type": "boolean",
+            "title": "Hasowner",
+            "description": "Its owner is told about every staff change"
+          },
+          "hasHost": {
+            "type": "boolean",
+            "title": "Hashost",
+            "description": "Its host decides whether it's verified"
+          },
+          "hasStaffBuiltBracket": {
+            "type": "boolean",
+            "title": "Hasstaffbuiltbracket",
+            "description": "Its game and team size can't change then"
+          },
+          "paidPasses": {
+            "type": "integer",
+            "title": "Paidpasses",
+            "description": "Passes people have paid for and not had refunded"
+          },
+          "leagueParentName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leagueparentname",
+            "description": "Null unless it's a league in one"
+          },
+          "betweenSeasons": {
+            "type": "boolean",
+            "title": "Betweenseasons",
+            "description": "Whether a seasonal league's dates are the last season's. The next season needs both a start and a last day"
+          },
+          "cantMoveStartReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantmovestartreason",
+            "description": "Null while its owner can move it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "startsAt",
+          "endDate",
+          "timezone",
+          "game",
+          "teamSize",
+          "externalUrl",
+          "entryFeeCents",
+          "prizeCents",
+          "prizeBasis",
+          "details",
+          "feeDetails",
+          "verified",
+          "seoTitle",
+          "seoDescription",
+          "address",
+          "city",
+          "state",
+          "location",
+          "matchedAddress",
+          "gameTitle",
+          "gameMode",
+          "platform",
+          "bestOf",
+          "regions",
+          "skills",
+          "seasons",
+          "seasonText",
+          "startDate",
+          "region",
+          "leagueType",
+          "leagueParent",
+          "id",
+          "eventType",
+          "path",
+          "stage",
+          "hasOwner",
+          "hasHost",
+          "hasStaffBuiltBracket",
+          "paidPasses",
+          "leagueParentName",
+          "betweenSeasons",
+          "cantMoveStartReason"
+        ],
+        "title": "OwnListingToEditOut",
+        "description": "What an event's owner sees of it before they change it."
       },
       "OwnListingsOut": {
         "properties": {
