@@ -173,7 +173,7 @@ type EventToCopy = { event: HostedEvent; address: string | null };
 const loadEventToCopy = async (eventId: string): Promise<EventToCopy | null> => {
     const event = await getHostedEvent(eventId);
     if (!event.isEventOwner || event.listedLan) return null;
-    return { event, address: event.eventType === 'lan' ? await getEventAddress(eventId) : null };
+    return { event, address: event.eventType === 'lan' ? (await getEventAddress(eventId)).address : null };
 };
 
 const DuplicatedEvent = ({ from, ...props }: OpenFormProps & { from: string }) => {

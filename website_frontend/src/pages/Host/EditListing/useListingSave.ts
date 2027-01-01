@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 import { saveListing } from 'services/events';
 import type { ListingChanges, ListingToEdit } from 'services/events';
-import { getApiErrorMessage, getFieldErrors } from 'utils/apiError';
+import { getFieldErrors } from 'utils/apiError';
 import type { FieldError } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { addressProblem } from '../EventForm/AddressField';
+import { problemsByField, whyNotSaved } from '../EventForm/refusedSave';
 import { isSameValue, keysIn } from '../EventForm/savedFields';
 import type { FieldProblems } from '../EventForm/savedFields';
 import { PLACE_FIELDS } from './listingForm';
@@ -30,7 +31,7 @@ export const useListingSave = (listing: ListingToEdit, { changes, problems }: Li
     const isSaving = useRef(false);
 
     const shown: FieldProblems = {
-        ...byField(
+        ...problemsByField(
             refusal.errors.filter(({ field }) =>
                 fieldsAbout(field).every((name) =>
                     isSameValue(name, valueIn(changes, name), valueIn(refusal.sent, name)),
@@ -80,19 +81,3 @@ const isSearchDown = (error: unknown, { reference }: ListingChanges): boolean =>
 
 const valueIn = (changes: ListingChanges, field: string): unknown =>
     new Map<string, unknown>(Object.entries(changes)).get(field);
-
-/** A field can have several problems. */
-const byField = (errors: FieldError[]): FieldProblems =>
-    Object.fromEntries(
-        errors.map(({ field }) => [
-            field,
-            { reason: errors.flatMap((error) => (error.field === field ? [error.message] : [])).join(' ') },
-        ]),
-    );
-
-const whyNotSaved = (error: unknown): string => {
-    const status = apiErrorStatus(error);
-    return status === undefined || status >= 500
-        ? "We didn't hear back, so your changes may not be saved. Try again."
-        : `Your changes weren't saved. ${getApiErrorMessage(error)}`;
-};

@@ -7,6 +7,8 @@ import { eventPoolBreakdown, type EventMoneyInputs, type EventPoolBreakdown } fr
 import { EVENT_STAGE_LABELS } from 'utils/eventStage';
 import { isListedLan, type EventType } from 'utils/hostEvents';
 import type { AxiosResponse } from 'axios';
+import { changeEventAddress } from './addresses';
+import type { EventAddress } from './addresses';
 import type { ApiResponse, ApiSchema } from 'types/api';
 
 export type HostedEvent = ApiSchema<'EventOut'>;
@@ -330,6 +332,10 @@ export const isLive = (event: Pick<HostedEvent, 'stage'>): boolean => event.stag
 export const isBeforeLive = (event: Pick<HostedEvent, 'stage'>): boolean =>
     ['registration', 'seeding'].includes(event.stage);
 
+/** Whether a hosted event's name, images and such can still change. A listed LAN's bracket has none of its own. */
+export const canChangeDetails = (event: Pick<HostedEvent, 'listedLan' | 'stage'>): boolean =>
+    !isListedLan(event) && event.stage !== 'paid_out' && event.stage !== 'cancelled';
+
 // The server refuses a hosted event's delay once the bracket is live: entrants would get a
 // misleading notice. A listed LAN's bracket keeps its delay: its stages are #170's.
 export const canDelayStart = (event: Pick<HostedEvent, 'listedLan' | 'stage'>): boolean =>
@@ -387,6 +393,21 @@ export const viewerMatch = (
 
 export const updateEvent = (id: string, fields: ApiSchema<'EventUpdate'>) =>
     eventCall(apiClient.patch<ApiResponse<'/brackets/{event_id}', 'patch'>>(url(id), fields));
+
+export type HostedDetails = Pick<ApiSchema<'EventUpdate'>, 'name' | 'description'>;
+
+/** Throws when it's refused, unlike updateEvent, for a form that says why beside the field. */
+export const saveHostedDetails = async (id: string, changes: HostedDetails): Promise<void> => {
+    const { data } = await apiClient.patch<ApiResponse<'/brackets/{event_id}', 'patch'>>(url(id), changes);
+    cacheEvent(data);
+};
+
+/** Moves a hosted LAN, and loads it again for its new place and start. Throws when it's refused. */
+export const moveHostedLan = async (id: string, pick: ApiSchema<'AddressPickIn'>): Promise<EventAddress> => {
+    const address = await changeEventAddress(id, pick);
+    await fetchEvent(id);
+    return address;
+};
 
 export const deleteEvent = async (id: string) => {
     const ok = await run(apiClient.delete<ApiResponse<'/brackets/{event_id}', 'delete'>>(url(id)));
