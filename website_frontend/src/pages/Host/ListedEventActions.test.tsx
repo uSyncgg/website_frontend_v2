@@ -9,7 +9,7 @@ import { settleAll } from 'test/settle';
 import type { ApiResponse } from 'types/api';
 import { EventDashboard } from './EventDashboard';
 
-// Cancelling and deleting listed events, and finding finished ones under Archived.
+// Converting, cancelling and deleting listed events, and finding finished ones under Archived.
 
 jest.mock('services/apiClient', () => ({
     __esModule: true,
@@ -89,6 +89,35 @@ const eventNames = () =>
         .getAllByRole('heading')
         .map(({ textContent }) => textContent)
         .filter((text) => listings.some(({ name }) => name === text) || hosted.some(({ name }) => name === text));
+
+describe('converting to hosted', () => {
+    const convertLink = () => screen.queryByRole('link', { name: 'Convert Friday Cup to Hosted' });
+
+    test('leads to the form when the API allows it', async () => {
+        listings = [upcoming];
+        await open('hosting');
+
+        expect(convertLink()).toHaveAttribute('href', '/host/listed/cup/convert');
+    });
+
+    test("isn't offered when the API doesn't, which gives its reason where the owner could expect it", async () => {
+        const reason = "LANs with passes on uSync can't be converted to hosted yet.";
+        listings = [{ ...upcoming, canConvert: false, cantConvertReason: reason }];
+        await open('hosting');
+
+        expect(convertLink()).toBeNull();
+        expect(screen.getByText(reason)).toBeInTheDocument();
+    });
+
+    test('is hidden for any other event', async () => {
+        listings = [{ ...upcoming, canConvert: false }];
+        await open('hosting');
+
+        expect(screen.getByRole('heading', { name: 'Friday Cup' })).toBeInTheDocument();
+        expect(convertLink()).toBeNull();
+        expect(screen.queryByText(/convert/i)).toBeNull();
+    });
+});
 
 describe('cancelling', () => {
     const nowCancelled = async () => {
