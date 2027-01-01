@@ -1,7 +1,7 @@
 import type { ApiSchema } from 'types/api';
 
 export type LanPage = ApiSchema<'LanInformationOut'>;
-export type LeaguePage = ApiSchema<'LeaguesOut'>;
+export type LeaguePage = ApiSchema<'LeagueInformationOut'>;
 
 /** A LAN as a list or map loads it: an Upcoming listed one, unless told otherwise. */
 export const lanListing = (fields: Partial<ApiSchema<'LansOut'>> = {}): ApiSchema<'LansOut'> => ({
@@ -34,6 +34,8 @@ export const lanPage = (fields: Partial<LanPage> = {}): LanPage => ({
     ...lanListing(),
     hosting: 'listed',
     bracket_public_id: null,
+    host: null,
+    has_owner: false,
     staff_fee_details: [],
     entry_fee_cents: 2500,
     entry_fee_text: null,
@@ -48,6 +50,8 @@ export const lanPage = (fields: Partial<LanPage> = {}): LanPage => ({
 /** A league as both its Event Page and the lists load it: one by its seasons, unless told otherwise. */
 export const leaguePage = (fields: Partial<LeaguePage> = {}): LeaguePage => ({
     event_id: '22222222-2222-4222-8222-222222222222',
+    host: null,
+    has_owner: false,
     name: 'Pro League',
     seasonality: 'Annual Spring and Fall Seasons',
     seasons: ['spring', 'fall'],

@@ -84,7 +84,7 @@ export interface paths {
          *     ::param game the string containing the game
          *     ::param db the Asynchronous Session depending on the local session to acquire the db object
          *
-         *     ::return either a league parent or a league validated by either the LeagueParentsOut or LeaguesOut schema
+         *     ::return either a league parent or a league validated by either the LeagueParentInformationOut or LeagueInformationOut schema
          */
         get: operations["league_information_events_leagues__game___path__information_get"];
         put?: never;
@@ -225,8 +225,9 @@ export interface paths {
         };
         /**
          * Host Profile Events
-         * @description The events a profile is shown as the host of, hosted and listed, a page at a time: current ones,
-         *     then Past Events. Cancelled Events are left out.
+         * @description What a profile is shown as the host of, a page at a time: hosted and listed events, League Parents
+         *     and listed platforms. Current ones first, then Past Events. Cancelled Events are left out, and so
+         *     are the divisions a League Parent in the list has on its own page.
          *
          *     ::param public_id the host profile's (404 if there is none)
          *     ::param cursor the previous page's nextCursor
@@ -1740,6 +1741,70 @@ export interface paths {
          *     the token, never the form.
          */
         post: operations["createEventClaim_host_event_claims_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Claimstoreview
+         * @description The Event Claims waiting for a review, a page of listings at a time, the one waiting longest first,
+         *     each with every claim waiting on it. With `list=reviewed`, the reviewed ones, latest first, one claim
+         *     to a listing.
+         */
+        get: operations["claimsToReview_admin_event_claims_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-claims/{claim_id}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Claimproof
+         * @description A link to the claim's proof picture, which works for 10 minutes. 404 once it's deleted.
+         */
+        get: operations["claimProof_admin_event_claims__claim_id__proof_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-claims/{claim_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approveclaim
+         * @description Makes the claimant the listing's owner, with their host profile as its host, and rejects the other
+         *     claims waiting on it. Every host is told in the app and by email. 409 with the claim's
+         *     `cantApproveReason` if it can't be approved, 403 if this staff member can't. Audit logged.
+         */
+        post: operations["approveClaim_admin_event_claims__claim_id__approve_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3463,6 +3528,14 @@ export interface components {
             /** Lastmessageid */
             lastMessageId: number;
         };
+        /** ClaimApprovalIn */
+        ClaimApprovalIn: {
+            /**
+             * Staffnote
+             * @description Only uSync staff ever see it
+             */
+            staffNote?: string | null;
+        };
         /** ClaimOut */
         ClaimOut: {
             /** Matchid */
@@ -3488,6 +3561,50 @@ export interface components {
             owned: boolean;
             /** Pending Claim */
             pending_claim: boolean;
+        };
+        /**
+         * ClaimedListingOut
+         * @description What a claim is for: a listed event, a listed platform or a League Parent.
+         */
+        ClaimedListingOut: {
+            /**
+             * Eventid
+             * Format: uuid
+             */
+            eventId: string;
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "league" | "lan" | "tournament" | "convention" | "league_parent" | "wager" | "head_to_head";
+            /**
+             * Path
+             * @description Its page's path on the site. Null for an event uSync hosts by now
+             */
+            path: string | null;
+            /** Verified */
+            verified: boolean;
+        };
+        /** ClaimsOnListingOut */
+        ClaimsOnListingOut: {
+            listing: components["schemas"]["ClaimedListingOut"];
+            /**
+             * Claims
+             * @description Every waiting claim on it, the oldest first, or one reviewed claim
+             */
+            claims: components["schemas"]["EventClaimToReviewOut"][];
+        };
+        /** ClaimsToReviewOut */
+        ClaimsToReviewOut: {
+            /** Listings */
+            listings: components["schemas"]["ClaimsOnListingOut"][];
+            /**
+             * Nextcursor
+             * @description Null on the last page
+             */
+            nextCursor: string | null;
         };
         /**
          * CodTournamentOut
@@ -3882,12 +3999,84 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "pending" | "approved" | "rejected";
+            status: "pending" | "approved" | "rejected" | "revoked";
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+        };
+        /** EventClaimToReviewOut */
+        EventClaimToReviewOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected" | "revoked";
+            /** Accountemail */
+            accountEmail: string;
+            /** @description Null if the claimant has deleted it since */
+            hostProfile: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Role
+             * @description What they say they are. It gives them nothing
+             * @enum {string}
+             */
+            role: "owner" | "organizer" | "staff" | "other";
+            /**
+             * Contactmethod
+             * @enum {string}
+             */
+            contactMethod: "email" | "discord" | "twitter";
+            /** Contact */
+            contact: string;
+            /** Description */
+            description: string;
+            /**
+             * Hasproof
+             * @description False once its picture is deleted
+             */
+            hasProof: boolean;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /**
+             * Reviewedat
+             * @description Null while it's waiting, and for one reviewed before the site did that
+             */
+            reviewedAt: string | null;
+            /**
+             * Staffnote
+             * @description Only uSync staff ever see it
+             */
+            staffNote: string | null;
+            /**
+             * Reasonforhost
+             * @description Why it was rejected, or its approval undone
+             */
+            reasonForHost: string | null;
+            /**
+             * Cantapprovereason
+             * @description Why the staff member asking can't approve it now. Null if they can, and once it's reviewed
+             */
+            cantApproveReason: string | null;
+            /**
+             * Losesbadge
+             * @description Whether approving it takes the listing's Verified badge away
+             */
+            losesBadge: boolean;
+            /**
+             * Losesheaderimage
+             * @description Whether approving it hides the listing's own Header Image, as only a verified event shows one
+             */
+            losesHeaderImage: boolean;
         };
         /** EventCreate */
         EventCreate: {
@@ -4834,6 +5023,12 @@ export interface components {
          * @description A LAN's information page. A hosted one's `url` is its bracket's public page.
          */
         LanInformationOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
             /**
              * Hosting
              * @enum {string}
@@ -4973,6 +5168,89 @@ export interface components {
             stage: "upcoming" | "underway" | "complete" | "cancelled";
         };
         /**
+         * LeagueInformationOut
+         * @description A listed league's information page.
+         */
+        LeagueInformationOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Seasonality
+             * @description When the league runs, as one text: its old season text, or else its seasons, or else its dates.
+             */
+            seasonality: string;
+            /**
+             * Seasons
+             * @description The seasons it runs in, in the order of the year.
+             */
+            seasons: ("spring" | "summer" | "fall" | "winter")[];
+            /**
+             * Season Text
+             * @description Only for a league from before `seasons`, until someone gives it seasons or a start date.
+             */
+            season_text: string | null;
+            /**
+             * Start Date
+             * @description Null if it has no start, or it's between seasons: the last season's dates aren't shown.
+             */
+            start_date: string | null;
+            /**
+             * End Date
+             * @description Its last day. Null if unknown, or as start_date is.
+             */
+            end_date: string | null;
+            /**
+             * Timezone
+             * @description Which timezone its dates are in. Null without any.
+             */
+            timezone: string | null;
+            /** Details */
+            details: string[];
+            /** Region */
+            region: string;
+            /** Team Size */
+            team_size: string;
+            /** Fee Details */
+            fee_details: string[];
+            /** Url */
+            url: string;
+            /** Header Img */
+            header_img: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Header Img Is Default */
+            header_img_is_default: boolean;
+            /** Verified */
+            verified: boolean;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
+            /** Path */
+            path: string;
+            /** Group */
+            group: string | null;
+            /** Is Hs */
+            is_hs: boolean;
+            /** Is College */
+            is_college: boolean;
+            /** Seo Title */
+            seo_title: string;
+            /** Seo Description */
+            seo_description: string;
+            /** Game */
+            game: string;
+        };
+        /**
          * LeagueParentForm
          * @description What uSync staff fill in for a League Parent. A new one needs a name, game and league type. An
          *     edit keeps what it doesn't send. A key it doesn't know is refused, so nobody thinks they changed
@@ -4991,6 +5269,45 @@ export interface components {
             seoTitle?: string | null;
             /** Seodescription */
             seoDescription?: string | null;
+        };
+        /**
+         * LeagueParentInformationOut
+         * @description A League Parent's page, with its divisions.
+         */
+        LeagueParentInformationOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Header Img */
+            header_img: string;
+            /** Verified */
+            verified: boolean;
+            /** Path */
+            path: string;
+            /** Game */
+            game: string;
+            /**
+             * Leagues
+             * @default []
+             */
+            leagues: components["schemas"]["LeaguesOut"][];
+            /** Is Hs */
+            is_hs: boolean;
+            /** Is College */
+            is_college: boolean;
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
         };
         /** LeagueParentOut */
         LeagueParentOut: {
@@ -5584,6 +5901,8 @@ export interface components {
             amount_cents?: number | null;
             /** Placement */
             placement?: number | null;
+            /** Contact To Change */
+            contact_to_change?: boolean;
         };
         /** NotificationOut */
         NotificationOut: {
@@ -5593,7 +5912,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "team_joined" | "team_signed_up" | "team_pending" | "entry_dropped" | "sign_ups_closed" | "event_delayed" | "event_moved" | "match_ready" | "opponent_reported" | "score_disputed" | "no_show_reported" | "issue_opened" | "admin_joined" | "team_ownership" | "prize_paid" | "host_payout" | "auto_pay_requested" | "entry_fee_paid" | "entry_refunded" | "event_cancelled" | "staff_changed_event" | "event_deleted" | "wallet_deposit" | "wallet_frozen" | "wallet_adjusted" | "deposit_refunded" | "withdrawal_requested" | "withdrawal_completed" | "withdrawal_returned";
+            type: "team_joined" | "team_signed_up" | "team_pending" | "entry_dropped" | "sign_ups_closed" | "event_delayed" | "event_moved" | "match_ready" | "opponent_reported" | "score_disputed" | "no_show_reported" | "issue_opened" | "admin_joined" | "team_ownership" | "prize_paid" | "host_payout" | "auto_pay_requested" | "entry_fee_paid" | "entry_refunded" | "event_cancelled" | "staff_changed_event" | "event_deleted" | "event_claim_approved" | "event_claim_rejected" | "wallet_deposit" | "wallet_frozen" | "wallet_adjusted" | "deposit_refunded" | "withdrawal_requested" | "withdrawal_completed" | "withdrawal_returned";
             data: components["schemas"]["NotificationData"];
             /** Read */
             read: boolean;
@@ -5676,11 +5995,6 @@ export interface components {
             /** Name */
             name: string;
             /**
-             * Eventtype
-             * @enum {string}
-             */
-            eventType: "league" | "lan" | "tournament" | "convention";
-            /**
              * Game
              * @description Its name. Null for a convention
              */
@@ -5705,6 +6019,11 @@ export interface components {
              * @description With its leading slash. A league's is under its game's leagues
              */
             path: string;
+            /**
+             * Eventtype
+             * @enum {string}
+             */
+            eventType: "league" | "lan" | "tournament" | "convention";
             /**
              * Stage
              * @enum {string}
@@ -6005,6 +6324,48 @@ export interface components {
             /** Timezone */
             timezone: string;
         };
+        /**
+         * PlatformInformationOut
+         * @description A listed platform's page. A wager's and a head-to-head's have the same fields.
+         */
+        PlatformInformationOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /** Fee Details */
+            fee_details: string[];
+            /** Details */
+            details: string[];
+            /** Restrictions */
+            restrictions: {
+                [key: string]: string | string[];
+            };
+            /** Availability */
+            availability: string[];
+            /** Url */
+            url: string;
+            /** Header Img */
+            header_img: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Verified */
+            verified: boolean;
+            /** Path */
+            path: string;
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
+            /** Game */
+            game: string;
+        };
         /** PlayerPublic */
         PlayerPublic: {
             /**
@@ -6110,11 +6471,6 @@ export interface components {
             /** Name */
             name: string;
             /**
-             * Eventtype
-             * @enum {string}
-             */
-            eventType: "league" | "lan" | "tournament" | "convention";
-            /**
              * Game
              * @description Its name. Null for a convention
              */
@@ -6140,13 +6496,18 @@ export interface components {
              */
             path: string;
             /**
+             * Eventtype
+             * @description A League Parent's page is under its game's leagues, and a platform's under its game's wagers or head-to-head
+             */
+            eventType: ("league" | "lan" | "tournament" | "convention") | ("league_parent" | "wager" | "head-to-head");
+            /**
              * Bracketpublicid
              * @description A hosted event's id, for its Bracket Page. Null for a listed event, even a LAN with a bracket
              */
             bracketPublicId: string | null;
             /**
              * Stage
-             * @description Null for what has no stage
+             * @description Null for a League Parent or platform, which has no dates either
              */
             stage: ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled") | ("upcoming" | "underway" | "complete" | "cancelled") | null;
         };
@@ -6251,6 +6612,11 @@ export interface components {
             details?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** ProofLinkOut */
+        ProofLinkOut: {
+            /** Url */
+            url: string;
         };
         /** PublicPaymentsView */
         PublicPaymentsView: {
@@ -7420,6 +7786,12 @@ export interface components {
          * @description A tournament's information page. A hosted one's `url` is its bracket's public page.
          */
         TournamentOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
             /**
              * Hosting
              * @enum {string}
@@ -7464,12 +7836,6 @@ export interface components {
             name: string;
             /** Description */
             description: string;
-            host: components["schemas"]["ProfileSummary"] | null;
-            /**
-             * Has Owner
-             * @description Whether an account can manage it. One with none can be claimed if it's listed
-             */
-            has_owner: boolean;
             /** Game */
             game: string;
             /** Game Title */
@@ -7895,7 +8261,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LeagueParentsOut"] | components["schemas"]["LeaguesOut"];
+                    "application/json": components["schemas"]["LeagueParentInformationOut"] | components["schemas"]["LeagueInformationOut"];
                 };
             };
             /** @description Validation Error */
@@ -8263,7 +8629,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LeaguesOut"] | components["schemas"]["LansOut"] | components["schemas"]["WagersOut"] | components["schemas"]["XpsOut"];
+                    "application/json": components["schemas"]["LeaguesOut"] | components["schemas"]["LansOut"] | components["schemas"]["PlatformInformationOut"];
                 };
             };
             /** @description Validation Error */
@@ -10448,6 +10814,103 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EventClaimOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claimsToReview_admin_event_claims_get: {
+        parameters: {
+            query?: {
+                list?: "waiting" | "reviewed";
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimsToReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claimProof_admin_event_claims__claim_id__proof_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProofLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approveClaim_admin_event_claims__claim_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimApprovalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
