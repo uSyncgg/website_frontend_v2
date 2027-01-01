@@ -16,7 +16,12 @@ import styles from './Host.module.css';
 const DAYS = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 // A tournament is played online, so its start is in the viewer's own time. The others are days where the event is.
-export const dateText = ({ eventType, startsAt, endDate, timezone }: OwnListedEvent): string => {
+export const dateText = ({
+    eventType,
+    startsAt,
+    endDate,
+    timezone,
+}: Pick<OwnListedEvent, 'eventType' | 'startsAt' | 'endDate' | 'timezone'>): string => {
     if (startsAt === null || timezone === null) return 'No dates set';
     if (eventType === 'tournament') return formatDate(startsAt);
     const firstDay = localStartIn(startsAt, timezone).date;
