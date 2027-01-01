@@ -64,6 +64,9 @@ export const bracketEvent = (overrides = {}) => ({
     viewerCanAct: true,
     bracket: null,
     listedLan: false,
+    eventPagePath: '/tournaments/usync-friday-night-1v1s',
+    seoTitle: 'uSync Friday Night 1v1s - Call of Duty',
+    seoDescription: '1v1 Call of Duty tournament, January 10, 2030.',
     ...overrides,
 });
 

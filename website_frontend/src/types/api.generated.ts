@@ -193,6 +193,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/by-host/{public_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Host Profile Events
+         * @description The events a profile is shown as the host of, hosted and listed, a page at a time: current ones,
+         *     then Past Events. Cancelled Events are left out.
+         *
+         *     ::param public_id the host profile's (404 if there is none)
+         *     ::param cursor the previous page's nextCursor
+         */
+        get: operations["host_profile_events_events_by_host__public_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/lans/{path}/information": {
         parameters: {
             query?: never;
@@ -4032,6 +4056,8 @@ export interface components {
              * @default false
              */
             listedLan: boolean;
+            /** Eventpagepath */
+            eventPagePath: string | null;
             /** Seotitle */
             seoTitle: string;
             /** Seodescription */
@@ -5190,6 +5216,8 @@ export interface components {
             event_id?: string;
             /** Event Name */
             event_name?: string;
+            /** Event Path */
+            event_path?: string;
             /** Match Id */
             match_id?: string;
             /** Opponent */
@@ -5731,6 +5759,66 @@ export interface components {
              * @default []
              */
             others: components["schemas"]["ProfileSummary"][];
+        };
+        /** ProfileEventOut */
+        ProfileEventOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Bracketpublicid
+             * @description A hosted event's id, for its Bracket Page. Null for a listed event, even a LAN with a bracket
+             */
+            bracketPublicId: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Eventtype
+             * @enum {string}
+             */
+            eventType: "league" | "lan" | "tournament" | "convention";
+            /**
+             * Game
+             * @description Its name. Null for a convention
+             */
+            game: string | null;
+            /**
+             * Startsat
+             * @description Null, with the last day and timezone, if it has no dates to show, such as a league between seasons
+             */
+            startsAt: string | null;
+            /**
+             * Enddate
+             * @description The last day, in its timezone
+             */
+            endDate: string | null;
+            /**
+             * Timezone
+             * @description A LAN's or convention's is the venue's. Eastern if the event doesn't say
+             */
+            timezone: string | null;
+            /**
+             * Stage
+             * @description Null for what has no stage
+             */
+            stage: ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled") | ("upcoming" | "underway" | "complete" | "cancelled") | null;
+            /**
+             * Path
+             * @description With its leading slash. A league's is under its game's leagues
+             */
+            path: string;
+        };
+        /** ProfileEventsOut */
+        ProfileEventsOut: {
+            /** Events */
+            events: components["schemas"]["ProfileEventOut"][];
+            /**
+             * Nextcursor
+             * @description Null on the last page
+             */
+            nextCursor: string | null;
         };
         /** ProfileRef */
         ProfileRef: {
@@ -7583,6 +7671,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnListingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    host_profile_events_events_by_host__public_id__get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileEventsOut"];
                 };
             };
             /** @description Validation Error */

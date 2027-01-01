@@ -4,17 +4,6 @@ import type { ProfileType } from 'utils/profiles';
 
 type Token = string | null | undefined;
 
-// The API schema doesn't have this route, so it's written by hand from what the profile page reads.
-export type ProfileEvent = {
-    kind: 'lan' | 'league' | 'wager' | 'h2h';
-    name: string;
-    game: string;
-    path: string;
-    date?: string | null;
-    location?: string | null;
-    verified: boolean;
-};
-
 // Every /users/me call needs the logged-in user's Bearer token.
 const authHeader = (token: Token) => ({ headers: { Authorization: `Bearer ${token}` } });
 
@@ -36,10 +25,6 @@ export const checkUsername = (username: string, type: ProfileType) =>
             params: { type },
         })
         .then((res) => res.data);
-
-// The public events a host or venue profile's account owns: [{ kind, name, game, path, date, location, verified }].
-export const getProfileEvents = (publicId: string) =>
-    apiClient.get<ProfileEvent[]>(`/users/profiles/${encodeURIComponent(publicId)}/events`).then((res) => res.data);
 
 // A public profile, plus `others`: the same account's other profiles, for the view switcher.
 export const getProfile = (publicId: string) =>
