@@ -3,16 +3,15 @@ import { findGameByApiName } from 'data/games';
 import { useTournamentInfo } from 'hooks';
 import { useRouteParams } from 'hooks/useRouteParams';
 import { NotFound } from 'pages/NotFound';
-import { Link } from 'react-router';
-import { profileUrl, ROUTE_PATHS, tournamentUrl } from 'routes/routePaths';
+import { ROUTE_PATHS, tournamentUrl } from 'routes/routePaths';
 import type { ApiSchema } from 'types/api';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { lastDayText, viewerStart } from 'utils/tournamentTimes';
 import { costLines } from './EventPage/costLines';
 import { CancelledBracketLink, EventMainButton } from './EventPage/EventMainButton';
 import { EventPageFrame } from './EventPage/EventPageFrame';
-import styles from './EventPage/EventPage.module.css';
 import { EventStageNotice } from './EventPage/EventStageNotice';
+import { HostedBy } from './EventPage/HostedBy';
 import { MatchSettings } from './EventPage/MatchSettings';
 
 type Tournament = ApiSchema<'TournamentOut'>;
@@ -42,16 +41,11 @@ export const TournamentDetail = () => {
 };
 
 const TournamentInformation = ({ tournament }: { tournament: Tournament }) => {
-    const { event_id, hosting, stage, host, has_owner, starts_at, end_date, details } = tournament;
-    const canBeClaimed = hosting === 'listed' && !has_owner && stage !== 'cancelled';
+    const { stage, host, starts_at, end_date, details } = tournament;
     return (
         <>
             <EventStageNotice stage={stage} />
-            {host && (
-                <p className={styles.host}>
-                    Hosted by <Link to={profileUrl(host)}>{host.username}</Link>
-                </p>
-            )}
+            <HostedBy host={host} />
             <div className="eventInfoCardContainer">
                 <div>
                     <EventInfoCard
@@ -72,7 +66,7 @@ const TournamentInformation = ({ tournament }: { tournament: Tournament }) => {
                 <MatchSettings tournament={tournament} />
             </div>
             <CancelledBracketLink event={tournament} />
-            {canBeClaimed && <ClaimEventPrompt eventId={event_id} />}
+            <ClaimEventPrompt event={tournament} />
         </>
     );
 };

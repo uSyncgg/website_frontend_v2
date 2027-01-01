@@ -306,7 +306,7 @@ describe("Managing a listed LAN's bracket", () => {
 
         renderAt('/host/events/evt-lan');
 
-        expect(await tabNames()).toEqual(['Overview', 'Seeding', 'Bracket']);
+        expect(await tabNames()).toEqual(['Overview', 'Entrants', 'Seeding', 'Bracket']);
     });
 
     it('offers no sign-up, admin or ruleset changes, only a delayed start', async () => {

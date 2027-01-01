@@ -13,6 +13,7 @@ import { buildEventPath } from 'utils/eventPaths';
 import { NotFound } from 'pages/NotFound';
 import '../EventInformation.css';
 import { getLoadErrorMessage } from 'utils/apiError';
+import { HostedBy } from './EventPage/HostedBy';
 
 const restrictionInfoList = (data) => {
     const avail = (data.availability || []).filter((s) => s && s.trim());
@@ -53,6 +54,8 @@ export const PlatformDetail = ({ eventType, game, sectionPath }) => {
                 </div>
             )}
 
+            {!loading && <HostedBy host={data?.host} />}
+
             {loading ? (
                 <p style={{ textAlign: 'center', color: 'white', fontSize: '1.5rem', padding: '2rem 0' }}>
                     Loading platform info...
@@ -81,7 +84,7 @@ export const PlatformDetail = ({ eventType, game, sectionPath }) => {
                 </div>
             )}
 
-            {!loading && data && <ClaimEventPrompt eventId={data.event_id} />}
+            {!loading && data && <ClaimEventPrompt event={data} />}
 
             <div className="backButtonContainer">
                 <BackButton path={sectionPath} />

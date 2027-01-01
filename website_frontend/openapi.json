@@ -113,7 +113,7 @@
           "Events"
         ],
         "summary": "League Information",
-        "description": "GET route to fetch leagues or their parents.\n\n::param path the string containing the frontend path slug\n::param game the string containing the game\n::param db the Asynchronous Session depending on the local session to acquire the db object\n\n::return either a league parent or a league validated by either the LeagueParentsOut or LeaguesOut schema",
+        "description": "GET route to fetch leagues or their parents.\n\n::param path the string containing the frontend path slug\n::param game the string containing the game\n::param db the Asynchronous Session depending on the local session to acquire the db object\n\n::return either a league parent or a league validated by either the LeagueParentInformationOut or LeagueInformationOut schema",
         "operationId": "league_information_events_leagues__game___path__information_get",
         "parameters": [
           {
@@ -143,10 +143,10 @@
                 "schema": {
                   "anyOf": [
                     {
-                      "$ref": "#/components/schemas/LeagueParentsOut"
+                      "$ref": "#/components/schemas/LeagueParentInformationOut"
                     },
                     {
-                      "$ref": "#/components/schemas/LeaguesOut"
+                      "$ref": "#/components/schemas/LeagueInformationOut"
                     }
                   ],
                   "title": "Response League Information Events Leagues  Game   Path  Information Get"
@@ -781,10 +781,7 @@
                       "$ref": "#/components/schemas/LansOut"
                     },
                     {
-                      "$ref": "#/components/schemas/WagersOut"
-                    },
-                    {
-                      "$ref": "#/components/schemas/XpsOut"
+                      "$ref": "#/components/schemas/PlatformInformationOut"
                     }
                   ],
                   "title": "Response Event Information By Path Events  Event Type   Game   Path  Get"
@@ -3115,7 +3112,7 @@
           "Admin"
         ],
         "summary": "Adminresetbracket",
-        "description": "Support: throws a published bracket away so the host can reseed it, until any match has a\nresult. Hosts can only reset a draft. Audit logged.",
+        "description": "Support: throws a published bracket away so the host can reseed it, until any match has a\nresult. Of a hosted event, hosts can only reset a draft. Audit logged.",
         "operationId": "adminResetBracket_admin_events__event_id__bracket_delete",
         "security": [
           {
@@ -4184,6 +4181,188 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/admin/event-claims": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Claimstoreview",
+        "description": "The Event Claims waiting for a review, a page of listings at a time, the one waiting longest first,\neach with every claim waiting on it. With `list=reviewed`, the reviewed ones, latest first, one claim\nto a listing.",
+        "operationId": "claimsToReview_admin_event_claims_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "waiting",
+                "reviewed"
+              ],
+              "type": "string",
+              "default": "waiting",
+              "title": "List"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimsToReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/event-claims/{claim_id}/proof": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Claimproof",
+        "description": "A link to the claim's proof picture, which works for 10 minutes. 404 once it's deleted.",
+        "operationId": "claimProof_admin_event_claims__claim_id__proof_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProofLinkOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/event-claims/{claim_id}/approve": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Approveclaim",
+        "description": "Makes the claimant the listing's owner, with their host profile as its host, and rejects the other\nclaims waiting on it. Every host is told in the app and by email. 409 with the claim's\n`cantApproveReason` if it can't be approved, 403 if this staff member can't. Audit logged.",
+        "operationId": "approveClaim_admin_event_claims__claim_id__approve_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimApprovalIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/event-drafts": {
@@ -6708,6 +6887,490 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brackets/{event_id}/bracket/published": {
+      "delete": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Resetpublishedbracket",
+        "description": "Throws a published bracket away so it can be reseeded, until any match has a result or a report\n(409). For whoever runs a listed LAN, and uSync staff; a hosted event's is staff's only. Apart from\nDELETE /brackets/{event_id}/bracket, so a page that still shows a draft can't reset a live one.",
+        "operationId": "resetPublishedBracket_brackets__event_id__bracket_published_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brackets/{event_id}/lan-entrants": {
+      "get": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Getlanentrants",
+        "description": "The entrants of a listed LAN's bracket, with nothing about who bought their passes. While it's a\ndraft, they're first reconciled with the LAN's paid team passes.",
+        "operationId": "getLanEntrants_brackets__event_id__lan_entrants_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanEntrantsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Addlanentrant",
+        "description": "Adds a team by hand. Returns the entrant list. 409 if the name is taken (ignoring case) or the\nbracket is published.",
+        "operationId": "addLanEntrant_brackets__event_id__lan_entrants_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPassEntrantAdd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanEntrantsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brackets/{event_id}/lan-entrants/{entrant_id}": {
+      "patch": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Changelanentrant",
+        "description": "Edits an entrant's name or gamertags, or leaves one with a pass out of the bracket or puts it\nback, while the bracket is a draft. Returns the entrant list.",
+        "operationId": "changeLanEntrant_brackets__event_id__lan_entrants__entrant_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          },
+          {
+            "name": "entrant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Entrant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPassEntrantChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanEntrantsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Removelanentrant",
+        "description": "Removes a team added by hand while the bracket is a draft; one with a pass is left out instead.\nReturns the entrant list.",
+        "operationId": "removeLanEntrant_brackets__event_id__lan_entrants__entrant_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          },
+          {
+            "name": "entrant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Entrant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanEntrantsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brackets/{event_id}/bracket/playoff": {
+      "get": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Getplayoffpreview",
+        "description": "The proposed playoff seeding of a Groups + Double Elimination bracket, from its final group\nstandings, with every tie the rules can't break. 409 if it has no group stage, isn't published\nor a group match has no result.",
+        "operationId": "getPlayoffPreview_brackets__event_id__bracket_playoff_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPlayoffPreviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Buildplayoff",
+        "description": "Builds the playoff bracket from the preview's seeding, with tied entrants in the order they were\nsettled. 409 if it's already built, 422 if anything but tied entrants moved.",
+        "operationId": "buildPlayoff_brackets__event_id__bracket_playoff_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPlayoffBuild"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Resetplayoff",
+        "description": "Deletes the playoff seeding and matches, so group results can change and it can be built again.\n409 if it isn't built or a playoff match has a result.",
+        "operationId": "resetPlayoff_brackets__event_id__bracket_playoff_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brackets/{event_id}/bracket/playoff/check": {
+      "post": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Checkplayoff",
+        "description": "The winners round 1 group rematches a playoff seeding leads to, without building it. Same\nrefusals as building.",
+        "operationId": "checkPlayoff_brackets__event_id__bracket_playoff_check_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPlayoffBuild"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPlayoffCheckOut"
                 }
               }
             }
@@ -9350,6 +10013,25 @@
         ],
         "title": "ChatReadIn"
       },
+      "ClaimApprovalIn": {
+        "properties": {
+          "staffNote": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staffnote",
+            "description": "Only uSync staff ever see it"
+          }
+        },
+        "type": "object",
+        "title": "ClaimApprovalIn"
+      },
       "ClaimOut": {
         "properties": {
           "matchId": {
@@ -9404,6 +10086,108 @@
         ],
         "title": "ClaimTargetOut",
         "description": "GET /host/event-claims/events/{event_id}: what the claim page needs to show before the form.\n`owned` means another account already owns it; `pending_claim` means this account already has a\nclaim under review. Either one means the form shouldn't be shown."
+      },
+      "ClaimedListingOut": {
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Eventid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "league",
+              "lan",
+              "tournament",
+              "convention",
+              "league_parent",
+              "wager",
+              "head_to_head"
+            ],
+            "title": "Kind"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path",
+            "description": "Its page's path on the site. Null for an event uSync hosts by now"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eventId",
+          "name",
+          "kind",
+          "path",
+          "verified"
+        ],
+        "title": "ClaimedListingOut",
+        "description": "What a claim is for: a listed event, a listed platform or a League Parent."
+      },
+      "ClaimsOnListingOut": {
+        "properties": {
+          "listing": {
+            "$ref": "#/components/schemas/ClaimedListingOut"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/EventClaimToReviewOut"
+            },
+            "type": "array",
+            "title": "Claims",
+            "description": "Every waiting claim on it, the oldest first, or one reviewed claim"
+          }
+        },
+        "type": "object",
+        "required": [
+          "listing",
+          "claims"
+        ],
+        "title": "ClaimsOnListingOut"
+      },
+      "ClaimsToReviewOut": {
+        "properties": {
+          "listings": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimsOnListingOut"
+            },
+            "type": "array",
+            "title": "Listings"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor",
+            "description": "Null on the last page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "listings",
+          "nextCursor"
+        ],
+        "title": "ClaimsToReviewOut"
       },
       "CodTournamentOut": {
         "properties": {
@@ -10637,7 +11421,8 @@
             "enum": [
               "pending",
               "approved",
-              "rejected"
+              "rejected",
+              "revoked"
             ],
             "title": "Status"
           },
@@ -10656,6 +11441,157 @@
         ],
         "title": "EventClaimOut",
         "description": "The created claim. Contact details and the proof path are never echoed back."
+      },
+      "EventClaimToReviewOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "revoked"
+            ],
+            "title": "Status"
+          },
+          "accountEmail": {
+            "type": "string",
+            "title": "Accountemail"
+          },
+          "hostProfile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null if the claimant has deleted it since"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "organizer",
+              "staff",
+              "other"
+            ],
+            "title": "Role",
+            "description": "What they say they are. It gives them nothing"
+          },
+          "contactMethod": {
+            "type": "string",
+            "enum": [
+              "email",
+              "discord",
+              "twitter"
+            ],
+            "title": "Contactmethod"
+          },
+          "contact": {
+            "type": "string",
+            "title": "Contact"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "hasProof": {
+            "type": "boolean",
+            "title": "Hasproof",
+            "description": "False once its picture is deleted"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "reviewedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewedat",
+            "description": "Null while it's waiting, and for one reviewed before the site did that"
+          },
+          "staffNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staffnote",
+            "description": "Only uSync staff ever see it"
+          },
+          "reasonForHost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasonforhost",
+            "description": "Why it was rejected, or its approval undone"
+          },
+          "cantApproveReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantapprovereason",
+            "description": "Why the staff member asking can't approve it now. Null if they can, and once it's reviewed"
+          },
+          "losesBadge": {
+            "type": "boolean",
+            "title": "Losesbadge",
+            "description": "Whether approving it takes the listing's Verified badge away"
+          },
+          "losesHeaderImage": {
+            "type": "boolean",
+            "title": "Losesheaderimage",
+            "description": "Whether approving it hides the listing's own Header Image, as only a verified event shows one"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "accountEmail",
+          "hostProfile",
+          "role",
+          "contactMethod",
+          "contact",
+          "description",
+          "hasProof",
+          "createdAt",
+          "reviewedAt",
+          "staffNote",
+          "reasonForHost",
+          "cantApproveReason",
+          "losesBadge",
+          "losesHeaderImage"
+        ],
+        "title": "EventClaimToReviewOut"
       },
       "EventCreate": {
         "properties": {
@@ -13757,8 +14693,125 @@
         "title": "LanBracketOut",
         "description": "A LAN's published bracket, which its page links to (\"View bracket\")."
       },
+      "LanEntrantOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "The bracket entry's id, as in the event's seeds."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "pass_order",
+              "hand_added"
+            ],
+            "title": "Source",
+            "description": "\"pass_order\" if it bought a pass, \"hand_added\" if it was added by hand."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The entrant's current team name."
+          },
+          "purchased_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased Name",
+            "description": "The team name on its pass, as bought. Null if it was added by hand."
+          },
+          "gamertags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gamertags"
+          },
+          "excluded": {
+            "type": "boolean",
+            "title": "Excluded",
+            "description": "Left out of the bracket, without a refund."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "name",
+          "purchased_name",
+          "gamertags",
+          "excluded"
+        ],
+        "title": "LanEntrantOut"
+      },
+      "LanEntrantsOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "complete"
+            ],
+            "title": "Status",
+            "description": "The bracket's. Entrants only change while it's a \"draft\", which it is before any seeding is saved too."
+          },
+          "team_size": {
+            "type": "integer",
+            "title": "Team Size",
+            "description": "Players per team, from the LAN's team passes."
+          },
+          "entrants": {
+            "items": {
+              "$ref": "#/components/schemas/LanEntrantOut"
+            },
+            "type": "array",
+            "title": "Entrants",
+            "description": "In registration order: those with a pass by payment time, the others by when they were added."
+          },
+          "possible_duplicates": {
+            "items": {
+              "$ref": "#/components/schemas/StaffPassPossibleDuplicate"
+            },
+            "type": "array",
+            "title": "Possible Duplicates",
+            "description": "Entrants with a pass (not left out) bought under a name another entrant already has, ignoring case."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "team_size",
+          "entrants",
+          "possible_duplicates"
+        ],
+        "title": "LanEntrantsOut",
+        "description": "Brought in line with the LAN's paid passes first, while the bracket is a draft."
+      },
       "LanInformationOut": {
         "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_owner": {
+            "type": "boolean",
+            "title": "Has Owner",
+            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
+          },
           "hosting": {
             "type": "string",
             "enum": [
@@ -13987,6 +15040,8 @@
         },
         "type": "object",
         "required": [
+          "host",
+          "has_owner",
           "hosting",
           "bracket_public_id",
           "stage",
@@ -14155,6 +15210,228 @@
         "title": "LansOut",
         "description": "Validation class for the response payload information related to the /events/lans endpoint."
       },
+      "LeagueInformationOut": {
+        "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_owner": {
+            "type": "boolean",
+            "title": "Has Owner",
+            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "seasonality": {
+            "type": "string",
+            "title": "Seasonality",
+            "description": "When the league runs, as one text: its old season text, or else its seasons, or else its dates."
+          },
+          "seasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "spring",
+                "summer",
+                "fall",
+                "winter"
+              ]
+            },
+            "type": "array",
+            "title": "Seasons",
+            "description": "The seasons it runs in, in the order of the year."
+          },
+          "season_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season Text",
+            "description": "Only for a league from before `seasons`, until someone gives it seasons or a start date."
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date",
+            "description": "Null if it has no start, or it's between seasons: the last season's dates aren't shown."
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date",
+            "description": "Its last day. Null if unknown, or as start_date is."
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone",
+            "description": "Which timezone its dates are in. Null without any."
+          },
+          "details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Details"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "team_size": {
+            "type": "string",
+            "title": "Team Size"
+          },
+          "fee_details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fee Details"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "header_img": {
+            "type": "string",
+            "title": "Header Img"
+          },
+          "banner_img": {
+            "type": "string",
+            "title": "Banner Img"
+          },
+          "header_img_is_default": {
+            "type": "boolean",
+            "title": "Header Img Is Default"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "underway",
+              "complete",
+              "cancelled"
+            ],
+            "title": "Stage"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "is_hs": {
+            "type": "boolean",
+            "title": "Is Hs"
+          },
+          "is_college": {
+            "type": "boolean",
+            "title": "Is College"
+          },
+          "seo_title": {
+            "type": "string",
+            "title": "Seo Title"
+          },
+          "seo_description": {
+            "type": "string",
+            "title": "Seo Description"
+          },
+          "game": {
+            "type": "string",
+            "title": "Game"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "has_owner",
+          "name",
+          "seasonality",
+          "seasons",
+          "season_text",
+          "start_date",
+          "end_date",
+          "timezone",
+          "details",
+          "region",
+          "team_size",
+          "fee_details",
+          "url",
+          "header_img",
+          "banner_img",
+          "header_img_is_default",
+          "verified",
+          "stage",
+          "path",
+          "group",
+          "is_hs",
+          "is_college",
+          "seo_title",
+          "seo_description",
+          "game"
+        ],
+        "title": "LeagueInformationOut",
+        "description": "A listed league's information page."
+      },
       "LeagueParentForm": {
         "properties": {
           "name": {
@@ -14239,6 +15516,116 @@
         "type": "object",
         "title": "LeagueParentForm",
         "description": "What uSync staff fill in for a League Parent. A new one needs a name, game and league type. An\nedit keeps what it doesn't send. A key it doesn't know is refused, so nobody thinks they changed\nthe URL."
+      },
+      "LeagueParentInformationOut": {
+        "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_owner": {
+            "type": "boolean",
+            "title": "Has Owner",
+            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "banner_img": {
+            "type": "string",
+            "title": "Banner Img"
+          },
+          "header_img": {
+            "type": "string",
+            "title": "Header Img"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "game": {
+            "type": "string",
+            "title": "Game"
+          },
+          "leagues": {
+            "items": {
+              "$ref": "#/components/schemas/LeaguesOut"
+            },
+            "type": "array",
+            "title": "Leagues",
+            "default": []
+          },
+          "is_hs": {
+            "type": "boolean",
+            "title": "Is Hs"
+          },
+          "is_college": {
+            "type": "boolean",
+            "title": "Is College"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "has_owner",
+          "name",
+          "banner_img",
+          "header_img",
+          "verified",
+          "path",
+          "game",
+          "is_hs",
+          "is_college",
+          "seo_title",
+          "seo_description"
+        ],
+        "title": "LeagueParentInformationOut",
+        "description": "A League Parent's page, with its divisions."
       },
       "LeagueParentOut": {
         "properties": {
@@ -16137,6 +17524,10 @@
               }
             ],
             "title": "Placement"
+          },
+          "contact_to_change": {
+            "type": "boolean",
+            "title": "Contact To Change"
           }
         },
         "type": "object",
@@ -16173,6 +17564,8 @@
               "event_cancelled",
               "staff_changed_event",
               "event_deleted",
+              "event_claim_approved",
+              "event_claim_rejected",
               "wallet_deposit",
               "wallet_frozen",
               "wallet_adjusted",
@@ -17298,6 +18691,145 @@
         "title": "PickedMatch",
         "description": "A match as the lookup gave it when it was picked, kept so that it's never asked for again."
       },
+      "PlatformInformationOut": {
+        "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_owner": {
+            "type": "boolean",
+            "title": "Has Owner",
+            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "fee_details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fee Details"
+          },
+          "details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Details"
+          },
+          "restrictions": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Restrictions"
+          },
+          "availability": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Availability"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "header_img": {
+            "type": "string",
+            "title": "Header Img"
+          },
+          "banner_img": {
+            "type": "string",
+            "title": "Banner Img"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          },
+          "game": {
+            "type": "string",
+            "title": "Game"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "has_owner",
+          "name",
+          "fee_details",
+          "details",
+          "restrictions",
+          "availability",
+          "url",
+          "header_img",
+          "banner_img",
+          "verified",
+          "path",
+          "seo_title",
+          "seo_description",
+          "game"
+        ],
+        "title": "PlatformInformationOut",
+        "description": "A listed platform's page. A wager's and a head-to-head's have the same fields."
+      },
       "PlayerPublic": {
         "properties": {
           "games": {
@@ -18067,6 +19599,19 @@
         "type": "object",
         "title": "ProfileUpdate",
         "description": "Partial update of one of the user's profiles. `links`, when sent, replaces the whole set.\n`details` is checked against the profile's type (PlayerUpdate, HostUpdate, VenueUpdate or OrgUpdate)."
+      },
+      "ProofLinkOut": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "ProofLinkOut"
       },
       "PublicPaymentsView": {
         "properties": {
@@ -21238,6 +22783,21 @@
       },
       "TournamentOut": {
         "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_owner": {
+            "type": "boolean",
+            "title": "Has Owner",
+            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
+          },
           "hosting": {
             "type": "string",
             "enum": [
@@ -21375,21 +22935,6 @@
           "description": {
             "type": "string",
             "title": "Description"
-          },
-          "host": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ProfileSummary"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "has_owner": {
-            "type": "boolean",
-            "title": "Has Owner",
-            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
           },
           "game": {
             "type": "string",
@@ -21530,6 +23075,8 @@
         },
         "type": "object",
         "required": [
+          "host",
+          "has_owner",
           "hosting",
           "bracket_public_id",
           "stage",
@@ -21543,8 +23090,6 @@
           "event_id",
           "name",
           "description",
-          "host",
-          "has_owner",
           "game",
           "game_title",
           "game_mode",

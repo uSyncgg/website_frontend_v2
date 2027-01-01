@@ -84,7 +84,7 @@ export interface paths {
          *     ::param game the string containing the game
          *     ::param db the Asynchronous Session depending on the local session to acquire the db object
          *
-         *     ::return either a league parent or a league validated by either the LeagueParentsOut or LeaguesOut schema
+         *     ::return either a league parent or a league validated by either the LeagueParentInformationOut or LeagueInformationOut schema
          */
         get: operations["league_information_events_leagues__game___path__information_get"];
         put?: never;
@@ -1369,7 +1369,7 @@ export interface paths {
         /**
          * Adminresetbracket
          * @description Support: throws a published bracket away so the host can reseed it, until any match has a
-         *     result. Hosts can only reset a draft. Audit logged.
+         *     result. Of a hosted event, hosts can only reset a draft. Audit logged.
          */
         delete: operations["adminResetBracket_admin_events__event_id__bracket_delete"];
         options?: never;
@@ -1717,6 +1717,70 @@ export interface paths {
          *     the token, never the form.
          */
         post: operations["createEventClaim_host_event_claims_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Claimstoreview
+         * @description The Event Claims waiting for a review, a page of listings at a time, the one waiting longest first,
+         *     each with every claim waiting on it. With `list=reviewed`, the reviewed ones, latest first, one claim
+         *     to a listing.
+         */
+        get: operations["claimsToReview_admin_event_claims_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-claims/{claim_id}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Claimproof
+         * @description A link to the claim's proof picture, which works for 10 minutes. 404 once it's deleted.
+         */
+        get: operations["claimProof_admin_event_claims__claim_id__proof_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-claims/{claim_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approveclaim
+         * @description Makes the claimant the listing's owner, with their host profile as its host, and rejects the other
+         *     claims waiting on it. Every host is told in the app and by email. 409 with the claim's
+         *     `cantApproveReason` if it can't be approved, 403 if this staff member can't. Audit logged.
+         */
+        post: operations["approveClaim_admin_event_claims__claim_id__approve_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2428,6 +2492,133 @@ export interface paths {
         put?: never;
         /** Publishbracket */
         post: operations["publishBracket_brackets__event_id__bracket_publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/bracket/published": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Resetpublishedbracket
+         * @description Throws a published bracket away so it can be reseeded, until any match has a result or a report
+         *     (409). For whoever runs a listed LAN, and uSync staff; a hosted event's is staff's only. Apart from
+         *     DELETE /brackets/{event_id}/bracket, so a page that still shows a draft can't reset a live one.
+         */
+        delete: operations["resetPublishedBracket_brackets__event_id__bracket_published_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/lan-entrants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Getlanentrants
+         * @description The entrants of a listed LAN's bracket, with nothing about who bought their passes. While it's a
+         *     draft, they're first reconciled with the LAN's paid team passes.
+         */
+        get: operations["getLanEntrants_brackets__event_id__lan_entrants_get"];
+        put?: never;
+        /**
+         * Addlanentrant
+         * @description Adds a team by hand. Returns the entrant list. 409 if the name is taken (ignoring case) or the
+         *     bracket is published.
+         */
+        post: operations["addLanEntrant_brackets__event_id__lan_entrants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/lan-entrants/{entrant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Removelanentrant
+         * @description Removes a team added by hand while the bracket is a draft; one with a pass is left out instead.
+         *     Returns the entrant list.
+         */
+        delete: operations["removeLanEntrant_brackets__event_id__lan_entrants__entrant_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Changelanentrant
+         * @description Edits an entrant's name or gamertags, or leaves one with a pass out of the bracket or puts it
+         *     back, while the bracket is a draft. Returns the entrant list.
+         */
+        patch: operations["changeLanEntrant_brackets__event_id__lan_entrants__entrant_id__patch"];
+        trace?: never;
+    };
+    "/brackets/{event_id}/bracket/playoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Getplayoffpreview
+         * @description The proposed playoff seeding of a Groups + Double Elimination bracket, from its final group
+         *     standings, with every tie the rules can't break. 409 if it has no group stage, isn't published
+         *     or a group match has no result.
+         */
+        get: operations["getPlayoffPreview_brackets__event_id__bracket_playoff_get"];
+        put?: never;
+        /**
+         * Buildplayoff
+         * @description Builds the playoff bracket from the preview's seeding, with tied entrants in the order they were
+         *     settled. 409 if it's already built, 422 if anything but tied entrants moved.
+         */
+        post: operations["buildPlayoff_brackets__event_id__bracket_playoff_post"];
+        /**
+         * Resetplayoff
+         * @description Deletes the playoff seeding and matches, so group results can change and it can be built again.
+         *     409 if it isn't built or a playoff match has a result.
+         */
+        delete: operations["resetPlayoff_brackets__event_id__bracket_playoff_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/bracket/playoff/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Checkplayoff
+         * @description The winners round 1 group rematches a playoff seeding leads to, without building it. Same
+         *     refusals as building.
+         */
+        post: operations["checkPlayoff_brackets__event_id__bracket_playoff_check_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3293,6 +3484,14 @@ export interface components {
             /** Lastmessageid */
             lastMessageId: number;
         };
+        /** ClaimApprovalIn */
+        ClaimApprovalIn: {
+            /**
+             * Staffnote
+             * @description Only uSync staff ever see it
+             */
+            staffNote?: string | null;
+        };
         /** ClaimOut */
         ClaimOut: {
             /** Matchid */
@@ -3318,6 +3517,50 @@ export interface components {
             owned: boolean;
             /** Pending Claim */
             pending_claim: boolean;
+        };
+        /**
+         * ClaimedListingOut
+         * @description What a claim is for: a listed event, a listed platform or a League Parent.
+         */
+        ClaimedListingOut: {
+            /**
+             * Eventid
+             * Format: uuid
+             */
+            eventId: string;
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "league" | "lan" | "tournament" | "convention" | "league_parent" | "wager" | "head_to_head";
+            /**
+             * Path
+             * @description Its page's path on the site. Null for an event uSync hosts by now
+             */
+            path: string | null;
+            /** Verified */
+            verified: boolean;
+        };
+        /** ClaimsOnListingOut */
+        ClaimsOnListingOut: {
+            listing: components["schemas"]["ClaimedListingOut"];
+            /**
+             * Claims
+             * @description Every waiting claim on it, the oldest first, or one reviewed claim
+             */
+            claims: components["schemas"]["EventClaimToReviewOut"][];
+        };
+        /** ClaimsToReviewOut */
+        ClaimsToReviewOut: {
+            /** Listings */
+            listings: components["schemas"]["ClaimsOnListingOut"][];
+            /**
+             * Nextcursor
+             * @description Null on the last page
+             */
+            nextCursor: string | null;
         };
         /**
          * CodTournamentOut
@@ -3704,12 +3947,84 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "pending" | "approved" | "rejected";
+            status: "pending" | "approved" | "rejected" | "revoked";
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+        };
+        /** EventClaimToReviewOut */
+        EventClaimToReviewOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected" | "revoked";
+            /** Accountemail */
+            accountEmail: string;
+            /** @description Null if the claimant has deleted it since */
+            hostProfile: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Role
+             * @description What they say they are. It gives them nothing
+             * @enum {string}
+             */
+            role: "owner" | "organizer" | "staff" | "other";
+            /**
+             * Contactmethod
+             * @enum {string}
+             */
+            contactMethod: "email" | "discord" | "twitter";
+            /** Contact */
+            contact: string;
+            /** Description */
+            description: string;
+            /**
+             * Hasproof
+             * @description False once its picture is deleted
+             */
+            hasProof: boolean;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /**
+             * Reviewedat
+             * @description Null while it's waiting, and for one reviewed before the site did that
+             */
+            reviewedAt: string | null;
+            /**
+             * Staffnote
+             * @description Only uSync staff ever see it
+             */
+            staffNote: string | null;
+            /**
+             * Reasonforhost
+             * @description Why it was rejected, or its approval undone
+             */
+            reasonForHost: string | null;
+            /**
+             * Cantapprovereason
+             * @description Why the staff member asking can't approve it now. Null if they can, and once it's reviewed
+             */
+            cantApproveReason: string | null;
+            /**
+             * Losesbadge
+             * @description Whether approving it takes the listing's Verified badge away
+             */
+            losesBadge: boolean;
+            /**
+             * Losesheaderimage
+             * @description Whether approving it hides the listing's own Header Image, as only a verified event shows one
+             */
+            losesHeaderImage: boolean;
         };
         /** EventCreate */
         EventCreate: {
@@ -4584,11 +4899,76 @@ export interface components {
              */
             status: "published" | "complete";
         };
+        /** LanEntrantOut */
+        LanEntrantOut: {
+            /**
+             * Id
+             * Format: uuid
+             * @description The bracket entry's id, as in the event's seeds.
+             */
+            id: string;
+            /**
+             * Source
+             * @description "pass_order" if it bought a pass, "hand_added" if it was added by hand.
+             * @enum {string}
+             */
+            source: "pass_order" | "hand_added";
+            /**
+             * Name
+             * @description The entrant's current team name.
+             */
+            name: string;
+            /**
+             * Purchased Name
+             * @description The team name on its pass, as bought. Null if it was added by hand.
+             */
+            purchased_name: string | null;
+            /** Gamertags */
+            gamertags: string[];
+            /**
+             * Excluded
+             * @description Left out of the bracket, without a refund.
+             */
+            excluded: boolean;
+        };
+        /**
+         * LanEntrantsOut
+         * @description Brought in line with the LAN's paid passes first, while the bracket is a draft.
+         */
+        LanEntrantsOut: {
+            /**
+             * Status
+             * @description The bracket's. Entrants only change while it's a "draft", which it is before any seeding is saved too.
+             * @enum {string}
+             */
+            status: "draft" | "published" | "complete";
+            /**
+             * Team Size
+             * @description Players per team, from the LAN's team passes.
+             */
+            team_size: number;
+            /**
+             * Entrants
+             * @description In registration order: those with a pass by payment time, the others by when they were added.
+             */
+            entrants: components["schemas"]["LanEntrantOut"][];
+            /**
+             * Possible Duplicates
+             * @description Entrants with a pass (not left out) bought under a name another entrant already has, ignoring case.
+             */
+            possible_duplicates: components["schemas"]["StaffPassPossibleDuplicate"][];
+        };
         /**
          * LanInformationOut
          * @description A LAN's information page. A hosted one's `url` is its bracket's public page.
          */
         LanInformationOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
             /**
              * Hosting
              * @enum {string}
@@ -4728,6 +5108,89 @@ export interface components {
             stage: "upcoming" | "underway" | "complete" | "cancelled";
         };
         /**
+         * LeagueInformationOut
+         * @description A listed league's information page.
+         */
+        LeagueInformationOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Seasonality
+             * @description When the league runs, as one text: its old season text, or else its seasons, or else its dates.
+             */
+            seasonality: string;
+            /**
+             * Seasons
+             * @description The seasons it runs in, in the order of the year.
+             */
+            seasons: ("spring" | "summer" | "fall" | "winter")[];
+            /**
+             * Season Text
+             * @description Only for a league from before `seasons`, until someone gives it seasons or a start date.
+             */
+            season_text: string | null;
+            /**
+             * Start Date
+             * @description Null if it has no start, or it's between seasons: the last season's dates aren't shown.
+             */
+            start_date: string | null;
+            /**
+             * End Date
+             * @description Its last day. Null if unknown, or as start_date is.
+             */
+            end_date: string | null;
+            /**
+             * Timezone
+             * @description Which timezone its dates are in. Null without any.
+             */
+            timezone: string | null;
+            /** Details */
+            details: string[];
+            /** Region */
+            region: string;
+            /** Team Size */
+            team_size: string;
+            /** Fee Details */
+            fee_details: string[];
+            /** Url */
+            url: string;
+            /** Header Img */
+            header_img: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Header Img Is Default */
+            header_img_is_default: boolean;
+            /** Verified */
+            verified: boolean;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
+            /** Path */
+            path: string;
+            /** Group */
+            group: string | null;
+            /** Is Hs */
+            is_hs: boolean;
+            /** Is College */
+            is_college: boolean;
+            /** Seo Title */
+            seo_title: string;
+            /** Seo Description */
+            seo_description: string;
+            /** Game */
+            game: string;
+        };
+        /**
          * LeagueParentForm
          * @description What uSync staff fill in for a League Parent. A new one needs a name, game and league type. An
          *     edit keeps what it doesn't send. A key it doesn't know is refused, so nobody thinks they changed
@@ -4746,6 +5209,45 @@ export interface components {
             seoTitle?: string | null;
             /** Seodescription */
             seoDescription?: string | null;
+        };
+        /**
+         * LeagueParentInformationOut
+         * @description A League Parent's page, with its divisions.
+         */
+        LeagueParentInformationOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Header Img */
+            header_img: string;
+            /** Verified */
+            verified: boolean;
+            /** Path */
+            path: string;
+            /** Game */
+            game: string;
+            /**
+             * Leagues
+             * @default []
+             */
+            leagues: components["schemas"]["LeaguesOut"][];
+            /** Is Hs */
+            is_hs: boolean;
+            /** Is College */
+            is_college: boolean;
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
         };
         /** LeagueParentOut */
         LeagueParentOut: {
@@ -5339,6 +5841,8 @@ export interface components {
             amount_cents?: number | null;
             /** Placement */
             placement?: number | null;
+            /** Contact To Change */
+            contact_to_change?: boolean;
         };
         /** NotificationOut */
         NotificationOut: {
@@ -5348,7 +5852,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "team_joined" | "team_signed_up" | "team_pending" | "entry_dropped" | "sign_ups_closed" | "event_delayed" | "event_moved" | "match_ready" | "opponent_reported" | "score_disputed" | "no_show_reported" | "issue_opened" | "admin_joined" | "team_ownership" | "prize_paid" | "host_payout" | "auto_pay_requested" | "entry_fee_paid" | "entry_refunded" | "event_cancelled" | "staff_changed_event" | "event_deleted" | "wallet_deposit" | "wallet_frozen" | "wallet_adjusted" | "deposit_refunded" | "withdrawal_requested" | "withdrawal_completed" | "withdrawal_returned";
+            type: "team_joined" | "team_signed_up" | "team_pending" | "entry_dropped" | "sign_ups_closed" | "event_delayed" | "event_moved" | "match_ready" | "opponent_reported" | "score_disputed" | "no_show_reported" | "issue_opened" | "admin_joined" | "team_ownership" | "prize_paid" | "host_payout" | "auto_pay_requested" | "entry_fee_paid" | "entry_refunded" | "event_cancelled" | "staff_changed_event" | "event_deleted" | "event_claim_approved" | "event_claim_rejected" | "wallet_deposit" | "wallet_frozen" | "wallet_adjusted" | "deposit_refunded" | "withdrawal_requested" | "withdrawal_completed" | "withdrawal_returned";
             data: components["schemas"]["NotificationData"];
             /** Read */
             read: boolean;
@@ -5750,6 +6254,48 @@ export interface components {
             /** Timezone */
             timezone: string;
         };
+        /**
+         * PlatformInformationOut
+         * @description A listed platform's page. A wager's and a head-to-head's have the same fields.
+         */
+        PlatformInformationOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /** Fee Details */
+            fee_details: string[];
+            /** Details */
+            details: string[];
+            /** Restrictions */
+            restrictions: {
+                [key: string]: string | string[];
+            };
+            /** Availability */
+            availability: string[];
+            /** Url */
+            url: string;
+            /** Header Img */
+            header_img: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Verified */
+            verified: boolean;
+            /** Path */
+            path: string;
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
+            /** Game */
+            game: string;
+        };
         /** PlayerPublic */
         PlayerPublic: {
             /**
@@ -5996,6 +6542,11 @@ export interface components {
             details?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** ProofLinkOut */
+        ProofLinkOut: {
+            /** Url */
+            url: string;
         };
         /** PublicPaymentsView */
         PublicPaymentsView: {
@@ -7165,6 +7716,12 @@ export interface components {
          * @description A tournament's information page. A hosted one's `url` is its bracket's public page.
          */
         TournamentOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
             /**
              * Hosting
              * @enum {string}
@@ -7209,12 +7766,6 @@ export interface components {
             name: string;
             /** Description */
             description: string;
-            host: components["schemas"]["ProfileSummary"] | null;
-            /**
-             * Has Owner
-             * @description Whether an account can manage it. One with none can be claimed if it's listed
-             */
-            has_owner: boolean;
             /** Game */
             game: string;
             /** Game Title */
@@ -7640,7 +8191,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LeagueParentsOut"] | components["schemas"]["LeaguesOut"];
+                    "application/json": components["schemas"]["LeagueParentInformationOut"] | components["schemas"]["LeagueInformationOut"];
                 };
             };
             /** @description Validation Error */
@@ -8008,7 +8559,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LeaguesOut"] | components["schemas"]["LansOut"] | components["schemas"]["WagersOut"] | components["schemas"]["XpsOut"];
+                    "application/json": components["schemas"]["LeaguesOut"] | components["schemas"]["LansOut"] | components["schemas"]["PlatformInformationOut"];
                 };
             };
             /** @description Validation Error */
@@ -10170,6 +10721,103 @@ export interface operations {
             };
         };
     };
+    claimsToReview_admin_event_claims_get: {
+        parameters: {
+            query?: {
+                list?: "waiting" | "reviewed";
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimsToReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claimProof_admin_event_claims__claim_id__proof_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProofLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approveClaim_admin_event_claims__claim_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimApprovalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listEventDrafts_event_drafts_get: {
         parameters: {
             query?: never;
@@ -11696,6 +12344,303 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resetPublishedBracket_brackets__event_id__bracket_published_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLanEntrants_brackets__event_id__lan_entrants_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanEntrantsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addLanEntrant_brackets__event_id__lan_entrants_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPassEntrantAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanEntrantsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removeLanEntrant_brackets__event_id__lan_entrants__entrant_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                entrant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanEntrantsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    changeLanEntrant_brackets__event_id__lan_entrants__entrant_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                entrant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPassEntrantChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanEntrantsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getPlayoffPreview_brackets__event_id__bracket_playoff_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPlayoffPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    buildPlayoff_brackets__event_id__bracket_playoff_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPlayoffBuild"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resetPlayoff_brackets__event_id__bracket_playoff_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkPlayoff_brackets__event_id__bracket_playoff_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPlayoffBuild"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPlayoffCheckOut"];
                 };
             };
             /** @description Validation Error */

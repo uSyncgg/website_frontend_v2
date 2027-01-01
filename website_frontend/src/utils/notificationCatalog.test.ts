@@ -165,6 +165,22 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
         { text: 'uSync staff edited Cup.', to: '/host/events/evt-1', action: 'Go to event' },
     ],
     event_deleted: [cup, { text: 'Cup was deleted by uSync.', to: null, action: null }],
+    event_claim_approved: [
+        { ...fragFest, event_path: '/lans/frag-fest', contact_to_change: false },
+        {
+            text: 'uSync staff approved your claim. You now own Frag Fest.',
+            to: '/lans/frag-fest',
+            action: 'Go to listing',
+        },
+    ],
+    event_claim_rejected: [
+        { ...fragFest, event_path: '/lans/frag-fest', reason: "Another host's claim was approved." },
+        {
+            text: "uSync staff didn't approve your claim for Frag Fest: Another host's claim was approved.",
+            to: '/lans/frag-fest',
+            action: 'Go to listing',
+        },
+    ],
     wallet_deposit: [
         { amount_cents: 500 },
         { text: '$5.00 was added to your wallet.', to: '/profile#wallet', action: 'View wallet' },
@@ -329,6 +345,22 @@ const variants: [string, NotificationType, NotificationData, Shown][] = [
         'staff_changed_event',
         { ...fragFest, summary: 'uSync staff edited Frag Fest.' },
         { text: 'uSync staff edited Frag Fest.', to: null, action: null },
+    ],
+    [
+        'an approved claim on a platform, which only uSync changes',
+        'event_claim_approved',
+        { ...fragFest, event_path: '/games/halo/wagers/frag-fest', contact_to_change: true },
+        {
+            text: 'uSync staff approved your claim. You now own Frag Fest. Contact uSync to change its details.',
+            to: '/games/halo/wagers/frag-fest',
+            action: 'Go to listing',
+        },
+    ],
+    [
+        'a rejected claim on an event uSync hosts by now',
+        'event_claim_rejected',
+        { ...cup, reason: 'It has an owner.' },
+        { text: "uSync staff didn't approve your claim for Cup: It has an owner.", to: null, action: null },
     ],
     [
         'money added without a reason',
