@@ -12,6 +12,7 @@ import { addProfileUrl } from 'routes/routePaths';
 import { getClaimTarget, submitEventClaim } from 'services/eventClaims';
 import { isSameSitePath } from 'services/authServices';
 import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
+import { EVENT_TYPES } from 'utils/hostEvents';
 import { ACCEPTED_IMAGE_TYPES, IMAGE_TYPES_LABEL, imageFileRules } from 'utils/imageUpload';
 import styles from './ClaimEvent.module.css';
 
@@ -46,8 +47,7 @@ const CONTACT_METHODS = {
 const CONTACT_OPTIONS = Object.entries(CONTACT_METHODS).map(([value, { label }]) => ({ value, label }));
 
 const TYPE_LABELS = {
-    lan: 'LAN',
-    league: 'League',
+    ...EVENT_TYPES,
     wager: 'Wager platform',
     'head-to-head': `${SECTION_LABELS.headToHead} platform`,
 };
