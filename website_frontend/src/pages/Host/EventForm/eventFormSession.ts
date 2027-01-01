@@ -440,7 +440,7 @@ export const isChanging = ({ state }: ImageChange): boolean => state === 'upload
 
 const UNSAVED_BEFORE_IMAGE = "The image wasn't changed. Your latest changes have to be saved first.";
 
-const whyImageNotChanged = (error: unknown, isUpload: boolean): string =>
+export const whyImageNotChanged = (error: unknown, isUpload: boolean): string =>
     // The usual message says to wait a minute, but uploads are limited by the hour.
     isUpload && isRateLimited(error)
         ? "You've uploaded too many images in the last hour. Try again later."

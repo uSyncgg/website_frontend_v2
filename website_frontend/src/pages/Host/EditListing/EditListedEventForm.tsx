@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import type { OwnImages } from 'services/eventDrafts';
 import type { ListingToEdit } from 'services/events';
 import { Modal } from '../hostShared';
 import hostStyles from '../Host.module.css';
@@ -14,6 +15,7 @@ import { LeaveGuard } from '../EventForm/LeaveGuard';
 import { keysIn } from '../EventForm/savedFields';
 import type { FieldProblems } from '../EventForm/savedFields';
 import { LISTED_TYPE_LABELS } from '../listedEventLabels';
+import { PublishedEventImages, usePublishedImages } from '../PublishedEventImages';
 import { ListingContext } from './ListingContext';
 import type { ListingEditor } from './listingEditors';
 import { listingEdit, listingFormFrom } from './listingForm';
@@ -33,10 +35,16 @@ export const EditListedEventForm = ({ listing, editor, onEdited, onSaved }: Edit
     const [form, setForm] = useState(() => listingFormFrom(listing));
     const [warnings, setWarnings] = useState<string[]>([]);
     const changed = useMemo(() => listingEdit(listing, form), [listing, form]);
+    const [images, setImages] = useState<OwnImages>({ bannerImg: listing.bannerImg, headerImg: listing.headerImg });
+    const {
+        changes: imageChanges,
+        changeImage,
+        isChangingAny,
+    } = usePublishedImages(listing.id, (image) => setImages((before) => ({ ...before, ...image })));
     const { saving, problems, canSend, send } = useListingSave(listing, changed, onSaved);
 
     const hasEdits = keysIn(changed.changes).length > 0 || keysIn(changed.problems).length > 0;
-    const hasUnsavedEdits = useCallback(() => hasEdits, [hasEdits]);
+    const hasUnsavedEdits = useCallback(() => hasEdits || isChangingAny, [hasEdits, isChangingAny]);
     const isSaving = saving.state === 'saving';
 
     const edit = (changes: Partial<ListingForm>) => {
@@ -45,7 +53,7 @@ export const EditListedEventForm = ({ listing, editor, onEdited, onSaved }: Edit
     };
     const save = (event: FormEvent) => {
         event.preventDefault();
-        if (!hasEdits || isSaving || !canSend()) return;
+        if (!hasEdits || isSaving || isChangingAny || !canSend()) return;
         const toConfirm = editor.warnings(listing, form, changed.changes);
         if (toConfirm.length > 0) setWarnings(toConfirm);
         else void send();
@@ -70,6 +78,13 @@ export const EditListedEventForm = ({ listing, editor, onEdited, onSaved }: Edit
                             <DetailBullets />
                             <DescriptionField />
                             {editor.Details && <editor.Details />}
+                            <PublishedEventImages
+                                images={images}
+                                changes={imageChanges}
+                                onChange={changeImage}
+                                isVerified={listing.verified}
+                                isOwner
+                            />
                         </Section>
                         <Section title="Entry fee & prize">
                             <FeeBullets />
@@ -78,9 +93,13 @@ export const EditListedEventForm = ({ listing, editor, onEdited, onSaved }: Edit
                         {saving.state === 'refused' && <NotSaved message={saving.message} problems={problems} />}
                         <div className={hostStyles.formActions}>
                             <p className={styles.saveStatus} role="status">
-                                {hasEdits ? 'Nothing changes on your listing until you save.' : 'No changes yet.'}
+                                {saveHint(hasEdits, isChangingAny)}
                             </p>
-                            <button type="submit" className={hostStyles.primaryBtn} disabled={!hasEdits}>
+                            <button
+                                type="submit"
+                                className={hostStyles.primaryBtn}
+                                disabled={!hasEdits || isChangingAny}
+                            >
                                 {isSaving ? 'Saving…' : 'Save'}
                             </button>
                         </div>
@@ -99,6 +118,13 @@ export const EditListedEventForm = ({ listing, editor, onEdited, onSaved }: Edit
             </EventFieldsContext.Provider>
         </ListingContext.Provider>
     );
+};
+
+const saveHint = (hasEdits: boolean, isChangingImages: boolean): string => {
+    if (!hasEdits) return 'No changes yet.';
+    return isChangingImages
+        ? 'You can save once your image is done.'
+        : 'Except for images, nothing changes on your listing until you save.';
 };
 
 const lockedFields = (listing: ListingToEdit, editor: ListingEditor): EventFields['locked'] => ({

@@ -9,6 +9,7 @@ import { isListedLan, type EventType } from 'utils/hostEvents';
 import type { AxiosResponse } from 'axios';
 import { changeEventAddress } from './addresses';
 import type { EventAddress } from './addresses';
+import type { OwnImages } from './eventDrafts';
 import type { ApiResponse, ApiSchema } from 'types/api';
 
 export type HostedEvent = ApiSchema<'EventOut'>;
@@ -131,6 +132,17 @@ const cacheEvent = (event: HostedEvent) => {
 
 // An event a write outside this module returned (e.g. a staff endpoint under /admin), so pages showing it refresh.
 export const showEvent = (event: HostedEvent): HostedEvent => cacheEvent(event);
+
+/** Shows a hosted event's changed image, then loads the event again for the images its pages show. */
+export const showOwnImages = (id: string, changed: Partial<OwnImages>): void => {
+    set((s) => {
+        const event = s.events[id];
+        return event?.ownImages
+            ? { events: { ...s.events, [id]: { ...event, ownImages: { ...event.ownImages, ...changed } } } }
+            : {};
+    });
+    void fetchEvent(id);
+};
 
 const eventCall = async (request: Promise<AxiosResponse<HostedEvent>>): Promise<HostedEvent | null> => {
     const event = await run(request);

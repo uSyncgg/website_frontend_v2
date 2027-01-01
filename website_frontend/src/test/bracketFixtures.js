@@ -59,6 +59,7 @@ export const bracketEvent = (overrides = {}) => ({
     canDelete: false,
     isEventOwner: false,
     admins: [],
+    ownImages: overrides.canManage ? { bannerImg: null, headerImg: null } : null,
     openIssues: 0,
     viewerEntrantId: 'e1',
     viewerCanAct: true,

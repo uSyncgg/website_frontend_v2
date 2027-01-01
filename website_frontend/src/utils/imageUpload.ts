@@ -4,6 +4,13 @@ export const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 export const IMAGE_TYPES_LABEL = 'JPG, PNG or WEBP, up to 5MB';
 
+/** The body every image upload is sent as. */
+export const imagePayload = (file: File): FormData => {
+    const payload = new FormData();
+    payload.append('file', file);
+    return payload;
+};
+
 type PickedFiles = ArrayLike<File> | null | undefined;
 
 // react-hook-form `validate` rules for a file input (its value is a FileList).
