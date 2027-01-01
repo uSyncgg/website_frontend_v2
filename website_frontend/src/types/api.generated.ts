@@ -2802,6 +2802,11 @@ export interface components {
              * @description Whether it's a building or venue. If not, its pin is shown as approximate.
              */
             exact: boolean;
+            /**
+             * Timezone
+             * @description The one the event gets if this match is picked
+             */
+            timezone: string;
         };
         /** AddressMatchesOut */
         AddressMatchesOut: {

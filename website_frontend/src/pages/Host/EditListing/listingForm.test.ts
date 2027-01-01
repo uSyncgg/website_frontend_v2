@@ -28,6 +28,22 @@ const LISTINGS: [string, Partial<ListingToEdit>][] = [
         'a LAN placed by hand',
         { ...inPerson, eventType: 'lan', game: 'halo', address: 'The mill', city: 'Dayton', state: 'OH' },
     ],
+    [
+        'a LAN with a picked address',
+        {
+            ...inPerson,
+            eventType: 'lan',
+            game: 'halo',
+            address: '1 Example St',
+            matchedAddress: '1, Example Street, Chicago, Illinois, 60601, United States',
+            city: 'Chicago',
+            state: 'IL',
+        },
+    ],
+    [
+        'a LAN that starts at a time a clock change repeats',
+        { ...inPerson, eventType: 'lan', game: 'halo', startsAt: '2027-11-07T07:30:00Z' },
+    ],
     ['a LAN with only a text location', { ...inPerson, eventType: 'lan', game: 'halo', location: 'The old mill' }],
     ['a convention', { ...inPerson, eventType: 'convention', game: null, teamSize: null }],
     ['a league by its seasons', { ...league, seasons: ['fall'], endDate: null, timezone: null }],

@@ -1,5 +1,4 @@
 import type { ComponentType } from 'react';
-import type { OwnListedEvent } from 'hooks/useOwnListedEvents';
 import type { ListingChanges, ListingToEdit } from 'services/events';
 import type { EventFields } from '../EventForm/EventFieldsContext';
 import { LAN_EDITOR } from './lanEditor';
@@ -19,16 +18,11 @@ export type ListingEditor = {
     warnings: (listing: ListingToEdit, form: ListingForm, changes: ListingChanges) => string[];
 };
 
-/** Null for a type that can't be edited on the site yet. */
-const EDITORS: Record<ListingToEdit['eventType'], ListingEditor | null> = {
+const EDITORS: Record<ListingToEdit['eventType'], ListingEditor> = {
     tournament: TOURNAMENT_EDITOR,
     lan: LAN_EDITOR,
     convention: LAN_EDITOR,
     league: LEAGUE_EDITOR,
 };
 
-export const editorFor = (eventType: ListingToEdit['eventType']): ListingEditor | null => EDITORS[eventType];
-
-/** Whether to offer "Edit": the API allows it, and there's a page for it. */
-export const canEditOnSite = ({ canEdit, eventType }: OwnListedEvent): boolean =>
-    canEdit && editorFor(eventType) !== null;
+export const editorFor = (eventType: ListingToEdit['eventType']): ListingEditor => EDITORS[eventType];

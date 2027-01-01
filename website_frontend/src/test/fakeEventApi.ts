@@ -233,8 +233,7 @@ export const holdSaves = holder((held) => {
     heldSaves = held;
 });
 
-/** A match, and the timezone picking it gives the event. */
-export type FoundPlace = AddressMatch & { timezone: string };
+export type FoundPlace = AddressMatch;
 /** What every address search finds. Nothing by default. */
 export const havePlaces = (...found: FoundPlace[]) => {
     places = found;
@@ -317,7 +316,7 @@ const withoutOldMatch = (saved: SavedDraftFields, { address }: DraftFields): Sav
 const search = async (address: string) => {
     searches.push(address);
     throwPlannedFailure('post', SEARCH);
-    return { data: { matches: places.map(({ timezone: _onlyOncePicked, ...match }) => match) } };
+    return { data: { matches: places } };
 };
 
 /** Saves the match, and keeps the start's local time in its timezone. */
@@ -329,7 +328,7 @@ const pickAddress = async (path: string, pick: AddressPick) => {
     const saved = drafts.get(id);
     if (!saved) throw notFound();
     const place = places.find(({ reference }) => reference === pick.reference);
-    if (!place) throw apiError(422, "That address can't be found any more. Search for it again.");
+    if (!place) throw apiError(422, MATCH_GONE);
     const { reference: _notSaved, ...match } = place;
     const before = saved.addressMatch?.timezone ?? saved.timezone;
     const startsAt =
@@ -383,15 +382,37 @@ const listingAt = (path: string): ListingToEdit => {
     return listing;
 };
 
+/** What a new place makes of a LAN: a match's own city, state and timezone, and the same local start. */
+const movedTo = (listing: ListingToEdit, { reference, startsAt, ...changes }: ListingChanges) => {
+    const match = places.find((place) => place.reference === reference);
+    if (reference && !match) throw publishRefused({ field: 'reference', message: MATCH_GONE });
+    const { city, state, timezone } = { ...listing, ...changes, ...match };
+    const keptStart =
+        listing.startsAt && listing.timezone && timezone
+            ? startAt(localStartIn(listing.startsAt, listing.timezone), timezone)
+            : listing.startsAt;
+    return {
+        city,
+        state,
+        timezone,
+        location: city && state ? `${city}, ${state}` : listing.location,
+        matchedAddress: match?.address ?? (changes.address ? null : listing.matchedAddress),
+        startsAt: startsAt === undefined ? keptStart : startsAt,
+    };
+};
+
 // The API stores nothing as an empty text or list for some fields.
-const saveListing = async (path: string, { reference: _notStored, ...changes }: ListingChanges) => {
-    listingSaves.push(changes);
+const saveListing = async (path: string, sent: ListingChanges) => {
+    listingSaves.push(sent);
     await heldSaves;
     throwPlannedFailure('patch', path);
     const listing = listingAt(path);
+    const { reference: _notStored, ...changes } = sent;
+    const isInPerson = listing.eventType === 'lan' || listing.eventType === 'convention';
     listings.set(listing.id, {
         ...listing,
         ...changes,
+        ...(isInPerson ? movedTo(listing, sent) : {}),
         description: changes.description === undefined ? listing.description : (changes.description ?? ''),
         details: changes.details === undefined ? listing.details : (changes.details ?? []),
         feeDetails: changes.feeDetails === undefined ? listing.feeDetails : (changes.feeDetails ?? []),
@@ -410,6 +431,7 @@ const PROBLEMS = '/problems';
 const PUBLISH = '/publish';
 const ADDRESS = '/address';
 const SEARCH = '/addresses/search';
+const MATCH_GONE = "That address can't be found any more. Search for it again.";
 
 /** What the API says about an event without an entry fee. */
 export const NO_ENTRY_FEE = "Add the entry fee per player, or 0 if it's free.";

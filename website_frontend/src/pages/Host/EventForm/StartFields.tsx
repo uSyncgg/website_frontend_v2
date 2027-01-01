@@ -30,15 +30,26 @@ export const OnlineStart = () => {
 export const VenueStart = () => {
     const { form } = useEventFields();
     const fieldProblem = useFieldProblem('startsAt');
-    const keptTime = useKeptTime(form);
     const timezone = startTimezone(form);
     return (
         <div>
             <StartInputs {...fieldProblem} isLocked={!timezone} hint={venueHint(form, timezone)} />
-            <p className={hostStyles.preWrap} role="status">
-                {keptTime}
-            </p>
+            <KeptStartTime />
         </div>
+    );
+};
+
+/**
+ * Says so when a new address is in another timezone, as the start keeps its local time. It compares with the
+ * timezone it was first shown with, so it has to be on the page before the address changes.
+ */
+export const KeptStartTime = () => {
+    const { form } = useEventFields();
+    const keptTime = useKeptTime(form);
+    return (
+        <p className={hostStyles.preWrap} role="status">
+            {keptTime}
+        </p>
     );
 };
 

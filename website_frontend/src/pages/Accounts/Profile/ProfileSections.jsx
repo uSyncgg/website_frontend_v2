@@ -11,7 +11,6 @@ import teamStyles from 'components/Teams/Teams.module.css';
 import { eventPageUrl } from 'utils/eventPageUrl';
 import { EVENT_TYPES } from 'utils/hostEvents';
 import { canPostEvents } from 'utils/profiles';
-import { canEditOnSite } from 'pages/Host/EditListing/listingEditors';
 import { formatDate } from 'pages/Host/hostShared';
 import { LISTED_TYPE_LABELS } from 'pages/Host/listedEventLabels';
 import { dateText } from 'pages/Host/ListedEvents';
@@ -33,7 +32,7 @@ const listedRow = (event) => ({
     startsAt: event.startsAt,
     when: dateText(event),
     note: 'Listed',
-    ...(canEditOnSite(event)
+    ...(event.canEdit
         ? { url: editListedEventUrl(event.id), action: 'Edit' }
         : { url: eventPageUrl(event), action: 'View event' }),
 });
