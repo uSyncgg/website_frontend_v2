@@ -1,6 +1,7 @@
 import { ExternalButton } from 'components';
 import { bracketUrl } from 'routes/routePaths';
 import type { ApiSchema } from 'types/api';
+import { BracketLink } from '../LanBracketLink';
 import styles from './EventPage.module.css';
 
 type EventMainButtonProps = {
@@ -36,6 +37,10 @@ export const EventMainButton = ({ event, passes = null }: EventMainButtonProps) 
     if (stage === 'upcoming') return <ExternalButton title="Join Now" path={url} host={name} blank />;
     return <VisitEventSite url={url} quiet={stage === 'complete'} />;
 };
+
+/** A cancelled hosted event's way to its Bracket Page, which is behind the main button at every other stage. */
+export const CancelledBracketLink = ({ event }: Pick<EventMainButtonProps, 'event'>) =>
+    event.hosting === 'hosted' && event.stage === 'cancelled' ? <BracketLink bracketId={bracketIdOf(event)} /> : null;
 
 const VisitEventSite = ({ url, quiet }: { url: string; quiet: boolean }) => (
     <ExternalButton title="Visit event site" path={url} blank quiet={quiet} isJoin={false} />

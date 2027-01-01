@@ -381,6 +381,77 @@
         }
       }
     },
+    "/events/by-host/{public_id}": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Host Profile Events",
+        "description": "The events a profile is shown as the host of, hosted and listed, a page at a time: current ones,\nthen Past Events. Cancelled Events are left out.\n\n::param public_id the host profile's (404 if there is none)\n::param cursor the previous page's nextCursor",
+        "operationId": "host_profile_events_events_by_host__public_id__get",
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Id"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileEventsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/events/lans/{path}/information": {
       "get": {
         "tags": [
@@ -11962,6 +12033,17 @@
             "title": "Listedlan",
             "default": false
           },
+          "eventPagePath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eventpagepath"
+          },
           "seoTitle": {
             "type": "string",
             "title": "Seotitle"
@@ -12033,6 +12115,7 @@
           "viewerActsFor",
           "bracket",
           "listedLan",
+          "eventPagePath",
           "seoTitle",
           "seoDescription"
         ],
@@ -17286,6 +17369,168 @@
         ],
         "title": "Profile",
         "description": "A public profile page. `others` lists the account's other profiles (from the profiles table\nonly); their details are fetched when the viewer switches to one."
+      },
+      "ProfileEventOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "bracketPublicId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bracketpublicid",
+            "description": "A hosted event's id, for its Bracket Page. Null for a listed event, even a LAN with a bracket"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "league",
+              "lan",
+              "tournament",
+              "convention"
+            ],
+            "title": "Eventtype"
+          },
+          "game": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game",
+            "description": "Its name. Null for a convention"
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startsat",
+            "description": "Null, with the last day and timezone, if it has no dates to show, such as a league between seasons"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate",
+            "description": "The last day, in its timezone"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone",
+            "description": "A LAN's or convention's is the venue's. Eastern if the event doesn't say"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "registration",
+                  "seeding",
+                  "live",
+                  "complete",
+                  "paid_out",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "upcoming",
+                  "underway",
+                  "complete",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage",
+            "description": "Null for what has no stage"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "With its leading slash. A league's is under its game's leagues"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "bracketPublicId",
+          "name",
+          "eventType",
+          "game",
+          "startsAt",
+          "endDate",
+          "timezone",
+          "stage",
+          "path"
+        ],
+        "title": "ProfileEventOut"
+      },
+      "ProfileEventsOut": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileEventOut"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor",
+            "description": "Null on the last page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "events",
+          "nextCursor"
+        ],
+        "title": "ProfileEventsOut"
       },
       "ProfileRef": {
         "properties": {

@@ -66,6 +66,7 @@ export const hostedEvent = (overrides: Partial<HostedEvent> = {}): HostedEvent =
     bannerImg: 'https://images.test/old-banner.png',
     headerImg: 'https://images.test/old-header.png',
     headerImgIsDefault: false,
+    eventPagePath: '/tournaments/money-cup',
     seoTitle: '',
     seoDescription: '',
     ...overrides,
