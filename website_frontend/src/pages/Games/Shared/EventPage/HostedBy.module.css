@@ -1,0 +1,13 @@
+.host {
+    margin: 0 0 1.25rem;
+    padding-inline: 16px;
+    color: white;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.host a {
+    color: #c4aeed;
+    font-weight: 700;
+    text-decoration: underline;
+}

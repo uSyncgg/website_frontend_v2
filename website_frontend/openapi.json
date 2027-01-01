@@ -113,7 +113,7 @@
           "Events"
         ],
         "summary": "League Information",
-        "description": "GET route to fetch leagues or their parents.\n\n::param path the string containing the frontend path slug\n::param game the string containing the game\n::param db the Asynchronous Session depending on the local session to acquire the db object\n\n::return either a league parent or a league validated by either the LeagueParentsOut or LeaguesOut schema",
+        "description": "GET route to fetch leagues or their parents.\n\n::param path the string containing the frontend path slug\n::param game the string containing the game\n::param db the Asynchronous Session depending on the local session to acquire the db object\n\n::return either a league parent or a league validated by either the LeagueParentInformationOut or LeagueInformationOut schema",
         "operationId": "league_information_events_leagues__game___path__information_get",
         "parameters": [
           {
@@ -143,10 +143,10 @@
                 "schema": {
                   "anyOf": [
                     {
-                      "$ref": "#/components/schemas/LeagueParentsOut"
+                      "$ref": "#/components/schemas/LeagueParentInformationOut"
                     },
                     {
-                      "$ref": "#/components/schemas/LeaguesOut"
+                      "$ref": "#/components/schemas/LeagueInformationOut"
                     }
                   ],
                   "title": "Response League Information Events Leagues  Game   Path  Information Get"
@@ -781,10 +781,7 @@
                       "$ref": "#/components/schemas/LansOut"
                     },
                     {
-                      "$ref": "#/components/schemas/WagersOut"
-                    },
-                    {
-                      "$ref": "#/components/schemas/XpsOut"
+                      "$ref": "#/components/schemas/PlatformInformationOut"
                     }
                   ],
                   "title": "Response Event Information By Path Events  Event Type   Game   Path  Get"
@@ -14214,6 +14211,21 @@
       },
       "LanInformationOut": {
         "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_owner": {
+            "type": "boolean",
+            "title": "Has Owner",
+            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
+          },
           "hosting": {
             "type": "string",
             "enum": [
@@ -14442,6 +14454,8 @@
         },
         "type": "object",
         "required": [
+          "host",
+          "has_owner",
           "hosting",
           "bracket_public_id",
           "stage",
@@ -14610,6 +14624,228 @@
         "title": "LansOut",
         "description": "Validation class for the response payload information related to the /events/lans endpoint."
       },
+      "LeagueInformationOut": {
+        "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_owner": {
+            "type": "boolean",
+            "title": "Has Owner",
+            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "seasonality": {
+            "type": "string",
+            "title": "Seasonality",
+            "description": "When the league runs, as one text: its old season text, or else its seasons, or else its dates."
+          },
+          "seasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "spring",
+                "summer",
+                "fall",
+                "winter"
+              ]
+            },
+            "type": "array",
+            "title": "Seasons",
+            "description": "The seasons it runs in, in the order of the year."
+          },
+          "season_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season Text",
+            "description": "Only for a league from before `seasons`, until someone gives it seasons or a start date."
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date",
+            "description": "Null if it has no start, or it's between seasons: the last season's dates aren't shown."
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date",
+            "description": "Its last day. Null if unknown, or as start_date is."
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone",
+            "description": "Which timezone its dates are in. Null without any."
+          },
+          "details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Details"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "team_size": {
+            "type": "string",
+            "title": "Team Size"
+          },
+          "fee_details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fee Details"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "header_img": {
+            "type": "string",
+            "title": "Header Img"
+          },
+          "banner_img": {
+            "type": "string",
+            "title": "Banner Img"
+          },
+          "header_img_is_default": {
+            "type": "boolean",
+            "title": "Header Img Is Default"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "underway",
+              "complete",
+              "cancelled"
+            ],
+            "title": "Stage"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "is_hs": {
+            "type": "boolean",
+            "title": "Is Hs"
+          },
+          "is_college": {
+            "type": "boolean",
+            "title": "Is College"
+          },
+          "seo_title": {
+            "type": "string",
+            "title": "Seo Title"
+          },
+          "seo_description": {
+            "type": "string",
+            "title": "Seo Description"
+          },
+          "game": {
+            "type": "string",
+            "title": "Game"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "has_owner",
+          "name",
+          "seasonality",
+          "seasons",
+          "season_text",
+          "start_date",
+          "end_date",
+          "timezone",
+          "details",
+          "region",
+          "team_size",
+          "fee_details",
+          "url",
+          "header_img",
+          "banner_img",
+          "header_img_is_default",
+          "verified",
+          "stage",
+          "path",
+          "group",
+          "is_hs",
+          "is_college",
+          "seo_title",
+          "seo_description",
+          "game"
+        ],
+        "title": "LeagueInformationOut",
+        "description": "A listed league's information page."
+      },
       "LeagueParentForm": {
         "properties": {
           "name": {
@@ -14694,6 +14930,116 @@
         "type": "object",
         "title": "LeagueParentForm",
         "description": "What uSync staff fill in for a League Parent. A new one needs a name, game and league type. An\nedit keeps what it doesn't send. A key it doesn't know is refused, so nobody thinks they changed\nthe URL."
+      },
+      "LeagueParentInformationOut": {
+        "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_owner": {
+            "type": "boolean",
+            "title": "Has Owner",
+            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "banner_img": {
+            "type": "string",
+            "title": "Banner Img"
+          },
+          "header_img": {
+            "type": "string",
+            "title": "Header Img"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "game": {
+            "type": "string",
+            "title": "Game"
+          },
+          "leagues": {
+            "items": {
+              "$ref": "#/components/schemas/LeaguesOut"
+            },
+            "type": "array",
+            "title": "Leagues",
+            "default": []
+          },
+          "is_hs": {
+            "type": "boolean",
+            "title": "Is Hs"
+          },
+          "is_college": {
+            "type": "boolean",
+            "title": "Is College"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "has_owner",
+          "name",
+          "banner_img",
+          "header_img",
+          "verified",
+          "path",
+          "game",
+          "is_hs",
+          "is_college",
+          "seo_title",
+          "seo_description"
+        ],
+        "title": "LeagueParentInformationOut",
+        "description": "A League Parent's page, with its divisions."
       },
       "LeagueParentOut": {
         "properties": {
@@ -17758,6 +18104,145 @@
         ],
         "title": "PickedMatch",
         "description": "A match as the lookup gave it when it was picked, kept so that it's never asked for again."
+      },
+      "PlatformInformationOut": {
+        "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_owner": {
+            "type": "boolean",
+            "title": "Has Owner",
+            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "fee_details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fee Details"
+          },
+          "details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Details"
+          },
+          "restrictions": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Restrictions"
+          },
+          "availability": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Availability"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "header_img": {
+            "type": "string",
+            "title": "Header Img"
+          },
+          "banner_img": {
+            "type": "string",
+            "title": "Banner Img"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          },
+          "game": {
+            "type": "string",
+            "title": "Game"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "has_owner",
+          "name",
+          "fee_details",
+          "details",
+          "restrictions",
+          "availability",
+          "url",
+          "header_img",
+          "banner_img",
+          "verified",
+          "path",
+          "seo_title",
+          "seo_description",
+          "game"
+        ],
+        "title": "PlatformInformationOut",
+        "description": "A listed platform's page. A wager's and a head-to-head's have the same fields."
       },
       "PlayerPublic": {
         "properties": {
@@ -21699,6 +22184,21 @@
       },
       "TournamentOut": {
         "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_owner": {
+            "type": "boolean",
+            "title": "Has Owner",
+            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
+          },
           "hosting": {
             "type": "string",
             "enum": [
@@ -21836,21 +22336,6 @@
           "description": {
             "type": "string",
             "title": "Description"
-          },
-          "host": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ProfileSummary"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "has_owner": {
-            "type": "boolean",
-            "title": "Has Owner",
-            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
           },
           "game": {
             "type": "string",
@@ -21991,6 +22476,8 @@
         },
         "type": "object",
         "required": [
+          "host",
+          "has_owner",
           "hosting",
           "bracket_public_id",
           "stage",
@@ -22004,8 +22491,6 @@
           "event_id",
           "name",
           "description",
-          "host",
-          "has_owner",
           "game",
           "game_title",
           "game_mode",

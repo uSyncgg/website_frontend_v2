@@ -84,7 +84,7 @@ export interface paths {
          *     ::param game the string containing the game
          *     ::param db the Asynchronous Session depending on the local session to acquire the db object
          *
-         *     ::return either a league parent or a league validated by either the LeagueParentsOut or LeaguesOut schema
+         *     ::return either a league parent or a league validated by either the LeagueParentInformationOut or LeagueInformationOut schema
          */
         get: operations["league_information_events_leagues__game___path__information_get"];
         put?: never;
@@ -4776,6 +4776,12 @@ export interface components {
          * @description A LAN's information page. A hosted one's `url` is its bracket's public page.
          */
         LanInformationOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
             /**
              * Hosting
              * @enum {string}
@@ -4915,6 +4921,89 @@ export interface components {
             stage: "upcoming" | "underway" | "complete" | "cancelled";
         };
         /**
+         * LeagueInformationOut
+         * @description A listed league's information page.
+         */
+        LeagueInformationOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Seasonality
+             * @description When the league runs, as one text: its old season text, or else its seasons, or else its dates.
+             */
+            seasonality: string;
+            /**
+             * Seasons
+             * @description The seasons it runs in, in the order of the year.
+             */
+            seasons: ("spring" | "summer" | "fall" | "winter")[];
+            /**
+             * Season Text
+             * @description Only for a league from before `seasons`, until someone gives it seasons or a start date.
+             */
+            season_text: string | null;
+            /**
+             * Start Date
+             * @description Null if it has no start, or it's between seasons: the last season's dates aren't shown.
+             */
+            start_date: string | null;
+            /**
+             * End Date
+             * @description Its last day. Null if unknown, or as start_date is.
+             */
+            end_date: string | null;
+            /**
+             * Timezone
+             * @description Which timezone its dates are in. Null without any.
+             */
+            timezone: string | null;
+            /** Details */
+            details: string[];
+            /** Region */
+            region: string;
+            /** Team Size */
+            team_size: string;
+            /** Fee Details */
+            fee_details: string[];
+            /** Url */
+            url: string;
+            /** Header Img */
+            header_img: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Header Img Is Default */
+            header_img_is_default: boolean;
+            /** Verified */
+            verified: boolean;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
+            /** Path */
+            path: string;
+            /** Group */
+            group: string | null;
+            /** Is Hs */
+            is_hs: boolean;
+            /** Is College */
+            is_college: boolean;
+            /** Seo Title */
+            seo_title: string;
+            /** Seo Description */
+            seo_description: string;
+            /** Game */
+            game: string;
+        };
+        /**
          * LeagueParentForm
          * @description What uSync staff fill in for a League Parent. A new one needs a name, game and league type. An
          *     edit keeps what it doesn't send. A key it doesn't know is refused, so nobody thinks they changed
@@ -4933,6 +5022,45 @@ export interface components {
             seoTitle?: string | null;
             /** Seodescription */
             seoDescription?: string | null;
+        };
+        /**
+         * LeagueParentInformationOut
+         * @description A League Parent's page, with its divisions.
+         */
+        LeagueParentInformationOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Header Img */
+            header_img: string;
+            /** Verified */
+            verified: boolean;
+            /** Path */
+            path: string;
+            /** Game */
+            game: string;
+            /**
+             * Leagues
+             * @default []
+             */
+            leagues: components["schemas"]["LeaguesOut"][];
+            /** Is Hs */
+            is_hs: boolean;
+            /** Is College */
+            is_college: boolean;
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
         };
         /** LeagueParentOut */
         LeagueParentOut: {
@@ -5938,6 +6066,48 @@ export interface components {
             longitude: number;
             /** Timezone */
             timezone: string;
+        };
+        /**
+         * PlatformInformationOut
+         * @description A listed platform's page. A wager's and a head-to-head's have the same fields.
+         */
+        PlatformInformationOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
+            /** Event Id */
+            event_id?: string | null;
+            /** Name */
+            name: string;
+            /** Fee Details */
+            fee_details: string[];
+            /** Details */
+            details: string[];
+            /** Restrictions */
+            restrictions: {
+                [key: string]: string | string[];
+            };
+            /** Availability */
+            availability: string[];
+            /** Url */
+            url: string;
+            /** Header Img */
+            header_img: string;
+            /** Banner Img */
+            banner_img: string;
+            /** Verified */
+            verified: boolean;
+            /** Path */
+            path: string;
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
+            /** Game */
+            game: string;
         };
         /** PlayerPublic */
         PlayerPublic: {
@@ -7359,6 +7529,12 @@ export interface components {
          * @description A tournament's information page. A hosted one's `url` is its bracket's public page.
          */
         TournamentOut: {
+            host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
             /**
              * Hosting
              * @enum {string}
@@ -7403,12 +7579,6 @@ export interface components {
             name: string;
             /** Description */
             description: string;
-            host: components["schemas"]["ProfileSummary"] | null;
-            /**
-             * Has Owner
-             * @description Whether an account can manage it. One with none can be claimed if it's listed
-             */
-            has_owner: boolean;
             /** Game */
             game: string;
             /** Game Title */
@@ -7834,7 +8004,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LeagueParentsOut"] | components["schemas"]["LeaguesOut"];
+                    "application/json": components["schemas"]["LeagueParentInformationOut"] | components["schemas"]["LeagueInformationOut"];
                 };
             };
             /** @description Validation Error */
@@ -8202,7 +8372,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LeaguesOut"] | components["schemas"]["LansOut"] | components["schemas"]["WagersOut"] | components["schemas"]["XpsOut"];
+                    "application/json": components["schemas"]["LeaguesOut"] | components["schemas"]["LansOut"] | components["schemas"]["PlatformInformationOut"];
                 };
             };
             /** @description Validation Error */
