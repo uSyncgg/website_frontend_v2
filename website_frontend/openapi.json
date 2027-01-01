@@ -16420,7 +16420,7 @@
               }
             ],
             "title": "Startsat",
-            "description": "Null, with the last day and timezone, for a league without dates or between seasons"
+            "description": "Null, with the last day and timezone, if it has no dates to show, such as a league between seasons"
           },
           "endDate": {
             "anyOf": [
@@ -16447,6 +16447,11 @@
             "title": "Timezone",
             "description": "A LAN's or convention's is the venue's. Eastern if the event doesn't say"
           },
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "With its leading slash. A league's is under its game's leagues"
+          },
           "stage": {
             "type": "string",
             "enum": [
@@ -16456,11 +16461,6 @@
               "cancelled"
             ],
             "title": "Stage"
-          },
-          "path": {
-            "type": "string",
-            "title": "Path",
-            "description": "With its leading slash. A league's is under its game's leagues. A listed tournament has one before it has a page"
           },
           "paidPasses": {
             "type": "integer",
@@ -16506,8 +16506,8 @@
           "startsAt",
           "endDate",
           "timezone",
-          "stage",
           "path",
+          "stage",
           "paidPasses",
           "canEdit",
           "canConvert",
@@ -17601,18 +17601,6 @@
             "format": "uuid",
             "title": "Id"
           },
-          "bracketPublicId": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bracketpublicid",
-            "description": "A hosted event's id, for its Bracket Page. Null for a listed event, even a LAN with a bracket"
-          },
           "name": {
             "type": "string",
             "title": "Name"
@@ -17677,6 +17665,23 @@
             "title": "Timezone",
             "description": "A LAN's or convention's is the venue's. Eastern if the event doesn't say"
           },
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "With its leading slash. A league's is under its game's leagues"
+          },
+          "bracketPublicId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bracketpublicid",
+            "description": "A hosted event's id, for its Bracket Page. Null for a listed event, even a LAN with a bracket"
+          },
           "stage": {
             "anyOf": [
               {
@@ -17705,25 +17710,20 @@
             ],
             "title": "Stage",
             "description": "Null for what has no stage"
-          },
-          "path": {
-            "type": "string",
-            "title": "Path",
-            "description": "With its leading slash. A league's is under its game's leagues"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "bracketPublicId",
           "name",
           "eventType",
           "game",
           "startsAt",
           "endDate",
           "timezone",
-          "stage",
-          "path"
+          "path",
+          "bracketPublicId",
+          "stage"
         ],
         "title": "ProfileEventOut"
       },
