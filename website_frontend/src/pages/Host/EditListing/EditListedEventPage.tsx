@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useAsync } from 'hooks/useEvents';
 import { useRouteParams } from 'hooks/useRouteParams';
 import { eventDashboardUrl, ROUTE_PATHS } from 'routes/routePaths';
 import { getListingToEdit } from 'services/events';
 import type { ListingToEdit } from 'services/events';
-import { getApiErrorMessage, getLoadErrorMessage, isNotFound } from 'utils/apiError';
-import { apiErrorStatus } from 'utils/apiErrorStatus';
 import hostStyles from '../Host.module.css';
+import { EmptyState, HostPage } from '../HostPage';
+import { DashboardLink, ListedEventUnavailable } from '../ListedEventUnavailable';
 import { EditListedEventForm } from './EditListedEventForm';
 import { editorFor } from './listingEditors';
 
@@ -16,16 +15,9 @@ import { editorFor } from './listingEditors';
 export const EditListedEventPage = () => {
     const { eventId } = useRouteParams(ROUTE_PATHS.editListedEvent);
     return (
-        <div className={`standardContainer ${hostStyles.page}`}>
-            <title>uSync | Edit Your Event</title>
-            <meta name="robots" content="noindex, nofollow" />
-            <div className={hostStyles.narrow}>
-                <div className={hostStyles.pageHeader}>
-                    <h1 className={hostStyles.title}>Edit your event</h1>
-                </div>
-                <ListedEvent key={eventId} eventId={eventId} />
-            </div>
-        </div>
+        <HostPage title="Edit Your Event" heading="Edit your event">
+            <ListedEvent key={eventId} eventId={eventId} />
+        </HostPage>
     );
 };
 
@@ -49,7 +41,11 @@ const ListedEvent = ({ eventId }: { eventId: string }) => {
                     }}
                 />
             ) : error ? (
-                <NotEditable error={error} onTryAgain={loadAgain} />
+                <ListedEventUnavailable
+                    error={error}
+                    refusedTitle="This event can't be edited"
+                    onTryAgain={loadAgain}
+                />
             ) : (
                 <p className={hostStyles.muted}>Loading your event…</p>
             )}
@@ -74,34 +70,6 @@ const OpenListing = ({ listing, ...props }: OpenListingProps) => {
     return <EditListedEventForm listing={listing} editor={editor} {...props} />;
 };
 
-const NotEditable = ({ error, onTryAgain }: { error: unknown; onTryAgain: () => void }) => {
-    const status = apiErrorStatus(error);
-    if (status === 409) {
-        return (
-            <EmptyState title="This event can't be edited">
-                <p className={hostStyles.muted}>{getApiErrorMessage(error)}</p>
-                <DashboardLink />
-            </EmptyState>
-        );
-    }
-    if (isNotFound(error)) {
-        return (
-            <EmptyState title="This event isn't here">
-                <p className={hostStyles.muted}>It may have been deleted, or it belongs to another account.</p>
-                <DashboardLink />
-            </EmptyState>
-        );
-    }
-    return (
-        <EmptyState title="We couldn't load your event">
-            <p className={hostStyles.muted}>{getLoadErrorMessage(error, 'Check your connection and try again.')}</p>
-            <button type="button" className={hostStyles.secondaryBtn} onClick={onTryAgain}>
-                Try again
-            </button>
-        </EmptyState>
-    );
-};
-
 const SavedNotice = () => {
     const notice = useRef<HTMLDivElement>(null);
     // The Save button that had focus is gone while the event loads again.
@@ -115,16 +83,3 @@ const SavedNotice = () => {
         </div>
     );
 };
-
-const DashboardLink = () => (
-    <Link to={eventDashboardUrl('hosting')} className={hostStyles.secondaryBtn}>
-        Go to your Event Dashboard
-    </Link>
-);
-
-const EmptyState = ({ title, children }: { title: string; children: ReactNode }) => (
-    <div className={hostStyles.emptyState} role="alert">
-        <h2 className={hostStyles.sectionTitle}>{title}</h2>
-        {children}
-    </div>
-);

@@ -17,6 +17,7 @@ import { readEventFormParams } from 'utils/eventFormUrl';
 import { canPostEvents, postingProfile } from 'utils/profiles';
 import type { OwnProfileSummary } from 'utils/profiles';
 import hostStyles from '../Host.module.css';
+import { EmptyState, HostPage } from '../HostPage';
 import { EventFormSteps } from './EventFormSteps';
 import { eventFormFromHosted } from './duplicatedEvent';
 import { blankEventForm, eventFormFromSaved } from './eventForm';
@@ -270,23 +271,9 @@ const OpenForm = ({ session, host, from = null, onStarted }: OpenFormProps & Ope
 };
 
 const Page = ({ children }: { children: ReactNode }) => (
-    <div className={`standardContainer ${hostStyles.page}`}>
-        <title>uSync | Post an Event</title>
-        <meta name="robots" content="noindex, nofollow" />
-        <div className={hostStyles.narrow}>
-            <div className={hostStyles.pageHeader}>
-                <h1 className={hostStyles.title}>Post an event</h1>
-            </div>
-            {children}
-        </div>
-    </div>
-);
-
-const EmptyState = ({ title, children }: { title: string; children: ReactNode }) => (
-    <div className={hostStyles.emptyState} role="alert">
-        <h2 className={hostStyles.sectionTitle}>{title}</h2>
+    <HostPage title="Post an Event" heading="Post an event">
         {children}
-    </div>
+    </HostPage>
 );
 
 type LoadFailedProps = { title: string; error: unknown; onTryAgain: () => void };
