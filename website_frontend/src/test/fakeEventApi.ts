@@ -9,7 +9,7 @@ import type {
 import type { AddressMatch } from 'services/addresses';
 import type { BracketMeta, HostedEvent } from 'services/brackets';
 import type { Wallet } from 'services/wallet';
-import type { ListingChanges, ListingToEdit } from 'services/events';
+import type { ConversionForm, ConversionStart, ConvertedEvent, ListingChanges, ListingToEdit } from 'services/events';
 import type { FieldError } from 'utils/apiError';
 import type { OwnProfileSummary, ProfileSummary, ProfileType } from 'utils/profiles';
 import { formatMoney } from 'utils/moneyFormat';
@@ -127,6 +127,8 @@ let wallet: Wallet;
 let unknownTimezones: string[];
 let listings: Map<string, ListingToEdit>;
 let listingSaves: ListingChanges[];
+let conversionStarts: Map<string, ConversionStart>;
+let conversions: ConversionForm[];
 
 beforeEach(() => {
     account = { profiles: [hostProfile] };
@@ -153,6 +155,8 @@ beforeEach(() => {
     unknownTimezones = [];
     listings = new Map();
     listingSaves = [];
+    conversionStarts = new Map();
+    conversions = [];
     haveWallet({ depositedCents: 0 });
 });
 
@@ -195,6 +199,14 @@ export const haveListing = (listing: ListingToEdit) => {
 };
 /** What every save of a listed event changed, refused ones too. */
 export const listingSavesSent = (): ListingChanges[] => listingSaves;
+
+/** A listed event the account owns that can convert, and what its form starts with. */
+export const haveConvertible = (listing: ListingToEdit, start: ConversionStart) => {
+    haveListing(listing);
+    conversionStarts.set(listing.id, start);
+};
+/** Every try at converting a listed event, refused ones too. */
+export const conversionsSent = (): ConversionForm[] => conversions;
 
 /** What the Event Page at its path loads. */
 export const haveTournamentPage = (tournament: TournamentPage) => {
@@ -403,6 +415,32 @@ const saveListing = async (path: string, { reference: _notStored, ...changes }: 
     return { data: { id: listing.id, hosting: 'listed', path: listing.path } };
 };
 
+const CONVERSION = '/conversion';
+const CONVERT = '/convert';
+
+const rowWithAnswers = (listing: ListingToEdit) => ({
+    ...listingRow(listing),
+    canConvert: conversionStarts.has(listing.id),
+});
+
+const conversionStart = (path: string): ConversionStart => {
+    const start = conversionStarts.get(path.split('/')[2]);
+    if (!start) throw apiError(404, 'Event not found.');
+    return start;
+};
+
+/** Takes the guarantee and turns the event into a hosted one, or leaves it listed. */
+const convert = async (path: string, form: ConversionForm): Promise<{ data: ConvertedEvent }> => {
+    conversions.push(form);
+    await heldSaves;
+    throwPlannedFailure('post', path);
+    const listing = listingAt(path.replace(CONVERT, ''));
+    payGuarantee({ ...form, hosting: 'hosted' });
+    listings.delete(listing.id);
+    conversionStarts.delete(listing.id);
+    return { data: { id: listing.id, hosting: 'hosted', path: listing.path, bracketPublicId: 'bracket-1' } };
+};
+
 export const DEFAULT_PROFILE = '/users/me/default-profile';
 const NAVBAR_LISTS = ['/notifications', '/chats', '/teams/invites/me', '/brackets/admin-invites'];
 const PROFILES = '/users/profiles/';
@@ -511,7 +549,8 @@ const fakeClient = {
         if (path === '/brackets/hosting') return { data: page(hostedEvents) };
         if (path === '/brackets/entered') return { data: page([]) };
         if (path === '/events/listed')
-            return { data: { events: [...listings.values()].map(listingRow), nextCursor: null } };
+            return { data: { events: [...listings.values()].map(rowWithAnswers), nextCursor: null } };
+        if (path.endsWith(CONVERSION)) return { data: conversionStart(path) };
         if (path.endsWith('/listing')) return { data: listingAt(path) };
         const tournament = tournamentPages.get(path);
         if (tournament) return { data: tournament };
@@ -546,6 +585,7 @@ const fakeClient = {
     post: async (path: string, body: DraftFields = {}) => {
         if (path === SEARCH) return search(body.address ?? '');
         if (path.endsWith(PUBLISH)) return publish(path);
+        if (path.endsWith(CONVERT)) return convert(path, body);
         if (path !== '/event-drafts') throw new Error(`unexpected POST ${path}`);
         return save('post', path, body, `draft-${drafts.size + 1}`);
     },

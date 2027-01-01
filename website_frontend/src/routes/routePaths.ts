@@ -18,6 +18,7 @@ export const ROUTE_PATHS = {
     eventIssueQueue: '/host/events/:eventId/queue',
     eventDashboard: '/dashboard',
     editListedEvent: '/host/listed/:eventId/edit',
+    convertListedEvent: '/host/listed/:eventId/convert',
     claimEvent: '/claim-event/:eventId',
     team: '/teams/:teamId',
     ownProfile: '/profile',
@@ -45,6 +46,12 @@ export const eventIssueQueueUrl = (eventId: string) => generatePath(ROUTE_PATHS.
 
 /** Takes the event's own id, not its bracket's. */
 export const editListedEventUrl = (eventId: string) => generatePath(ROUTE_PATHS.editListedEvent, { eventId });
+/** As editListedEventUrl. `field` is the one to go to on the step. */
+export const convertListedEventUrl = (
+    eventId: string,
+    { step, field }: Pick<EventFormAddress, 'step' | 'field'> = {},
+): string =>
+    `${generatePath(ROUTE_PATHS.convertListedEvent, { eventId })}${step ? `?step=${step}` : ''}${field ? `#${field}` : ''}`;
 
 type EventDashboardTab = 'entered' | 'teams' | 'hosting' | 'archived';
 export const eventDashboardUrl = (tab?: EventDashboardTab) =>

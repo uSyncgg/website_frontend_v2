@@ -41,6 +41,7 @@ import { ForgotPassword } from 'pages/Accounts/Authentication/ForgotPassword';
 import { ResetPassword } from 'pages/Accounts/Authentication/ResetPassword';
 import { RequireCompleteProfile, RedirectIfProfileComplete, RequireAdmin, LoadingWheel } from 'components';
 import { EventDashboard } from 'pages/Host/EventDashboard';
+import { ConvertListedEventPage } from 'pages/Host/ConvertListing/ConvertListedEventPage';
 import { EditListedEventPage } from 'pages/Host/EditListing/EditListedEventPage';
 import { EventFormPage } from 'pages/Host/EventForm/EventFormPage';
 import { ManageEvent, EventOverview } from 'pages/Host/ManageEvent';
@@ -167,6 +168,9 @@ export const Site = () => (
                             {/* The API only gives a listed event to edit to its owner. */}
                             <Route path={ROUTE_PATHS.editListedEvent} element={<RequireCompleteProfile />}>
                                 <Route index element={<EditListedEventPage />} />
+                            </Route>
+                            <Route path={ROUTE_PATHS.convertListedEvent} element={<RequireCompleteProfile />}>
+                                <Route index element={<ConvertListedEventPage />} />
                             </Route>
                             {/* Public, read-only bracket page players are sent to. */}
                             <Route path={ROUTE_PATHS.bracket} element={<PublicBracket />} />

@@ -101,3 +101,20 @@ export const saveListing = (eventId: string, changes: ListingChanges) =>
     apiClient
         .patch<ApiResponse<'/events/{event_id}', 'patch'>>(`/events/${encodeURIComponent(eventId)}`, changes)
         .then((res) => res.data);
+
+/** What the form that converts a listed event starts with. The prize is the advertised one, which the form can't take. */
+export type ConversionStart = ApiSchema<'ConversionStartOut'>;
+export type ConversionForm = ApiSchema<'ConversionForm'>;
+export type ConvertedEvent = ApiSchema<'ConvertedEventOut'>;
+
+/** Refused with the reason if the event can't be converted. */
+export const getConversionStart = (eventId: string) =>
+    apiClient
+        .get<ApiResponse<'/events/{event_id}/conversion', 'get'>>(`/events/${encodeURIComponent(eventId)}/conversion`)
+        .then((res) => res.data);
+
+/** Turns a listed event into a hosted one for good, and opens its registration. */
+export const convertListedEvent = (eventId: string, form: ConversionForm) =>
+    apiClient
+        .post<ApiResponse<'/events/{event_id}/convert', 'post'>>(`/events/${encodeURIComponent(eventId)}/convert`, form)
+        .then((res) => res.data);
