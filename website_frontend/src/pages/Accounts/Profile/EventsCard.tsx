@@ -9,7 +9,8 @@ import { dateText, isEvent, PROFILE_TYPE_LABELS } from 'utils/listedEvents';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
 
-const EventRow = ({ event }: { event: ProfileEvent }) => {
+/** A row of a profile's public list. The owner's card shows their League Parents and platforms with it too. */
+export const EventRow = ({ event }: { event: ProfileEvent }) => {
     const url = event.bracketPublicId === null ? eventPageUrl(event) : bracketUrl(event.bracketPublicId);
     const about = [event.game, PROFILE_TYPE_LABELS[event.eventType], event.stage && EVENT_STAGE_LABELS[event.stage]];
     return (
