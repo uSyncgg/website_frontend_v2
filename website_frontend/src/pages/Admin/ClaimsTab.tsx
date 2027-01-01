@@ -1,13 +1,15 @@
 import { useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useClaimsToReview } from 'hooks/useClaimsToReview';
 import type { ClaimsToReview } from 'hooks/useClaimsToReview';
+import { claimsTabUrl } from 'routes/routePaths';
 import { approveClaim } from 'services/claimReview';
 import type { ClaimsOnListing, ClaimToReview } from 'services/claimReview';
 import { CLAIM_ROLE_LABELS, CONTACT_METHOD_LABELS } from 'utils/eventClaims';
 import { formatDate } from 'utils/formatDate';
 import { LISTED_TYPE_LABELS } from 'utils/listedEvents';
+import { DivisionsToGive, useDivisionsToGive } from './DivisionsToGive';
 import { ProfileName } from './ProfileName';
 import { ProofPicture } from './ProofPicture';
 import { RejectClaim } from './RejectClaim';
@@ -34,8 +36,9 @@ const STATUS_LABELS: Record<ClaimToReview['status'], string> = {
 };
 
 export const ClaimsTab = () => {
-    const waiting = useClaimsToReview('waiting');
-    const reviewed = useClaimsToReview('reviewed');
+    const onlyListing = useSearchParams()[0].get('listing');
+    const waiting = useClaimsToReview('waiting', onlyListing);
+    const reviewed = useClaimsToReview('reviewed', onlyListing);
     const [outcome, setOutcome] = useState<Outcome | null>(null);
     const outcomeMessage = useRef<HTMLParagraphElement>(null);
 
@@ -56,6 +59,11 @@ export const ClaimsTab = () => {
                     className={outcome.isProblem ? claimStyles.problem : claimStyles.done}
                 >
                     {outcome.text}
+                </p>
+            )}
+            {onlyListing && (
+                <p>
+                    Only the claims on one listing are shown. <Link to={claimsTabUrl()}>Show every claim</Link>
                 </p>
             )}
             <ClaimSection title="Waiting for a review" list={waiting} none="No claims are waiting.">
@@ -166,13 +174,14 @@ type WaitingClaimProps = {
 const WaitingClaim = ({ claim, listing, onReviewed }: WaitingClaimProps) => {
     const reasonId = useId();
     const [note, setNote] = useState('');
+    const divisions = useDivisionsToGive(claim.divisions);
     const claimant = claimantName(claim);
     const claimName = `${claimant}'s claim for ${listing.name}`;
     const request = useClaimRequest(claimName, onReviewed);
     const { cantApproveReason } = claim;
 
     const approve = () =>
-        request.send(() => approveClaim(claim.id, note), {
+        request.send(() => approveClaim(claim.id, note, divisions.picked), {
             happened: 'approved',
             outcome: `${claimant} now owns ${listing.name}.`,
         });
@@ -186,6 +195,7 @@ const WaitingClaim = ({ claim, listing, onReviewed }: WaitingClaimProps) => {
                     Verified badge{claim.losesHeaderImage && ' and its own Header Image'}.
                 </p>
             )}
+            <DivisionsToGive divisions={divisions} />
             <label className={claimStyles.note}>
                 Note (optional, only uSync staff see it)
                 <textarea

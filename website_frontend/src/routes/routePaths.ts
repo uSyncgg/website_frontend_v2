@@ -114,6 +114,9 @@ export const passesUrl = (eventPath: string) => generatePath(ROUTE_PATHS.passes,
 export const passPaymentUrl = (passOrderId: string) => generatePath(ROUTE_PATHS.passPayment, { passOrderId });
 export const passReceiptUrl = (passOrderId: string) => generatePath(ROUTE_PATHS.passReceipt, { passOrderId });
 
+/** uSync staff's Claims tab, with every claim or only those on one listing. */
+export const claimsTabUrl = (listingId?: string) =>
+    `${ROUTE_PATHS.adminAnalytics}?${new URLSearchParams({ tab: 'claims', ...(listingId && { listing: listingId }) })}`;
 export const staffPassesTabUrl = () => `${ROUTE_PATHS.adminAnalytics}?tab=passes`;
 export const staffPassPageUrl = (eventId: string) => generatePath(ROUTE_PATHS.staffPassPage, { eventId });
 
