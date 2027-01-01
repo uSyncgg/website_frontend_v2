@@ -8,6 +8,8 @@ import {
     getEventByPath,
     getLanInformation,
     getLeagueInformation,
+    getTournamentInformation,
+    getListedTournaments,
     getVerifiedEvents,
     getAllLans,
     getVerifiedEventsByType,
@@ -106,6 +108,15 @@ export function useEventByPath(eventType: string, game: string, path: string) {
 
 export function useLanInfo(path: string) {
     return useEventsAsync(() => getLanInformation({ path }), [path]);
+}
+
+export function useTournamentInfo(path: string) {
+    return useEventsAsync(() => getTournamentInformation({ path }), [path]);
+}
+
+// The same for every viewer, so it doesn't wait for the session.
+export function useListedTournaments(game: string) {
+    return useAsync(() => getListedTournaments({ game }), [game]);
 }
 
 export function useLeagueInfo(game: string, path: string) {

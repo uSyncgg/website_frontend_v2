@@ -1,9 +1,18 @@
 import { screen } from '@testing-library/react';
 import { click, next, openStep, pick, setUpEventFormPage, stepTitle, type, publish } from 'test/eventFormPage';
-import { haveFullEvent, playerProfile, hostProfile, savedDraft, signInAs, switchesSent } from 'test/fakeEventApi';
+import {
+    haveFullEvent,
+    haveTournamentPage,
+    playerProfile,
+    hostProfile,
+    savedDraft,
+    signInAs,
+    switchesSent,
+} from 'test/fakeEventApi';
 import { hostedEvent } from 'test/hostedEvent';
 import { renderPages } from 'test/renderPages';
 import { settleAll } from 'test/settle';
+import { tournamentPage } from 'test/tournamentPage';
 import { Site } from './Site';
 
 // Posting an event the way a host does: from the navbar, through the site's own routes, to where they land.
@@ -38,7 +47,8 @@ const reviewAndPublish = async () => {
     await publish();
 };
 
-it('posts a listed tournament, and lands on the dashboard saying it is live', async () => {
+it('posts a listed tournament, and lands on its Event Page', async () => {
+    haveTournamentPage(tournamentPage({ name: 'Friday Cup', path: '/friday-cup' }));
     const view = await postYourEvent();
     expect(view.address()).toBe('/host/events/new');
     fillInBasics(/Listed on uSync/);
@@ -50,8 +60,9 @@ it('posts a listed tournament, and lands on the dashboard saying it is live', as
     pick(/None/);
     await reviewAndPublish();
 
-    expect(view.address()).toBe('/dashboard?tab=hosting');
-    expect(screen.getByRole('status')).toHaveTextContent('Friday Cup is live.');
+    expect(view.address()).toBe('/tournaments/friday-cup');
+    expect(screen.getByRole('heading', { level: 2, name: 'Friday Cup' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Join Now' })).toHaveAttribute('href', 'https://example.gg/friday-cup');
     expect(savedDraft('draft-1')).toBeUndefined();
 });
 

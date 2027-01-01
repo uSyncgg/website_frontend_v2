@@ -1,20 +1,12 @@
-import {
-    SeoData,
-    EventInfoCard,
-    HeaderImage,
-    ExternalButton,
-    BackButton,
-    VerifiedText,
-    HostBanner,
-    AddYourEventButton,
-    ClaimEventPrompt,
-} from 'components';
+import { EventInfoCard, HostBanner, ClaimEventPrompt } from 'components';
 import { useParams } from 'react-router';
 import { useLeagueInfo } from 'hooks';
 import { buildEventPath } from 'utils/eventPaths';
 import { NotFound } from 'pages/NotFound';
-import '../EventInformation.css';
-import { getLoadErrorMessage } from 'utils/apiError';
+import { EventMainButton } from './EventPage/EventMainButton';
+import { EventPageFrame } from './EventPage/EventPageFrame';
+import { EventStageNotice } from './EventPage/EventStageNotice';
+import { leagueTimes } from './EventPage/leagueTimes';
 
 export const LeagueDetail = ({ game, sectionPath }) => {
     const params = useParams();
@@ -30,83 +22,80 @@ export const LeagueDetail = ({ game, sectionPath }) => {
     const isParent = Array.isArray(data?.leagues);
 
     return (
-        <div className="standardContainer">
-            <SeoData
-                title={data?.seo_title}
-                description={data?.seo_description}
-                canonicalPath={buildEventPath(sectionPath, slug)}
-            />
-            <HeaderImage imageUrl={data?.header_img} title={data?.verified ? undefined : data?.name} />
-            <AddYourEventButton type="league" game={game} />
-
-            {data?.verified && (
-                <div className="verifiedContainer">
-                    <VerifiedText />
-                </div>
+        <EventPageFrame
+            type="league"
+            typeName="league"
+            event={data}
+            game={game}
+            loading={loading}
+            error={error}
+            canonicalPath={buildEventPath(sectionPath, slug)}
+            backPath={backPath}
+        >
+            {data && (
+                <>
+                    {isParent ? (
+                        <LeagueChildren leagues={data.leagues} sectionPath={sectionPath} />
+                    ) : (
+                        <LeagueInformation league={data} />
+                    )}
+                    <ClaimEventPrompt eventId={data.event_id} />
+                </>
             )}
-
-            {loading ? (
-                <p style={{ textAlign: 'center', color: 'white', fontSize: '1.5rem', padding: '2rem 0' }}>
-                    Loading league info...
-                </p>
-            ) : error || !data ? (
-                <p style={{ textAlign: 'center', color: 'white', fontSize: '1.5rem', padding: '2rem 0' }}>
-                    {getLoadErrorMessage(error, 'Unable to load this league right now.')}
-                </p>
-            ) : isParent ? (
-                <div className="eventBannerContainer">
-                    {data.leagues
-                        .slice()
-                        .sort((a, b) => (b.verified ? 1 : 0) - (a.verified ? 1 : 0))
-                        .map((child) => {
-                            const childPath = buildEventPath(sectionPath, child.path);
-                            return (
-                                <HostBanner key={childPath} path={childPath}>
-                                    <HostBanner.Title path={childPath} verified={child.verified}>
-                                        {child.name}
-                                    </HostBanner.Title>
-                                    <HostBanner.Image
-                                        path={childPath}
-                                        imgUrl={child.banner_img}
-                                        alt={child.name}
-                                        verified={child.verified}
-                                    />
-                                    <HostBanner.Region>{`${child.team_size} - ${child.region}`}</HostBanner.Region>
-                                    <HostBanner.Button title={'More Info'} path={childPath} />
-                                </HostBanner>
-                            );
-                        })}
-                </div>
-            ) : (
-                <div className="eventInfoCardContainer">
-                    <div>
-                        <EventInfoCard
-                            title={'Date'}
-                            infoList={[data.seasonality]}
-                            regionTitle={'Region/Type'}
-                            regionInfoList={[`${data.team_size} - ${data.region}`]}
-                        />
-                    </div>
-
-                    <div>
-                        <EventInfoCard title={'Details'} infoList={data.details} />
-                    </div>
-
-                    <div>
-                        <EventInfoCard
-                            title={'Entry Fee'}
-                            infoList={data.fee_details}
-                            footer={<ExternalButton host={data.name} blank={true} title={'Join Now'} path={data.url} />}
-                        />
-                    </div>
-                </div>
-            )}
-
-            {!loading && data && <ClaimEventPrompt eventId={data.event_id} />}
-
-            <div className="backButtonContainer">
-                <BackButton path={backPath} />
-            </div>
-        </div>
+        </EventPageFrame>
     );
 };
+
+const LeagueChildren = ({ leagues, sectionPath }) => (
+    <div className="eventBannerContainer">
+        {leagues
+            .slice()
+            .sort((a, b) => (b.verified ? 1 : 0) - (a.verified ? 1 : 0))
+            .map((child) => {
+                const childPath = buildEventPath(sectionPath, child.path);
+                return (
+                    <HostBanner key={childPath} path={childPath}>
+                        <HostBanner.Title path={childPath} verified={child.verified} stage={child.stage}>
+                            {child.name}
+                        </HostBanner.Title>
+                        <HostBanner.Image
+                            path={childPath}
+                            imgUrl={child.banner_img}
+                            alt={child.name}
+                            verified={child.verified}
+                        />
+                        <HostBanner.Region>{`${child.team_size} - ${child.region}`}</HostBanner.Region>
+                        <HostBanner.Button title={'More Info'} path={childPath} />
+                    </HostBanner>
+                );
+            })}
+    </div>
+);
+
+const LeagueInformation = ({ league }) => (
+    <>
+        <EventStageNotice stage={league.stage} />
+        <div className="eventInfoCardContainer">
+            <div>
+                <EventInfoCard
+                    title={'Date'}
+                    infoList={leagueTimes(league)}
+                    regionTitle={'Region/Type'}
+                    regionInfoList={[`${league.team_size} - ${league.region}`]}
+                />
+            </div>
+
+            <div>
+                <EventInfoCard title={'Details'} infoList={league.details} />
+            </div>
+
+            <div>
+                <EventInfoCard
+                    title={'Entry Fee'}
+                    infoList={league.fee_details}
+                    footer={<EventMainButton event={league} />}
+                />
+            </div>
+        </div>
+    </>
+);

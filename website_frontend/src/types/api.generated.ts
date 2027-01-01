@@ -181,9 +181,57 @@ export interface paths {
          * @description The signed in account's own listed events, a page at a time: current ones, then Past and
          *     Cancelled ones. The hosted ones are at GET /brackets/hosting.
          *
-         *     ::param cursor the previous page's nextCursor
+         *     ::param only current ones, or finished ones: Past and Cancelled. Both if left out
+         *     ::param cursor the previous page's nextCursor, for the same `only`
          */
         get: operations["own_listed_events_events_listed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/listed/tournaments/{game}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Current Listed Tournaments
+         * @description A game's listed tournaments but Past and Cancelled Events, soonest first. The hosted ones are at
+         *     GET /brackets/discover.
+         *
+         *     ::param game the game's name, such as "Call of Duty"
+         */
+        get: operations["current_listed_tournaments_events_listed_tournaments__game__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/by-host/{public_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Host Profile Events
+         * @description The events a profile is shown as the host of, hosted and listed, a page at a time: current ones,
+         *     then Past Events. Cancelled Events are left out.
+         *
+         *     ::param public_id the host profile's (404 if there is none)
+         *     ::param cursor the previous page's nextCursor
+         */
+        get: operations["host_profile_events_events_by_host__public_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -491,6 +539,31 @@ export interface paths {
          *     ::param event_id the event's own id, or its bracket's public id
          */
         patch: operations["edit_listed_event_events__event_id__patch"];
+        trace?: never;
+    };
+    "/events/{event_id}/listing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Listed Event
+         * @description A listed event as it is now, for its owner to change with PATCH /events/{event_id}: its fields,
+         *     its own images, how many passes people have paid for, and what can't be changed. A field can
+         *     have an older value that's refused if it's sent back, so send only what changes. 404 for anyone
+         *     but its owner, and a 409 that says why for an event that's over, cancelled or hosted.
+         *
+         *     ::param event_id the event's own id, or its bracket's public id
+         */
+        get: operations["own_listed_event_events__event_id__listing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/events/{event_id}/conversion": {
@@ -2752,6 +2825,11 @@ export interface components {
              * @description Whether it's a building or venue. If not, its pin is shown as approximate.
              */
             exact: boolean;
+            /**
+             * Timezone
+             * @description The one the event gets if this match is picked
+             */
+            timezone: string;
         };
         /** AddressMatchesOut */
         AddressMatchesOut: {
@@ -3992,6 +4070,7 @@ export interface components {
             isEventOwner: boolean;
             /** Admins */
             admins: components["schemas"]["AdminOut"][];
+            ownImages: components["schemas"]["OwnImagesOut"] | null;
             /** Openissues */
             openIssues: number;
             /** Viewerentrantid */
@@ -4006,6 +4085,8 @@ export interface components {
              * @default false
              */
             listedLan: boolean;
+            /** Eventpagepath */
+            eventPagePath: string | null;
             /** Seotitle */
             seoTitle: string;
             /** Seodescription */
@@ -4519,6 +4600,29 @@ export interface components {
             bracket_public_id: string | null;
             /** Stage */
             stage: ("upcoming" | "underway" | "complete" | "cancelled") | ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled");
+            /** Team Size */
+            team_size: string | null;
+            /**
+             * Staff Fee Details
+             * @description What uSync staff wrote of a listed event's cost, shown instead of its entry fee and prize. Empty if they wrote nothing, and for a hosted event.
+             */
+            staff_fee_details: string[];
+            /** Entry Fee Cents */
+            entry_fee_cents: number | null;
+            /** Prize Cents */
+            prize_cents: number | null;
+            /** Prize Basis */
+            prize_basis: ("guaranteed" | "entrant_based") | null;
+            /**
+             * Entry Fee Text
+             * @description What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event.
+             */
+            entry_fee_text: string | null;
+            /**
+             * Prize Text
+             * @description What a hosted event's host says of its prize. Null if they say nothing, and for a listed event.
+             */
+            prize_text: string | null;
             /** Event Id */
             event_id?: string | null;
             /** Name */
@@ -4562,6 +4666,11 @@ export interface components {
             seo_description: string;
             /** Usync Pass */
             usync_pass: boolean;
+            /**
+             * Passes On Sale
+             * @description Whether its pass page has any pass to show now, sold out or not. Always false for a hosted LAN, which has no pass page.
+             */
+            passes_on_sale: boolean;
         };
         /**
          * LansOut
@@ -4777,6 +4886,61 @@ export interface components {
             game: string;
         };
         /**
+         * ListedTournamentOut
+         * @description A listed tournament's card on its game's tournaments page.
+         */
+        ListedTournamentOut: {
+            /**
+             * Hosting
+             * @enum {string}
+             */
+            hosting: "listed" | "hosted";
+            /**
+             * Bracket Public Id
+             * @description A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a staff-built bracket.
+             */
+            bracket_public_id: string | null;
+            /** Stage */
+            stage: ("upcoming" | "underway" | "complete" | "cancelled") | ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled");
+            /** Team Size */
+            team_size: string | null;
+            /**
+             * Staff Fee Details
+             * @description What uSync staff wrote of a listed event's cost, shown instead of its entry fee and prize. Empty if they wrote nothing, and for a hosted event.
+             */
+            staff_fee_details: string[];
+            /** Entry Fee Cents */
+            entry_fee_cents: number | null;
+            /** Prize Cents */
+            prize_cents: number | null;
+            /** Prize Basis */
+            prize_basis: ("guaranteed" | "entrant_based") | null;
+            /**
+             * Entry Fee Text
+             * @description What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event.
+             */
+            entry_fee_text: string | null;
+            /**
+             * Prize Text
+             * @description What a hosted event's host says of its prize. Null if they say nothing, and for a listed event.
+             */
+            prize_text: string | null;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Path */
+            path: string;
+        };
+        /**
          * ListingEditForm
          * @description What to change of a listed event. A field that isn't sent stays as it is, and null empties it.
          *     Its type and URL can't change, so they're refused like any other key it doesn't know.
@@ -4886,7 +5050,7 @@ export interface components {
         };
         /**
          * ListingToEditOut
-         * @description What uSync staff see of a listed event before they change it.
+         * @description What there is to edit of a listed event, and what to know before changing it.
          */
         ListingToEditOut: {
             /** Name */
@@ -5136,6 +5300,8 @@ export interface components {
             event_id?: string;
             /** Event Name */
             event_name?: string;
+            /** Event Path */
+            event_path?: string;
             /** Match Id */
             match_id?: string;
             /** Opponent */
@@ -5275,7 +5441,7 @@ export interface components {
             game: string | null;
             /**
              * Startsat
-             * @description Null, with the last day and timezone, for a league without dates or between seasons
+             * @description Null, with the last day and timezone, if it has no dates to show, such as a league between seasons
              */
             startsAt: string | null;
             /**
@@ -5289,15 +5455,188 @@ export interface components {
              */
             timezone: string | null;
             /**
+             * Path
+             * @description With its leading slash. A league's is under its game's leagues
+             */
+            path: string;
+            /**
              * Stage
              * @enum {string}
              */
             stage: "upcoming" | "underway" | "complete" | "cancelled";
             /**
-             * Path
-             * @description With its leading slash. A league's is under its game's leagues. A listed tournament has one before it has a page
+             * Paidpasses
+             * @description How many are paid and not refunded. uSync staff refund them if it's cancelled
              */
+            paidPasses: number;
+            /** Canedit */
+            canEdit: boolean;
+            /**
+             * Canconvert
+             * @description To a hosted event
+             */
+            canConvert: boolean;
+            /**
+             * Cantconvertreason
+             * @description Set for a LAN that could convert but for its passes or staff-built bracket. Null for any other event that can't
+             */
+            cantConvertReason: string | null;
+            /** Cancancel */
+            canCancel: boolean;
+            /** Candelete */
+            canDelete: boolean;
+        };
+        /**
+         * OwnListingToEditOut
+         * @description What an event's owner sees of it before they change it.
+         */
+        OwnListingToEditOut: {
+            /** Name */
+            name: string | null;
+            /** Description */
+            description: string;
+            /** Startsat */
+            startsAt: string | null;
+            /** Enddate */
+            endDate: string | null;
+            /** Timezone */
+            timezone: string | null;
+            /**
+             * Game
+             * @description Its key. Null for a convention
+             */
+            game: string | null;
+            /** Teamsize */
+            teamSize: string | null;
+            /** Externalurl */
+            externalUrl: string | null;
+            /** Entryfeecents */
+            entryFeeCents: number | null;
+            /** Prizecents */
+            prizeCents: number | null;
+            /** Prizebasis */
+            prizeBasis: ("guaranteed" | "entrant_based") | null;
+            /** Details */
+            details: string[];
+            /** Feedetails */
+            feeDetails: string[];
+            /**
+             * Verified
+             * @description Its host's, if it has a host
+             */
+            verified: boolean;
+            /** Seotitle */
+            seoTitle: string | null;
+            /** Seodescription */
+            seoDescription: string | null;
+            /**
+             * Address
+             * @description Null for an older LAN too, whose place is only text
+             */
+            address: string | null;
+            /** City */
+            city: string | null;
+            /** State */
+            state: string | null;
+            /**
+             * Location
+             * @description As its page shows it
+             */
+            location: string | null;
+            /**
+             * Matchedaddress
+             * @description The match picked for `address`. Null if its city was entered by hand
+             */
+            matchedAddress: string | null;
+            /** Gametitle */
+            gameTitle: string | null;
+            /** Gamemode */
+            gameMode: string | null;
+            /** Platform */
+            platform: string | null;
+            /** Bestof */
+            bestOf: number | null;
+            /** Regions */
+            regions: ("ALL" | "NA" | "USA" | "EU" | "UK" | "APAC" | "OCE" | "SA" | "ME")[];
+            /** Skills */
+            skills: string[];
+            /** Seasons */
+            seasons: ("spring" | "summer" | "fall" | "winter")[];
+            /**
+             * Seasontext
+             * @description An older league's text for when it runs. Picking seasons or a start date removes it
+             */
+            seasonText: string | null;
+            /**
+             * Startdate
+             * @description A seasonal league's last season's too, which its page no longer shows
+             */
+            startDate: string | null;
+            /** Region */
+            region: string | null;
+            /** Leaguetype */
+            leagueType: ("standard" | "high_school" | "collegiate") | null;
+            /**
+             * Leagueparent
+             * @description Only uSync staff can change it
+             */
+            leagueParent: string | null;
+            /** Bannerimg */
+            bannerImg?: string | null;
+            /** Headerimg */
+            headerImg?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Eventtype
+             * @enum {string}
+             */
+            eventType: "league" | "lan" | "tournament" | "convention";
+            /** Path */
             path: string;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upcoming" | "underway" | "complete" | "cancelled";
+            /**
+             * Hasowner
+             * @description Its owner is told about every staff change
+             */
+            hasOwner: boolean;
+            /**
+             * Hashost
+             * @description Its host decides whether it's verified
+             */
+            hasHost: boolean;
+            /**
+             * Hasstaffbuiltbracket
+             * @description Its game and team size can't change then
+             */
+            hasStaffBuiltBracket: boolean;
+            /**
+             * Paidpasses
+             * @description Passes people have paid for and not had refunded
+             */
+            paidPasses: number;
+            /**
+             * Leagueparentname
+             * @description Null unless it's a league in one
+             */
+            leagueParentName: string | null;
+            /**
+             * Betweenseasons
+             * @description Whether a seasonal league's dates are the last season's. The next season needs both a start and a last day
+             */
+            betweenSeasons: boolean;
+            /**
+             * Cantmovestartreason
+             * @description Null while its owner can move it
+             */
+            cantMoveStartReason: string | null;
         };
         /** OwnListingsOut */
         OwnListingsOut: {
@@ -5504,6 +5843,66 @@ export interface components {
              * @default []
              */
             others: components["schemas"]["ProfileSummary"][];
+        };
+        /** ProfileEventOut */
+        ProfileEventOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Eventtype
+             * @enum {string}
+             */
+            eventType: "league" | "lan" | "tournament" | "convention";
+            /**
+             * Game
+             * @description Its name. Null for a convention
+             */
+            game: string | null;
+            /**
+             * Startsat
+             * @description Null, with the last day and timezone, if it has no dates to show, such as a league between seasons
+             */
+            startsAt: string | null;
+            /**
+             * Enddate
+             * @description The last day, in its timezone
+             */
+            endDate: string | null;
+            /**
+             * Timezone
+             * @description A LAN's or convention's is the venue's. Eastern if the event doesn't say
+             */
+            timezone: string | null;
+            /**
+             * Path
+             * @description With its leading slash. A league's is under its game's leagues
+             */
+            path: string;
+            /**
+             * Bracketpublicid
+             * @description A hosted event's id, for its Bracket Page. Null for a listed event, even a LAN with a bracket
+             */
+            bracketPublicId: string | null;
+            /**
+             * Stage
+             * @description Null for what has no stage
+             */
+            stage: ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled") | ("upcoming" | "underway" | "complete" | "cancelled") | null;
+        };
+        /** ProfileEventsOut */
+        ProfileEventsOut: {
+            /** Events */
+            events: components["schemas"]["ProfileEventOut"][];
+            /**
+             * Nextcursor
+             * @description Null on the last page
+             */
+            nextCursor: string | null;
         };
         /** ProfileRef */
         ProfileRef: {
@@ -6777,6 +7176,29 @@ export interface components {
             bracket_public_id: string | null;
             /** Stage */
             stage: ("upcoming" | "underway" | "complete" | "cancelled") | ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled");
+            /** Team Size */
+            team_size: string | null;
+            /**
+             * Staff Fee Details
+             * @description What uSync staff wrote of a listed event's cost, shown instead of its entry fee and prize. Empty if they wrote nothing, and for a hosted event.
+             */
+            staff_fee_details: string[];
+            /** Entry Fee Cents */
+            entry_fee_cents: number | null;
+            /** Prize Cents */
+            prize_cents: number | null;
+            /** Prize Basis */
+            prize_basis: ("guaranteed" | "entrant_based") | null;
+            /**
+             * Entry Fee Text
+             * @description What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event.
+             */
+            entry_fee_text: string | null;
+            /**
+             * Prize Text
+             * @description What a hosted event's host says of its prize. Null if they say nothing, and for a listed event.
+             */
+            prize_text: string | null;
             /**
              * Event Id
              * Format: uuid
@@ -6787,6 +7209,11 @@ export interface components {
             /** Description */
             description: string;
             host: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Has Owner
+             * @description Whether an account can manage it. One with none can be claimed if it's listed
+             */
+            has_owner: boolean;
             /** Game */
             game: string;
             /** Game Title */
@@ -6795,8 +7222,6 @@ export interface components {
             game_mode: string | null;
             /** Platform */
             platform: string;
-            /** Team Size */
-            team_size: string | null;
             /** Best Of */
             best_of: number;
             /** Regions */
@@ -6825,22 +7250,6 @@ export interface components {
             end_date: string | null;
             /** Timezone */
             timezone: string | null;
-            /** Entry Fee Cents */
-            entry_fee_cents: number | null;
-            /** Prize Cents */
-            prize_cents: number | null;
-            /** Prize Basis */
-            prize_basis: ("guaranteed" | "entrant_based") | null;
-            /**
-             * Entry Fee Text
-             * @description What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event.
-             */
-            entry_fee_text: string | null;
-            /**
-             * Prize Text
-             * @description What a hosted event's host says of its prize. Null if they say nothing, and for a listed event.
-             */
-            prize_text: string | null;
             /** Url */
             url: string;
             /** Header Img */
@@ -7329,6 +7738,7 @@ export interface operations {
     own_listed_events_events_listed_get: {
         parameters: {
             query?: {
+                only?: ("current" | "finished") | null;
                 cursor?: string | null;
                 limit?: number;
             };
@@ -7345,6 +7755,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnListingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    current_listed_tournaments_events_listed_tournaments__game__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListedTournamentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    host_profile_events_events_by_host__public_id__get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileEventsOut"];
                 };
             };
             /** @description Validation Error */
@@ -7760,6 +8235,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublishedEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_listed_event_events__event_id__listing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnListingToEditOut"];
                 };
             };
             /** @description Validation Error */

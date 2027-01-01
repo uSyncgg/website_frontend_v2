@@ -1,8 +1,10 @@
 import { Link } from 'react-router';
 import { teamSizeOf } from 'services/brackets';
-import { entryCostCents, eventPoolPreview } from 'utils/eventPool';
+import { entryFeeText } from 'utils/entryFeeText';
+import { eventPoolPreview } from 'utils/eventPool';
 import { formatMoney, parseMoneyInput } from 'utils/moneyFormat';
 import { ordinal } from 'utils/placement';
+import { PRIZE_BASIS_LABELS } from 'utils/prizeBasis';
 import { unitLabel } from '../hostShared';
 import hostStyles from '../Host.module.css';
 import {
@@ -12,7 +14,8 @@ import {
     PayoutStructureEditor,
     prizeChoices,
 } from '../PrizeMoney';
-import { useEventForm } from './EventFormContext';
+import { useEventFields } from './EventFieldsContext';
+import { useEventSteps } from './EventStepsContext';
 import { hostedSettings, isAsked } from './eventForm';
 import type { EventForm, PrizeKind } from './eventForm';
 import { canPayFromEntryFees, MAX_PRIZE_DESCRIPTION_LENGTH, guaranteeToPay, hostedMoney } from './eventFormMoney';
@@ -23,8 +26,12 @@ import { SummaryRow } from './SummaryRow';
 import { WalletCover } from './WalletCover';
 
 export const EntryFeeStep = () => {
-    const { form, edit } = useEventForm();
-    if (form.hosting === 'hosted') return <HostedEntryFee />;
+    const { form } = useEventFields();
+    return form.hosting === 'hosted' ? <HostedEntryFee /> : <ListedEntryFee />;
+};
+
+export const ListedEntryFee = () => {
+    const { form, edit } = useEventFields();
     return (
         <>
             {form.hosting === 'listed' && (
@@ -56,7 +63,7 @@ export const EntryFeeStep = () => {
 };
 
 export const EntryFeeSummary = () => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     return (
         <>
             <SummaryRow label={isPerPerson(form) ? 'Price' : 'Entry fee'}>
@@ -68,7 +75,7 @@ export const EntryFeeSummary = () => {
 };
 
 const HostedPrizeRows = () => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     const { prize, hostCut, split } = hostedMoney(form);
     if (prize === 'none') return <SummaryRow label="Prize">{form.prizeDescription.trim() || 'None'}</SummaryRow>;
     const guarantee = guaranteeToPay(form);
@@ -90,7 +97,7 @@ const HostedPrizeRows = () => {
 };
 
 const HostedEntryFee = () => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     const { editSettings } = useHostedSettings();
     const { prize } = hostedMoney(form);
     return (
@@ -121,11 +128,13 @@ const HostedEntryFee = () => {
 };
 
 const PrizeMoney = () => {
-    const { form, stepUrl } = useEventForm();
+    const { form } = useEventFields();
+    const { steps, stepUrl, finishWords } = useEventSteps();
     const { editSettings } = useHostedSettings();
     const unit = unitLabel(form);
     const money = hostedMoney(form);
     const { maxEntrants } = hostedSettings(form);
+    const teamSizeStep = steps.find(({ fields }) => fields.includes('teamSize'));
     const isPaid = form.pricing === 'paid';
     const preview = eventPoolPreview(money, {
         // What a team pays isn't known without its size, so nothing that comes from fees is shown.
@@ -140,7 +149,7 @@ const PrizeMoney = () => {
                     <TextField
                         field="guaranteeCents"
                         label="Guaranteed prize pool"
-                        hint={`In whole US dollars. Taken from your uSync wallet when registration opens (as soon as you publish this event) and held for the event; it comes back if you cancel.${isPaid ? ` You keep the entry fees after uSync's ${PLATFORM_FEE_PERCENT}%.` : ''}`}
+                        hint={`In whole US dollars. Taken from your uSync wallet when registration opens (as soon as you ${finishWords.verb} this event) and held for the event; it comes back if you cancel.${isPaid ? ` You keep the entry fees after uSync's ${PLATFORM_FEE_PERCENT}%.` : ''}`}
                         inputMode="numeric"
                         value={money.guarantee}
                         onChange={(guaranteeCents) => editSettings({ guaranteeCents })}
@@ -160,10 +169,10 @@ const PrizeMoney = () => {
                     onChange={(hostCutBps) => editSettings({ hostCutBps })}
                 />
             )}
-            {isPaid && !form.teamSize && (
+            {isPaid && !form.teamSize && teamSizeStep && (
                 <p className={hostStyles.muted}>
-                    <Link to={stepUrl('basics', 'teamSize')} className={hostStyles.externalLink}>
-                        Pick a team size in Basics
+                    <Link to={stepUrl(teamSizeStep.name, 'teamSize')} className={hostStyles.externalLink}>
+                        Pick a team size in {teamSizeStep.title}
                     </Link>{' '}
                     to see what the entry fees add up to.
                 </p>
@@ -184,7 +193,7 @@ const PrizeMoney = () => {
 };
 
 const PricingField = () => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     return (
         <ChoiceField
             field="entryFeeCents"
@@ -198,7 +207,7 @@ const PricingField = () => {
 };
 
 const EntryFeeInput = () => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     return (
         <>
             <TextField
@@ -227,23 +236,27 @@ const PRICINGS: Choice<'free' | 'paid'>[] = [
 
 const PRIZE_KINDS: Choice<PrizeKind>[] = [
     { value: 'none', label: 'None' },
-    { value: 'guaranteed', label: 'Guaranteed', description: "It won't change with the number of entrants." },
-    { value: 'entrant_based', label: 'Based on entrants', description: 'It depends on how many entrants you get.' },
+    {
+        value: 'guaranteed',
+        label: PRIZE_BASIS_LABELS.guaranteed,
+        description: "It won't change with the number of entrants.",
+    },
+    {
+        value: 'entrant_based',
+        label: PRIZE_BASIS_LABELS.entrant_based,
+        description: 'It depends on how many entrants you get.',
+    },
 ];
 
 const dollars = (cents: number): string => formatMoney(cents, { wholeDollars: true });
 
-/** A convention has no teams, and not everyone there plays. */
 const isPerPerson = ({ eventType }: EventForm): boolean => eventType === 'convention';
 
-/** "$81.25 per player · $325 per team", or '' until there's an amount. */
+/** '' until there's an amount. */
 const feeText = (form: EventForm): string => {
     const entryFeeCents = parseMoneyInput(form.entryFee);
     if (form.pricing !== 'paid' || !entryFeeCents) return '';
-    if (isPerPerson(form)) return `${dollars(entryFeeCents)} per person`;
-    const teamSize = teamSizeOf(form);
-    const perPlayer = `${dollars(entryFeeCents)} per player`;
-    return teamSize > 1 ? `${perPlayer} · ${dollars(entryCostCents({ entryFeeCents, teamSize }))} per team` : perPlayer;
+    return entryFeeText({ entryFeeCents, teamSize: teamSizeOf(form), payer: isPerPerson(form) ? 'person' : 'player' });
 };
 
 const prizeText = (form: EventForm): string => {

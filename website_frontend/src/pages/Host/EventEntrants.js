@@ -2,7 +2,8 @@ import { Fragment, useState } from 'react';
 import { FaSearch, FaTrash } from 'react-icons/fa';
 import { removeEntrant, needsPlayers, signedUpEntrants, entrantsNeedingPlayers, teamSizeOf } from 'services/brackets';
 import { useManagedEvent } from './ManageEvent';
-import { Modal, formatDate, isTeamEvent } from './hostShared';
+import { formatDate } from 'utils/formatDate';
+import { Modal, isTeamEvent } from './hostShared';
 import styles from './Host.module.css';
 
 // Everything this entrant filled in when they signed up.

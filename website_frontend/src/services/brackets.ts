@@ -6,6 +6,9 @@ import { allMatches, type BuiltBracket, type BuiltMatch } from 'utils/bracket';
 import { eventPoolBreakdown, type EventMoneyInputs, type EventPoolBreakdown } from 'utils/eventPool';
 import { isListedLan, type EventType } from 'utils/hostEvents';
 import type { AxiosResponse } from 'axios';
+import { changeEventAddress } from './addresses';
+import type { EventAddress } from './addresses';
+import type { OwnImages } from './eventDrafts';
 import type { ApiResponse, ApiSchema } from 'types/api';
 
 export type HostedEvent = ApiSchema<'EventOut'>;
@@ -28,12 +31,11 @@ export type PayoutStatus = { state: 'paid'; at: string | null } | { state: 'due'
 type PageResponses = {
     hosting: ApiResponse<'/brackets/hosting', 'get'>;
     entered: ApiResponse<'/brackets/entered', 'get'>;
-    [profileKey: `profile:${string}`]: ApiResponse<'/brackets/profile/{public_id}', 'get'>;
     [discoverKey: `discover:${string}`]: ApiResponse<'/brackets/discover', 'get'>;
 };
 type PageKey = keyof PageResponses;
 const isPageKey = (key: string): key is PageKey =>
-    key === 'hosting' || key === 'entered' || key.startsWith('profile:') || key.startsWith('discover:');
+    key === 'hosting' || key === 'entered' || key.startsWith('discover:');
 type EventPage<Key extends PageKey> = {
     path?: string;
     events: PageResponses[Key]['events'][number][];
@@ -79,7 +81,7 @@ type BracketState = {
 //   admins, uSync staff and anyone on a side); chatId (event owners, event admins, uSync staff
 //   and the chat's members): the match's open chat, see services/chats.ts.
 //
-// Lists (hosting, entered, a profile's events) are pages of summaries, not full events.
+// Lists (hosting, entered) are pages of summaries, not full events.
 //
 // A small shared cache keeps every page showing the same copy: reads fill it, and every write
 // puts the event the API returns back into it. Writes resolve to their result, or to null when
@@ -130,6 +132,17 @@ const cacheEvent = (event: HostedEvent) => {
 // An event a write outside this module returned (e.g. a staff endpoint under /admin), so pages showing it refresh.
 export const showEvent = (event: HostedEvent): HostedEvent => cacheEvent(event);
 
+/** Shows a hosted event's changed image, then loads the event again for the images its pages show. */
+export const showOwnImages = (id: string, changed: Partial<OwnImages>): void => {
+    set((s) => {
+        const event = s.events[id];
+        return event?.ownImages
+            ? { events: { ...s.events, [id]: { ...event, ownImages: { ...event.ownImages, ...changed } } } }
+            : {};
+    });
+    void fetchEvent(id);
+};
+
 const eventCall = async (request: Promise<AxiosResponse<HostedEvent>>): Promise<HostedEvent | null> => {
     const event = await run(request);
     if (!event || typeof event !== 'object') return null;
@@ -155,12 +168,16 @@ const url = (id: string, rest = '') => `/brackets/${encodeURIComponent(id)}${res
 export const getHostedEvent = (id: string): Promise<HostedEvent> =>
     apiClient.get<ApiResponse<'/brackets/{event_id}', 'get'>>(url(id)).then((res) => res.data);
 
-export const fetchEvent = (id: string) =>
-    getHostedEvent(id)
-        .then(put)
-        .catch((err: unknown) => {
-            if (apiErrorStatus(err) === 404) set((s) => ({ events: { ...s.events, [id]: null } }));
-        });
+/** Loads the event for every page that shows it. False if it couldn't, so they still show it as it was. */
+export const fetchEvent = async (id: string): Promise<boolean> => {
+    try {
+        put(await getHostedEvent(id));
+        return true;
+    } catch (err) {
+        if (apiErrorStatus(err) === 404) set((s) => ({ events: { ...s.events, [id]: null } }));
+        return false;
+    }
+};
 
 // One event: undefined while loading, null if it doesn't exist. Refreshes every 30 seconds while
 // the tab is visible, and straight away when you come back to it, so live brackets pick up the
@@ -236,10 +253,6 @@ export const useHostEvents = () => usePage('hosting', '/brackets/hosting');
 
 // Events the account is in (playing, or through a team it owns, captains or plays on).
 export const useEnteredEvents = () => usePage('entered', '/brackets/entered');
-
-// Events a host or venue profile runs, for its public profile page.
-export const useProfileBracketEvents = (publicId: string | undefined) =>
-    usePage(`profile:${publicId}`, publicId ? `/brackets/profile/${encodeURIComponent(publicId)}` : null);
 
 // The Hosted Events a game's Leagues / LANs / Tournaments page lists (GET /brackets/discover),
 // soonest first, 6 at a time. Public. A card: { id, name, eventType, hostProfile, hostName, game,
@@ -334,19 +347,14 @@ export const isLive = (event: Pick<HostedEvent, 'stage'>): boolean => event.stag
 export const isBeforeLive = (event: Pick<HostedEvent, 'stage'>): boolean =>
     ['registration', 'seeding'].includes(event.stage);
 
+/** Whether a hosted event's name, images and such can still change. A listed LAN's bracket has none of its own. */
+export const canChangeDetails = (event: Pick<HostedEvent, 'listedLan' | 'stage'>): boolean =>
+    !isListedLan(event) && event.stage !== 'paid_out' && event.stage !== 'cancelled';
+
 // The server refuses a hosted event's delay once the bracket is live: entrants would get a
 // misleading notice. A listed LAN's bracket keeps its delay: its stages are #170's.
 export const canDelayStart = (event: Pick<HostedEvent, 'listedLan' | 'stage'>): boolean =>
     isListedLan(event) || isBeforeLive(event);
-
-export const STAGE_LABELS: Partial<Record<string, string>> = {
-    registration: 'Registration open',
-    seeding: 'Seeding',
-    live: 'Live',
-    complete: 'Complete',
-    paid_out: 'Paid out',
-    cancelled: 'Cancelled',
-};
 
 // ---- money ------------------------------------------------------------------
 
@@ -398,6 +406,26 @@ export const viewerMatch = (
 
 export const updateEvent = (id: string, fields: ApiSchema<'EventUpdate'>) =>
     eventCall(apiClient.patch<ApiResponse<'/brackets/{event_id}', 'patch'>>(url(id), fields));
+
+export type HostedDetails = Pick<ApiSchema<'EventUpdate'>, 'name' | 'description'>;
+
+/** Throws when it's refused, unlike updateEvent, for a form that says why beside the field. */
+export const saveHostedDetails = async (id: string, changes: HostedDetails): Promise<void> => {
+    const { data } = await apiClient.patch<ApiResponse<'/brackets/{event_id}', 'patch'>>(url(id), changes);
+    cacheEvent(data);
+};
+
+type MovedLan = {
+    address: EventAddress;
+    /** False if pages still show its old place and start. */
+    isReloaded: boolean;
+};
+
+/** Moves a hosted LAN, and loads it again for its new place and start. Throws when it's refused. */
+export const moveHostedLan = async (id: string, pick: ApiSchema<'AddressPickIn'>): Promise<MovedLan> => {
+    const address = await changeEventAddress(id, pick);
+    return { address, isReloaded: await fetchEvent(id) };
+};
 
 export const deleteEvent = async (id: string) => {
     const ok = await run(apiClient.delete<ApiResponse<'/brackets/{event_id}', 'delete'>>(url(id)));

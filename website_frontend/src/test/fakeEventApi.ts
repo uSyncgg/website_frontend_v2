@@ -9,11 +9,15 @@ import type {
 import type { AddressMatch } from 'services/addresses';
 import type { BracketMeta, HostedEvent } from 'services/brackets';
 import type { Wallet } from 'services/wallet';
+import type { ConversionForm, ConversionStart, ConvertedEvent, ListingChanges, ListingToEdit } from 'services/events';
+import type { ApiSchema } from 'types/api';
 import type { FieldError } from 'utils/apiError';
 import type { OwnProfileSummary, ProfileSummary, ProfileType } from 'utils/profiles';
 import { formatMoney } from 'utils/moneyFormat';
 import { localStartIn, startAt } from 'utils/zonedTime';
 import { bracketSummary, page } from './bracketFixtures';
+import { listingRow } from './ownListings';
+import type { TournamentPage } from './tournamentPage';
 
 // Stands in for services/apiClient on the event form's pages and the Event Dashboard, and keeps Draft Events as the API does.
 // Use with jest.mock('services/apiClient', () => require('test/fakeEventApi')).
@@ -35,6 +39,7 @@ export const playerProfile: OwnProfileSummary = {
 type Account = { profiles: OwnProfileSummary[]; error?: ApiError };
 type Method = 'get' | 'post' | 'patch';
 type PlannedFailure = 'get' | 'post' | 'patch' | 'put' | 'delete';
+type HostedDetails = Pick<ApiSchema<'EventUpdate'>, 'name' | 'description'>;
 type AddressPick = { address: string; reference: string };
 export type SentRequest = { method: Method; path: string; body?: DraftFields };
 /** `file` is the name of the uploaded one, or null when the image was removed. */
@@ -105,7 +110,9 @@ let heldSwitches: Promise<void>;
 let drafts: Map<string, SavedDraftFields>;
 let lastEdits: Map<string, string>;
 let hostedEvents: ReturnType<typeof bracketSummary>[];
-let fullEvents: Map<string, { event: HostedEvent; address: string | null }>;
+let tournamentPages: Map<string, TournamentPage>;
+let fullEvents: Map<string, { event: HostedEvent; address: string | null; matchedAddress: string | null }>;
+let detailSaves: HostedDetails[];
 let failures: Map<string, ApiError>;
 let requests: SentRequest[];
 let saveErrors: ApiError[];
@@ -121,6 +128,10 @@ let players: ProfileSummary[];
 let lookUps: string[];
 let wallet: Wallet;
 let unknownTimezones: string[];
+let listings: Map<string, ListingToEdit>;
+let listingSaves: ListingChanges[];
+let conversionStarts: Map<string, ConversionStart>;
+let conversions: ConversionForm[];
 
 beforeEach(() => {
     account = { profiles: [hostProfile] };
@@ -129,7 +140,9 @@ beforeEach(() => {
     drafts = new Map();
     lastEdits = new Map();
     hostedEvents = [];
+    tournamentPages = new Map();
     fullEvents = new Map();
+    detailSaves = [];
     failures = new Map();
     requests = [];
     saveErrors = [];
@@ -144,6 +157,10 @@ beforeEach(() => {
     players = [];
     lookUps = [];
     unknownTimezones = [];
+    listings = new Map();
+    listingSaves = [];
+    conversionStarts = new Map();
+    conversions = [];
     haveWallet({ depositedCents: 0 });
 });
 
@@ -177,8 +194,33 @@ export const haveHostedEvents = (...events: ReturnType<typeof bracketSummary>[])
     hostedEvents = events;
 };
 /** One hosted event with everything about it. `address` is a LAN's as its host typed it. */
-export const haveFullEvent = (event: HostedEvent, address: string | null = null) => {
-    fullEvents.set(event.id, { event, address });
+export const haveFullEvent = (
+    event: HostedEvent,
+    address: string | null = null,
+    matchedAddress: string | null = null,
+) => {
+    fullEvents.set(event.id, { event, address, matchedAddress });
+};
+/** What every save of a hosted event's details changed, refused ones too. */
+export const detailSavesSent = (): HostedDetails[] => detailSaves;
+/** A listed event the account owns, which its dashboard lists and its edit page opens. */
+export const haveListing = (listing: ListingToEdit) => {
+    listings.set(listing.id, listing);
+};
+/** What every save of a listed event changed, refused ones too. */
+export const listingSavesSent = (): ListingChanges[] => listingSaves;
+
+/** A listed event the account owns that can convert, and what its form starts with. */
+export const haveConvertible = (listing: ListingToEdit, start: ConversionStart) => {
+    haveListing(listing);
+    conversionStarts.set(listing.id, start);
+};
+/** Every try at converting a listed event, refused ones too. */
+export const conversionsSent = (): ConversionForm[] => conversions;
+
+/** What the Event Page at its path loads. */
+export const haveTournamentPage = (tournament: TournamentPage) => {
+    tournamentPages.set(`/events/tournaments${tournament.path}/information`, tournament);
 };
 /** The next request to this address fails with this, once. */
 export const failNext = (method: PlannedFailure, path: string, error: ApiError) => {
@@ -213,8 +255,7 @@ export const holdSaves = holder((held) => {
     heldSaves = held;
 });
 
-/** A match, and the timezone picking it gives the event. */
-export type FoundPlace = AddressMatch & { timezone: string };
+export type FoundPlace = AddressMatch;
 /** What every address search finds. Nothing by default. */
 export const havePlaces = (...found: FoundPlace[]) => {
     places = found;
@@ -297,7 +338,7 @@ const withoutOldMatch = (saved: SavedDraftFields, { address }: DraftFields): Sav
 const search = async (address: string) => {
     searches.push(address);
     throwPlannedFailure('post', SEARCH);
-    return { data: { matches: places.map(({ timezone: _onlyOncePicked, ...match }) => match) } };
+    return { data: { matches: places } };
 };
 
 /** Saves the match, and keeps the start's local time in its timezone. */
@@ -309,7 +350,7 @@ const pickAddress = async (path: string, pick: AddressPick) => {
     const saved = drafts.get(id);
     if (!saved) throw notFound();
     const place = places.find(({ reference }) => reference === pick.reference);
-    if (!place) throw apiError(422, "That address can't be found any more. Search for it again.");
+    if (!place) throw apiError(422, MATCH_GONE);
     const { reference: _notSaved, ...match } = place;
     const before = saved.addressMatch?.timezone ?? saved.timezone;
     const startsAt =
@@ -325,6 +366,46 @@ const pickAddress = async (path: string, pick: AddressPick) => {
     });
     drafts.set(id, form);
     return { data: draftEvent(id, form) };
+};
+
+const HOSTED_PATH = /^\/brackets\/([^/]+)$/;
+const HOSTED_ADDRESS_PATH = /^\/events\/([^/]+)\/address$/;
+
+const fullEventAt = (pattern: RegExp, path: string) => {
+    const full = fullEvents.get(pattern.exec(path)?.[1] ?? '');
+    if (!full) throw apiError(404, 'Event not found.');
+    return full;
+};
+
+const saveHostedDetails = async (path: string, sent: HostedDetails) => {
+    detailSaves.push(sent);
+    await heldSaves;
+    throwPlannedFailure('patch', path);
+    const full = fullEventAt(HOSTED_PATH, path);
+    if (sent.name === null) throw publishRefused({ field: 'name', message: 'Give the event a name.' });
+    const event: HostedEvent = {
+        ...full.event,
+        name: sent.name ?? full.event.name,
+        description: sent.description ?? full.event.description,
+    };
+    fullEvents.set(event.id, { ...full, event });
+    return { data: event };
+};
+
+/** Moves a hosted LAN to the match, at the same local time there. */
+const moveHostedLan = async (path: string, pick: AddressPick) => {
+    picks.push(pick);
+    await heldPicks;
+    throwPlannedFailure('put', path);
+    const { event } = fullEventAt(HOSTED_ADDRESS_PATH, path);
+    const match = places.find(({ reference }) => reference === pick.reference);
+    if (!match) throw publishRefused({ field: 'reference', message: MATCH_GONE });
+    const startsAt = event.timezone
+        ? startAt(localStartIn(event.startsAt, event.timezone), match.timezone)
+        : event.startsAt;
+    const moved = { ...event, startsAt, timezone: match.timezone, venue: `${match.city}, ${match.state}` };
+    fullEvents.set(event.id, { event: moved, address: pick.address, matchedAddress: match.address });
+    return { data: { address: pick.address, matchedAddress: match.address } };
 };
 
 /** Browsers can know a timezone the API doesn't. It refuses to save these, along with any that isn't one at all. */
@@ -355,6 +436,83 @@ const save = async (method: Method, path: string, body: DraftFields, id: string)
     return { data: draftEvent(id, form) };
 };
 
+const LISTING_PATH = /^\/events\/([^/]+)(\/listing)?$/;
+
+const listingAt = (path: string): ListingToEdit => {
+    const listing = listings.get(LISTING_PATH.exec(path)?.[1] ?? '');
+    if (!listing) throw apiError(404, 'Event not found.');
+    return listing;
+};
+
+/** What a new place makes of a LAN: a match's own city, state and timezone, and the same local start. */
+const movedTo = (listing: ListingToEdit, { reference, startsAt, ...changes }: ListingChanges) => {
+    const match = places.find((place) => place.reference === reference);
+    if (reference && !match) throw publishRefused({ field: 'reference', message: MATCH_GONE });
+    const { city, state, timezone } = { ...listing, ...changes, ...match };
+    const keptStart =
+        listing.startsAt && listing.timezone && timezone
+            ? startAt(localStartIn(listing.startsAt, listing.timezone), timezone)
+            : listing.startsAt;
+    return {
+        city,
+        state,
+        timezone,
+        location: city && state ? `${city}, ${state}` : listing.location,
+        matchedAddress: match?.address ?? (changes.address ? null : listing.matchedAddress),
+        startsAt: startsAt === undefined ? keptStart : startsAt,
+    };
+};
+
+// The API stores nothing as an empty text or list for some fields.
+const saveListing = async (path: string, sent: ListingChanges) => {
+    listingSaves.push(sent);
+    await heldSaves;
+    throwPlannedFailure('patch', path);
+    const listing = listingAt(path);
+    const { reference: _notStored, ...changes } = sent;
+    const isInPerson = listing.eventType === 'lan' || listing.eventType === 'convention';
+    listings.set(listing.id, {
+        ...listing,
+        ...changes,
+        ...(isInPerson ? movedTo(listing, sent) : {}),
+        description: changes.description === undefined ? listing.description : (changes.description ?? ''),
+        details: changes.details === undefined ? listing.details : (changes.details ?? []),
+        feeDetails: changes.feeDetails === undefined ? listing.feeDetails : (changes.feeDetails ?? []),
+        regions: changes.regions === undefined ? listing.regions : (changes.regions ?? []),
+        skills: changes.skills === undefined ? listing.skills : (changes.skills ?? []),
+        seasons: changes.seasons === undefined ? listing.seasons : (changes.seasons ?? []),
+        prizeCents: changes.prizeCents === undefined ? listing.prizeCents : changes.prizeCents || null,
+        verified: changes.verified ?? listing.verified,
+    });
+    return { data: { id: listing.id, hosting: 'listed', path: listing.path } };
+};
+
+const CONVERSION = '/conversion';
+const CONVERT = '/convert';
+
+const rowWithAnswers = (listing: ListingToEdit) => ({
+    ...listingRow(listing),
+    canConvert: conversionStarts.has(listing.id),
+});
+
+const conversionStart = (path: string): ConversionStart => {
+    const start = conversionStarts.get(path.split('/')[2]);
+    if (!start) throw apiError(404, 'Event not found.');
+    return start;
+};
+
+/** Takes the guarantee and turns the event into a hosted one, or leaves it listed. */
+const convert = async (path: string, form: ConversionForm): Promise<{ data: ConvertedEvent }> => {
+    conversions.push(form);
+    await heldSaves;
+    throwPlannedFailure('post', path);
+    const listing = listingAt(path.replace(CONVERT, ''));
+    payGuarantee({ ...form, hosting: 'hosted' });
+    listings.delete(listing.id);
+    conversionStarts.delete(listing.id);
+    return { data: { id: listing.id, hosting: 'hosted', path: listing.path, bracketPublicId: 'bracket-1' } };
+};
+
 export const DEFAULT_PROFILE = '/users/me/default-profile';
 const NAVBAR_LISTS = ['/notifications', '/chats', '/teams/invites/me', '/brackets/admin-invites'];
 const PROFILES = '/users/profiles/';
@@ -362,6 +520,7 @@ const PROBLEMS = '/problems';
 const PUBLISH = '/publish';
 const ADDRESS = '/address';
 const SEARCH = '/addresses/search';
+const MATCH_GONE = "That address can't be found any more. Search for it again.";
 
 /** What the API says about an event without an entry fee. */
 export const NO_ENTRY_FEE = "Add the entry fee per player, or 0 if it's free.";
@@ -399,20 +558,36 @@ const throwPlannedFailure = (method: PlannedFailure, path: string) => {
     if (error) throw error;
 };
 
-const IMAGE_PATH = /^\/event-drafts\/([^/]+)\/images\/(banner|header)$/;
+const IMAGE_PATH = /^\/(event-drafts|events)\/([^/]+)\/images\/(banner|header)$/;
 
 /** Where an uploaded image is, by the name of its file. */
 export const imageUrl = (file: string) => `https://images.test/${file}`;
 
+/** A published event's images. A hosted one's own Header Image isn't the shown one, as its host isn't verified. */
+const changeEventImage = (id: string, change: Partial<OwnImages>): { data: OwnImages } => {
+    const listing = listings.get(id);
+    if (listing) {
+        const changed = { ...listing, ...change };
+        listings.set(id, changed);
+        return { data: { bannerImg: changed.bannerImg, headerImg: changed.headerImg } };
+    }
+    const full = fullEvents.get(id);
+    if (!full?.event.ownImages) throw apiError(404, 'Event not found.');
+    const ownImages = { ...full.event.ownImages, ...change };
+    fullEvents.set(id, { ...full, event: { ...full.event, ownImages } });
+    return { data: ownImages };
+};
+
 const changeImage = async (method: 'put' | 'delete', path: string, file: File | null) => {
-    const [, id, image] = IMAGE_PATH.exec(path) ?? [];
+    const [, kind, id, image] = IMAGE_PATH.exec(path) ?? [];
     if (!id) throw new Error(`unexpected ${method} ${path}`);
     imageChanges.push({ path, file: file?.name ?? null });
     await heldSaves;
     throwPlannedFailure(method, path);
+    const field = image === 'banner' ? 'bannerImg' : 'headerImg';
+    if (kind === 'events') return changeEventImage(id, { [field]: file ? imageUrl(file.name) : null });
     const saved = drafts.get(id);
     if (!saved) throw notFound();
-    const field = image === 'banner' ? 'bannerImg' : 'headerImg';
     const form = { ...saved, [field]: file ? imageUrl(file.name) : undefined };
     drafts.set(id, form);
     const images: OwnImages = { bannerImg: form.bannerImg ?? null, headerImg: form.headerImg ?? null };
@@ -462,7 +637,12 @@ const fakeClient = {
         }
         if (path === '/brackets/hosting') return { data: page(hostedEvents) };
         if (path === '/brackets/entered') return { data: page([]) };
-        if (path === '/events/listed') return { data: { events: [], nextCursor: null } };
+        if (path === '/events/listed')
+            return { data: { events: [...listings.values()].map(rowWithAnswers), nextCursor: null } };
+        if (path.endsWith(CONVERSION)) return { data: conversionStart(path) };
+        if (path.endsWith('/listing')) return { data: listingAt(path) };
+        const tournament = tournamentPages.get(path);
+        if (tournament) return { data: tournament };
         const [, , eventId] = path.split('/');
         const full = fullEvents.get(eventId);
         if (path === `/brackets/${eventId}`) {
@@ -470,8 +650,8 @@ const fakeClient = {
             return { data: full.event };
         }
         if (path === `/events/${eventId}${ADDRESS}`) {
-            if (!full?.event.isEventOwner) throw apiError(404, 'Event not found.');
-            return { data: { address: full.address, matchedAddress: null } };
+            if (!full?.event.canManage) throw apiError(404, 'Event not found.');
+            return { data: { address: full.address, matchedAddress: full.matchedAddress } };
         }
         if (path === '/event-drafts') {
             const newestEditFirst = [...drafts]
@@ -494,15 +674,19 @@ const fakeClient = {
     post: async (path: string, body: DraftFields = {}) => {
         if (path === SEARCH) return search(body.address ?? '');
         if (path.endsWith(PUBLISH)) return publish(path);
+        if (path.endsWith(CONVERT)) return convert(path, body);
         if (path !== '/event-drafts') throw new Error(`unexpected POST ${path}`);
         return save('post', path, body, `draft-${drafts.size + 1}`);
     },
-    patch: async (path: string, body: DraftFields | { type: ProfileType }) =>
-        'type' in body ? switchTo(body.type) : save('patch', path, body, draftIdIn(path)),
+    patch: async (path: string, body: DraftFields | ListingChanges | { type: ProfileType }) => {
+        if ('type' in body) return switchTo(body.type);
+        if (HOSTED_PATH.test(path)) return saveHostedDetails(path, body);
+        return LISTING_PATH.test(path) ? saveListing(path, body) : save('patch', path, body, draftIdIn(path));
+    },
     put: async (path: string, body: AddressPick | FormData) => {
         if (!(body instanceof FormData)) {
             if (!path.endsWith(ADDRESS)) throw new Error(`unexpected PUT ${path}`);
-            return pickAddress(path, body);
+            return HOSTED_ADDRESS_PATH.test(path) ? moveHostedLan(path, body) : pickAddress(path, body);
         }
         const file = body.get('file');
         if (!(file instanceof File)) throw new Error(`no file in PUT ${path}`);

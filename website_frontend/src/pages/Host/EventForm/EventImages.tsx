@@ -5,43 +5,62 @@ import type { EventImage } from 'services/eventDrafts';
 import { ACCEPTED_IMAGE_TYPES, IMAGE_TYPES_LABEL, imageFileProblem } from 'utils/imageUpload';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
-import { useEventForm } from './EventFormContext';
 import { isChanging } from './eventFormSession';
 import type { ImageChange } from './eventFormSession';
 import { SummaryRow } from './SummaryRow';
 
+/** The event's own images, each '' while uSync's default stands in, and how the latest change of each is going. */
+export type OwnEventImages = Record<EventImage, { url: string; change: ImageChange }>;
+
+type EventImagesProps = {
+    images: OwnEventImages;
+    /** Uploads the image, or removes it with null. */
+    onChange: (image: EventImage, file: File | null) => Promise<void>;
+    /** When the Header Image is shown. */
+    headerNote?: string;
+};
+
 /** The event's Banner and Header Image. Each is uploaded or removed at once, not with the next save. */
-export const EventImages = () => (
+export const EventImages = ({
+    images,
+    onChange,
+    headerNote = 'Your header image is only shown while your account is verified.',
+}: EventImagesProps) => (
     <>
         <ImageField
+            {...images.banner}
             image="banner"
+            onChange={onChange}
             hint="The square image shown wherever your event is listed. You can crop it after you pick it."
         />
         <ImageField
+            {...images.header}
             image="header"
-            hint="The wide image across the top of your event's page. Your header image is only shown while your account is verified."
+            onChange={onChange}
+            hint={`The wide image across the top of your event's page. ${headerNote}`}
         />
     </>
 );
 
-export const EventImagesSummary = () => (
+export const EventImagesSummary = ({ images }: Pick<EventImagesProps, 'images'>) => (
     <>
-        <ImageRow image="banner" />
-        <ImageRow image="header" />
+        <ImageRow image="banner" {...images.banner} />
+        <ImageRow image="header" {...images.header} />
     </>
 );
 
 const LABELS: Record<EventImage, string> = { banner: 'Banner Image', header: 'Header Image' };
 const SHAPES: Record<EventImage, string> = { banner: styles.bannerImage, header: styles.headerImage };
 
-const useEventImage = (image: EventImage) => {
-    const { form, imageChanges } = useEventForm();
-    return { url: image === 'banner' ? form.bannerImg : form.headerImg, change: imageChanges[image] };
-};
+type OneImage = { image: EventImage } & OwnEventImages[EventImage];
 
-const ImageField = ({ image, hint }: { image: EventImage; hint: string }) => {
-    const { changeImage } = useEventForm();
-    const { url, change } = useEventImage(image);
+const ImageField = ({
+    image,
+    url,
+    change,
+    hint,
+    onChange,
+}: OneImage & Pick<EventImagesProps, 'onChange'> & { hint: string }) => {
     const [cropping, setCropping] = useState<File | null>(null);
     /** Why the last file picked can't be used, found before uploading it. */
     const [fileProblem, setFileProblem] = useState<string | null>(null);
@@ -57,7 +76,7 @@ const ImageField = ({ image, hint }: { image: EventImage; hint: string }) => {
         const found = imageFileProblem(file);
         setFileProblem(found);
         if (!found && image === 'banner') setCropping(file);
-        else if (!found) void changeImage(image, file);
+        else if (!found) void onChange(image, file);
     };
 
     return (
@@ -81,7 +100,7 @@ const ImageField = ({ image, hint }: { image: EventImage; hint: string }) => {
                             disabled={isBusy}
                             onClick={() => {
                                 setFileProblem(null);
-                                void changeImage(image, null);
+                                void onChange(image, null);
                             }}
                         >
                             Remove <span className={styles.srOnly}>{label}</span>
@@ -120,7 +139,7 @@ const ImageField = ({ image, hint }: { image: EventImage; hint: string }) => {
                     onCancel={() => setCropping(null)}
                     onApply={(cropped: File) => {
                         setCropping(null);
-                        void changeImage(image, cropped);
+                        void onChange(image, cropped);
                     }}
                     onError={() => {
                         setCropping(null);
@@ -132,14 +151,9 @@ const ImageField = ({ image, hint }: { image: EventImage; hint: string }) => {
     );
 };
 
-const ImageRow = ({ image }: { image: EventImage }) => {
-    const { url, change } = useEventImage(image);
-    return (
-        <SummaryRow label={LABELS[image]}>
-            {changingText(change) || <ImagePreview image={image} url={url} />}
-        </SummaryRow>
-    );
-};
+const ImageRow = ({ image, url, change }: OneImage) => (
+    <SummaryRow label={LABELS[image]}>{changingText(change) || <ImagePreview image={image} url={url} />}</SummaryRow>
+);
 
 const ImagePreview = ({ image, url }: { image: EventImage; url: string }) => (
     <div className={`${styles.imagePreview} ${SHAPES[image]}`}>

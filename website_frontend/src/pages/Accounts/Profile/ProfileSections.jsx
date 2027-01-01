@@ -2,103 +2,45 @@ import { Link } from 'react-router';
 import { ProfileCard } from 'components';
 import { useAuth } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
-import { findGameByApiName, SECTION_LABELS } from 'data/games';
-import { bracketUrl, createEventUrl, eventDashboardUrl, lanUrl, manageEventUrl } from 'routes/routePaths';
-import { getProfileEvents } from 'services/user';
-import { useHostEvents, useEnteredEvents, useProfileBracketEvents, STAGE_LABELS } from 'services/brackets';
+import { useOwnListedEvents } from 'hooks/useOwnListedEvents';
+import { bracketUrl, createEventUrl, editListedEventUrl, eventDashboardUrl, manageEventUrl } from 'routes/routePaths';
+import { useHostEvents, useEnteredEvents } from 'services/brackets';
 import { getMyTeams } from 'services/teams';
 import { TeamCard } from 'components/Teams/TeamParts';
 import teamStyles from 'components/Teams/Teams.module.css';
-import { buildEventPath } from 'utils/eventPaths';
+import { eventPageUrl } from 'utils/eventPageUrl';
 import { EVENT_TYPES } from 'utils/hostEvents';
 import { canPostEvents } from 'utils/profiles';
-import { formatDate } from 'pages/Host/hostShared';
+import { EVENT_STAGE_LABELS } from 'utils/eventStage';
+import { formatDate } from 'utils/formatDate';
+import { dateText, LISTED_TYPE_LABELS } from 'utils/listedEvents';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
 
-// Which Game Section (and so which page) each other kind of event lives under. LANs, conventions
-// included, have their own pages, and a bracket event's path is already its public bracket page.
-const KIND_SECTION = { league: 'leagues', wager: 'wagers', h2h: 'headToHead' };
-const KIND_LABEL = {
-    lan: 'LAN',
-    league: 'League',
-    wager: 'Wagers',
-    h2h: SECTION_LABELS.headToHead,
-    bracket: 'Bracket',
-};
+const hostedRow = (event) => ({
+    id: event.id,
+    name: event.name,
+    about: [event.game, EVENT_TYPES[event.eventType] ?? 'Event', EVENT_STAGE_LABELS[event.stage]],
+    startsAt: event.startsAt,
+    when: formatDate(event.startsAt),
+});
 
-// Null when the event would be under a Game Section and uSync doesn't support its game: it has no page.
-const eventUrl = (event) => {
-    if (event.kind === 'bracket') return event.path;
-    if (event.kind === 'lan') return lanUrl(event.path);
-    const section = findGameByApiName(event.game)?.sections[KIND_SECTION[event.kind]];
-    return section ? buildEventPath(section.path, event.path) : null;
-};
+const listedRow = (event) => ({
+    id: event.id,
+    name: event.name,
+    about: [event.game, LISTED_TYPE_LABELS[event.eventType], EVENT_STAGE_LABELS[event.stage]],
+    startsAt: event.startsAt,
+    when: dateText(event),
+    note: 'Listed',
+    ...(event.canEdit
+        ? { url: editListedEventUrl(event.id), action: 'Edit' }
+        : { url: eventPageUrl(event), action: 'View event' }),
+});
 
-// Bracket events this profile runs (GET /brackets/profile/:id), shaped like the API's profile events.
-const bracketRows = (events) =>
-    events.map((e) => ({
-        kind: 'bracket',
-        event_type: e.eventType,
-        name: e.name,
-        game: e.game,
-        path: bracketUrl(e.id),
-        date: e.startsAt,
-    }));
-
-/**
- * The events a host or venue runs on uSync (the ones its account owns), as visitors see them.
- * The owner sees OwnerEventsCard instead.
- */
-export const EventsCard = ({ profile }) => {
-    const { data, loading, error } = useAsync(() => getProfileEvents(profile.public_id), [profile.public_id]);
-    const hostEvents = useProfileBracketEvents(profile.public_id).events;
-    // A 404 from the listings API just means no listed events to show.
-    const events = [...bracketRows(hostEvents), ...(data ?? [])];
-    const failed = error && error.response?.status !== 404 && events.length === 0;
-
-    return (
-        <ProfileCard title="Events">
-            {loading ? (
-                <p className={styles.muted}>Loading events…</p>
-            ) : failed ? (
-                <p className={styles.muted}>Events can't be loaded right now.</p>
-            ) : events.length === 0 ? (
-                <p className={styles.muted}>{`${profile.username} doesn't have any events on uSync yet.`}</p>
-            ) : (
-                <div>
-                    {events.map((event) => {
-                        const url = eventUrl(event);
-                        // Bracket events send their start as an ISO timestamp; other kinds send display text.
-                        const date = event.kind === 'bracket' && event.date ? formatDate(event.date) : event.date;
-                        return (
-                            <div key={`${event.kind}-${event.path}`} className={styles.game}>
-                                <div className={styles.emblem}>{initials(event.name)}</div>
-                                <div>
-                                    <div className={styles.eyebrow}>
-                                        {event.game} ·{' '}
-                                        {(event.kind === 'bracket' && EVENT_TYPES[event.event_type]) ||
-                                            KIND_LABEL[event.kind]}
-                                    </div>
-                                    <div className={styles.gameName}>{event.name}</div>
-                                    {(date || event.location) && (
-                                        <div className={styles.location}>
-                                            {[date, event.location].filter(Boolean).join(' · ')}
-                                        </div>
-                                    )}
-                                </div>
-                                {url && (
-                                    <Link to={url} className={styles.gameLink}>
-                                        View event
-                                    </Link>
-                                )}
-                            </div>
-                        );
-                    })}
-                </div>
-            )}
-        </ProfileCard>
-    );
+// As both of the API's lists are: the latest start first, and before those the events without one.
+const byLatestStart = (one, other) => {
+    if (one.startsAt === null || other.startsAt === null) return (other.startsAt === null) - (one.startsAt === null);
+    return Date.parse(other.startsAt) - Date.parse(one.startsAt);
 };
 
 // How many rows "Your events" shows before pointing to the Event Dashboard.
@@ -107,24 +49,29 @@ const OWNER_EVENTS_SHOWN = 5;
 /**
  * "Your events", only on your own profile (never shown to anyone else): on a player profile the
  * events you're entered in, on a host or venue profile the events you run (it takes the place of
- * the public Events card there, with "+ Add event" on a host's). Each row opens the event (the
- * manage page for ones you host), and the card links to the Event Dashboard.
+ * the public Events card there, with "+ Add event" on a host's). Listed events are on the host
+ * profile, which is what they're posted from. Each row opens the event (the manage page for ones
+ * you host, the edit page for listed ones), and the card links to the Event Dashboard.
  */
 export const OwnerEventsCard = ({ profile }) => {
     const entered = useEnteredEvents().events;
     const hosted = useHostEvents().events;
     const hosting = profile.type !== 'player';
+    const listed = useOwnListedEvents({ only: 'current', skip: !canPostEvents(profile) });
     const rows = hosting
-        ? hosted
-              .filter((event) => event.hostProfile === profile.public_id)
-              .map((event) => ({
-                  event,
-                  url: manageEventUrl(event.id),
-                  action: 'Manage',
-                  note: `${event.signedUp} signed up`,
-              }))
+        ? [
+              ...hosted
+                  .filter((event) => event.hostProfile === profile.public_id)
+                  .map((event) => ({
+                      ...hostedRow(event),
+                      url: manageEventUrl(event.id),
+                      action: 'Manage',
+                      note: `${event.signedUp} signed up`,
+                  })),
+              ...listed.events.map(listedRow),
+          ].sort(byLatestStart)
         : entered.map((event) => ({
-              event,
+              ...hostedRow(event),
               url: bracketUrl(event.id),
               action: 'View event',
               note: `Entered as ${event.viewerEntrantName}`,
@@ -147,33 +94,37 @@ export const OwnerEventsCard = ({ profile }) => {
                 </div>
             }
         >
+            {listed.error && <p className={styles.muted}>{listed.error}</p>}
             {rows.length === 0 ? (
-                <p className={styles.muted}>
-                    {hosting ? "You aren't running any events yet." : "You aren't entered in any events yet."}
-                </p>
+                !listed.error && (
+                    <p className={styles.muted}>
+                        {hosting ? "You aren't running any events yet." : "You aren't entered in any events yet."}
+                    </p>
+                )
             ) : (
                 <div>
-                    {rows.slice(0, OWNER_EVENTS_SHOWN).map(({ event, url, action, note }) => (
-                        <div key={event.id} className={styles.game}>
-                            <div className={styles.emblem}>{initials(event.name)}</div>
+                    {rows.slice(0, OWNER_EVENTS_SHOWN).map(({ id, name, about, when, url, action, note }) => (
+                        <div key={id} className={styles.game}>
+                            <div className={styles.emblem}>{initials(name)}</div>
                             <div>
-                                <div className={styles.eyebrow}>
-                                    {event.game} · {EVENT_TYPES[event.eventType] ?? 'Event'} ·{' '}
-                                    {STAGE_LABELS[event.stage]}
-                                </div>
-                                <div className={styles.gameName}>{event.name}</div>
+                                <div className={styles.eyebrow}>{about.filter(Boolean).join(' · ')}</div>
+                                <div className={styles.gameName}>{name}</div>
                                 <div className={styles.location}>
-                                    {formatDate(event.startsAt)} · {note}
+                                    {when} · {note}
                                 </div>
                             </div>
-                            <Link to={url} className={styles.gameLink}>
-                                {action}
-                            </Link>
+                            {url && (
+                                <Link to={url} className={styles.gameLink}>
+                                    {action}
+                                </Link>
+                            )}
                         </div>
                     ))}
                     {rows.length > OWNER_EVENTS_SHOWN && (
                         <p className={styles.muted}>
-                            <Link to={dashboardUrl}>See all {rows.length} in your Event Dashboard</Link>
+                            <Link to={dashboardUrl}>
+                                See all {listed.hasMore ? '' : `${rows.length} `}in your Event Dashboard
+                            </Link>
                         </p>
                     )}
                 </div>

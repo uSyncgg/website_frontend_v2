@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { screen } from '@testing-library/react';
+import { Route, Routes } from 'react-router';
 import { ManageEvent, EventOverview } from './ManageEvent';
 import apiClient from 'services/apiClient';
 import { bracketEvent, apiGetFrom } from 'test/bracketFixtures';
+import { renderPages } from 'test/renderPages';
 
 // A host can delay the start only before the bracket is Live (#260): the server refuses it from then on.
 // A listed LAN's bracket keeps its delay once Live: its stages are #170's.
@@ -33,14 +34,13 @@ const renderOverview = (stage: string, { listedLan = false } = {}) => {
     get.mockImplementation(
         apiGetFrom({ [`/brackets/${event.id}`]: event, '/brackets/meta': { games: [], formats: [] } }),
     );
-    render(
-        <MemoryRouter initialEntries={[`/host/events/${event.id}`]}>
-            <Routes>
-                <Route path="/host/events/:eventId" element={<ManageEvent />}>
-                    <Route index element={<EventOverview />} />
-                </Route>
-            </Routes>
-        </MemoryRouter>,
+    renderPages(
+        <Routes>
+            <Route path="/host/events/:eventId" element={<ManageEvent />}>
+                <Route index element={<EventOverview />} />
+            </Route>
+        </Routes>,
+        [`/host/events/${event.id}`],
     );
 };
 

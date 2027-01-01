@@ -1,0 +1,94 @@
+.stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding-inline: 16px;
+}
+
+/* The chip is sized for cards. */
+.stage > span {
+    font-size: 1rem;
+}
+
+.cancelled {
+    margin: 0;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.offSale {
+    text-align: center;
+}
+
+.offSale p {
+    margin: 0;
+    color: white;
+    font-weight: 700;
+}
+
+.host {
+    margin: 0 0 1.25rem;
+    padding-inline: 16px;
+    color: white;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.host a {
+    color: #c4aeed;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* The colours and sizes of the Details card (EventInfoCard), across both of its columns. */
+.settings {
+    grid-column: 1 / -1;
+    background: #1e1e1e;
+    border: 0.5px solid #2a2a2a;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.settingsTitle {
+    margin: 0;
+    padding: 13px 20px;
+    background: rgba(142, 106, 206, 0.14);
+    color: #c4aeed;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.settingsList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px 20px;
+    margin: 0;
+    padding: 14px 20px;
+}
+
+.settingsList dt {
+    color: #c4aeed;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.settingsList dd {
+    margin: 0;
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.message {
+    text-align: center;
+    color: white;
+    font-size: 1.5rem;
+    padding: 2rem 0;
+}

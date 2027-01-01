@@ -15,6 +15,7 @@ const normalizeLan = (event) => ({
     imgUrl: event.banner_img,
     alt: event.name,
     verified: !!event.verified,
+    stage: event.stage,
     region: event.location,
     state: getStateFromLocation(event.location),
     buttonTitle: 'More Info',
@@ -38,7 +39,7 @@ const applyFiltersAndSort = (list, { selectedStates, verifiedOnly, sort }) => {
 
 const LanBanner = ({ lan }) => (
     <HostBanner path={lan.path}>
-        <HostBanner.Title path={lan.path} verified={lan.verified}>
+        <HostBanner.Title path={lan.path} verified={lan.verified} stage={lan.stage}>
             {lan.name}
         </HostBanner.Title>
         <HostBanner.Image path={lan.path} imgUrl={lan.imgUrl} alt={lan.alt} />

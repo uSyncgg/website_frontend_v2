@@ -5,6 +5,7 @@ import apiClient from 'services/apiClient';
 import { clearWallet } from 'services/wallet';
 import { apiGetFrom, bracketEntrant, bracketEvent, bracketSummary, builtMatch, page } from 'test/bracketFixtures';
 import 'test/noResizeObserver';
+import { pageRobots, pageSeo } from 'test/pageSeo';
 import { renderPages } from 'test/renderPages';
 import type { ApiResponse, ApiSchema } from 'types/api';
 import { EventBracket } from './EventBracket';
@@ -131,12 +132,54 @@ describe('A page whose event is loading or not found', () => {
     });
 });
 
+describe('The Bracket Page', () => {
+    it.each([
+        ['a hosted LAN', { eventType: 'lan', eventPagePath: '/lans/friday-cup' }, '/lans/friday-cup'],
+        ['a hosted tournament', { eventPagePath: '/tournaments/friday-cup' }, '/tournaments/friday-cup'],
+        [
+            "a listed LAN's bracket",
+            { eventType: 'lan', listedLan: true, eventPagePath: '/lans/series/friday-cup' },
+            '/lans/series/friday-cup',
+        ],
+        ['a cancelled event', { stage: 'cancelled', eventPagePath: '/lans/friday-cup' }, '/lans/friday-cup'],
+    ])('links to the Event Page and points search engines at it: %s', async (event, fields, eventPage) => {
+        const id = `evt-page-${event.replace(/\W/g, '-')}`;
+        serve(
+            bracketEvent({
+                id,
+                seoTitle: 'Friday Cup - Halo',
+                seoDescription: '4v4 Halo event, January 10, 2030.',
+                ...fields,
+            }),
+        );
+        openAt(`/brackets/${id}`);
+
+        await expectLink('Event page', eventPage);
+        expect(pageSeo()).toEqual({
+            title: 'uSync | Friday Cup - Halo',
+            description: '4v4 Halo event, January 10, 2030.',
+            canonicalUrl: `https://www.usync.gg${eventPage}`,
+        });
+        expect(pageRobots()).toBeUndefined();
+    });
+
+    it('is the only page of a hosted league', async () => {
+        serve(bracketEvent({ id: 'evt-league', name: 'Pro League', eventType: 'league', eventPagePath: null }));
+        openAt('/brackets/evt-league');
+
+        expect(await screen.findByRole('heading', { level: 1, name: 'Pro League' })).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Event page' })).toBeNull();
+        expect(pageSeo().canonicalUrl).toBe('https://www.usync.gg/brackets/evt-league');
+        expect(pageRobots()).toBeUndefined();
+    });
+});
+
 describe('Managing an event', () => {
-    it('links to the dashboard, the public page and each section, marking the open one', async () => {
+    it('links to the dashboard, the Bracket Page and each section, marking the open one', async () => {
         serve(managed('evt-tabs'));
         openAt('/host/events/evt-tabs/entrants');
         await expectLink('Event Dashboard', '/dashboard?tab=hosting');
-        await expectLink('View public page', '/brackets/evt-tabs');
+        await expectLink('View bracket page', '/brackets/evt-tabs');
         const tabs = within(screen.getByRole('navigation', { name: 'Manage event' }));
         expect(tabs.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
             '/host/events/evt-tabs',
@@ -211,27 +254,27 @@ describe('Managing an event', () => {
 describe('The Event Dashboard', () => {
     const cup = bracketSummary({ id: 'evt-cup', name: 'Friday Cup', canManage: true });
 
-    it('links an event you entered to its public page', async () => {
+    it('links an event you entered to its Bracket Page', async () => {
         answer({ '/brackets/entered': page([cup]), '/brackets/hosting': page([]) });
         openAt('/dashboard?tab=entered');
         await expectLink(/Friday Cup/, '/brackets/evt-cup');
-        await expectLink('Event page', '/brackets/evt-cup');
+        await expectLink('Bracket page', '/brackets/evt-cup');
     });
 
-    it('links an event you run to managing it and its public page', async () => {
+    it('links an event you run to managing it and its Bracket Page', async () => {
         answer({ '/brackets/entered': page([]), '/brackets/hosting': page([cup]) });
         openAt('/dashboard?tab=hosting');
         await expectLink(/Friday Cup/, '/host/events/evt-cup');
         await expectLink('Manage', '/host/events/evt-cup');
-        await expectLink('Public page', '/brackets/evt-cup');
+        await expectLink('Bracket page', '/brackets/evt-cup');
     });
 
-    it('links a finished event to its results', async () => {
+    it('links a finished event to its Bracket Page', async () => {
         const finished = { ...cup, stage: 'complete' };
         answer({ '/brackets/entered': page([finished]), '/brackets/hosting': page([]) });
         openAt('/dashboard?tab=archived');
         await expectLink(/Friday Cup/, '/brackets/evt-cup');
-        await expectLink('Results', '/brackets/evt-cup');
+        await expectLink('Bracket page', '/brackets/evt-cup');
     });
 
     it('opens the page of a team just created', async () => {

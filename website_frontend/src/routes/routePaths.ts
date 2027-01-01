@@ -17,6 +17,8 @@ export const ROUTE_PATHS = {
     eventBracket: '/host/events/:eventId/bracket',
     eventIssueQueue: '/host/events/:eventId/queue',
     eventDashboard: '/dashboard',
+    editListedEvent: '/host/listed/:eventId/edit',
+    convertListedEvent: '/host/listed/:eventId/convert',
     claimEvent: '/claim-event/:eventId',
     team: '/teams/:teamId',
     ownProfile: '/profile',
@@ -30,6 +32,7 @@ export const ROUTE_PATHS = {
     adminAnalytics: '/admin/analytics',
     staffPassPage: '/admin/passes/:eventId',
     lan: '/lans/*',
+    tournament: '/tournaments/*',
 } as const;
 
 export const bracketUrl = (eventId: string) => generatePath(ROUTE_PATHS.bracket, { eventId });
@@ -40,6 +43,19 @@ export const eventEntrantsUrl = (eventId: string) => generatePath(ROUTE_PATHS.ev
 export const eventSeedingUrl = (eventId: string) => generatePath(ROUTE_PATHS.eventSeeding, { eventId });
 export const eventBracketUrl = (eventId: string) => generatePath(ROUTE_PATHS.eventBracket, { eventId });
 export const eventIssueQueueUrl = (eventId: string) => generatePath(ROUTE_PATHS.eventIssueQueue, { eventId });
+
+/** Takes the event's own id, not its bracket's. */
+export const editListedEventUrl = (eventId: string) => generatePath(ROUTE_PATHS.editListedEvent, { eventId });
+/** As editListedEventUrl. `field` is the one to go to on the step. */
+export const convertListedEventUrl = (
+    eventId: string,
+    { step, field }: Pick<EventFormAddress, 'step' | 'field'> = {},
+): string =>
+    formStepUrl(
+        generatePath(ROUTE_PATHS.convertListedEvent, { eventId }),
+        new URLSearchParams(step ? { step } : {}),
+        field,
+    );
 
 type EventDashboardTab = 'entered' | 'teams' | 'hosting' | 'archived';
 export const eventDashboardUrl = (tab?: EventDashboardTab) =>
@@ -67,8 +83,12 @@ export const createEventUrl = ({ draftId, from, step, field, type, game }: Event
     if (step) params.set('step', step);
     if (type) params.set('type', type);
     if (game) params.set('game', game);
+    return formStepUrl(ROUTE_PATHS.createEvent, params, field);
+};
+
+const formStepUrl = (path: string, params: URLSearchParams, field: string | undefined): string => {
     const query = params.toString();
-    return `${ROUTE_PATHS.createEvent}${query ? `?${query}` : ''}${field ? `#${field}` : ''}`;
+    return `${path}${query ? `?${query}` : ''}${field ? `#${field}` : ''}`;
 };
 
 export const teamUrl = (teamId: string) => generatePath(ROUTE_PATHS.team, { teamId });
@@ -98,6 +118,7 @@ export const staffPassesTabUrl = () => `${ROUTE_PATHS.adminAnalytics}?tab=passes
 export const staffPassPageUrl = (eventId: string) => generatePath(ROUTE_PATHS.staffPassPage, { eventId });
 
 export const lanUrl = (path: string) => generatePath(ROUTE_PATHS.lan, { '*': withoutFirstSlash(path) });
+export const tournamentUrl = (path: string) => generatePath(ROUTE_PATHS.tournament, { '*': withoutFirstSlash(path) });
 
 /** Has no pattern, because each article has its own fixed route. */
 export const articleUrl = (slug: string) => `/more/articles/${slug}`;

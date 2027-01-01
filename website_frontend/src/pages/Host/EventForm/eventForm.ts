@@ -14,9 +14,12 @@ import type { EventFormReading, SavedField, UnsavedFields } from './savedFields'
 
 export type EventHosting = NonNullable<DraftFields['hosting']>;
 export type DraftEventType = NonNullable<DraftFields['eventType']>;
-export type Region = NonNullable<DraftFields['regions']>[number];
+type Region = NonNullable<DraftFields['regions']>[number];
 export type SkillLevel = NonNullable<DraftFields['skills']>[number];
-type AddressMatch = NonNullable<SavedDraftFields['addressMatch']>;
+/** `exact` is null for a published event's match, as the API doesn't say. */
+type PickedMatch = Pick<NonNullable<SavedDraftFields['addressMatch']>, 'address' | 'timezone'> & {
+    exact: boolean | null;
+};
 export type PrizeKind = 'none' | NonNullable<DraftFields['prizeBasis']>;
 
 /** A number the host can turn off, and what's in its input either way. */
@@ -61,8 +64,11 @@ export type EventForm = {
      */
     venueTimezone: string;
     address: string;
-    /** The match picked and the address it was picked for. Use pickedMatch to read it. */
-    addressPick: { address: string; match: AddressMatch } | null;
+    /**
+     * The match picked and the address it was picked for. Use pickedMatch to read it. `reference` is what to
+     * send to save it, null once it's saved (heldPick).
+     */
+    addressPick: { address: string; match: PickedMatch; reference: string | null } | null;
     /** Entered by hand when the address can't be found. */
     city: string;
     state: string;
@@ -183,7 +189,7 @@ export const eventFormFromSaved = (saved: SavedDraftFields): EventForm => {
         timezone: isAtVenue ? '' : savedTimezone,
         venueTimezone,
         address: saved.address ?? '',
-        addressPick: match && { address: saved.address ?? '', match },
+        addressPick: match && { address: saved.address ?? '', match, reference: null },
         city: saved.city ?? '',
         state: saved.state ?? '',
         runsSeveralDays: !!saved.endDate,
@@ -309,7 +315,7 @@ const ASKED_WHEN: Partial<Record<SavedField, (form: EventForm) => boolean>> = {
 };
 
 /** The match picked for the address, or null once the address is another one. */
-export const pickedMatch = ({ address, addressPick }: EventForm): AddressMatch | null =>
+export const pickedMatch = ({ address, addressPick }: EventForm): PickedMatch | null =>
     addressPick && addressPick.address === address.trim() ? addressPick.match : null;
 
 /** The timezone the start is entered in, or '' while it isn't known. */
@@ -455,7 +461,8 @@ const linkProblem = (link: string): string => {
     return link.length > MAX_LINK_LENGTH ? `Use a link of up to ${MAX_LINK_LENGTH} characters.` : '';
 };
 
-const dayProblem = (day: string): string => {
+/** What's wrong with a date as it was typed, or ''. */
+export const dayProblem = (day: string): string => {
     const year = Number(day.split('-')[0]);
     return day && (year < FIRST_YEAR || year > LAST_YEAR) ? `Pick a date between ${FIRST_YEAR} and ${LAST_YEAR}.` : '';
 };

@@ -29,6 +29,7 @@ import {
     manageEventUrl,
 } from 'routes/routePaths';
 import { refreshWallet } from 'services/wallet';
+import { formatDate } from 'utils/formatDate';
 import { formatMoney } from 'utils/moneyFormat';
 import { Avatar, PlayerPicker } from 'components/Teams/TeamParts';
 import {
@@ -37,7 +38,6 @@ import {
     ShareButton,
     StageChip,
     capacityLabel,
-    formatDate,
     formatLabel,
     unitLabel,
     EventLoading,
@@ -47,18 +47,26 @@ import {
     RulesetInfo,
     EventDetailsCard,
 } from './hostShared';
+import { EditHostedDetails } from './EditHostedDetails';
+import { EventImagesCard } from './EventImagesCard';
 import { SearchSelect } from './SearchSelect';
+import { useManagingRole, whose } from './useManagingRole';
 import styles from './Host.module.css';
 import { isListedLan, statedPrize } from 'utils/hostEvents';
 
 export const useManagedEvent = () => useOutletContext();
+
+const StaffNotice = ({ event }) =>
+    useManagingRole(event) === 'staff' && (
+        <p className={styles.blurb}>You&apos;re managing this event as uSync staff.</p>
+    );
 
 // /host/events/:eventId/* - header + tabs shared by every manage screen.
 export const ManageEvent = () => {
     const { eventId } = useParams();
     const event = useHostEvent(eventId);
 
-    // Only the host gets the manage screens; for anyone else it doesn't exist.
+    // Only who can run the event gets the manage screens; for anyone else it doesn't exist.
     if (!event || !event.canManage) {
         return (
             <EventLoading
@@ -87,6 +95,7 @@ export const ManageEvent = () => {
 
             <div className={styles.inner}>
                 <BracketError />
+                <StaffNotice event={event} />
 
                 <div className={styles.pageHeader}>
                     <div>
@@ -117,7 +126,7 @@ export const ManageEvent = () => {
                     <div className={styles.btnRow}>
                         <ShareButton event={event} />
                         <Link to={bracketUrl(event.id)} className={styles.ghostBtn}>
-                            View public page
+                            View bracket page
                         </Link>
                     </div>
                 </div>
@@ -171,7 +180,7 @@ const NEXT_STEPS = {
         label: 'See final bracket',
     },
     paid_out: {
-        text: 'Every match is done. Congratulations to your champion! Prizes and your share have been paid out to wallets.',
+        text: 'Every match is done. Congratulations to your champion!',
         sectionUrl: eventBracketUrl,
         label: 'See final bracket',
     },
@@ -185,6 +194,14 @@ const NEXT_STEPS = {
 const nextStep = (event) =>
     event.stage === 'seeding' && !event.bracket ? NEXT_STEPS.seedingWithoutDraft : NEXT_STEPS[event.stage];
 
+const payoutNote = (event) => {
+    if (event.stage === 'paid_out') return ` Prizes and ${whose(event)} share have been paid out to wallets.`;
+    const payout = payoutStatus(event);
+    return event.stage === 'complete' && payout
+        ? ` Prizes and ${whose(event)} share pay out ${formatDate(payout.at)}. Settle anything in your queue first: an open issue holds the payout.`
+        : '';
+};
+
 // Whether money was ever paid into the event, so cancelling it refunds someone.
 const heldMoney = (event) =>
     !!(event.money?.poolCents || event.money?.guaranteeFunded || event.entrants.some((e) => e.payMode));
@@ -195,9 +212,9 @@ const prizeText = (event) => {
         ? ` · ${money.payoutStructure.map((shareBps) => `${shareBps / 100}%`).join(' / ')}`
         : '';
     if (money.prizeFunding === 'guaranteed')
-        return `${formatMoney(money.guaranteeCents)} guaranteed by you${money.guaranteeFunded ? ' (held)' : ''}${split}`;
+        return `${formatMoney(money.guaranteeCents)} guaranteed by ${event.isEventOwner ? 'you' : 'the host'}${money.guaranteeFunded ? ' (held)' : ''}${split}`;
     if (money.prizeFunding === 'entry_funded')
-        return `From entry fees, after uSync's ${money.platformFeeBps / 100}% and your ${money.hostCutBps / 100}% cut${split}`;
+        return `From entry fees, after uSync's ${money.platformFeeBps / 100}% and ${whose(event)} ${money.hostCutBps / 100}% cut${split}`;
     return statedPrize(event) || '-';
 };
 
@@ -374,7 +391,6 @@ export const EventOverview = () => {
     const unit = unitLabel(event);
 
     const cancelled = stage === 'cancelled';
-    const payout = payoutStatus(event);
     const remove = async () => {
         if (!window.confirm(`Delete "${event.name}"? This can't be undone.`)) return;
         if (await deleteEvent(event.id)) navigate(eventDashboardUrl('hosting'));
@@ -395,7 +411,11 @@ export const EventOverview = () => {
             money.prizeFunding === 'guaranteed' &&
             !money.guaranteeFunded &&
             !window.confirm(
-                `Opening sign-ups takes your ${formatMoney(money.guaranteeCents)} guaranteed prize from your wallet. It's held for the event and comes back if you cancel. Continue?`,
+                `Opening sign-ups takes ${whose(event)} ${formatMoney(money.guaranteeCents)} guaranteed prize from ${
+                    event.isEventOwner ? 'your' : 'their'
+                } wallet. It's held for the event and ${
+                    event.isEventOwner ? 'comes back if you cancel' : 'goes back if the event is cancelled'
+                }. Continue?`,
             )
         )
             return;
@@ -448,6 +468,8 @@ export const EventOverview = () => {
                         </h2>
                         <RulesetSection event={event} />
                     </section>
+                    <EditHostedDetails event={event} />
+                    <EventImagesCard event={event} />
                 </div>
 
                 <div>
@@ -455,9 +477,7 @@ export const EventOverview = () => {
                         <h2 className={styles.sectionTitle}>Next step</h2>
                         <p>
                             {next.text}
-                            {stage === 'complete' &&
-                                payout &&
-                                ` Prizes and your share pay out ${formatDate(payout.at)}. Settle anything in your queue first: an open issue holds the payout.`}
+                            {payoutNote(event)}
                         </p>
                         <Link to={next.sectionUrl(event.id)} className={styles.primaryBtn}>
                             {next.label}
@@ -504,14 +524,16 @@ export const EventOverview = () => {
                                             : 'New sign-ups are paused.'}
                                 </p>
                                 <div className={styles.btnRow}>
-                                    <button
-                                        type="button"
-                                        className={styles.secondaryBtn}
-                                        disabled={isLive(event) || cancelled}
-                                        onClick={toggleRegistration}
-                                    >
-                                        {event.registrationOpen ? 'Close registration' : 'Reopen registration'}
-                                    </button>
+                                    {(event.registrationOpen || event.canChangeHostsMoney) && (
+                                        <button
+                                            type="button"
+                                            className={styles.secondaryBtn}
+                                            disabled={isLive(event) || cancelled}
+                                            onClick={toggleRegistration}
+                                        >
+                                            {event.registrationOpen ? 'Close registration' : 'Reopen registration'}
+                                        </button>
+                                    )}
                                     <ShareButton event={event} className={styles.ghostBtn} />
                                     {event.isEventOwner && !cancelled && !isFinished(event) && (
                                         <button type="button" className={styles.dangerBtn} onClick={callOff}>
@@ -547,6 +569,7 @@ export const EventOverview = () => {
 // their notifications and can then manage the event (everything but deleting it or changing admins).
 const AdminsCard = ({ event }) => {
     const [busy, setBusy] = useState(false);
+    const role = useManagingRole(event);
     const admins = event.admins ?? [];
 
     const invite = async (picked) => {
@@ -568,11 +591,13 @@ const AdminsCard = ({ event }) => {
     return (
         <section className={styles.card}>
             <h2 className={styles.sectionTitle}>Admins</h2>
-            <p className={styles.blurb}>
-                {event.isEventOwner
-                    ? 'Admins can edit the event, seed the bracket and report scores like you. Only you can delete the event or change admins.'
-                    : "You're an admin for this event."}
-            </p>
+            {role === 'owner' && (
+                <p className={styles.blurb}>
+                    Admins can edit the event, seed the bracket and report scores like you. Only you can delete the
+                    event or change admins.
+                </p>
+            )}
+            {role === 'event_admin' && <p className={styles.blurb}>You&apos;re an admin for this event.</p>}
             {admins.length > 0 && (
                 <ul className={styles.adminList}>
                     {admins.map((a) => (

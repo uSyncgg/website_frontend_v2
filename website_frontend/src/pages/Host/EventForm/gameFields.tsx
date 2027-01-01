@@ -2,7 +2,7 @@ import { fittingPicks, modesFor, useBracketMeta } from 'services/brackets';
 import type { BracketMeta } from 'services/brackets';
 import { PLATFORMS } from 'utils/hostEvents';
 import { BEST_OF } from '../hostShared';
-import { useEventForm } from './EventFormContext';
+import { useEventFields } from './EventFieldsContext';
 import { bestOfFor, gameOf, platformFor } from './eventForm';
 import type { EventForm } from './eventForm';
 import { ChoiceField, SelectField } from './fields';
@@ -15,14 +15,14 @@ type Game = BracketMeta['games'][number];
 
 /** The event's game with its titles, modes and rulesets. Undefined while they load, or without a game. */
 export const useEventGame = (): Game | undefined => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     const meta = useBracketMeta();
     return meta?.games.find(({ key }) => key === gameOf(form));
 };
 
 /** Changes the event's type or game, and drops the picks the new game doesn't have. */
 export const useChangeGame = () => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     const meta = useBracketMeta();
     return (changes: Partial<Pick<EventForm, 'eventType' | 'game'>>) => {
         const game = gameOf({ ...form, ...changes });
@@ -41,7 +41,7 @@ export const useChangeGame = () => {
 };
 
 export const GameTitleField = ({ game }: { game: Game | undefined }) => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     return (
         <SelectField
             field="gameTitle"
@@ -55,7 +55,7 @@ export const GameTitleField = ({ game }: { game: Game | undefined }) => {
 };
 
 export const GameModeField = ({ game, isOptional = false }: { game: Game | undefined; isOptional?: boolean }) => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     const whenLoaded = isOptional ? 'No mode picked' : 'Choose a mode';
     return (
         <SelectField
@@ -71,7 +71,7 @@ export const GameModeField = ({ game, isOptional = false }: { game: Game | undef
 };
 
 export const BestOfField = () => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     return (
         <SelectField
             field="bestOf"
@@ -79,13 +79,16 @@ export const BestOfField = () => {
             value={bestOfFor(form)}
             onChange={(bestOf) => edit({ bestOf })}
             placeholder="Choose a best of"
-            options={BEST_OF.map((count) => ({ value: String(count), label: `Best of ${count}` }))}
+            options={BEST_OF.map((count) => ({ value: String(count), label: bestOfLabel(String(count)) }))}
+            labelOf={bestOfLabel}
         />
     );
 };
 
+const bestOfLabel = (count: string) => `Best of ${count}`;
+
 export const PlatformField = () => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     return (
         <ChoiceField
             field="platform"
@@ -99,19 +102,19 @@ export const PlatformField = () => {
 };
 
 export const GameTitleRow = ({ game }: { game: Game | undefined }) => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     const title = game?.titles.find(({ key }) => key === form.gameTitle);
     return <SummaryRow label="Game title">{title?.name ?? form.gameTitle}</SummaryRow>;
 };
 
 export const GameModeRow = ({ game }: { game: Game | undefined }) => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     const mode = game?.modes.find(({ key }) => key === form.gameMode);
     return <SummaryRow label="Game mode">{mode?.name ?? form.gameMode}</SummaryRow>;
 };
 
 export const PlatformRow = () => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     return <SummaryRow label="Platform">{PLATFORMS[pickedPlatform(form) ?? DEFAULT_PLATFORM]}</SummaryRow>;
 };
 

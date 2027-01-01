@@ -4,8 +4,9 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import Navbar from 'components/Navbar/Navbar';
 import { CurrentUserProvider } from 'hooks';
 import apiClient from 'services/apiClient';
+import { profileEvent, profileEvents } from 'test/profileEvents';
 import { settle } from 'test/settle';
-import { EventsCard } from './Accounts/Profile/ProfileSections';
+import { EventsCard } from './Accounts/Profile/EventsCard';
 import { PlayerStats } from './Accounts/Profile/PlayerStats';
 import { Games } from './Games';
 import { AllLans } from './Games/Conventions/AllLans';
@@ -255,7 +256,15 @@ describe('the LAN map', () => {
         ['CS2', '/lans/all'],
     ])("goes back from a %s LAN's page to %s", async (game, path) => {
         apiAnswers({
-            '/events/lans/some-lan/information': { name: 'Some LAN', game, details: [], fee_details: [] },
+            '/events/lans/some-lan/information': {
+                name: 'Some LAN',
+                game,
+                details: [],
+                staff_fee_details: ['$100 per team'],
+                hosting: 'listed',
+                stage: 'upcoming',
+                url: 'https://example.gg/some-lan',
+            },
         });
         await open('/lans/some-lan');
         await screen.findByRole('button', { name: 'Join Now' });
@@ -270,15 +279,12 @@ describe('profiles', () => {
     const profile = { public_id: 'prof1', username: 'Static', details: { games: ['CS 2', 'Halo', 'Apex Legends'] } };
 
     it("links a host's Listed Events to the section they live under", async () => {
-        const listed = (kind: string, game: string) => ({ kind, game, name: `${game} ${kind}`, path: `some-${kind}` });
         apiAnswers({
-            '/users/profiles/prof1/events': [
-                listed('league', 'CS2'),
-                listed('lan', 'League of Legends'),
-                listed('wager', 'Halo'),
-                listed('h2h', 'Rocket League'),
-                { ...listed('league', 'Some Other Game'), path: 'no-page' },
-            ],
+            '/events/by-host/prof1': profileEvents([
+                profileEvent({ id: '1', eventType: 'league', game: 'CS2', path: '/some-league' }),
+                profileEvent({ id: '2', eventType: 'lan', game: 'League of Legends', path: '/some-lan' }),
+                profileEvent({ id: '3', eventType: 'league', game: 'Some Other Game', path: '/no-page' }),
+            ]),
         });
         render(
             <MemoryRouter>
@@ -290,10 +296,8 @@ describe('profiles', () => {
         expect(links.map((link) => link.getAttribute('href'))).toEqual([
             '/games/CS2/leagues/some-league',
             '/lans/some-lan',
-            '/games/halo/wagers/some-wager',
-            '/games/RocketLeague/head-to-head/some-h2h',
         ]);
-        expect(screen.getByText(/Rocket League · Head-to-Head/)).toBeInTheDocument();
+        expect(screen.getByText(/Some Other Game · League/)).toBeInTheDocument();
     });
 
     it("labels a player's games with their full name and genre", () => {

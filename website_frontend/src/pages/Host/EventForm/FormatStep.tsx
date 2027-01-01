@@ -5,7 +5,8 @@ import hostStyles from '../Host.module.css';
 import { RestrictionsEditor } from '../RestrictionsEditor';
 import { RulesetHint } from '../RulesetHint';
 import styles from './EventForm.module.css';
-import { useEventForm } from './EventFormContext';
+import { useEventFields } from './EventFieldsContext';
+import { useEventSteps } from './EventStepsContext';
 import { bestOfFor, gameOf, hostedSettings } from './eventForm';
 import type { HostedSettings, OptionalNumber } from './eventForm';
 import { ChoiceField, Field, FieldGroup, SelectField } from './fields';
@@ -23,7 +24,7 @@ import { SummaryRow } from './SummaryRow';
 
 /** What a hosted event is played on and how. A listed one's is in its Details. */
 export const FormatStep = () => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     const unit = unitLabel(form);
     return (
         <>
@@ -55,7 +56,7 @@ export const FormatStep = () => {
 };
 
 export const FormatSummary = () => {
-    const { form } = useEventForm();
+    const { form } = useEventFields();
     const game = useEventGame();
     const formats = useBracketMeta()?.formats;
     const unit = unitLabel(form);
@@ -87,7 +88,7 @@ export const FormatSummary = () => {
 };
 
 export const useHostedSettings = () => {
-    const { form, edit } = useEventForm();
+    const { form, edit } = useEventFields();
     return {
         settings: hostedSettings(form),
         editSettings: (changes: Partial<HostedSettings>) => edit({ hosted: { ...form.hosted, ...changes } }),
@@ -95,7 +96,8 @@ export const useHostedSettings = () => {
 };
 
 const GamePicks = () => {
-    const { form, edit, stepUrl } = useEventForm();
+    const { form, edit } = useEventFields();
+    const { stepUrl } = useEventSteps();
     const meta = useBracketMeta();
     const game = useEventGame();
     if (!gameOf(form)) {
@@ -169,12 +171,15 @@ const FinalBestOf = () => {
                     value={finalBestOf.text}
                     onChange={(text) => change({ text })}
                     placeholder="Choose a best of"
-                    options={BEST_OF.map((count) => ({ value: String(count), label: `Finals: best of ${count}` }))}
+                    options={BEST_OF.map((count) => ({ value: String(count), label: finalBestOfLabel(String(count)) }))}
+                    labelOf={finalBestOfLabel}
                 />
             )}
         </>
     );
 };
+
+const finalBestOfLabel = (count: string) => `Finals: best of ${count}`;
 
 const MinEntrants = ({ unit }: { unit: string }) => {
     const { settings, editSettings } = useHostedSettings();

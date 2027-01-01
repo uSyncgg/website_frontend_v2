@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
-import { useEventForm } from './EventFormContext';
+import { useEventFields } from './EventFieldsContext';
 import { hostedMoneyWarnings } from './eventFormMoney';
-import type { SavedField } from './savedFields';
+import type { FieldName } from './savedFields';
 
-const fieldId = (field: SavedField): string => `event-${field}`;
+const fieldId = (field: FieldName): string => `event-${field}`;
 
-const problemId = (field: SavedField) => `${fieldId(field)}-problem`;
+const problemId = (field: FieldName) => `${fieldId(field)}-problem`;
 
 /** Moves to a field's input. False if it isn't on the step, or can't be changed. */
 export const focusField = (field: string): boolean => {
@@ -23,34 +23,38 @@ type ControlProps = {
     'data-fields': string;
     'aria-invalid': boolean;
     'aria-describedby': string | undefined;
+    disabled: boolean;
 };
 
 /**
- * Why each of the fields couldn't be saved or won't do, and what their inputs need to point to it. Pass every
- * field the API may refuse for what the host typed there.
+ * Why each of the fields couldn't be saved, won't do or can't be changed, and what their inputs need to point to
+ * it. Pass every field the API may refuse for what the host typed there.
  */
-export const useFieldProblem = (...fields: [SavedField, ...SavedField[]]) => {
-    const { form, problems } = useEventForm();
-    const warnings = hostedMoneyWarnings(form);
+export const useFieldProblem = (...fields: [FieldName, ...FieldName[]]) => {
+    const { form, problems, locked } = useEventFields();
+    const warnings: Partial<Record<FieldName, string>> = hostedMoneyWarnings(form);
     const reason = fields.map((field) => problems[field]?.reason ?? warnings[field]).find(Boolean);
+    const lockedBecause = fields.map((field) => locked[field]).find(Boolean);
+    const explanation = reason ?? lockedBecause;
     const [first] = fields;
     const controlProps: ControlProps = {
         id: fieldId(first),
         'data-fields': fields.join(' '),
         'aria-invalid': !!reason,
-        'aria-describedby': reason ? problemId(first) : undefined,
+        'aria-describedby': explanation ? problemId(first) : undefined,
+        disabled: !!lockedBecause,
     };
     return {
         controlProps,
-        problem: reason ? (
-            <p id={problemId(first)} className={hostStyles.fieldError}>
-                {reason}
+        problem: explanation ? (
+            <p id={problemId(first)} className={reason ? hostStyles.fieldError : hostStyles.fieldHint}>
+                {explanation}
             </p>
         ) : null,
     };
 };
 
-type FieldProps = { field: SavedField; label: string; hint?: ReactNode };
+type FieldProps = { field: FieldName; label: string; hint?: ReactNode };
 
 /** One labelled input. `children` gets the props its input needs. */
 export const Field = ({
@@ -157,9 +161,19 @@ type SelectFieldProps = FieldProps & {
     /** Whether the host can go back to nothing picked. */
     isOptional?: boolean;
     options: { value: string; label: string }[];
+    /** Names a value that isn't one of the options. Without it, the value is its own name. */
+    labelOf?: (value: string) => string;
 };
 
-export const SelectField = ({ value, onChange, placeholder, isOptional, options, ...field }: SelectFieldProps) => (
+export const SelectField = ({
+    value,
+    onChange,
+    placeholder,
+    isOptional,
+    options,
+    labelOf = (unlisted) => unlisted,
+    ...field
+}: SelectFieldProps) => (
     <Field {...field}>
         {(controlProps) => (
             <select
@@ -171,7 +185,7 @@ export const SelectField = ({ value, onChange, placeholder, isOptional, options,
                 <option value="" disabled={!isOptional}>
                     {placeholder}
                 </option>
-                {options.map((option) => (
+                {withPicked(options, value, labelOf).map((option) => (
                     <option key={option.value} value={option.value}>
                         {option.label}
                     </option>
@@ -180,6 +194,15 @@ export const SelectField = ({ value, onChange, placeholder, isOptional, options,
         )}
     </Field>
 );
+
+/**
+ * A browser shows the first option for a value that isn't one. uSync staff can give an event what hosts can't pick,
+ * and an older one can have what's no longer offered. None of the options are known until there are any.
+ */
+const withPicked = (options: SelectFieldProps['options'], value: string, labelOf: (value: string) => string) =>
+    !value || options.length === 0 || options.some((option) => option.value === value)
+        ? options
+        : [{ value, label: labelOf(value) }, ...options];
 
 export type Choice<Value extends string> = {
     value: Value;

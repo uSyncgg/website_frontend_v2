@@ -300,7 +300,7 @@
           "Events"
         ],
         "summary": "Own Listed Events",
-        "description": "The signed in account's own listed events, a page at a time: current ones, then Past and\nCancelled ones. The hosted ones are at GET /brackets/hosting.\n\n::param cursor the previous page's nextCursor",
+        "description": "The signed in account's own listed events, a page at a time: current ones, then Past and\nCancelled ones. The hosted ones are at GET /brackets/hosting.\n\n::param only current ones, or finished ones: Past and Cancelled. Both if left out\n::param cursor the previous page's nextCursor, for the same `only`",
         "operationId": "own_listed_events_events_listed_get",
         "security": [
           {
@@ -308,6 +308,26 @@
           }
         ],
         "parameters": [
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "current",
+                    "finished"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Only"
+            }
+          },
           {
             "name": "cursor",
             "in": "query",
@@ -344,6 +364,124 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OwnListingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/listed/tournaments/{game}": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Current Listed Tournaments",
+        "description": "A game's listed tournaments but Past and Cancelled Events, soonest first. The hosted ones are at\nGET /brackets/discover.\n\n::param game the game's name, such as \"Call of Duty\"",
+        "operationId": "current_listed_tournaments_events_listed_tournaments__game__get",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Game"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ListedTournamentOut"
+                  },
+                  "title": "Response Current Listed Tournaments Events Listed Tournaments  Game  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/by-host/{public_id}": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Host Profile Events",
+        "description": "The events a profile is shown as the host of, hosted and listed, a page at a time: current ones,\nthen Past Events. Cancelled Events are left out.\n\n::param public_id the host profile's (404 if there is none)\n::param cursor the previous page's nextCursor",
+        "operationId": "host_profile_events_events_by_host__public_id__get",
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Id"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileEventsOut"
                 }
               }
             }
@@ -1034,6 +1172,54 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/{event_id}/listing": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Own Listed Event",
+        "description": "A listed event as it is now, for its owner to change with PATCH /events/{event_id}: its fields,\nits own images, how many passes people have paid for, and what can't be changed. A field can\nhave an older value that's refused if it's sent back, so send only what changes. 404 for anyone\nbut its owner, and a 409 that says why for an event that's over, cancelled or hosted.\n\n::param event_id the event's own id, or its bracket's public id",
+        "operationId": "own_listed_event_events__event_id__listing_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnListingToEditOut"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -7690,6 +7876,11 @@
             "type": "boolean",
             "title": "Exact",
             "description": "Whether it's a building or venue. If not, its pin is shown as approximate."
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "description": "The one the event gets if this match is picked"
           }
         },
         "type": "object",
@@ -7698,7 +7889,8 @@
           "address",
           "city",
           "state",
-          "exact"
+          "exact",
+          "timezone"
         ],
         "title": "AddressMatchOut",
         "description": "`reference` is what to send back when this match is picked. It has no other meaning."
@@ -11847,6 +12039,16 @@
             "type": "array",
             "title": "Admins"
           },
+          "ownImages": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnImagesOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "openIssues": {
             "type": "integer",
             "title": "Openissues"
@@ -11887,6 +12089,17 @@
             "type": "boolean",
             "title": "Listedlan",
             "default": false
+          },
+          "eventPagePath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eventpagepath"
           },
           "seoTitle": {
             "type": "string",
@@ -11953,12 +12166,14 @@
           "canDelete",
           "isEventOwner",
           "admins",
+          "ownImages",
           "openIssues",
           "viewerEntrantId",
           "viewerCanAct",
           "viewerActsFor",
           "bracket",
           "listedLan",
+          "eventPagePath",
           "seoTitle",
           "seoDescription"
         ],
@@ -13589,6 +13804,86 @@
             ],
             "title": "Stage"
           },
+          "team_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Size"
+          },
+          "staff_fee_details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Staff Fee Details",
+            "description": "What uSync staff wrote of a listed event's cost, shown instead of its entry fee and prize. Empty if they wrote nothing, and for a hosted event."
+          },
+          "entry_fee_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Fee Cents"
+          },
+          "prize_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Cents"
+          },
+          "prize_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guaranteed",
+                  "entrant_based"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Basis"
+          },
+          "entry_fee_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Fee Text",
+            "description": "What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event."
+          },
+          "prize_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Text",
+            "description": "What a hosted event's host says of its prize. Null if they say nothing, and for a listed event."
+          },
           "event_id": {
             "anyOf": [
               {
@@ -13683,6 +13978,11 @@
           "usync_pass": {
             "type": "boolean",
             "title": "Usync Pass"
+          },
+          "passes_on_sale": {
+            "type": "boolean",
+            "title": "Passes On Sale",
+            "description": "Whether its pass page has any pass to show now, sold out or not. Always false for a hosted LAN, which has no pass page."
           }
         },
         "type": "object",
@@ -13690,6 +13990,13 @@
           "hosting",
           "bracket_public_id",
           "stage",
+          "team_size",
+          "staff_fee_details",
+          "entry_fee_cents",
+          "prize_cents",
+          "prize_basis",
+          "entry_fee_text",
+          "prize_text",
           "name",
           "date",
           "location",
@@ -13708,7 +14015,8 @@
           "game",
           "seo_title",
           "seo_description",
-          "usync_pass"
+          "usync_pass",
+          "passes_on_sale"
         ],
         "title": "LanInformationOut",
         "description": "A LAN's information page. A hosted one's `url` is its bracket's public page."
@@ -14307,6 +14615,172 @@
         ],
         "title": "LeaguesOut",
         "description": "Validation class for the response payload information related to the /events/leagues endpoint."
+      },
+      "ListedTournamentOut": {
+        "properties": {
+          "hosting": {
+            "type": "string",
+            "enum": [
+              "listed",
+              "hosted"
+            ],
+            "title": "Hosting"
+          },
+          "bracket_public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bracket Public Id",
+            "description": "A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a staff-built bracket."
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "upcoming",
+                  "underway",
+                  "complete",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "registration",
+                  "seeding",
+                  "live",
+                  "complete",
+                  "paid_out",
+                  "cancelled"
+                ]
+              }
+            ],
+            "title": "Stage"
+          },
+          "team_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Size"
+          },
+          "staff_fee_details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Staff Fee Details",
+            "description": "What uSync staff wrote of a listed event's cost, shown instead of its entry fee and prize. Empty if they wrote nothing, and for a hosted event."
+          },
+          "entry_fee_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Fee Cents"
+          },
+          "prize_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Cents"
+          },
+          "prize_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guaranteed",
+                  "entrant_based"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Basis"
+          },
+          "entry_fee_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Fee Text",
+            "description": "What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event."
+          },
+          "prize_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Text",
+            "description": "What a hosted event's host says of its prize. Null if they say nothing, and for a listed event."
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hosting",
+          "bracket_public_id",
+          "stage",
+          "team_size",
+          "staff_fee_details",
+          "entry_fee_cents",
+          "prize_cents",
+          "prize_basis",
+          "entry_fee_text",
+          "prize_text",
+          "event_id",
+          "name",
+          "starts_at",
+          "path"
+        ],
+        "title": "ListedTournamentOut",
+        "description": "A listed tournament's card on its game's tournaments page."
       },
       "ListingEditForm": {
         "properties": {
@@ -15243,7 +15717,7 @@
           "paidPasses"
         ],
         "title": "ListingToEditOut",
-        "description": "What uSync staff see of a listed event before they change it."
+        "description": "What there is to edit of a listed event, and what to know before changing it."
       },
       "ManualMoveIn": {
         "properties": {
@@ -15552,6 +16026,10 @@
           "event_name": {
             "type": "string",
             "title": "Event Name"
+          },
+          "event_path": {
+            "type": "string",
+            "title": "Event Path"
           },
           "match_id": {
             "type": "string",
@@ -15942,7 +16420,7 @@
               }
             ],
             "title": "Startsat",
-            "description": "Null, with the last day and timezone, for a league without dates or between seasons"
+            "description": "Null, with the last day and timezone, if it has no dates to show, such as a league between seasons"
           },
           "endDate": {
             "anyOf": [
@@ -15969,6 +16447,11 @@
             "title": "Timezone",
             "description": "A LAN's or convention's is the venue's. Eastern if the event doesn't say"
           },
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "With its leading slash. A league's is under its game's leagues"
+          },
           "stage": {
             "type": "string",
             "enum": [
@@ -15979,10 +16462,39 @@
             ],
             "title": "Stage"
           },
-          "path": {
-            "type": "string",
-            "title": "Path",
-            "description": "With its leading slash. A league's is under its game's leagues. A listed tournament has one before it has a page"
+          "paidPasses": {
+            "type": "integer",
+            "title": "Paidpasses",
+            "description": "How many are paid and not refunded. uSync staff refund them if it's cancelled"
+          },
+          "canEdit": {
+            "type": "boolean",
+            "title": "Canedit"
+          },
+          "canConvert": {
+            "type": "boolean",
+            "title": "Canconvert",
+            "description": "To a hosted event"
+          },
+          "cantConvertReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantconvertreason",
+            "description": "Set for a LAN that could convert but for its passes or staff-built bracket. Null for any other event that can't"
+          },
+          "canCancel": {
+            "type": "boolean",
+            "title": "Cancancel"
+          },
+          "canDelete": {
+            "type": "boolean",
+            "title": "Candelete"
           }
         },
         "type": "object",
@@ -15994,10 +16506,536 @@
           "startsAt",
           "endDate",
           "timezone",
+          "path",
           "stage",
-          "path"
+          "paidPasses",
+          "canEdit",
+          "canConvert",
+          "cantConvertReason",
+          "canCancel",
+          "canDelete"
         ],
         "title": "OwnListingOut"
+      },
+      "OwnListingToEditOut": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startsat"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "game": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game",
+            "description": "Its key. Null for a convention"
+          },
+          "teamSize": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teamsize"
+          },
+          "externalUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Externalurl"
+          },
+          "entryFeeCents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entryfeecents"
+          },
+          "prizeCents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prizecents"
+          },
+          "prizeBasis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guaranteed",
+                  "entrant_based"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prizebasis"
+          },
+          "details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Details"
+          },
+          "feeDetails": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Feedetails"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified",
+            "description": "Its host's, if it has a host"
+          },
+          "seoTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seotitle"
+          },
+          "seoDescription": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seodescription"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address",
+            "description": "Null for an older LAN too, whose place is only text"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location",
+            "description": "As its page shows it"
+          },
+          "matchedAddress": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matchedaddress",
+            "description": "The match picked for `address`. Null if its city was entered by hand"
+          },
+          "gameTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gametitle"
+          },
+          "gameMode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gamemode"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform"
+          },
+          "bestOf": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestof"
+          },
+          "regions": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "ALL",
+                "NA",
+                "USA",
+                "EU",
+                "UK",
+                "APAC",
+                "OCE",
+                "SA",
+                "ME"
+              ]
+            },
+            "type": "array",
+            "title": "Regions"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "seasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "spring",
+                "summer",
+                "fall",
+                "winter"
+              ]
+            },
+            "type": "array",
+            "title": "Seasons"
+          },
+          "seasonText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seasontext",
+            "description": "An older league's text for when it runs. Picking seasons or a start date removes it"
+          },
+          "startDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startdate",
+            "description": "A seasonal league's last season's too, which its page no longer shows"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "leagueType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "high_school",
+                  "collegiate"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leaguetype"
+          },
+          "leagueParent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leagueparent",
+            "description": "Only uSync staff can change it"
+          },
+          "bannerImg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bannerimg"
+          },
+          "headerImg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headerimg"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "league",
+              "lan",
+              "tournament",
+              "convention"
+            ],
+            "title": "Eventtype"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "underway",
+              "complete",
+              "cancelled"
+            ],
+            "title": "Stage"
+          },
+          "hasOwner": {
+            "type": "boolean",
+            "title": "Hasowner",
+            "description": "Its owner is told about every staff change"
+          },
+          "hasHost": {
+            "type": "boolean",
+            "title": "Hashost",
+            "description": "Its host decides whether it's verified"
+          },
+          "hasStaffBuiltBracket": {
+            "type": "boolean",
+            "title": "Hasstaffbuiltbracket",
+            "description": "Its game and team size can't change then"
+          },
+          "paidPasses": {
+            "type": "integer",
+            "title": "Paidpasses",
+            "description": "Passes people have paid for and not had refunded"
+          },
+          "leagueParentName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leagueparentname",
+            "description": "Null unless it's a league in one"
+          },
+          "betweenSeasons": {
+            "type": "boolean",
+            "title": "Betweenseasons",
+            "description": "Whether a seasonal league's dates are the last season's. The next season needs both a start and a last day"
+          },
+          "cantMoveStartReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantmovestartreason",
+            "description": "Null while its owner can move it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "startsAt",
+          "endDate",
+          "timezone",
+          "game",
+          "teamSize",
+          "externalUrl",
+          "entryFeeCents",
+          "prizeCents",
+          "prizeBasis",
+          "details",
+          "feeDetails",
+          "verified",
+          "seoTitle",
+          "seoDescription",
+          "address",
+          "city",
+          "state",
+          "location",
+          "matchedAddress",
+          "gameTitle",
+          "gameMode",
+          "platform",
+          "bestOf",
+          "regions",
+          "skills",
+          "seasons",
+          "seasonText",
+          "startDate",
+          "region",
+          "leagueType",
+          "leagueParent",
+          "id",
+          "eventType",
+          "path",
+          "stage",
+          "hasOwner",
+          "hasHost",
+          "hasStaffBuiltBracket",
+          "paidPasses",
+          "leagueParentName",
+          "betweenSeasons",
+          "cantMoveStartReason"
+        ],
+        "title": "OwnListingToEditOut",
+        "description": "What an event's owner sees of it before they change it."
       },
       "OwnListingsOut": {
         "properties": {
@@ -16555,6 +17593,168 @@
         ],
         "title": "Profile",
         "description": "A public profile page. `others` lists the account's other profiles (from the profiles table\nonly); their details are fetched when the viewer switches to one."
+      },
+      "ProfileEventOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "league",
+              "lan",
+              "tournament",
+              "convention"
+            ],
+            "title": "Eventtype"
+          },
+          "game": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game",
+            "description": "Its name. Null for a convention"
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startsat",
+            "description": "Null, with the last day and timezone, if it has no dates to show, such as a league between seasons"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate",
+            "description": "The last day, in its timezone"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone",
+            "description": "A LAN's or convention's is the venue's. Eastern if the event doesn't say"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "With its leading slash. A league's is under its game's leagues"
+          },
+          "bracketPublicId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bracketpublicid",
+            "description": "A hosted event's id, for its Bracket Page. Null for a listed event, even a LAN with a bracket"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "registration",
+                  "seeding",
+                  "live",
+                  "complete",
+                  "paid_out",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "upcoming",
+                  "underway",
+                  "complete",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage",
+            "description": "Null for what has no stage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "eventType",
+          "game",
+          "startsAt",
+          "endDate",
+          "timezone",
+          "path",
+          "bracketPublicId",
+          "stage"
+        ],
+        "title": "ProfileEventOut"
+      },
+      "ProfileEventsOut": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileEventOut"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor",
+            "description": "Null on the last page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "events",
+          "nextCursor"
+        ],
+        "title": "ProfileEventsOut"
       },
       "ProfileRef": {
         "properties": {
@@ -20070,6 +21270,86 @@
             ],
             "title": "Stage"
           },
+          "team_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Size"
+          },
+          "staff_fee_details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Staff Fee Details",
+            "description": "What uSync staff wrote of a listed event's cost, shown instead of its entry fee and prize. Empty if they wrote nothing, and for a hosted event."
+          },
+          "entry_fee_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Fee Cents"
+          },
+          "prize_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Cents"
+          },
+          "prize_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guaranteed",
+                  "entrant_based"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Basis"
+          },
+          "entry_fee_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Fee Text",
+            "description": "What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event."
+          },
+          "prize_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Text",
+            "description": "What a hosted event's host says of its prize. Null if they say nothing, and for a listed event."
+          },
           "event_id": {
             "type": "string",
             "format": "uuid",
@@ -20092,6 +21372,11 @@
                 "type": "null"
               }
             ]
+          },
+          "has_owner": {
+            "type": "boolean",
+            "title": "Has Owner",
+            "description": "Whether an account can manage it. One with none can be claimed if it's listed"
           },
           "game": {
             "type": "string",
@@ -20122,17 +21407,6 @@
           "platform": {
             "type": "string",
             "title": "Platform"
-          },
-          "team_size": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Team Size"
           },
           "best_of": {
             "type": "integer",
@@ -20208,67 +21482,6 @@
             ],
             "title": "Timezone"
           },
-          "entry_fee_cents": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Entry Fee Cents"
-          },
-          "prize_cents": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Prize Cents"
-          },
-          "prize_basis": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "guaranteed",
-                  "entrant_based"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Prize Basis"
-          },
-          "entry_fee_text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Entry Fee Text",
-            "description": "What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event."
-          },
-          "prize_text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Prize Text",
-            "description": "What a hosted event's host says of its prize. Null if they say nothing, and for a listed event."
-          },
           "url": {
             "type": "string",
             "title": "Url"
@@ -20307,15 +21520,22 @@
           "hosting",
           "bracket_public_id",
           "stage",
+          "team_size",
+          "staff_fee_details",
+          "entry_fee_cents",
+          "prize_cents",
+          "prize_basis",
+          "entry_fee_text",
+          "prize_text",
           "event_id",
           "name",
           "description",
           "host",
+          "has_owner",
           "game",
           "game_title",
           "game_mode",
           "platform",
-          "team_size",
           "best_of",
           "regions",
           "skills",
@@ -20324,11 +21544,6 @@
           "starts_at",
           "end_date",
           "timezone",
-          "entry_fee_cents",
-          "prize_cents",
-          "prize_basis",
-          "entry_fee_text",
-          "prize_text",
           "url",
           "header_img",
           "banner_img",

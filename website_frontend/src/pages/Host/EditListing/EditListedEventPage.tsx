@@ -1,0 +1,64 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { useAsync } from 'hooks/useEvents';
+import { useRouteParams } from 'hooks/useRouteParams';
+import { eventDashboardUrl, ROUTE_PATHS } from 'routes/routePaths';
+import { getListingToEdit } from 'services/events';
+import { DoneNotice } from '../DoneNotice';
+import hostStyles from '../Host.module.css';
+import { HostPage } from '../HostPage';
+import { ListedEventUnavailable } from '../ListedEventUnavailable';
+import { EditListedEventForm } from './EditListedEventForm';
+import { editorFor } from './listingEditors';
+
+/** Where the owner of a listed event changes it. */
+export const EditListedEventPage = () => {
+    const { eventId } = useRouteParams(ROUTE_PATHS.editListedEvent);
+    return (
+        <HostPage title="Edit Your Event" heading="Edit your event">
+            <ListedEvent key={eventId} eventId={eventId} />
+        </HostPage>
+    );
+};
+
+const ListedEvent = ({ eventId }: { eventId: string }) => {
+    const [loads, setLoads] = useState(0);
+    const [hasSaved, setHasSaved] = useState(false);
+    const { data: listing, error } = useAsync(() => getListingToEdit(eventId), [eventId, loads]);
+    // Loaded again, as a save can also end the event or change more than what was sent.
+    const loadAgain = () => setLoads(loads + 1);
+
+    return (
+        <>
+            {hasSaved && <SavedNotice key={loads} />}
+            {listing ? (
+                <EditListedEventForm
+                    listing={listing}
+                    editor={editorFor(listing.eventType)}
+                    onEdited={() => setHasSaved(false)}
+                    onSaved={() => {
+                        setHasSaved(true);
+                        loadAgain();
+                    }}
+                />
+            ) : error ? (
+                <ListedEventUnavailable
+                    error={error}
+                    refusedTitle="This event can't be edited"
+                    onTryAgain={loadAgain}
+                />
+            ) : (
+                <p className={hostStyles.muted}>Loading your event…</p>
+            )}
+        </>
+    );
+};
+
+const SavedNotice = () => (
+    <DoneNotice>
+        Your changes are saved.{' '}
+        <Link to={eventDashboardUrl('hosting')} className={hostStyles.externalLink}>
+            Back to your Event Dashboard
+        </Link>
+    </DoneNotice>
+);

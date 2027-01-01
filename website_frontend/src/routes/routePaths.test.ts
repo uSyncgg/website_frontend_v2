@@ -3,7 +3,9 @@ import {
     articleUrl,
     bracketUrl,
     claimEventUrl,
+    convertListedEventUrl,
     createEventUrl,
+    editListedEventUrl,
     eventBracketUrl,
     eventDashboardUrl,
     eventEntrantsUrl,
@@ -21,6 +23,7 @@ import {
     staffPassPageUrl,
     statsUrl,
     teamUrl,
+    tournamentUrl,
     walletUrl,
 } from './routePaths';
 
@@ -36,6 +39,13 @@ it.each([
     ["an event's seeding", eventSeedingUrl('evt/1'), '/host/events/evt%2F1/seeding'],
     ["the host's view of a bracket", eventBracketUrl('evt/1'), '/host/events/evt%2F1/bracket'],
     ['an Event Issue Queue', eventIssueQueueUrl('evt/1'), '/host/events/evt%2F1/queue'],
+    ['editing a listed event', editListedEventUrl('evt/1'), '/host/listed/evt%2F1/edit'],
+    ['converting a listed event', convertListedEventUrl('evt/1'), '/host/listed/evt%2F1/convert'],
+    [
+        'a field of the form that converts a listed event',
+        convertListedEventUrl('evt-1', { step: 'entry-fee', field: 'prize' }),
+        '/host/listed/evt-1/convert?step=entry-fee#prize',
+    ],
     ['a team', teamUrl('team/1'), '/teams/team%2F1'],
     ['a profile', profileUrl(profile), '/profile/p%2F1/Ace%20%26%20Co'],
     ['a profile whose username is not known', profileUrl({ public_id: 'p/1' }), '/profile/p%2F1'],
@@ -56,6 +66,8 @@ it.each([
     ['an article', articleUrl('How-We-Fix-It'), '/more/articles/How-We-Fix-It'],
     ['a LAN', lanUrl('big-lan'), '/lans/big-lan'],
     ['a LAN, from its path', lanUrl('/series/big-lan'), '/lans/series/big-lan'],
+    ['a tournament', tournamentUrl('friday-cup'), '/tournaments/friday-cup'],
+    ['a tournament, from its path', tournamentUrl('/friday-cup'), '/tournaments/friday-cup'],
     [
         'a field of a Draft Event, which is no longer a copy',
         createEventUrl({ draftId: 'draft-1', from: 'evt-1', step: 'entry-fee', field: 'prize' }),

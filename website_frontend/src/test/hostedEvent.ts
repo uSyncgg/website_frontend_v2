@@ -57,6 +57,7 @@ export const hostedEvent = (overrides: Partial<HostedEvent> = {}): HostedEvent =
     canDelete: false,
     isEventOwner: true,
     admins: [],
+    ownImages: { bannerImg: null, headerImg: null },
     openIssues: 0,
     viewerEntrantId: null,
     viewerCanAct: false,
@@ -66,6 +67,7 @@ export const hostedEvent = (overrides: Partial<HostedEvent> = {}): HostedEvent =
     bannerImg: 'https://images.test/old-banner.png',
     headerImg: 'https://images.test/old-header.png',
     headerImgIsDefault: false,
+    eventPagePath: '/tournaments/money-cup',
     seoTitle: '',
     seoDescription: '',
     ...overrides,
@@ -88,7 +90,7 @@ export const hostedEventMoney = (overrides: Partial<HostedEvent['money']> = {}):
     ...overrides,
 });
 
-export const eventAdmin = (username: string, status: 'accepted' | 'invited' | 'declined') => ({
+export const eventAdmin = (username: string, status: 'accepted' | 'pending' | 'invited' | 'declined') => ({
     id: `admin-${username}`,
     status,
     username,

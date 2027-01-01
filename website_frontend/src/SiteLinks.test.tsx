@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import apiClient from 'services/apiClient';
 import { clearWallet } from 'services/wallet';
 import { apiGetFrom, bracketSummary, page } from 'test/bracketFixtures';
+import { profileEvent, profileEvents } from 'test/profileEvents';
 import { renderPages } from 'test/renderPages';
 import { pageSeo } from 'test/pageSeo';
 import { settleAll } from 'test/settle';
@@ -99,7 +100,19 @@ const lan: ApiSchema<'LansOut'> = {
     usync_pass: true,
     stage: 'upcoming',
 };
-const lanInformation: ApiSchema<'LanInformationOut'> = { ...lan, hosting: 'listed', bracket_public_id: null };
+const lanInformation: ApiSchema<'LanInformationOut'> = {
+    ...lan,
+    hosting: 'listed',
+    bracket_public_id: null,
+    team_size: '4v4',
+    staff_fee_details: [],
+    entry_fee_cents: 0,
+    entry_fee_text: null,
+    prize_cents: null,
+    prize_basis: null,
+    prize_text: null,
+    passes_on_sale: true,
+};
 
 const open = async (address: string, responses: Record<string, unknown> = {}) => {
     get.mockImplementation(
@@ -107,7 +120,6 @@ const open = async (address: string, responses: Record<string, unknown> = {}) =>
             '/users/me': { verified: false, default_profile: player, profiles: [player, host] },
             '/users/profiles/playpub': publicProfile(player, [host]),
             '/users/profiles/hostpub': publicProfile(host, [player]),
-            '/users/profiles/hostpub/events': [],
             '/notifications': [],
             '/chats': [],
             '/teams/me': [],
@@ -257,10 +269,10 @@ describe('A profile', () => {
     it("links the events another host runs, listed ones by their game's section", async () => {
         await open('/profile/otherpub/Other', {
             '/users/profiles/otherpub': publicProfile({ ...host, public_id: 'otherpub', username: 'Other' }, []),
-            '/users/profiles/otherpub/events': [
-                { kind: 'league', name: 'Pro League', game: 'Halo', path: '/pro-league', verified: false },
-            ],
-            '/brackets/profile/otherpub': page([bracketSummary({ id: 'evt-1' })]),
+            '/events/by-host/otherpub': profileEvents([
+                profileEvent({ id: 'hosted', bracketPublicId: 'evt-1' }),
+                profileEvent({ eventType: 'league', game: 'Halo', path: '/pro-league' }),
+            ]),
         });
         expect(addressesOf(main().getAllByRole('link', { name: 'View event' }))).toEqual([
             '/brackets/evt-1',
@@ -269,18 +281,18 @@ describe('A profile', () => {
     });
 
     // A convention is a LAN too, and has no game.
-    it.each(['Call of Duty', 'Conventions'])("opens a host's listed LAN: %s", async (game) => {
+    it.each([
+        ['Call of Duty', profileEvent({ game: 'Call of Duty', path: '/series/big-lan' })],
+        ['Conventions', profileEvent({ eventType: 'convention', game: null, path: '/series/big-lan' })],
+    ])("opens a host's listed LAN: %s", async (game, event) => {
         const view = await open('/profile/otherpub/Other', {
             '/users/profiles/otherpub': publicProfile({ ...host, public_id: 'otherpub', username: 'Other' }, []),
-            '/users/profiles/otherpub/events': [
-                { kind: 'lan', name: 'Big LAN', game, path: '/series/big-lan', verified: false },
-            ],
-            '/brackets/profile/otherpub': page([]),
+            '/events/by-host/otherpub': profileEvents([event]),
             '/events/lans/series%2Fbig-lan/information': { ...lanInformation, game },
         });
         fireEvent.click(main().getByRole('link', { name: 'View event' }));
         await settleAll();
-        expectLink('Join Now', '/passes/series/big-lan');
+        expectLink('Get passes', '/passes/series/big-lan');
         expect(view.address()).toBe('/lans/series/big-lan');
     });
 
@@ -316,7 +328,7 @@ describe('Settings', () => {
 describe('A LAN', () => {
     it('links to its passes and to claiming it', async () => {
         await open('/lans/series/big-lan', { '/events/lans/series%2Fbig-lan/information': lanInformation });
-        expectLink('Join Now', '/passes/series/big-lan');
+        expectLink('Get passes', '/passes/series/big-lan');
         expectLink('here', '/claim-event/11111111-1111-4111-8111-111111111111');
         expect(pageSeo().canonicalUrl).toBe('https://www.usync.gg/lans/series/big-lan');
     });

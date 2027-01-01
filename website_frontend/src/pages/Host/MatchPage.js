@@ -21,13 +21,13 @@ import {
     BracketError,
     EventLoading,
     entrantsById,
-    formatDate,
     gameDisplayName,
     isTeamEvent,
     locationLabel,
     RestrictionList,
     RulesetInfo,
 } from './hostShared';
+import { formatDate } from 'utils/formatDate';
 import styles from './Host.module.css';
 
 const STATUS_TEXT = {

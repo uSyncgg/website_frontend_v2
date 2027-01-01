@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { Route, Routes } from 'react-router';
 import { ManageEvent, EventOverview } from './ManageEvent';
 import apiClient from 'services/apiClient';
 import { bracketEvent, apiGetFrom } from 'test/bracketFixtures';
+import { renderPages } from 'test/renderPages';
 
 // The server decides whether the signed in account can delete the event (canDelete), so the page only shows
 // Delete when it would work (#279).
@@ -31,15 +32,14 @@ const renderOverview = async (overrides: Record<string, unknown>) => {
         ...overrides,
     });
     get.mockImplementation(apiGetFrom({ [`/brackets/${id}`]: event, '/brackets/meta': { games: [], formats: [] } }));
-    render(
-        <MemoryRouter initialEntries={[`/host/events/${id}`]}>
-            <Routes>
-                <Route path="/host/events/:eventId" element={<ManageEvent />}>
-                    <Route index element={<EventOverview />} />
-                </Route>
-                <Route path="*" element={<p>Left the event</p>} />
-            </Routes>
-        </MemoryRouter>,
+    renderPages(
+        <Routes>
+            <Route path="/host/events/:eventId" element={<ManageEvent />}>
+                <Route index element={<EventOverview />} />
+            </Route>
+            <Route path="*" element={<p>Left the event</p>} />
+        </Routes>,
+        [`/host/events/${id}`],
     );
     expect(await screen.findByRole('heading', { name: 'Registration' })).toBeInTheDocument();
 };
@@ -65,6 +65,16 @@ describe('Deleting an event from its manage page', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Delete event' }));
 
         await waitFor(() => expect(remove).toHaveBeenCalledWith('/brackets/evt-cancelled-true-true'));
+        expect(await screen.findByText('Left the event')).toBeInTheDocument();
+    });
+
+    it("doesn't ask about unsaved text, which goes with the event", async () => {
+        jest.spyOn(window, 'confirm').mockReturnValue(true);
+        remove.mockResolvedValue({ data: '' });
+        await renderOverview({ stage: 'registration', canDelete: true });
+        fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'Cash Cup' } });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Delete event' }));
         expect(await screen.findByText('Left the event')).toBeInTheDocument();
     });
 

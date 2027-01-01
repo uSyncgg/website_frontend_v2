@@ -54,14 +54,20 @@ export const bracketEvent = (overrides = {}) => ({
     host: { type: 'host', username: 'HostCo', public_id: 'hostpub', profile_picture: null },
     entrants: [entrant('e1', 'Zyphr')],
     canManage: false,
+    // The API always lets an event's owner change its money.
+    canChangeHostsMoney: overrides.isEventOwner ?? false,
     canDelete: false,
     isEventOwner: false,
     admins: [],
+    ownImages: overrides.canManage ? { bannerImg: null, headerImg: null } : null,
     openIssues: 0,
     viewerEntrantId: 'e1',
     viewerCanAct: true,
     bracket: null,
     listedLan: false,
+    eventPagePath: '/tournaments/usync-friday-night-1v1s',
+    seoTitle: 'uSync Friday Night 1v1s - Call of Duty',
+    seoDescription: '1v1 Call of Duty tournament, January 10, 2030.',
     ...overrides,
 });
 

@@ -2,6 +2,7 @@ import { bracketUrl, eventIssueQueueUrl, manageEventUrl, matchUrl, teamUrl, wall
 import type { ApiSchema } from 'types/api';
 import { formatMoney } from './moneyFormat';
 import { ordinal } from './placement';
+import { browserTimezone, dayAndTime } from './zonedTime';
 
 type NotificationType = ApiSchema<'NotificationOut'>['type'];
 type NotificationData = ApiSchema<'NotificationData'>;
@@ -39,6 +40,10 @@ const entry =
 const viewTeam = (teamId: string): Button => ({ to: teamUrl(teamId), action: 'View team' });
 const goToEvent = (eventId: string): Button => ({ to: bracketUrl(eventId), action: 'Go to event' });
 const pickPlayers = (eventId: string): Button => ({ to: bracketUrl(eventId), action: 'Pick players' });
+const goToEventPage = (path: string): Button => ({ to: path, action: 'Go to event' });
+const manageEvent = (eventId: string): Button => ({ to: manageEventUrl(eventId), action: 'Go to event' });
+// A listed event without a bracket is named by its own id, and no page is under that id.
+const isBracketId = (eventId: string) => eventId.startsWith('evt-');
 const goToMatch = ({ event_id, match_id }: DataWith<'event_id'>): Button => ({
     to: match_id ? matchUrl(event_id, match_id) : bracketUrl(event_id),
     action: 'Go to match',
@@ -48,9 +53,6 @@ const VIEW_WALLET: Button = { to: walletUrl(), action: 'View wallet' };
 // The wording carries the direction ("added" / "removed", "taken from"), so the amount is always
 // shown without a sign.
 const amountText = ({ amount_cents }: NotificationData) => formatMoney(Math.abs(amount_cents ?? 0));
-
-// Issue #175 owns the text of the types using this. Until then they say what an unknown type does.
-const TEXT_NOT_WRITTEN_YET = () => GENERIC;
 
 const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
     team_joined: entry(['team_id', 'team_name', 'who'], (data) => ({
@@ -92,7 +94,14 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
             ...goToEvent(data.event_id),
         };
     }),
-    event_moved: TEXT_NOT_WRITTEN_YET,
+    event_moved: entry(['event_id', 'event_name', 'starts_at'], (data) => {
+        const place = data.location
+            ? `${data.event_name} is now in ${data.location}.`
+            : `The location of ${data.event_name} has changed.`;
+        // The time is shown with its timezone's name, so the reader's own is right too.
+        const { day, time } = dayAndTime(data.starts_at, data.timezone ?? browserTimezone());
+        return { text: `${place} It starts ${day}, ${time}.`, ...goToEvent(data.event_id) };
+    }),
     match_ready: entry(['event_id', 'event_name'], (data) => ({
         text: `You have a match in ${data.event_name}${data.opponent ? ` vs ${data.opponent}` : ''}.`,
         ...goToMatch(data),
@@ -116,8 +125,7 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
     })),
     admin_joined: entry(['event_id', 'event_name', 'player'], (data) => ({
         text: `${data.player} is now an event admin for ${data.event_name}.`,
-        to: manageEventUrl(data.event_id),
-        action: 'Go to event',
+        ...manageEvent(data.event_id),
     })),
     team_ownership: entry(['team_id', 'team_name'], (data) => ({
         text: `You now own ${data.team_name}: its previous owner left uSync.`,
@@ -145,17 +153,19 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
         ...VIEW_WALLET,
     })),
     event_cancelled: entry(['event_id', 'event_name'], (data) => {
-        // A listed event without a bracket is named by its own id. No page is under that id, and its
-        // entry fees weren't taken on uSync.
-        if (!data.event_id.startsWith('evt-')) {
-            return { text: `${data.event_name} was cancelled.`, ...NO_BUTTON };
-        }
+        // A listed event's entry fees weren't taken on uSync.
+        const listed = `${data.event_name} was cancelled.`;
+        if (data.event_path) return { text: listed, ...goToEventPage(data.event_path) };
+        if (!isBracketId(data.event_id)) return { text: listed, ...NO_BUTTON };
         return {
             text: `${data.event_name} was cancelled${data.reason === 'min_entrants' ? ': too few entrants' : ''}. Any entry fees were refunded to wallets.`,
             ...goToEvent(data.event_id),
         };
     }),
-    staff_changed_event: TEXT_NOT_WRITTEN_YET,
+    staff_changed_event: entry(['event_id', 'summary'], (data) => {
+        if (data.event_path) return { text: data.summary, ...goToEventPage(data.event_path) };
+        return { text: data.summary, ...(isBracketId(data.event_id) ? manageEvent(data.event_id) : NO_BUTTON) };
+    }),
     // Its page is gone, so there's nowhere to go.
     event_deleted: entry(['event_name'], (data) => ({
         text: `${data.event_name} was deleted by uSync.`,

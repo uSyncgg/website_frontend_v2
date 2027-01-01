@@ -1,12 +1,17 @@
 import type { DraftFields, SavedDraftFields } from 'services/eventDrafts';
+import type { ListingChanges } from 'services/events';
 
-// The fields a Draft Event is saved with, by the API's names, and comparing and copying them.
+// The fields a Draft Event or a listed event is saved with, by the API's names, and comparing and copying them.
 
 export type SavedField = keyof DraftFields;
+/** Any field the form's inputs can be for: a listed event has some that a Draft Event doesn't. */
+export type FieldName = SavedField | keyof ListingChanges;
 
 /** Why something in the form can't be saved. Only a value the API would refuse is refused. */
 export type UnsavedField = { reason: string; isRefused: boolean };
 export type UnsavedFields = Partial<Record<SavedField, UnsavedField>>;
+/** By any name the API gives a field, as its problems can be with one the form doesn't know. */
+export type FieldProblems = Partial<Record<string, Pick<UnsavedField, 'reason'> & Partial<UnsavedField>>>;
 
 /** Fields in neither are kept as they're saved. */
 export type EventFormReading = { values: DraftFields; unsaved: UnsavedFields };
@@ -28,7 +33,7 @@ export const copyField = <Fields, Field extends keyof Fields>(from: Fields, to: 
     to[field] = from[field];
 };
 
-export const pickFields = <Fields extends Partial<Record<SavedField, unknown>>>(
+export const pickFields = <Fields extends Partial<Record<FieldName, unknown>>>(
     fields: Fields,
     isPicked: (field: keyof Fields) => boolean,
 ): Partial<Fields> => {
@@ -39,7 +44,7 @@ export const pickFields = <Fields extends Partial<Record<SavedField, unknown>>>(
     return picked;
 };
 
-export const isSameValue = (field: SavedField, one: unknown, other: unknown): boolean =>
+export const isSameValue = (field: string, one: unknown, other: unknown): boolean =>
     // The API writes the same moment differently than toISOString does.
     field === 'startsAt' && typeof one === 'string' && typeof other === 'string'
         ? Date.parse(one) === Date.parse(other)
