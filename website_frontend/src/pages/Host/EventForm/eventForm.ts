@@ -455,7 +455,8 @@ const linkProblem = (link: string): string => {
     return link.length > MAX_LINK_LENGTH ? `Use a link of up to ${MAX_LINK_LENGTH} characters.` : '';
 };
 
-const dayProblem = (day: string): string => {
+/** What's wrong with a date as it was typed, or ''. */
+export const dayProblem = (day: string): string => {
     const year = Number(day.split('-')[0]);
     return day && (year < FIRST_YEAR || year > LAST_YEAR) ? `Pick a date between ${FIRST_YEAR} and ${LAST_YEAR}.` : '';
 };
