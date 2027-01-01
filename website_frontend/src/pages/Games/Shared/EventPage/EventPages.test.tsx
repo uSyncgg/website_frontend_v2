@@ -131,6 +131,12 @@ describe("A LAN's main button", () => {
             ['Get passes -> /passes/big-lan'],
         ],
         [
+            'upcoming and selling passes before it was marked as a LAN that does',
+            { ...listedLan, passes_on_sale: true },
+            'Upcoming',
+            ['Get passes -> /passes/big-lan'],
+        ],
+        [
             'underway and selling passes',
             { ...listedLan, ...selling, passes_on_sale: true, stage: 'underway' },
             'Underway',

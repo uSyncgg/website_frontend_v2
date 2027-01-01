@@ -63,7 +63,7 @@ export const LanDetail = () => {
                                     <EventMainButton
                                         event={data}
                                         passes={
-                                            data.usync_pass
+                                            data.usync_pass || data.passes_on_sale
                                                 ? { url: passesUrl(slug), onSale: data.passes_on_sale }
                                                 : null
                                         }
