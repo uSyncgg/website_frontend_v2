@@ -9,7 +9,7 @@ import type { AxiosResponse } from 'axios';
 import { changeEventAddress } from './addresses';
 import type { EventAddress } from './addresses';
 import type { OwnImages } from './eventDrafts';
-import type { ApiResponse, ApiSchema } from 'types/api';
+import type { ApiQuery, ApiResponse, ApiSchema } from 'types/api';
 
 export type HostedEvent = ApiSchema<'EventOut'>;
 export type Entrant = ApiSchema<'EntrantOut'>;
@@ -207,12 +207,17 @@ export const useHostEvent = (id: string | null | undefined): HostedEvent | null 
 
 const EMPTY_PAGE = { events: [], nextCursor: null, loading: true };
 
+// The dashboard and the profile have the account's own listed LANs, with their brackets, among its listed events.
+const WITHOUT_OWN_LISTED = { own_listed: false } satisfies ApiQuery<'/brackets/hosting', 'get'>;
+
 const loadPage = async <Key extends PageKey>(key: Key, path: string, more = false) => {
     const current = state.pages[key];
     const cursor = more ? current?.nextCursor : null;
     if (more && !cursor) return;
     try {
-        const res = await apiClient.get<PageResponses[Key]>(path, { params: cursor ? { cursor } : {} });
+        const res = await apiClient.get<PageResponses[Key]>(path, {
+            params: { ...(key === 'hosting' && WITHOUT_OWN_LISTED), ...(cursor && { cursor }) },
+        });
         set((s) => ({
             pages: {
                 ...s.pages,
@@ -248,7 +253,7 @@ const usePage = <Key extends PageKey>(key: Key, path: string | null): ListedPage
     return { ...(page ?? EMPTY_PAGE), loadMore };
 };
 
-// Events the signed in account runs or helps run (any view).
+// Events the signed in account runs or helps run (any view), but for the brackets of listed LANs it owns.
 export const useHostEvents = () => usePage('hosting', '/brackets/hosting');
 
 // Events the account is in (playing, or through a team it owns, captains or plays on).

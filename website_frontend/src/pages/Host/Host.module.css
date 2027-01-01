@@ -816,6 +816,16 @@
     margin: 0 !important;
 }
 
+.stackedForm {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.stackedForm .input {
+    margin-top: 0.4rem;
+}
+
 .formActions {
     display: flex;
     justify-content: flex-end;

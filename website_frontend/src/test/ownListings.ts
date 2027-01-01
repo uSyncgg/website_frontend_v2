@@ -21,6 +21,8 @@ export const ownListing = (fields: Partial<OwnListing> = {}): OwnListing => ({
     cantConvertReason: null,
     canCancel: false,
     canDelete: false,
+    bracketId: null,
+    canCreateBracket: false,
     ...fields,
 });
 
