@@ -10,6 +10,7 @@ import type { AddressMatch } from 'services/addresses';
 import type { BracketMeta, HostedEvent } from 'services/brackets';
 import type { Wallet } from 'services/wallet';
 import type { ConversionForm, ConversionStart, ConvertedEvent, ListingChanges, ListingToEdit } from 'services/events';
+import type { ApiSchema } from 'types/api';
 import type { FieldError } from 'utils/apiError';
 import type { OwnProfileSummary, ProfileSummary, ProfileType } from 'utils/profiles';
 import { formatMoney } from 'utils/moneyFormat';
@@ -38,6 +39,7 @@ export const playerProfile: OwnProfileSummary = {
 type Account = { profiles: OwnProfileSummary[]; error?: ApiError };
 type Method = 'get' | 'post' | 'patch';
 type PlannedFailure = 'get' | 'post' | 'patch' | 'put' | 'delete';
+type HostedDetails = Pick<ApiSchema<'EventUpdate'>, 'name' | 'description'>;
 type AddressPick = { address: string; reference: string };
 export type SentRequest = { method: Method; path: string; body?: DraftFields };
 /** `file` is the name of the uploaded one, or null when the image was removed. */
@@ -109,7 +111,8 @@ let drafts: Map<string, SavedDraftFields>;
 let lastEdits: Map<string, string>;
 let hostedEvents: ReturnType<typeof bracketSummary>[];
 let tournamentPages: Map<string, TournamentPage>;
-let fullEvents: Map<string, { event: HostedEvent; address: string | null }>;
+let fullEvents: Map<string, { event: HostedEvent; address: string | null; matchedAddress: string | null }>;
+let detailSaves: HostedDetails[];
 let failures: Map<string, ApiError>;
 let requests: SentRequest[];
 let saveErrors: ApiError[];
@@ -139,6 +142,7 @@ beforeEach(() => {
     hostedEvents = [];
     tournamentPages = new Map();
     fullEvents = new Map();
+    detailSaves = [];
     failures = new Map();
     requests = [];
     saveErrors = [];
@@ -190,9 +194,15 @@ export const haveHostedEvents = (...events: ReturnType<typeof bracketSummary>[])
     hostedEvents = events;
 };
 /** One hosted event with everything about it. `address` is a LAN's as its host typed it. */
-export const haveFullEvent = (event: HostedEvent, address: string | null = null) => {
-    fullEvents.set(event.id, { event, address });
+export const haveFullEvent = (
+    event: HostedEvent,
+    address: string | null = null,
+    matchedAddress: string | null = null,
+) => {
+    fullEvents.set(event.id, { event, address, matchedAddress });
 };
+/** What every save of a hosted event's details changed, refused ones too. */
+export const detailSavesSent = (): HostedDetails[] => detailSaves;
 /** A listed event the account owns, which its dashboard lists and its edit page opens. */
 export const haveListing = (listing: ListingToEdit) => {
     listings.set(listing.id, listing);
@@ -356,6 +366,46 @@ const pickAddress = async (path: string, pick: AddressPick) => {
     });
     drafts.set(id, form);
     return { data: draftEvent(id, form) };
+};
+
+const HOSTED_PATH = /^\/brackets\/([^/]+)$/;
+const HOSTED_ADDRESS_PATH = /^\/events\/([^/]+)\/address$/;
+
+const fullEventAt = (pattern: RegExp, path: string) => {
+    const full = fullEvents.get(pattern.exec(path)?.[1] ?? '');
+    if (!full) throw apiError(404, 'Event not found.');
+    return full;
+};
+
+const saveHostedDetails = async (path: string, sent: HostedDetails) => {
+    detailSaves.push(sent);
+    await heldSaves;
+    throwPlannedFailure('patch', path);
+    const full = fullEventAt(HOSTED_PATH, path);
+    if (sent.name === null) throw publishRefused({ field: 'name', message: 'Give the event a name.' });
+    const event: HostedEvent = {
+        ...full.event,
+        name: sent.name ?? full.event.name,
+        description: sent.description ?? full.event.description,
+    };
+    fullEvents.set(event.id, { ...full, event });
+    return { data: event };
+};
+
+/** Moves a hosted LAN to the match, at the same local time there. */
+const moveHostedLan = async (path: string, pick: AddressPick) => {
+    picks.push(pick);
+    await heldPicks;
+    throwPlannedFailure('put', path);
+    const { event } = fullEventAt(HOSTED_ADDRESS_PATH, path);
+    const match = places.find(({ reference }) => reference === pick.reference);
+    if (!match) throw publishRefused({ field: 'reference', message: MATCH_GONE });
+    const startsAt = event.timezone
+        ? startAt(localStartIn(event.startsAt, event.timezone), match.timezone)
+        : event.startsAt;
+    const moved = { ...event, startsAt, timezone: match.timezone, venue: `${match.city}, ${match.state}` };
+    fullEvents.set(event.id, { event: moved, address: pick.address, matchedAddress: match.address });
+    return { data: { address: pick.address, matchedAddress: match.address } };
 };
 
 /** Browsers can know a timezone the API doesn't. It refuses to save these, along with any that isn't one at all. */
@@ -599,8 +649,8 @@ const fakeClient = {
             return { data: full.event };
         }
         if (path === `/events/${eventId}${ADDRESS}`) {
-            if (!full?.event.isEventOwner) throw apiError(404, 'Event not found.');
-            return { data: { address: full.address, matchedAddress: null } };
+            if (!full?.event.canManage) throw apiError(404, 'Event not found.');
+            return { data: { address: full.address, matchedAddress: full.matchedAddress } };
         }
         if (path === '/event-drafts') {
             const newestEditFirst = [...drafts]
@@ -629,12 +679,13 @@ const fakeClient = {
     },
     patch: async (path: string, body: DraftFields | ListingChanges | { type: ProfileType }) => {
         if ('type' in body) return switchTo(body.type);
+        if (HOSTED_PATH.test(path)) return saveHostedDetails(path, body);
         return LISTING_PATH.test(path) ? saveListing(path, body) : save('patch', path, body, draftIdIn(path));
     },
     put: async (path: string, body: AddressPick | FormData) => {
         if (!(body instanceof FormData)) {
             if (!path.endsWith(ADDRESS)) throw new Error(`unexpected PUT ${path}`);
-            return pickAddress(path, body);
+            return HOSTED_ADDRESS_PATH.test(path) ? moveHostedLan(path, body) : pickAddress(path, body);
         }
         const file = body.get('file');
         if (!(file instanceof File)) throw new Error(`no file in PUT ${path}`);

@@ -7,6 +7,8 @@ import { eventPoolBreakdown, type EventMoneyInputs, type EventPoolBreakdown } fr
 import { EVENT_STAGE_LABELS } from 'utils/eventStage';
 import { isListedLan, type EventType } from 'utils/hostEvents';
 import type { AxiosResponse } from 'axios';
+import { changeEventAddress } from './addresses';
+import type { EventAddress } from './addresses';
 import type { OwnImages } from './eventDrafts';
 import type { ApiResponse, ApiSchema } from 'types/api';
 
@@ -403,6 +405,21 @@ export const viewerMatch = (
 
 export const updateEvent = (id: string, fields: ApiSchema<'EventUpdate'>) =>
     eventCall(apiClient.patch<ApiResponse<'/brackets/{event_id}', 'patch'>>(url(id), fields));
+
+export type HostedDetails = Pick<ApiSchema<'EventUpdate'>, 'name' | 'description'>;
+
+/** Throws when it's refused, unlike updateEvent, for a form that says why beside the field. */
+export const saveHostedDetails = async (id: string, changes: HostedDetails): Promise<void> => {
+    const { data } = await apiClient.patch<ApiResponse<'/brackets/{event_id}', 'patch'>>(url(id), changes);
+    cacheEvent(data);
+};
+
+/** Moves a hosted LAN, and loads it again for its new place and start. Throws when it's refused. */
+export const moveHostedLan = async (id: string, pick: ApiSchema<'AddressPickIn'>): Promise<EventAddress> => {
+    const address = await changeEventAddress(id, pick);
+    await fetchEvent(id);
+    return address;
+};
 
 export const deleteEvent = async (id: string) => {
     const ok = await run(apiClient.delete<ApiResponse<'/brackets/{event_id}', 'delete'>>(url(id)));

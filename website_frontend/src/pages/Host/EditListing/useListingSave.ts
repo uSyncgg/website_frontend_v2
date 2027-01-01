@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { saveListing } from 'services/events';
 import type { ListingChanges, ListingToEdit } from 'services/events';
-import { getApiErrorMessage, getFieldErrors } from 'utils/apiError';
+import { getFieldErrors } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { addressProblem } from '../EventForm/AddressField';
-import { NOTHING_REFUSED, problemsByField, stillRefused } from '../EventForm/refusedFields';
+import { NOTHING_REFUSED, problemsByField, stillRefused, whyNotSaved } from '../EventForm/refusedFields';
 import { keysIn } from '../EventForm/savedFields';
 import type { FieldProblems } from '../EventForm/savedFields';
 import { PLACE_FIELDS } from './listingForm';
@@ -68,10 +68,3 @@ const fieldsAbout = (field: string): readonly string[] =>
 /** The API looks a picked match up again, and says 503 for nothing else. */
 const isSearchDown = (error: unknown, { reference }: ListingChanges): boolean =>
     !!reference && apiErrorStatus(error) === 503;
-
-const whyNotSaved = (error: unknown): string => {
-    const status = apiErrorStatus(error);
-    return status === undefined || status >= 500
-        ? "We didn't hear back, so your changes may not be saved. Try again."
-        : `Your changes weren't saved. ${getApiErrorMessage(error)}`;
-};

@@ -47,6 +47,7 @@ import {
     RulesetInfo,
     EventDetailsCard,
 } from './hostShared';
+import { EditHostedDetails } from './EditHostedDetails';
 import { EventImagesCard } from './EventImagesCard';
 import { SearchSelect } from './SearchSelect';
 import { useManagingRole } from './useManagingRole';
@@ -470,6 +471,7 @@ export const EventOverview = () => {
                         </h2>
                         <RulesetSection event={event} />
                     </section>
+                    <EditHostedDetails event={event} />
                     <EventImagesCard event={event} />
                 </div>
 

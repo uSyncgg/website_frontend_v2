@@ -28,9 +28,10 @@ export type PickMatch = (match: AddressMatch, address: string) => Promise<Addres
 
 /**
  * Where a LAN or convention is held: an address the host searches for and picks a match of, or else
- * its city, state and timezone by hand. `onPick` decides what keeping a match means.
+ * its city, state and timezone by hand. `onPick` decides what keeping a match means, and `isPickOnly` leaves
+ * out entering it by hand.
  */
-export const AddressField = ({ onPick }: { onPick: PickMatch }) => {
+export const AddressField = ({ onPick, isPickOnly = false }: { onPick: PickMatch; isPickOnly?: boolean }) => {
     const { form, edit, problems } = useEventFields();
     const match = pickedMatch(form);
     // One that's only sent with everything else can still turn out to be gone, or the search down.
@@ -41,18 +42,19 @@ export const AddressField = ({ onPick }: { onPick: PickMatch }) => {
         'reference',
         ...(startTimezone(form) ? [] : ['startsAt' as const]),
     );
-    const { search, pickProblem, picking, find, pick, reset } = useAddressSearch(onPick);
+    const { search, pickProblem, picking, find, pick, reset } = useAddressSearch(onPick, isPickOnly);
     const [hasLostPick, setHasLostPick] = useState(false);
     const [isOpenedByHand, setIsOpenedByHand] = useState(form.city !== '' || form.state !== '');
 
     const isByHand = !match && isOpenedByHand;
     const canEnterByHand =
-        isPickRefused ||
-        (!match &&
-            !isByHand &&
-            (search.state === 'found' ||
-                (search.state === 'failed' && search.problem.isDown) ||
-                !!pickProblem?.isDown));
+        !isPickOnly &&
+        (isPickRefused ||
+            (!match &&
+                !isByHand &&
+                (search.state === 'found' ||
+                    (search.state === 'failed' && search.problem.isDown) ||
+                    !!pickProblem?.isDown)));
     const needsSearch = !match && !isByHand && search.state === 'none' && form.address.trim() !== '';
 
     const changeAddress = (address: string) => {
@@ -126,8 +128,8 @@ export const AddressField = ({ onPick }: { onPick: PickMatch }) => {
                 )}
                 {search.state === 'found' && search.matches.length === 0 && (
                     <p>
-                        We couldn't find that address. Check it for typos, or enter the city, state and timezone
-                        yourself.
+                        We couldn't find that address. Check it for typos
+                        {isPickOnly ? '.' : ', or enter the city, state and timezone yourself.'}
                     </p>
                 )}
             </div>
@@ -166,22 +168,25 @@ const pinText = (match: { exact: boolean | null } | null, isByHand: boolean): st
     return 'The map will show this exact location to everyone.';
 };
 
-const DOWN: AddressProblem = {
-    message:
-        'The address search is down right now, so this says nothing about your address. Try again later, or enter the city, state and timezone yourself.',
+const searchDown = (isPickOnly: boolean): AddressProblem => ({
+    message: `The address search is down right now, so this says nothing about your address. Try again later${
+        isPickOnly ? '.' : ', or enter the city, state and timezone yourself.'
+    }`,
     isDown: true,
-};
+});
 
-/** Why searching for an address, or picking one of the matches, failed. */
-export const addressProblem = (error: unknown): AddressProblem => {
+/** Why searching for an address, or picking one of the matches, failed. `isPickOnly` is as for AddressField. */
+export const addressProblem = (error: unknown, { isPickOnly = false } = {}): AddressProblem => {
     if (isRateLimited(error)) {
         return { message: "You're searching too often. Wait a moment, then try again.", isDown: false };
     }
     const status = apiErrorStatus(error);
-    return status === undefined || status >= 500 ? DOWN : { message: getApiErrorMessage(error), isDown: false };
+    return status === undefined || status >= 500
+        ? searchDown(isPickOnly)
+        : { message: getApiErrorMessage(error), isDown: false };
 };
 
-const useAddressSearch = (onPick: PickMatch) => {
+const useAddressSearch = (onPick: PickMatch, isPickOnly: boolean) => {
     const { form } = useEventFields();
     const [search, setSearch] = useState<Search>({ state: 'none' });
     const [pickProblem, setPickProblem] = useState<AddressProblem | null>(null);
@@ -209,7 +214,7 @@ const useAddressSearch = (onPick: PickMatch) => {
         setSearch({ state: 'searching' });
         const found = await searchAddresses(address).then(
             (matches): Search => ({ state: 'found', address, matches }),
-            (error: unknown): Search => ({ state: 'failed', problem: addressProblem(error) }),
+            (error: unknown): Search => ({ state: 'failed', problem: addressProblem(error, { isPickOnly }) }),
         );
         // The address changed meanwhile.
         if (thisSearch === latestSearch.current) setSearch(found);

@@ -11,8 +11,17 @@ export const searchAddresses = (address: string): Promise<AddressMatch[]> => {
         .then((res) => res.data.matches);
 };
 
-/** A published event's address as its host typed it, or null if it has none. Only for who manages the event. */
-export const getEventAddress = (eventId: string): Promise<string | null> =>
+/** A published event's address as its host typed it, and the match they picked. Each is null if it has none. */
+export type EventAddress = ApiSchema<'EventAddressOut'>;
+
+const eventAddressUrl = (eventId: string) => `/events/${encodeURIComponent(eventId)}/address`;
+
+/** Only for who manages the event. */
+export const getEventAddress = (eventId: string): Promise<EventAddress> =>
+    apiClient.get<ApiResponse<'/events/{event_id}/address', 'get'>>(eventAddressUrl(eventId)).then((res) => res.data);
+
+/** Moves a published event to the match picked for its new address, at the same local time. */
+export const changeEventAddress = (eventId: string, pick: ApiSchema<'AddressPickIn'>): Promise<EventAddress> =>
     apiClient
-        .get<ApiResponse<'/events/{event_id}/address', 'get'>>(`/events/${encodeURIComponent(eventId)}/address`)
-        .then((res) => res.data.address);
+        .put<ApiResponse<'/events/{event_id}/address', 'put'>>(eventAddressUrl(eventId), pick)
+        .then((res) => res.data);
