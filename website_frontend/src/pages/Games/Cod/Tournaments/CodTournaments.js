@@ -11,6 +11,8 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 import axios from 'axios';
 import { environment } from 'config/environment';
+import { TOURNAMENT_GAME } from 'utils/hostEvents';
+import { ListedTournaments } from './ListedTournaments';
 import styles from './CodTournaments.module.css';
 import '../../EventInformation.css';
 import underline from 'assets/images/misc/underline-decorative-graphic_9.6.26.webp';
@@ -142,6 +144,7 @@ export const CodTournaments = () => {
             </div>
 
             <HostedEvents />
+            <ListedTournaments game={TOURNAMENT_GAME} />
 
             <div className="totalTournamentContainer">
                 <div className="leftItem">

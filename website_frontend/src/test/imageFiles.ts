@@ -1,5 +1,5 @@
-import { fireEvent, screen } from '@testing-library/react';
-import { settle } from './settle';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { settle, settleAll } from './settle';
 
 // Picking and cropping image files. jsdom loads no images and draws nothing, so this stands in for
 // both: every image is one 1000 x 800 photo, in a crop dialog 500 pixels wide.
@@ -85,3 +85,18 @@ export const applyCrop = async () => {
 
 /** The browser can't read the file as an image. */
 export const failToOpenPhoto = () => fireEvent.error(cropPhoto());
+
+type ImageLabel = 'Banner Image' | 'Header Image';
+
+/** One image's field: its preview, buttons and problems. */
+export const imageField = (label: ImageLabel) => within(screen.getByRole('group', { name: `${label} (optional)` }));
+
+/** Picks a file for an image, cropping it if it's a banner, and waits for the upload to be answered. */
+export const uploadImage = async (label: ImageLabel, name: string) => {
+    pickFile(`${label} file`, imageFile(name));
+    if (label === 'Banner Image') {
+        openPhoto();
+        await applyCrop();
+    }
+    await settleAll();
+};

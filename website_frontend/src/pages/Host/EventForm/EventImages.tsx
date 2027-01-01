@@ -16,10 +16,16 @@ type EventImagesProps = {
     images: OwnEventImages;
     /** Uploads the image, or removes it with null. */
     onChange: (image: EventImage, file: File | null) => Promise<void>;
+    /** When the Header Image is shown. */
+    headerNote?: string;
 };
 
 /** The event's Banner and Header Image. Each is uploaded or removed at once, not with the next save. */
-export const EventImages = ({ images, onChange }: EventImagesProps) => (
+export const EventImages = ({
+    images,
+    onChange,
+    headerNote = 'Your header image is only shown while your account is verified.',
+}: EventImagesProps) => (
     <>
         <ImageField
             {...images.banner}
@@ -31,7 +37,7 @@ export const EventImages = ({ images, onChange }: EventImagesProps) => (
             {...images.header}
             image="header"
             onChange={onChange}
-            hint="The wide image across the top of your event's page. Your header image is only shown while your account is verified."
+            hint={`The wide image across the top of your event's page. ${headerNote}`}
         />
     </>
 );

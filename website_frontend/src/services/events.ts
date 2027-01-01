@@ -1,5 +1,7 @@
 import apiClient from './apiClient';
+import type { EventImage } from './eventDrafts';
 import type { ApiQuery, ApiResponse, ApiSchema } from 'types/api';
+import { imagePayload } from 'utils/imageUpload';
 
 export const getLeagueEvents = ({ game }: { game: string }) =>
     apiClient
@@ -56,6 +58,13 @@ export const getTournamentInformation = ({ path }: { path: string }) =>
     apiClient
         .get<ApiResponse<'/events/tournaments/{path}/information', 'get'>>(
             `/events/tournaments/${encodeURIComponent(path)}/information`,
+        )
+        .then((res) => res.data);
+
+export const getListedTournaments = ({ game }: { game: string }) =>
+    apiClient
+        .get<ApiResponse<'/events/listed/tournaments/{game}', 'get'>>(
+            `/events/listed/tournaments/${encodeURIComponent(game)}`,
         )
         .then((res) => res.data);
 
@@ -127,4 +136,18 @@ export const getConversionStart = (eventId: string) =>
 export const convertListedEvent = (eventId: string, form: ConversionForm) =>
     apiClient
         .post<ApiResponse<'/events/{event_id}/convert', 'post'>>(`/events/${encodeURIComponent(eventId)}/convert`, form)
+        .then((res) => res.data);
+
+const eventImageUrl = (eventId: string, image: EventImage) => `/events/${encodeURIComponent(eventId)}/images/${image}`;
+
+/** `eventId` is a published event's own id, or its bracket's. */
+export const uploadEventImage = (eventId: string, image: EventImage, file: File) =>
+    apiClient
+        .put<ApiResponse<'/events/{event_id}/images/{image}', 'put'>>(eventImageUrl(eventId, image), imagePayload(file))
+        .then((res) => res.data);
+
+/** `eventId` as in uploadEventImage. */
+export const removeEventImage = (eventId: string, image: EventImage) =>
+    apiClient
+        .delete<ApiResponse<'/events/{event_id}/images/{image}', 'delete'>>(eventImageUrl(eventId, image))
         .then((res) => res.data);
