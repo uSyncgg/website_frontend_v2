@@ -7758,6 +7758,11 @@
             "type": "boolean",
             "title": "Exact",
             "description": "Whether it's a building or venue. If not, its pin is shown as approximate."
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "description": "The one the event gets if this match is picked"
           }
         },
         "type": "object",
@@ -7766,7 +7771,8 @@
           "address",
           "city",
           "state",
-          "exact"
+          "exact",
+          "timezone"
         ],
         "title": "AddressMatchOut",
         "description": "`reference` is what to send back when this match is picked. It has no other meaning."
