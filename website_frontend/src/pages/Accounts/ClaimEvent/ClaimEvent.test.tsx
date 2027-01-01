@@ -130,3 +130,12 @@ it('says a rejected claim has no reason when it was reviewed before one was need
     expect(lastRefusal().getByText(/No reason was recorded/)).toBeInTheDocument();
     expect(main().getByRole('button', { name: 'Submit claim' })).toBeEnabled();
 });
+
+it('shows why an approval was undone above an empty form, to file again', async () => {
+    await open(CLAIM_PAGE, claimTarget({ last_refusal: { status: 'revoked', reason: "You don't run this event." } }));
+
+    const undone = within(main().getByRole('region', { name: 'The approval of your last claim was undone' }));
+    expect(undone.getByText("You don't run this event.")).toBeInTheDocument();
+    expect(main().getByLabelText(/How does this prove/)).toHaveValue('');
+    expect(main().getByRole('button', { name: 'Submit claim' })).toBeEnabled();
+});

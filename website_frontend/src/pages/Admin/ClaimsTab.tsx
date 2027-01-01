@@ -13,12 +13,13 @@ import { DivisionsToGive, useDivisionsToGive } from './DivisionsToGive';
 import { ProfileName } from './ProfileName';
 import { ProofPicture } from './ProofPicture';
 import { RejectClaim } from './RejectClaim';
+import { UndoApproval } from './UndoApproval';
 import { useClaimRequest } from './useClaimRequest';
 import type { Outcome } from './useClaimRequest';
 import styles from './AdminAnalytics.module.css';
 import claimStyles from './ClaimsTab.module.css';
 
-// uSync staff compare the Event Claims waiting on each listing and approve or reject each. Whether they can, and
+// uSync staff compare the Event Claims waiting on each listing, approve or reject each, and undo approvals. Whether they can, and
 // what the listing loses by it, come from the API.
 
 const KIND_LABELS: Record<ClaimsOnListing['listing']['kind'], string> = {
@@ -72,7 +73,9 @@ export const ClaimsTab = () => {
                 )}
             </ClaimSection>
             <ClaimSection title="Reviewed" list={reviewed} none="No claims have been reviewed yet.">
-                {(claim) => <ReviewedClaim key={claim.id} claim={claim} />}
+                {(claim, listing) => (
+                    <ReviewedClaim key={claim.id} claim={claim} listing={listing} onReviewed={afterReview} />
+                )}
             </ClaimSection>
         </>
     );
@@ -165,18 +168,21 @@ const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
 
 const claimantName = ({ hostProfile, accountEmail }: ClaimToReview) => hostProfile?.username ?? accountEmail;
 
-type WaitingClaimProps = {
+const claimNameOf = (claim: ClaimToReview, listing: ClaimsOnListing['listing']) =>
+    `${claimantName(claim)}'s claim for ${listing.name}`;
+
+type ClaimProps = {
     claim: ClaimToReview;
     listing: ClaimsOnListing['listing'];
     onReviewed: (outcome: Outcome) => Promise<void>;
 };
 
-const WaitingClaim = ({ claim, listing, onReviewed }: WaitingClaimProps) => {
+const WaitingClaim = ({ claim, listing, onReviewed }: ClaimProps) => {
     const reasonId = useId();
     const [note, setNote] = useState('');
     const divisions = useDivisionsToGive(claim.divisions);
     const claimant = claimantName(claim);
-    const claimName = `${claimant}'s claim for ${listing.name}`;
+    const claimName = claimNameOf(claim, listing);
     const request = useClaimRequest(claimName, onReviewed);
     const { cantApproveReason } = claim;
 
@@ -231,14 +237,18 @@ const WaitingClaim = ({ claim, listing, onReviewed }: WaitingClaimProps) => {
     );
 };
 
-const ReviewedClaim = ({ claim }: { claim: ClaimToReview }) => (
+const ReviewedClaim = ({ claim, listing, onReviewed }: ClaimProps) => (
     <li className={claimStyles.claim} aria-label={`Claim by ${claimantName(claim)}`}>
         <p className={claimStyles.status}>
             {STATUS_LABELS[claim.status]}
-            {claim.reviewedAt && ` ${formatDate(claim.reviewedAt)}`}
+            {/* An undone one was approved then, and not undone. */}
+            {claim.reviewedAt && `${claim.status === 'revoked' ? ', approved' : ''} ${formatDate(claim.reviewedAt)}`}
         </p>
         <ClaimFacts claim={claim} />
         {claim.staffNote && <p>Staff note: {claim.staffNote}</p>}
         {claim.reasonForHost && <p>Reason the host was given: {claim.reasonForHost}</p>}
+        {claim.status === 'approved' && (
+            <UndoApproval claim={claim} claimName={claimNameOf(claim, listing)} onReviewed={onReviewed} />
+        )}
     </li>
 );

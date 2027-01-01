@@ -6,8 +6,11 @@ import apiClient from './apiClient';
 export type ClaimsOnListing = ApiSchema<'ClaimsOnListingOut'>;
 export type ClaimToReview = ApiSchema<'EventClaimToReviewOut'>;
 export type ClaimedDivision = ApiSchema<'ClaimedDivisionOut'>;
-/** Together, every division the claim was shown with that has no owner. */
+/** Together, every division the claim was shown with that can be picked. */
 export type PickedDivisions = ApiSchema<'PickedDivisionsIn'>;
+/** A listing as it is now. */
+export type ListingToTakeBack = ApiSchema<'ListingToTakeBackOut'>;
+export type ClaimToUndo = ApiSchema<'ClaimToUndoOut'>;
 export type ClaimList = 'waiting' | 'reviewed';
 
 const claimUrl = (claimId: string) => `/admin/event-claims/${encodeURIComponent(claimId)}`;
@@ -34,5 +37,18 @@ export const rejectClaim = (claimId: string, reason: string) =>
 export const approveClaim = (claimId: string, staffNote: string, divisions: PickedDivisions | null) =>
     apiClient.post(`${claimUrl(claimId)}/approve`, {
         staffNote: staffNote.trim() || null,
+        ...(divisions && { divisions }),
+    });
+
+/** What undoing an approval would take back. Refused, with the reason, if it can't be undone. */
+export const getClaimToUndo = (claimId: string) =>
+    apiClient
+        .get<ApiResponse<'/admin/event-claims/{claim_id}/undo', 'get'>>(`${claimUrl(claimId)}/undo`)
+        .then((response) => response.data);
+
+/** The host is sent `reason`. `divisions` is null for a claim that has none to pick. */
+export const undoClaim = (claimId: string, reason: string, divisions: PickedDivisions | null) =>
+    apiClient.post(`${claimUrl(claimId)}/undo`, {
+        reasonForHost: reason.trim(),
         ...(divisions && { divisions }),
     });

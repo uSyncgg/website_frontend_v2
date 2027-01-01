@@ -1,7 +1,13 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import apiClient from 'services/apiClient';
-import type { ClaimedDivision, ClaimsOnListing, ClaimToReview } from 'services/claimReview';
+import type {
+    ClaimedDivision,
+    ClaimsOnListing,
+    ClaimToReview,
+    ClaimToUndo,
+    ListingToTakeBack,
+} from 'services/claimReview';
 import type { ApiSchema } from 'types/api';
 import { AdminAnalytics } from './AdminAnalytics';
 
@@ -29,6 +35,7 @@ const claimOf = (host: string, changes: Partial<ClaimToReview> = {}): ClaimToRev
     reasonForHost: null,
     cantApproveReason: null,
     cantRejectReason: null,
+    cantUndoReason: null,
     losesBadge: false,
     losesHeaderImage: false,
     divisions: [],
@@ -56,15 +63,18 @@ const pageOf = (listings: ClaimsOnListing[], nextCursor: string | null = null): 
 let waiting: Page;
 let reviewed: Page;
 let proof: () => Promise<unknown>;
+let toUndo: () => Promise<unknown>;
 
 beforeEach(() => {
     waiting = pageOf([]);
     reviewed = pageOf([]);
     proof = () => Promise.reject(new Error('unexpected proof'));
+    toUndo = () => Promise.reject(new Error('unexpected undo'));
     get.mockReset();
     post.mockReset();
     get.mockImplementation((path: string, options?: { params: { list: string; cursor?: string } }) => {
         if (path.endsWith('/proof')) return proof();
+        if (path.endsWith('/undo')) return toUndo();
         if (path !== '/admin/event-claims') return Promise.reject(new Error(`unexpected ${path}`));
         return Promise.resolve({ data: options?.params.list === 'waiting' ? waiting : reviewed });
     });
@@ -507,4 +517,173 @@ test('divisions that changed meanwhile reload, with the new one ticked and the p
     expect(tick('Iron')).toBeChecked();
     expect(tick('Silver')).not.toBeChecked();
     expect(approveButton('ace')).toBeEnabled();
+});
+
+// ---- undoing an approval ----
+
+const UNDO_REASON_LABEL = 'Reason for undoing (the host will see it)';
+const undoToggle = () => claimBy('ace').getByRole('button', { name: /^Undo this approval/ });
+const undoButton = () => claimBy('ace').getByRole('button', { name: /^Undo approval of/ });
+const giveUndoReason = (reason: string) =>
+    fireEvent.change(claimBy('ace').getByLabelText(UNDO_REASON_LABEL), { target: { value: reason } });
+
+const nowOf = (listing: ClaimsOnListing['listing'], changes: Partial<ListingToTakeBack> = {}): ListingToTakeBack => ({
+    listing,
+    images: { bannerImg: null, headerImg: null },
+    location: null,
+    address: null,
+    ...changes,
+});
+const approvedClaim = (listing = fragFest, changes: Partial<ClaimToReview> = {}) =>
+    pageOf([
+        { listing, claims: [claimOf('ace', { status: 'approved', reviewedAt: '2027-01-03T15:00:00Z', ...changes })] },
+    ]);
+const canUndo = (claim: ClaimToUndo) => () => Promise.resolve({ data: claim });
+const openUndo = async () => {
+    await openTab();
+    await click(undoToggle());
+};
+
+test('undoing shows what the listing has now, sends the reason, then shows the claim as undone', async () => {
+    reviewed = approvedClaim();
+    toUndo = canUndo({
+        ...nowOf(fragFest, {
+            images: { bannerImg: 'https://example.com/banner.webp', headerImg: null },
+            location: 'Chicago, IL',
+            address: '1 Main St',
+        }),
+        divisions: [],
+    });
+    post.mockImplementation(async () => {
+        reviewed = approvedClaim(fragFest, { status: 'revoked', reasonForHost: "You don't run it." });
+    });
+    await openTab();
+    expect(get.mock.calls.filter(([path]) => path.endsWith('/undo'))).toEqual([]);
+
+    await click(undoToggle());
+
+    expect(undoToggle()).toHaveAttribute('aria-expanded', 'true');
+    const claim = screen.getByRole('listitem', { name: 'Claim by ace' });
+    expect(claim).toHaveTextContent('Frag Fest will have no owner or host, and any host can claim it.');
+    expect(claim).toHaveTextContent('its event admins and pending invites are removed');
+    expect(claim).toHaveTextContent("uSync staff have to put right what this host shouldn't have changed.");
+    expect(claimBy('ace').getByRole('img', { name: 'Banner of Frag Fest' })).toHaveAttribute(
+        'src',
+        'https://example.com/banner.webp',
+    );
+    expect(claimBy('ace').getByText("uSync's default")).toBeInTheDocument();
+    expect(claimBy('ace').getByText('1 Main St · Chicago, IL')).toBeInTheDocument();
+    expect(claimBy('ace').queryByRole('group')).not.toBeInTheDocument();
+
+    giveUndoReason(" You don't run it. ");
+    await click(undoButton());
+
+    expect(post.mock.calls).toEqual([['/admin/event-claims/claim-ace/undo', { reasonForHost: "You don't run it." }]]);
+    expect(screen.getByRole('status')).toHaveTextContent("The approval of ace's claim for Frag Fest was undone.");
+    expect(screen.getByRole('status')).toHaveFocus();
+    const done = screen.getByRole('listitem', { name: 'Claim by ace' });
+    expect(done).toHaveTextContent('Approval undone, approved');
+    expect(done).toHaveTextContent("Reason the host was given: You don't run it.");
+    expect(within(done).queryByRole('button', { name: /^Undo/ })).not.toBeInTheDocument();
+});
+
+test('undoing without a reason asks for one', async () => {
+    reviewed = approvedClaim();
+    toUndo = canUndo({ ...nowOf(fragFest), divisions: [] });
+    await openUndo();
+
+    await click(undoButton());
+
+    expect(post).not.toHaveBeenCalled();
+    const reason = claimBy('ace').getByLabelText(UNDO_REASON_LABEL);
+    expect(reason).toHaveFocus();
+    expect(reason).toHaveAccessibleDescription('Tell the host why, so they can sort it out.');
+});
+
+test("an approval that can't be undone says why, and only an approved claim has an undo", async () => {
+    const reason = "uSync hosts this event now, so its owner can't be removed.";
+    reviewed = pageOf([
+        ...approvedClaim(fragFest, { cantUndoReason: reason }).listings,
+        { listing: cashMatches, claims: [claimOf('bo', { status: 'rejected' })] },
+    ]);
+    await openTab();
+
+    expect(undoToggle()).toBeDisabled();
+    expect(undoToggle()).toHaveAccessibleDescription(reason);
+    expect(claimBy('bo').queryByRole('button', { name: /^Undo/ })).not.toBeInTheDocument();
+});
+
+test("one that can't be undone any more once it's opened says why", async () => {
+    reviewed = approvedClaim();
+    const detail = "This claim's approval has already been undone.";
+    toUndo = () => Promise.reject({ response: { status: 409, data: { detail } } });
+
+    await openUndo();
+
+    expect(claimBy('ace').getByRole('alert')).toHaveTextContent(detail);
+    expect(claimBy('ace').queryByLabelText(UNDO_REASON_LABEL)).not.toBeInTheDocument();
+});
+
+test('an undo that got no answer keeps the reason', async () => {
+    reviewed = approvedClaim();
+    toUndo = canUndo({ ...nowOf(fragFest), divisions: [] });
+    post.mockRejectedValue(new Error('Network Error'));
+    await openUndo();
+
+    giveUndoReason("You don't run it.");
+    await click(undoButton());
+
+    expect(claimBy('ace').getByRole('alert')).toHaveTextContent('Reload the page to check whether it was undone.');
+    expect(claimBy('ace').getByLabelText(UNDO_REASON_LABEL)).toHaveValue("You don't run it.");
+    expect(undoButton()).toBeEnabled();
+});
+
+const divisionNow = (name: string) => nowOf(divisionOf(name).listing);
+
+test("a League Parent's divisions come ticked, and unticked ones stay the host's", async () => {
+    reviewed = approvedClaim(scholars);
+    toUndo = canUndo({ ...nowOf(scholars), divisions: [divisionNow('Gold'), divisionNow('Silver')] });
+    post.mockResolvedValue({});
+    await openUndo();
+
+    expect(claimBy('ace').getByRole('group', { name: 'Divisions to take back too' })).toBeInTheDocument();
+    expect(screen.getByRole('listitem', { name: 'Claim by ace' })).not.toHaveTextContent('bracket');
+    expect(tick('Gold')).toBeChecked();
+    expect(tick('Silver')).toBeChecked();
+    fireEvent.click(tick('Silver'));
+    giveUndoReason("You don't run it.");
+    await click(undoButton());
+
+    expect(post.mock.calls).toEqual([
+        [
+            '/admin/event-claims/claim-ace/undo',
+            { reasonForHost: "You don't run it.", divisions: { included: ['id-Gold'], leftOut: ['id-Silver'] } },
+        ],
+    ]);
+});
+
+test('a division added meanwhile is shown, ticked, before anything is undone', async () => {
+    reviewed = approvedClaim(scholars);
+    toUndo = canUndo({ ...nowOf(scholars), divisions: [divisionNow('Gold'), divisionNow('Silver')] });
+    const detail = "This league's divisions have changed since you opened the claim. Check them again.";
+    post.mockImplementationOnce(() => {
+        toUndo = canUndo({
+            ...nowOf(scholars),
+            divisions: [divisionNow('Gold'), divisionNow('Iron'), divisionNow('Silver')],
+        });
+        return Promise.reject({ response: { status: 409, data: { detail } } });
+    });
+    await openUndo();
+    fireEvent.click(tick('Silver'));
+    giveUndoReason("You don't run it.");
+
+    await click(undoButton());
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+        `The approval of ace's claim for Scholars League wasn't undone: ${detail}`,
+    );
+    expect(tick('Iron')).toBeChecked();
+    expect(tick('Silver')).not.toBeChecked();
+    expect(claimBy('ace').getByLabelText(UNDO_REASON_LABEL)).toHaveValue("You don't run it.");
+    expect(undoButton()).toBeEnabled();
 });

@@ -182,6 +182,10 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
         // Missing once uSync hosts the event, or it was deleted.
         ...(data.event_path ? goToListing(data.event_path) : NO_BUTTON),
     })),
+    event_claim_undone: entry(['event_name', 'event_path', 'reason'], (data) => ({
+        text: `uSync staff undid the approval of your claim, so you don't own ${data.event_name} any more: ${data.reason}`,
+        ...goToListing(data.event_path),
+    })),
     wallet_deposit: entry([], (data) => ({
         text: `${amountText(data)} was added to your wallet.`,
         ...VIEW_WALLET,
