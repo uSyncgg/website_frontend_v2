@@ -134,6 +134,22 @@ describe.each<[string, Listing]>([
     });
 });
 
+it("opens a League Parent's own claim page", async () => {
+    await open(
+        {
+            address: '/games/halo/leagues/scholars',
+            request: '/events/leagues/Halo/scholars/information',
+            page: leagueParent,
+        },
+        leagueParent,
+    );
+
+    expect(main().getByRole('link', { name: 'here' })).toHaveAttribute(
+        'href',
+        '/claim-event/55555555-5555-4555-8555-555555555555',
+    );
+});
+
 it.each<[string, Listing]>([
     ['cancelled LAN', { ...LAN, page: lanPage({ stage: 'cancelled' }) }],
     ['cancelled league', { ...LEAGUE, page: leaguePage({ stage: 'cancelled' }) }],

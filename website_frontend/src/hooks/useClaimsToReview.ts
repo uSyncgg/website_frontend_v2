@@ -8,16 +8,16 @@ import type { EventPages } from './useEventPages';
 export type ListingToReview = ClaimsOnListing & { id: string };
 export type ClaimsToReview = EventPages<ListingToReview>;
 
-export const useClaimsToReview = (list: ClaimList): ClaimsToReview => {
+export const useClaimsToReview = (list: ClaimList, listingId: string | null): ClaimsToReview => {
     const loadPage = useCallback(
         async (cursor: string | null) => {
-            const { listings, nextCursor } = await getClaimsToReview(list, cursor);
+            const { listings, nextCursor } = await getClaimsToReview(list, listingId, cursor);
             // A listing can have several reviewed claims, each on its own.
             const idOf = ({ listing, claims }: ClaimsOnListing) =>
                 list === 'waiting' ? listing.eventId : claims.map(({ id }) => id).join();
             return { events: listings.map((each) => ({ ...each, id: idOf(each) })), nextCursor };
         },
-        [list],
+        [list, listingId],
     );
     return useEventPages({
         loadPage,

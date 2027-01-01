@@ -4248,7 +4248,7 @@
           "Admin"
         ],
         "summary": "Claimstoreview",
-        "description": "The Event Claims waiting for a review, a page of listings at a time, the one waiting longest first,\neach with every claim waiting on it. With `list=reviewed`, the reviewed ones, latest first, one claim\nto a listing.",
+        "description": "The Event Claims waiting for a review, a page of listings at a time, the one waiting longest first,\neach with every claim waiting on it. With `list=reviewed`, the reviewed ones, latest first, one claim\nto a listing. `listing`, an event id, leaves only the claims on that one.",
         "operationId": "claimsToReview_admin_event_claims_get",
         "security": [
           {
@@ -4268,6 +4268,23 @@
               "type": "string",
               "default": "waiting",
               "title": "List"
+            }
+          },
+          {
+            "name": "listing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Listing"
             }
           },
           {
@@ -4378,7 +4395,7 @@
           "Admin"
         ],
         "summary": "Approveclaim",
-        "description": "Makes the claimant the listing's owner, with their host profile as its host, and rejects the other\nclaims waiting on it. Every host is told in the app and by email. 409 with the claim's\n`cantApproveReason` if it can't be approved, 403 if this staff member can't. Audit logged.",
+        "description": "Makes the claimant the listing's owner, with their host profile as its host, and rejects the other\nclaims waiting on it. Every host is told in the app and by email. 409 with the claim's\n`cantApproveReason` if it can't be approved, 403 if this staff member can't. Audit logged.\n\nA League Parent's claim also gives the divisions in `divisions.included`. 409 unless `divisions` has\nexactly those that have no owner now, as the claim's own `divisions` gave them.",
         "operationId": "approveClaim_admin_event_claims__claim_id__approve_post",
         "security": [
           {
@@ -10125,6 +10142,17 @@
             ],
             "title": "Staffnote",
             "description": "Only uSync staff ever see it"
+          },
+          "divisions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PickedDivisionsIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Needed for a League Parent that has divisions without an owner"
           }
         },
         "type": "object",
@@ -10184,6 +10212,43 @@
         ],
         "title": "ClaimTargetOut",
         "description": "GET /host/event-claims/events/{event_id}: what the claim page needs to show before the form.\n`owned` means another account already owns it; `pending_claim` means this account already has a\nclaim under review. Either one means the form shouldn't be shown."
+      },
+      "ClaimedDivisionOut": {
+        "properties": {
+          "listing": {
+            "$ref": "#/components/schemas/ClaimedListingOut"
+          },
+          "hasOwner": {
+            "type": "boolean",
+            "title": "Hasowner",
+            "description": "It stays its owner's, so it isn't one to pick"
+          },
+          "claimedByOthers": {
+            "type": "boolean",
+            "title": "Claimedbyothers",
+            "description": "Whether another host has a claim waiting on the division itself. Giving it away rejects that claim"
+          },
+          "losesBadge": {
+            "type": "boolean",
+            "title": "Losesbadge",
+            "description": "The claim's `losesBadge`, for this division"
+          },
+          "losesHeaderImage": {
+            "type": "boolean",
+            "title": "Losesheaderimage",
+            "description": "The claim's `losesHeaderImage`, for this division"
+          }
+        },
+        "type": "object",
+        "required": [
+          "listing",
+          "hasOwner",
+          "claimedByOthers",
+          "losesBadge",
+          "losesHeaderImage"
+        ],
+        "title": "ClaimedDivisionOut",
+        "description": "A League Division of the League Parent a claim is for."
       },
       "ClaimedListingOut": {
         "properties": {
@@ -11682,6 +11747,14 @@
             "type": "boolean",
             "title": "Losesheaderimage",
             "description": "Whether approving it hides the listing's own Header Image, as only a verified event shows one"
+          },
+          "divisions": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimedDivisionOut"
+            },
+            "type": "array",
+            "title": "Divisions",
+            "description": "A waiting claim's League Parent's divisions that aren't cancelled, by name. Empty for any other claim"
           }
         },
         "type": "object",
@@ -11701,7 +11774,8 @@
           "reasonForHost",
           "cantApproveReason",
           "losesBadge",
-          "losesHeaderImage"
+          "losesHeaderImage",
+          "divisions"
         ],
         "title": "EventClaimToReviewOut"
       },
@@ -18793,6 +18867,37 @@
         "type": "object",
         "title": "PaymentsData",
         "description": "The passes a host sells for an event."
+      },
+      "PickedDivisionsIn": {
+        "properties": {
+          "included": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Included",
+            "description": "Given to the claimant too"
+          },
+          "leftOut": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Leftout",
+            "description": "Still nobody's"
+          }
+        },
+        "type": "object",
+        "required": [
+          "included",
+          "leftOut"
+        ],
+        "title": "PickedDivisionsIn",
+        "description": "Together, every division that was shown without an owner."
       },
       "PickedMatch": {
         "properties": {
