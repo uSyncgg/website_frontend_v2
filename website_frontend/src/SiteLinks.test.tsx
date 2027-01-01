@@ -104,6 +104,8 @@ const lanInformation: ApiSchema<'LanInformationOut'> = {
     ...lan,
     hosting: 'listed',
     bracket_public_id: null,
+    host: null,
+    has_owner: false,
     team_size: '4v4',
     staff_fee_details: [],
     entry_fee_cents: 0,

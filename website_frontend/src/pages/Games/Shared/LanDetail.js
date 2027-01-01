@@ -8,6 +8,7 @@ import { costLines } from './EventPage/costLines';
 import { CancelledBracketLink, EventMainButton } from './EventPage/EventMainButton';
 import { EventPageFrame } from './EventPage/EventPageFrame';
 import { EventStageNotice } from './EventPage/EventStageNotice';
+import { HostedBy } from './EventPage/HostedBy';
 import { LanBracketLink } from './LanBracketLink';
 
 export const LanDetail = () => {
@@ -40,6 +41,7 @@ export const LanDetail = () => {
 const LanInformation = ({ lan, slug }) => (
     <>
         <EventStageNotice stage={lan.stage} />
+        <HostedBy host={lan.host} />
         <div className="eventInfoCardContainer">
             <div>
                 <EventInfoCard title={'Date/Place'} infoList={[lan.date, lan.location]} />
@@ -69,6 +71,6 @@ const LanInformation = ({ lan, slug }) => (
 
         <CancelledBracketLink event={lan} />
         {lan.hosting === 'listed' && <LanBracketLink path={slug} />}
-        {lan.hosting === 'listed' && <ClaimEventPrompt eventId={lan.event_id} />}
+        <ClaimEventPrompt event={lan} />
     </>
 );
