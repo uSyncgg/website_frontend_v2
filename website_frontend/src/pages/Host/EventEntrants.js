@@ -3,7 +3,9 @@ import { FaSearch, FaTrash } from 'react-icons/fa';
 import { removeEntrant, needsPlayers, signedUpEntrants, entrantsNeedingPlayers, teamSizeOf } from 'services/brackets';
 import { useManagedEvent } from './ManageEvent';
 import { formatDate } from 'utils/formatDate';
+import { isListedLan } from 'utils/hostEvents';
 import { Modal, isTeamEvent } from './hostShared';
+import { LanEntrantsTab } from './LanEntrantsTab';
 import styles from './Host.module.css';
 
 // Everything this entrant filled in when they signed up.
@@ -70,6 +72,10 @@ const EntrantDetails = ({ event, entrant, onClose }) => {
 // /host/events/:eventId/entrants - everyone signed up for the event.
 export const EventEntrants = () => {
     const event = useManagedEvent();
+    return isListedLan(event) ? <LanEntrantsTab event={event} /> : <SignedUpEntrants event={event} />;
+};
+
+const SignedUpEntrants = ({ event }) => {
     const [query, setQuery] = useState('');
     const [viewingId, setViewingId] = useState(null);
     const [filter, setFilter] = useState('all');

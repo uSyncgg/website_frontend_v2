@@ -132,6 +132,49 @@ describe("A host's public profile", () => {
         expect(page().queryByRole('button', { name: 'Load more' })).toBeNull();
     });
 
+    it('lists League Parents and platforms without a date or stage, each linked to its page', async () => {
+        const undated = { startsAt: null, endDate: null, timezone: null, stage: null };
+        await openProfile(
+            answer([
+                profileEvent({
+                    ...undated,
+                    id: 'parent',
+                    name: 'Halo Leagues',
+                    eventType: 'league_parent',
+                    path: '/halo-leagues',
+                }),
+                profileEvent({
+                    ...undated,
+                    id: 'wager',
+                    name: 'Checkmate Gaming',
+                    eventType: 'wager',
+                    game: 'Call of Duty',
+                    path: '/checkmate',
+                }),
+                profileEvent({
+                    ...undated,
+                    id: 'head-to-head',
+                    name: 'Scrim Finder',
+                    eventType: 'head-to-head',
+                    game: 'Rocket League',
+                    path: '/scrim-finder',
+                }),
+            ]),
+        );
+
+        expect(rows().map(textOf)).toEqual([
+            'HLHalo · League ParentHalo LeaguesView page',
+            'CGCall of Duty · Wager platformCheckmate GamingView page',
+            'SFRocket League · Head-to-head platformScrim FinderView page',
+        ]);
+        expect(rows().map((row) => within(row).getByRole('link').getAttribute('href'))).toEqual([
+            '/games/halo/leagues/halo-leagues',
+            '/games/call-of-duty/wagers/checkmate',
+            '/games/RocketLeague/head-to-head/scrim-finder',
+        ]);
+        expect(page().queryByText(/doesn't have any events/)).toBeNull();
+    });
+
     it('loads more, and shows an event that moved to a later page once', async () => {
         await openProfile(
             answer([profileEvent({ id: 'a', name: 'First' })], 'page-2'),
