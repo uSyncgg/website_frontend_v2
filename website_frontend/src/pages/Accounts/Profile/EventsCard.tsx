@@ -5,13 +5,13 @@ import type { ProfileEvent } from 'hooks/useProfileEvents';
 import { bracketUrl } from 'routes/routePaths';
 import { eventPageUrl } from 'utils/eventPageUrl';
 import { EVENT_STAGE_LABELS } from 'utils/eventStage';
-import { dateText, LISTED_TYPE_LABELS } from 'utils/listedEvents';
+import { dateText, isEvent, PROFILE_TYPE_LABELS } from 'utils/listedEvents';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
 
 const EventRow = ({ event }: { event: ProfileEvent }) => {
     const url = event.bracketPublicId === null ? eventPageUrl(event) : bracketUrl(event.bracketPublicId);
-    const about = [event.game, LISTED_TYPE_LABELS[event.eventType], event.stage && EVENT_STAGE_LABELS[event.stage]];
+    const about = [event.game, PROFILE_TYPE_LABELS[event.eventType], event.stage && EVENT_STAGE_LABELS[event.stage]];
     return (
         <li className={styles.game}>
             <div className={styles.emblem} aria-hidden="true">
@@ -20,11 +20,11 @@ const EventRow = ({ event }: { event: ProfileEvent }) => {
             <div>
                 <div className={styles.eyebrow}>{about.filter(Boolean).join(' · ')}</div>
                 <div className={styles.gameName}>{event.name}</div>
-                <div className={styles.location}>{dateText(event)}</div>
+                {isEvent(event) && <div className={styles.location}>{dateText(event)}</div>}
             </div>
             {url && (
                 <Link to={url} className={styles.gameLink}>
-                    View event
+                    {isEvent(event) ? 'View event' : 'View page'}
                 </Link>
             )}
         </li>
@@ -34,7 +34,7 @@ const EventRow = ({ event }: { event: ProfileEvent }) => {
 type EventsCardProps = { profile: { public_id: string; username: string } };
 
 /**
- * The events a host or venue profile runs on uSync, as visitors see them. The owner sees
+ * The events, League Parents and platforms a host or venue profile runs on uSync, as visitors see them. The owner sees
  * OwnerEventsCard instead.
  */
 export const EventsCard = ({ profile }: EventsCardProps) => {

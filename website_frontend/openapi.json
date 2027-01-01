@@ -434,7 +434,7 @@
           "Events"
         ],
         "summary": "Host Profile Events",
-        "description": "The events a profile is shown as the host of, hosted and listed, a page at a time: current ones,\nthen Past Events. Cancelled Events are left out.\n\n::param public_id the host profile's (404 if there is none)\n::param cursor the previous page's nextCursor",
+        "description": "What a profile is shown as the host of, a page at a time: hosted and listed events, League Parents\nand listed platforms. Current ones first, then Past Events. Cancelled Events are left out, and so\nare the divisions a League Parent in the list has on its own page.\n\n::param public_id the host profile's (404 if there is none)\n::param cursor the previous page's nextCursor",
         "operationId": "host_profile_events_events_by_host__public_id__get",
         "parameters": [
           {
@@ -16387,16 +16387,6 @@
             "type": "string",
             "title": "Name"
           },
-          "eventType": {
-            "type": "string",
-            "enum": [
-              "league",
-              "lan",
-              "tournament",
-              "convention"
-            ],
-            "title": "Eventtype"
-          },
           "game": {
             "anyOf": [
               {
@@ -16452,6 +16442,16 @@
             "title": "Path",
             "description": "With its leading slash. A league's is under its game's leagues"
           },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "league",
+              "lan",
+              "tournament",
+              "convention"
+            ],
+            "title": "Eventtype"
+          },
           "stage": {
             "type": "string",
             "enum": [
@@ -16501,12 +16501,12 @@
         "required": [
           "id",
           "name",
-          "eventType",
           "game",
           "startsAt",
           "endDate",
           "timezone",
           "path",
+          "eventType",
           "stage",
           "paidPasses",
           "canEdit",
@@ -17605,16 +17605,6 @@
             "type": "string",
             "title": "Name"
           },
-          "eventType": {
-            "type": "string",
-            "enum": [
-              "league",
-              "lan",
-              "tournament",
-              "convention"
-            ],
-            "title": "Eventtype"
-          },
           "game": {
             "anyOf": [
               {
@@ -17670,6 +17660,29 @@
             "title": "Path",
             "description": "With its leading slash. A league's is under its game's leagues"
           },
+          "eventType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "league",
+                  "lan",
+                  "tournament",
+                  "convention"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "league_parent",
+                  "wager",
+                  "head-to-head"
+                ]
+              }
+            ],
+            "title": "Eventtype",
+            "description": "A League Parent's page is under its game's leagues, and a platform's under its game's wagers or head-to-head"
+          },
           "bracketPublicId": {
             "anyOf": [
               {
@@ -17709,19 +17722,19 @@
               }
             ],
             "title": "Stage",
-            "description": "Null for what has no stage"
+            "description": "Null for a League Parent or platform, which has no dates either"
           }
         },
         "type": "object",
         "required": [
           "id",
           "name",
-          "eventType",
           "game",
           "startsAt",
           "endDate",
           "timezone",
           "path",
+          "eventType",
           "bracketPublicId",
           "stage"
         ],
