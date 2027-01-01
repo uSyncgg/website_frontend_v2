@@ -2,6 +2,8 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import apiClient from 'services/apiClient';
 import { apiGetFrom } from 'test/bracketFixtures';
 import { inBrowserTimezone } from 'test/browserTimezone';
+import { lanPage, leaguePage } from 'test/listingPages';
+import type { LanPage, LeaguePage } from 'test/listingPages';
 import { pageSeo } from 'test/pageSeo';
 import { renderPages } from 'test/renderPages';
 import { settleAll } from 'test/settle';
@@ -25,42 +27,7 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-type LanPage = ApiSchema<'LanInformationOut'>;
-type League = ApiSchema<'LeaguesOut'>;
-
-const listedLan: LanPage = {
-    event_id: '11111111-1111-4111-8111-111111111111',
-    hosting: 'listed',
-    bracket_public_id: null,
-    name: 'Big LAN',
-    date: 'March 5 - 7, 2030',
-    location: 'Austin, TX',
-    details: ['Bring a pad.'],
-    fee_details: ['$25.00 per player'],
-    staff_fee_details: [],
-    entry_fee_cents: 2500,
-    entry_fee_text: null,
-    prize_cents: null,
-    prize_basis: null,
-    prize_text: null,
-    team_size: '4v4',
-    url: 'https://example.gg/big-lan',
-    header_img: 'header.webp',
-    banner_img: 'banner.webp',
-    header_img_is_default: true,
-    verified: false,
-    stage: 'upcoming',
-    archived: false,
-    path: '/big-lan',
-    lat: 0,
-    long: 0,
-    pin_is_approximate: false,
-    game: 'Halo',
-    seo_title: 'Big LAN',
-    seo_description: 'Big LAN',
-    usync_pass: false,
-    passes_on_sale: false,
-};
+const listedLan = lanPage();
 const hostedLan: LanPage = {
     ...listedLan,
     hosting: 'hosted',
@@ -68,33 +35,7 @@ const hostedLan: LanPage = {
     url: 'https://www.usync.gg/brackets/evt-1',
     stage: 'registration',
 };
-const league: League = {
-    event_id: '22222222-2222-4222-8222-222222222222',
-    name: 'Pro League',
-    seasonality: 'Annual Spring and Fall Seasons',
-    seasons: ['spring', 'fall'],
-    season_text: null,
-    start_date: null,
-    end_date: null,
-    timezone: null,
-    details: ['Weekly matches'],
-    region: 'NA',
-    team_size: '4v4',
-    fee_details: ['$40 per team'],
-    url: 'https://example.gg/pro-league',
-    header_img: 'header.webp',
-    banner_img: 'banner.webp',
-    header_img_is_default: true,
-    verified: false,
-    stage: 'upcoming',
-    path: '/pro-league',
-    group: null,
-    game: 'Halo',
-    is_hs: false,
-    is_college: false,
-    seo_title: 'Pro League',
-    seo_description: 'Pro League',
-};
+const league = leaguePage();
 
 const open = async (address: string, responses: Record<string, unknown>) => {
     get.mockImplementation(apiGetFrom(responses));
@@ -104,7 +45,7 @@ const open = async (address: string, responses: Record<string, unknown>) => {
 };
 const openLan = (lan: LanPage, bracket: ApiSchema<'LanBracketOut'> | null = null) =>
     open('/lans/big-lan', { '/events/lans/big-lan/information': lan, '/events/lans/big-lan/bracket': bracket });
-const openLeague = (page: League) =>
+const openLeague = (page: LeaguePage) =>
     open('/games/halo/leagues/pro-league', { '/events/leagues/Halo/pro-league/information': page });
 
 const main = () => within(screen.getByRole('main'));
@@ -291,7 +232,7 @@ describe('The claim link', () => {
 });
 
 describe('A league', () => {
-    it.each<[League['stage'], string, string[]]>([
+    it.each<[LeaguePage['stage'], string, string[]]>([
         ['upcoming', 'Upcoming', ['Join Now -> https://example.gg/pro-league']],
         ['underway', 'Underway', ['Visit event site -> https://example.gg/pro-league']],
         ['complete', 'Complete', ['Visit event site -> https://example.gg/pro-league']],
@@ -304,7 +245,7 @@ describe('A league', () => {
     });
 
     const dates = { start_date: '2030-01-05', end_date: '2030-02-20', timezone: 'Pacific/Honolulu' };
-    it.each<[string, Partial<League>, string[]]>([
+    it.each<[string, Partial<LeaguePage>, string[]]>([
         ['its seasons', {}, ['Annual Spring and Fall Seasons']],
         ['both its seasons and dates', dates, ['Annual Spring and Fall Seasons', 'January 5 – February 20, 2030']],
         [

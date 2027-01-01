@@ -1,15 +1,11 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { Route, Routes } from 'react-router';
-import { CurrentUserProvider } from 'hooks';
 import apiClient from 'services/apiClient';
+import { eventToManage, openManagePage } from 'test/managePage';
 import type { HostedEvent } from 'services/brackets';
 import { apiError } from 'test/fakeEventApi';
 import { apiGetFrom } from 'test/bracketFixtures';
-import { eventAdmin, hostedEvent, hostedEventMoney } from 'test/hostedEvent';
-import { renderPages } from 'test/renderPages';
+import { eventAdmin, hostedEventMoney } from 'test/hostedEvent';
 import type { ApiResponse, ApiSchema } from 'types/api';
-import { EventQueue } from './EventQueue';
-import { EventOverview, ManageEvent } from './ManageEvent';
 
 // uSync staff can run an event they neither own nor help with, and its manage page says in what role they act (#389).
 
@@ -58,17 +54,13 @@ const entryFunded = hostedEventMoney({
     payoutStructure: [10000],
 });
 
-// The event store outlives each test, so each one has its own event id.
-let eventCount = 0;
-
 type Answers = { currentUser?: () => Promise<unknown>; queue?: ApiSchema<'QueueOut'> };
 
-const openManagePage = async (
+const open = async (
     overrides: Partial<HostedEvent>,
     { currentUser = () => Promise.resolve({ data: me }), queue }: Answers = {},
 ) => {
-    eventCount += 1;
-    const event = hostedEvent({ id: `evt-role-${eventCount}`, stage: 'registration', ...overrides });
+    const event = eventToManage(overrides);
     const answered = apiGetFrom({
         [`/brackets/${event.id}`]: event,
         [`/brackets/${event.id}/issues`]: queue,
@@ -76,18 +68,7 @@ const openManagePage = async (
     });
     get.mockImplementation((path) => (path === '/users/me' ? currentUser() : answered(path)));
     patch.mockResolvedValue({ data: event });
-    renderPages(
-        <CurrentUserProvider>
-            <Routes>
-                <Route path="/host/events/:eventId" element={<ManageEvent />}>
-                    <Route index element={<EventOverview />} />
-                    <Route path="queue" element={<EventQueue />} />
-                </Route>
-            </Routes>
-        </CurrentUserProvider>,
-        [`/host/events/${event.id}${queue ? '/queue' : ''}`],
-    );
-    await screen.findByRole('heading', { name: 'Money Cup' });
+    await openManagePage(event, queue ? 'queue' : '');
     return event;
 };
 
@@ -102,28 +83,28 @@ afterEach(() => {
 
 describe('The role someone manages an event in', () => {
     it('is uSync staff for anyone but its owner and its event admins', async () => {
-        await openManagePage(staff);
+        await open(staff);
 
         expect(await screen.findByText(ACTING_AS_STAFF)).toBeInTheDocument();
         expect(screen.queryByText(EVENT_ADMIN)).toBeNull();
     });
 
     it('is still uSync staff while their event admin invite is unanswered', async () => {
-        await openManagePage({ ...staff, admins: [eventAdmin('Ace', 'pending')] });
+        await open({ ...staff, admins: [eventAdmin('Ace', 'pending')] });
 
         expect(await screen.findByText(ACTING_AS_STAFF)).toBeInTheDocument();
         expect(screen.queryByText(EVENT_ADMIN)).toBeNull();
     });
 
     it('is event admin for one of its event admins', async () => {
-        await openManagePage(eventAdminAce);
+        await open(eventAdminAce);
 
         expect(await screen.findByText(EVENT_ADMIN)).toBeInTheDocument();
         expect(screen.queryByText(ACTING_AS_STAFF)).toBeNull();
     });
 
     it('is owner for its owner', async () => {
-        await openManagePage(owner);
+        await open(owner);
 
         expect(await screen.findByText(/report scores like you\. Only you can delete the event/)).toBeInTheDocument();
         expect(screen.queryByText(ACTING_AS_STAFF)).toBeNull();
@@ -134,7 +115,7 @@ describe('The role someone manages an event in', () => {
         ['are still loading', () => new Promise(() => {})],
         ["couldn't be loaded", () => Promise.reject(apiError(500, 'Server error'))],
     ])("isn't guessed when their own profiles %s", async (_state, currentUser) => {
-        await openManagePage(staff, { currentUser });
+        await open(staff, { currentUser });
 
         await waitFor(() => expect(get).toHaveBeenCalledWith('/users/me', expect.anything()));
         expect(screen.queryByText(ACTING_AS_STAFF)).toBeNull();
@@ -144,14 +125,14 @@ describe('The role someone manages an event in', () => {
 
 describe("Reopening registration, which can take the prize from the host's wallet", () => {
     it("isn't offered to staff who can't change the host's money", async () => {
-        await openManagePage({ ...staff, registrationOpen: false });
+        await open({ ...staff, registrationOpen: false });
 
         expect(await screen.findByText('New sign-ups are paused.')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Reopen registration' })).toBeNull();
     });
 
     it('leaves them closing it, which moves no money', async () => {
-        const event = await openManagePage({ ...staff, registrationOpen: true });
+        const event = await open({ ...staff, registrationOpen: true });
 
         fireEvent.click(screen.getByRole('button', { name: 'Close registration' }));
 
@@ -176,7 +157,7 @@ describe("Reopening registration, which can take the prize from the host's walle
         ],
     ])('tells %s whose wallet pays', async (_who, role, question) => {
         const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false);
-        await openManagePage({ ...role, registrationOpen: false, money: guaranteed });
+        await open({ ...role, registrationOpen: false, money: guaranteed });
 
         fireEvent.click(screen.getByRole('button', { name: 'Reopen registration' }));
 
@@ -191,7 +172,7 @@ describe("The host's guarantee and cut", () => {
         ['an event admin', eventAdminAce, '$500.00 guaranteed by the host · 100%'],
         ['staff', staff, '$500.00 guaranteed by the host · 100%'],
     ])('say who guarantees the prize to %s', async (_who, role, guarantee) => {
-        await openManagePage({ ...role, money: guaranteed });
+        await open({ ...role, money: guaranteed });
         expect(screen.getByText(guarantee, { selector: 'dd' })).toBeInTheDocument();
     });
 
@@ -200,7 +181,7 @@ describe("The host's guarantee and cut", () => {
         ['an event admin', eventAdminAce, "From entry fees, after uSync's 5% and the host's 10% cut · 100%"],
         ['staff', staff, "From entry fees, after uSync's 5% and the host's 10% cut · 100%"],
     ])('say whose cut comes out of entry fees to %s', async (_who, role, cut) => {
-        await openManagePage({ ...role, money: entryFunded });
+        await open({ ...role, money: entryFunded });
         expect(screen.getByText(cut, { selector: 'dd' })).toBeInTheDocument();
     });
 
@@ -209,7 +190,7 @@ describe("The host's guarantee and cut", () => {
         ['an event admin', eventAdminAce, "the host's"],
         ['staff', staff, "the host's"],
     ])('say whose share is paid out to %s', async (_who, role, whose) => {
-        await openManagePage({
+        await open({
             ...role,
             stage: 'paid_out',
             money: { ...entryFunded, paidOutAt: '2026-07-12T00:00:00Z' },
@@ -224,7 +205,7 @@ describe("The host's guarantee and cut", () => {
         ['an event admin', eventAdminAce, "the host's"],
         ['staff', staff, "the host's"],
     ])('say whose share pays out next to %s', async (_who, role, whose) => {
-        await openManagePage({
+        await open({
             ...role,
             stage: 'complete',
             money: { ...entryFunded, payoutDueAt: '2026-07-12T00:00:00Z' },
@@ -256,7 +237,7 @@ describe('Who closed an item in the Event Issue Queue', () => {
         ['an event admin who dismissed it', { status: 'dismissed', closedBy: 'Zyphr' }, 'Dismissed by Zyphr'],
         ['the owner who ruled on it', { status: 'resolved', closedBy: 'HostCo' }, 'Resolved by HostCo'],
     ])('is %s', async (_who, issue, text) => {
-        await openManagePage(owner, { queue: { open: [], closed: [closed('issue-1', issue)] } });
+        await open(owner, { queue: { open: [], closed: [closed('issue-1', issue)] } });
 
         expect(await screen.findByText(text)).toBeInTheDocument();
     });

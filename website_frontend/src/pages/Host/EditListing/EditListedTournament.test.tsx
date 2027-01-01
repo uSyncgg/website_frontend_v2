@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
-import { inBrowserTimezone, check, click, NEW_YORK, pick, type } from 'test/eventFormPage';
-import { openAddress, openListing, save, savedNotice } from 'test/editListingPage';
+import { check, click, pick, setUpEventFormPage, type } from 'test/eventFormPage';
+import { CANT_MOVE_START, ENDS_NOW, openAddress, openListing, question, save, savedNotice } from 'test/editListingPage';
 import {
     apiError,
     failNext,
@@ -17,8 +17,6 @@ jest.mock('services/apiClient', () => require('test/fakeEventApi'));
 jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const CANT_MOVE_START = 'This event has started, so only uSync can move its start. Contact uSync support.';
-const ENDS_NOW = "This ends your event now. It will show as completed, and you won't be able to edit it any more.";
 const NOW = new Date('2027-03-04T12:00:00Z');
 
 const started = listingToEdit({
@@ -28,18 +26,9 @@ const started = listingToEdit({
     cantMoveStartReason: CANT_MOVE_START,
 });
 
-beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(NOW);
-    inBrowserTimezone(NEW_YORK);
-});
-afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
-});
+setUpEventFormPage({ now: NOW });
 
 const saveButton = () => screen.getByRole('button', { name: 'Save' });
-const question = () => screen.queryByRole('dialog');
 
 it('starts with the current values', async () => {
     await openListing(listingToEdit({ startsAt: '2027-04-03T00:00:00Z', endDate: '2027-04-04' }));

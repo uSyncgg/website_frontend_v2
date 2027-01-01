@@ -1,6 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import apiClient from 'services/apiClient';
 import { apiGetFrom } from 'test/bracketFixtures';
+import { lanListing, leaguePage } from 'test/listingPages';
+import type { LeaguePage } from 'test/listingPages';
 import { renderPages } from 'test/renderPages';
 import { settleAll } from 'test/settle';
 import type { ApiSchema } from 'types/api';
@@ -19,59 +21,11 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-const lan = (name: string, over: Partial<ApiSchema<'LansOut'>> = {}): ApiSchema<'LansOut'> => ({
-    event_id: null,
-    name,
-    date: 'March 5',
-    location: 'Austin, TX',
-    details: [],
-    fee_details: [],
-    url: 'https://example.gg/lan',
-    header_img: '',
-    banner_img: 'banner.webp',
-    header_img_is_default: false,
-    verified: false,
-    archived: false,
-    path: name.toLowerCase().replace(/ /g, '-'),
-    lat: 30.3,
-    long: -97.7,
-    pin_is_approximate: false,
-    game: 'Call of Duty',
-    seo_title: name,
-    seo_description: name,
-    usync_pass: false,
-    stage: 'upcoming',
-    ...over,
-});
-
-const league = (name: string, over: Partial<ApiSchema<'LeaguesOut'>> = {}): ApiSchema<'LeaguesOut'> => ({
-    event_id: null,
-    name,
-    seasonality: 'Spring',
-    seasons: ['spring'],
-    season_text: null,
-    start_date: null,
-    end_date: null,
-    timezone: null,
-    details: [],
-    region: 'NA',
-    team_size: '4v4',
-    fee_details: [],
-    url: 'https://example.gg/league',
-    header_img: '',
-    banner_img: 'banner.webp',
-    header_img_is_default: false,
-    verified: false,
-    stage: 'upcoming',
-    path: name.toLowerCase().replace(/ /g, '-'),
-    group: null,
-    game: 'Call of Duty',
-    is_hs: false,
-    is_college: false,
-    seo_title: name,
-    seo_description: name,
-    ...over,
-});
+const pathOf = (name: string) => name.toLowerCase().replace(/ /g, '-');
+const lan = (name: string, over: Partial<ApiSchema<'LansOut'>> = {}) =>
+    lanListing({ name, path: pathOf(name), game: 'Call of Duty', ...over });
+const league = (name: string, over: Partial<LeaguePage> = {}) =>
+    leaguePage({ name, path: pathOf(name), game: 'Call of Duty', ...over });
 
 const open = async (address: string, responses: Record<string, unknown>) => {
     get.mockImplementation(apiGetFrom(responses));

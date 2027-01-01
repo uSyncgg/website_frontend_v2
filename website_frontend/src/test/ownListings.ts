@@ -1,3 +1,4 @@
+import { GAMES } from 'data/games';
 import type { ListingToEdit } from 'services/events';
 import type { ApiSchema } from 'types/api';
 
@@ -109,7 +110,7 @@ export const listingRow = (listing: ListingToEdit): OwnListing =>
         id: listing.id,
         name: listing.name ?? '',
         eventType: listing.eventType,
-        game: 'Call of Duty',
+        game: GAMES.find(({ bracketKey }) => bracketKey === listing.game)?.name ?? null,
         startsAt: listing.startsAt,
         endDate: listing.endDate,
         timezone: listing.timezone,

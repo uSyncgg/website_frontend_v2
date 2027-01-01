@@ -1,6 +1,6 @@
-import { fireEvent, screen, within } from '@testing-library/react';
-import { Route, Routes } from 'react-router';
-import { CurrentUserProvider } from 'hooks';
+import { screen, within } from '@testing-library/react';
+import { eventToManage, openManagePage } from 'test/managePage';
+import { evanston, find, move, sanFrancisco } from 'test/places';
 import type { HostedEvent } from 'services/brackets';
 import { click, setUpEventFormPage, type } from 'test/eventFormPage';
 import {
@@ -13,11 +13,8 @@ import {
     picksSent,
     publishRefused,
 } from 'test/fakeEventApi';
-import type { FoundPlace } from 'test/fakeEventApi';
-import { eventAdmin, hostedEvent } from 'test/hostedEvent';
-import { renderPages } from 'test/renderPages';
+import { eventAdmin } from 'test/hostedEvent';
 import { passSeconds, settleAll } from 'test/settle';
-import { EventOverview, ManageEvent } from './ManageEvent';
 
 // A hosted event's name, description and address change on its manage page (#388).
 
@@ -27,49 +24,17 @@ jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
 setUpEventFormPage();
 
 const MATCHED = '1, Example Street, Chicago, Illinois, 60601, United States';
-const sanFrancisco: FoundPlace = {
-    reference: 'san-francisco',
-    address: '1, Example Plaza, San Francisco, California, 94103, United States',
-    city: 'San Francisco',
-    state: 'CA',
-    exact: true,
-    timezone: 'America/Los_Angeles',
-};
-const evanston: FoundPlace = {
-    ...sanFrancisco,
-    reference: 'evanston',
-    address: '2, Example Plaza, Evanston, Illinois, 60201, United States',
-    city: 'Evanston',
-    state: 'IL',
-    timezone: 'America/Chicago',
-};
-
-// The event store outlives each test, so each one has its own event id.
-let eventCount = 0;
-
 type Place = { address: string | null; matchedAddress: string | null };
 
-const openManagePage = async (
+const open = async (
     overrides: Partial<HostedEvent> = {},
     { address, matchedAddress }: Place = { address: null, matchedAddress: null },
 ) => {
-    eventCount += 1;
-    const id = `evt-details-${eventCount}`;
-    const event = hostedEvent({ id, stage: 'registration', ...overrides });
+    const event = eventToManage(overrides);
     haveFullEvent(event, address, matchedAddress);
-    renderPages(
-        <CurrentUserProvider>
-            <Routes>
-                <Route path="/host/events/:eventId" element={<ManageEvent />}>
-                    <Route index element={<EventOverview />} />
-                </Route>
-            </Routes>
-        </CurrentUserProvider>,
-        [`/host/events/${id}`],
-    );
+    await openManagePage(event);
     await settleAll();
-    expect(screen.getByRole('heading', { level: 1, name: event.name })).toBeInTheDocument();
-    return { id, event };
+    return { id: event.id, event };
 };
 
 /** A LAN in Chicago that starts at 7:00 PM on July 10. */
@@ -81,7 +46,7 @@ const lan: Partial<HostedEvent> = {
     startsAt: '2027-07-11T00:00:00+00:00',
 };
 const openLan = (overrides: Partial<HostedEvent> = {}) =>
-    openManagePage({ ...lan, ...overrides }, { address: '1 Example St, Chicago', matchedAddress: MATCHED });
+    open({ ...lan, ...overrides }, { address: '1 Example St, Chicago', matchedAddress: MATCHED });
 
 const nameField = () => screen.getByLabelText('Event name');
 const address = () => screen.getByLabelText('Address');
@@ -96,17 +61,6 @@ const saveAddress = async () => {
     await click('button', 'Save address');
     await settleAll();
 };
-const find = async (typed: string) => {
-    type('Address', typed);
-    await click('button', 'Find');
-};
-const move = async (place: FoundPlace) => {
-    havePlaces(sanFrancisco, evanston);
-    await find('Example Plaza');
-    fireEvent.click(screen.getByRole('button', { name: place.address }));
-    await settleAll();
-};
-
 const byEventAdmin: Partial<HostedEvent> = { isEventOwner: false, admins: [eventAdmin('HostCo', 'accepted')] };
 
 describe('the name and description', () => {
@@ -114,7 +68,7 @@ describe('the name and description', () => {
         ['its owner', {}],
         ['an event admin', byEventAdmin],
     ])('can be changed by %s, sending only what changed', async (_who, overrides) => {
-        await openManagePage(overrides);
+        await open(overrides);
         expect(nameField()).toHaveValue('Money Cup');
         expect(screen.getByRole('button', { name: 'Save name & description' })).toBeDisabled();
 
@@ -129,7 +83,7 @@ describe('the name and description', () => {
     });
 
     it('can lose its description', async () => {
-        await openManagePage();
+        await open();
         type('Description', '');
         await saveDetails();
 
@@ -138,7 +92,7 @@ describe('the name and description', () => {
     });
 
     it('has nothing to save once the old values are typed back', async () => {
-        await openManagePage();
+        await open();
         type('Event name', 'Cash Cup');
         type('Event name', 'Money Cup ');
 
@@ -146,7 +100,7 @@ describe('the name and description', () => {
     });
 
     it('says why a name was refused, and keeps what was typed', async () => {
-        const { id } = await openManagePage();
+        const { id } = await open();
         const reason = 'This event name is not allowed. Please choose another.';
         // How the API answers when moderation refuses a hosted event's new name.
         const refusal = apiError(422, [{ loc: ['body', 'name'], msg: reason, type: 'value_error' }]);
@@ -168,7 +122,7 @@ describe('the name and description', () => {
     });
 
     it('says so when the name is empty', async () => {
-        await openManagePage();
+        await open();
         type('Event name', '  ');
         await saveDetails();
 
@@ -176,7 +130,7 @@ describe('the name and description', () => {
     });
 
     it('says why nothing was saved when the event changed meanwhile', async () => {
-        const { id } = await openManagePage();
+        const { id } = await open();
         failNext('patch', `/brackets/${id}`, apiError(409, 'This event was cancelled.'));
         type('Event name', 'Cash Cup');
         await saveDetails();
@@ -188,7 +142,7 @@ describe('the name and description', () => {
     });
 
     it('keeps what is typed when the event is loaded again, and follows what is not', async () => {
-        const { event } = await openManagePage();
+        const { event } = await open();
         type('Event name', 'Cash Cup');
         haveFullEvent({ ...event, description: 'Changed by an event admin.' });
         await passSeconds(30);
@@ -200,7 +154,7 @@ describe('the name and description', () => {
     });
 
     it('cannot be edited or sent again during a save', async () => {
-        await openManagePage();
+        await open();
         const release = holdSaves();
         type('Event name', 'Cash Cup');
         await click('button', 'Save name & description');
@@ -275,7 +229,7 @@ describe('the address', () => {
     });
 
     it('replaces the place of an older LAN, whose start time has no known timezone', async () => {
-        await openManagePage({ ...lan, venue: 'The old mill, Chicago', timezone: null });
+        await open({ ...lan, venue: 'The old mill, Chicago', timezone: null });
         expect(screen.getByText('The old mill, Chicago. It stays until you save a new address.')).toBeInTheDocument();
         expect(screen.queryByText(/the local start time stays/)).not.toBeInTheDocument();
 
@@ -345,8 +299,11 @@ describe('the address', () => {
     });
 
     it('says so when the current one cannot be loaded', async () => {
-        failNext('get', `/events/evt-details-${eventCount + 1}/address`, apiError(500, 'Server error'));
-        await openLan();
+        const event = eventToManage(lan);
+        haveFullEvent(event, '1 Example St, Chicago', MATCHED);
+        failNext('get', `/events/${event.id}/address`, apiError(500, 'Server error'));
+        await openManagePage(event);
+        await settleAll();
 
         expect(within(addressCard() ?? document.body).getByRole('alert')).toHaveTextContent(
             "We couldn't load the address. Refresh the page to change it.",
@@ -357,7 +314,7 @@ describe('the address', () => {
 });
 
 it.each(['tournament', 'league'])('has no address for an online %s', async (eventType) => {
-    await openManagePage({ eventType });
+    await open({ eventType });
 
     expect(nameCard()).toBeInTheDocument();
     expect(addressCard()).not.toBeInTheDocument();

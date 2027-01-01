@@ -1,9 +1,9 @@
-import { fireEvent, screen, within } from '@testing-library/react';
-import { inBrowserTimezone, click, NEW_YORK, type } from 'test/eventFormPage';
-import { openListing, save, savedNotice } from 'test/editListingPage';
+import { screen, within } from '@testing-library/react';
+import { click, setUpEventFormPage, type } from 'test/eventFormPage';
+import { ENDS_NOW, openListing, question, save, savedNotice } from 'test/editListingPage';
 import { apiError, failNext, havePlaces, listingSavesSent, publishRefused } from 'test/fakeEventApi';
-import type { FoundPlace } from 'test/fakeEventApi';
 import { listingToEdit } from 'test/ownListings';
+import { evanston, find, move, pickMatch, sanFrancisco } from 'test/places';
 import { settleAll } from 'test/settle';
 import type { ListingToEdit } from 'services/events';
 
@@ -12,25 +12,7 @@ jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
 
 const CHICAGO = 'America/Chicago';
 const NOW = new Date('2027-03-04T12:00:00Z');
-const ENDS_NOW = "This ends your event now. It will show as completed, and you won't be able to edit it any more.";
 const SEARCH_DOWN = /The address search is down right now/;
-
-const sanFrancisco: FoundPlace = {
-    reference: 'san-francisco',
-    address: '1, Example Plaza, San Francisco, California, 94103, United States',
-    city: 'San Francisco',
-    state: 'CA',
-    exact: true,
-    timezone: 'America/Los_Angeles',
-};
-const evanston: FoundPlace = {
-    ...sanFrancisco,
-    reference: 'evanston',
-    address: '2, Example Plaza, Evanston, Illinois, 60201, United States',
-    city: 'Evanston',
-    state: 'IL',
-    timezone: CHICAGO,
-};
 
 /** A LAN in Chicago that starts at 7:00 PM on March 5, unless told otherwise. */
 const lan = (fields: Partial<ListingToEdit> = {}): ListingToEdit =>
@@ -63,31 +45,9 @@ const textOnly: Partial<ListingToEdit> = {
     location: 'The old mill, Chicago',
 };
 
-beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(NOW);
-    inBrowserTimezone(NEW_YORK);
-});
-afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
-});
+setUpEventFormPage({ now: NOW });
 
-const question = () => screen.queryByRole('dialog');
 const address = () => screen.getByLabelText('Address');
-const find = async (typed: string) => {
-    type('Address', typed);
-    await click('button', 'Find');
-};
-const pickMatch = async (place: FoundPlace) => {
-    fireEvent.click(screen.getByRole('button', { name: place.address }));
-    await settleAll();
-};
-const move = async (place: FoundPlace) => {
-    havePlaces(sanFrancisco, evanston);
-    await find('Example Plaza');
-    await pickMatch(place);
-};
 
 describe('a LAN', () => {
     it('opens from the dashboard with its current values', async () => {
