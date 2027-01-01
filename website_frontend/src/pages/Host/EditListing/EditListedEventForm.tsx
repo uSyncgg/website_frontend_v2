@@ -45,7 +45,7 @@ export const EditListedEventForm = ({ listing, editor, onEdited, onSaved }: Edit
 
     const hasEdits = keysIn(changed.changes).length > 0 || keysIn(changed.problems).length > 0;
     const hasUnsavedEdits = useCallback(() => hasEdits || isChangingAny, [hasEdits, isChangingAny]);
-    const isSaving = saving.state === 'saving';
+    const isSaving = saving.state === 'sending' || saving.state === 'sent';
 
     const edit = (changes: Partial<ListingForm>) => {
         setForm((before) => ({ ...before, ...changes }));

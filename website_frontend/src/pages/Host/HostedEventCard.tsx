@@ -34,7 +34,7 @@ export const HostedEventCard = ({
     savedText = 'Saved.',
     children,
 }: HostedEventCardProps) => {
-    const isSaving = saving.state === 'saving';
+    const isSaving = saving.state === 'sending';
     const form: EventForm = {
         ...blankEventForm({ hostProfile: event.hostProfile ?? '', eventType: event.eventType === 'lan' ? 'lan' : '' }),
         ...fields,
@@ -76,5 +76,5 @@ export const HostedEventCard = ({
 
 const statusText = (hasChanges: boolean, state: CardSave['saving']['state'], savedText: string): string => {
     if (hasChanges) return 'Nothing changes on your event until you save.';
-    return state === 'saved' ? savedText : '';
+    return state === 'sent' ? savedText : '';
 };

@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { ConversionStart } from 'services/events';
-import type { PublishProblem } from '../EventForm/publishProblems';
-import type { Converting } from './useConversion';
+import type { StepProblem } from '../EventForm/stepProblems';
+import type { Sending } from '../useSending';
 
 /** For what only converting has. The steps it shares with posting use useEventFields and useEventSteps. */
 export type OpenConversion = {
@@ -9,8 +9,8 @@ export type OpenConversion = {
     start: ConversionStart;
     /** What uSync staff wrote about its fee and prize, which its page shows instead of them. */
     feeBullets: string[];
-    whatIsWrong: PublishProblem[];
-    converting: Converting;
+    whatIsWrong: StepProblem[];
+    converting: Sending;
     convert: () => Promise<void>;
 };
 

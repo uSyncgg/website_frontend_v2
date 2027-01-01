@@ -32,7 +32,7 @@ const Convert = () => {
     const { admins } = useEventSteps();
     const { start, feeBullets, converting, convert } = useOpenConversion();
     const prizeWarning = changedPrizeWarning(start, feeBullets, form);
-    const isConverting = converting.state === 'converting' || converting.state === 'converted';
+    const isConverting = converting.state === 'sending' || converting.state === 'sent';
     return (
         <div className={styles.publish}>
             <h3 className={styles.reviewTitle}>Before you convert</h3>

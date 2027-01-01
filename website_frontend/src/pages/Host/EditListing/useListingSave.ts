@@ -1,70 +1,47 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { saveListing } from 'services/events';
-import type { ListingChanges, ListingToEdit } from 'services/events';
+import type { ListingToEdit } from 'services/events';
 import { getFieldErrors } from 'utils/apiError';
-import { apiErrorStatus } from 'utils/apiErrorStatus';
-import { addressProblem } from '../EventForm/AddressField';
-import { NOTHING_REFUSED, problemsByField, stillRefused, whyNotSaved } from '../EventForm/refusedFields';
+import { refusedPick } from '../EventForm/AddressField';
+import { problemsByField, whyNotSaved } from '../EventForm/refusedFields';
 import { keysIn } from '../EventForm/savedFields';
 import type { FieldProblems } from '../EventForm/savedFields';
+import { useSending } from '../useSending';
 import { PLACE_FIELDS } from './listingForm';
 import type { ListingEdit } from './listingForm';
-
-export type SaveState =
-    | { state: 'idle' }
-    | { state: 'saving' }
-    /** `message` is about the save as a whole. '' if every problem is with a field. */
-    | { state: 'refused'; message: string };
 
 /**
  * Saves an edit of a listed event, and says what's wrong with it. Nothing is wrong until the owner presses Save:
  * after that, a problem goes away once what it's about changes.
  */
 export const useListingSave = (listing: ListingToEdit, { changes, problems }: ListingEdit, onSaved: () => void) => {
-    const [saving, setSaving] = useState<SaveState>({ state: 'idle' });
     const [hasTried, setHasTried] = useState(false);
-    const [refusal, setRefusal] = useState(NOTHING_REFUSED);
-    const isSaving = useRef(false);
+    const sending = useSending(changes, {
+        // Only a pick is looked up again.
+        refusedFields: changes.reference ? refusedPick : getFieldErrors,
+        fieldsAbout,
+        refusalText: (error, found) => (found.length > 0 ? '' : whyNotSaved(error)),
+    });
 
-    const shown: FieldProblems = {
-        ...problemsByField(stillRefused(refusal, changes, fieldsAbout)),
-        ...(hasTried ? problems : {}),
-    };
+    const shown: FieldProblems = { ...problemsByField(sending.errors), ...(hasTried ? problems : {}) };
 
     /** False if something the owner typed can't be sent, which then shows. */
     const canSend = (): boolean => {
         setHasTried(true);
-        setRefusal(NOTHING_REFUSED);
+        sending.forgetErrors();
         const isReady = keysIn(problems).length === 0;
-        setSaving(isReady ? { state: 'idle' } : { state: 'refused', message: '' });
+        if (isReady) sending.reset();
+        else sending.refuse('');
         return isReady;
     };
 
     const send = async () => {
-        if (isSaving.current) return;
-        isSaving.current = true;
-        setSaving({ state: 'saving' });
-        try {
-            await saveListing(listing.id, changes);
-        } catch (error) {
-            const errors = isSearchDown(error, changes)
-                ? [{ field: 'reference', message: addressProblem(error).message }]
-                : getFieldErrors(error);
-            setRefusal({ errors, sent: changes });
-            setSaving({ state: 'refused', message: errors.length > 0 ? '' : whyNotSaved(error) });
-            isSaving.current = false;
-            return;
-        }
-        onSaved();
+        if (await sending.send(() => saveListing(listing.id, changes))) onSaved();
     };
 
-    return { saving, problems: shown, canSend, send };
+    return { saving: sending.sending, problems: shown, canSend, send };
 };
 
 /** What can put a problem with a field right. A new address can also clash with the event's dates. */
 const fieldsAbout = (field: string): readonly string[] =>
     field === 'address' ? [...PLACE_FIELDS, 'startsAt', 'endDate'] : [field];
-
-/** The API looks a picked match up again, and says 503 for nothing else. */
-const isSearchDown = (error: unknown, { reference }: ListingChanges): boolean =>
-    !!reference && apiErrorStatus(error) === 503;

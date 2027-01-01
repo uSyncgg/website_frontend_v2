@@ -10,13 +10,14 @@ import { EventFieldsContext } from './EventFieldsContext';
 import type { EventFields } from './EventFieldsContext';
 import { EventFormContext } from './EventFormContext';
 import type { EventFormSession } from './eventFormSession';
-import { EventStepsContext, PUBLISHING } from './EventStepsContext';
+import { EventStepsContext } from './EventStepsContext';
 import type { EventSteps } from './EventStepsContext';
 import { isInPerson } from './eventForm';
 import { guaranteeToPay } from './eventFormMoney';
 import { focusField } from './fields';
+import { PUBLISHING } from './finishWords';
 import { LeaveGuard } from './LeaveGuard';
-import { publishProblems } from './publishProblems';
+import { stepProblems } from './stepProblems';
 import { SavingStatus } from './SavingStatus';
 import { stepsFor } from './steps';
 import { StepsFrame } from './StepsFrame';
@@ -53,7 +54,7 @@ export const EventFormSteps = ({ session, host, from, stepName }: EventFormSteps
 
     const steps = useMemo(() => stepsFor(form), [form]);
     const admins = useEventAdmins(form.hosting === 'hosted' ? form.admins : NOBODY);
-    const whatIsWrong = publishProblems(steps, { problems, errors: check.errors }, admins.players);
+    const whatIsWrong = stepProblems(steps, { problems, errors: check.errors }, admins.players);
     const checkAgain = useCallback(() => void session.check(), [session]);
     const open = useOpenStep(steps, stepName, checkAgain);
     const { step } = open;
@@ -96,7 +97,7 @@ export const EventFormSteps = ({ session, host, from, stepName }: EventFormSteps
             void navigate(eventPage, { replace: true });
         },
         host,
-        publishProblems: whatIsWrong,
+        stepProblems: whatIsWrong,
     };
     const eventSteps: EventSteps = {
         steps,

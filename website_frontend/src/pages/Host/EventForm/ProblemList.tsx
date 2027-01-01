@@ -1,11 +1,11 @@
 import { Link } from 'react-router';
 import styles from './EventForm.module.css';
 import { useEventSteps } from './EventStepsContext';
-import { formField } from './publishProblems';
-import type { PublishProblem } from './publishProblems';
+import { formField } from './stepProblems';
+import type { StepProblem } from './stepProblems';
 
 type ProblemListProps = {
-    problems: PublishProblem[];
+    problems: StepProblem[];
     /** Why it can't be finished whatever the fields say. */
     refusals?: string[];
 };

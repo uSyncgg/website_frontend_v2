@@ -3,11 +3,8 @@ import { getEventAddress } from 'services/addresses';
 import type { EventAddress } from 'services/addresses';
 import { moveHostedLan } from 'services/brackets';
 import type { HostedEvent } from 'services/brackets';
-import { getFieldErrors } from 'utils/apiError';
-import type { FieldError } from 'utils/apiError';
-import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { localStartIn } from 'utils/zonedTime';
-import { AddressField, addressProblem } from './EventForm/AddressField';
+import { AddressField, refusedPick } from './EventForm/AddressField';
 import { blankEventForm } from './EventForm/eventForm';
 import type { EventForm } from './EventForm/eventForm';
 import { heldPick, publishedPick, useHeldPick } from './EventForm/heldPick';
@@ -61,7 +58,7 @@ const AddressCard = ({ event, current, onMoved }: AddressCardProps) => {
     const picked = heldPick({ ...blankEventForm({ hostProfile: '' }), ...fields });
     const cardSave = useCardSave(picked ?? {}, {
         fields: PICK_FIELDS,
-        refusedFields: refusedAddress,
+        refusedFields: (error) => refusedPick(error, { isPickOnly: true }),
         // A problem with the pick or with the address is put right by changing either.
         fieldsAbout: () => PICK_FIELDS,
     });
@@ -117,9 +114,3 @@ const placeFields = (
         ...(start ? { startDate: start.date, startTime: start.time } : {}),
     };
 };
-
-/** The API looks the picked match up again, and says 503 for nothing else. */
-const refusedAddress = (error: unknown): FieldError[] =>
-    apiErrorStatus(error) === 503
-        ? [{ field: 'reference', message: addressProblem(error, { isPickOnly: true }).message }]
-        : getFieldErrors(error);

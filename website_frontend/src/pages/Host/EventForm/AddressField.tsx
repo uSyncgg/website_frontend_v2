@@ -4,8 +4,9 @@ import { flushSync } from 'react-dom';
 import { US_STATES } from 'data/unitedStates';
 import { searchAddresses } from 'services/addresses';
 import type { AddressMatch } from 'services/addresses';
-import { getApiErrorMessage, isRateLimited } from 'utils/apiError';
-import { apiErrorStatus } from 'utils/apiErrorStatus';
+import { getApiErrorMessage, getFieldErrors, isRateLimited } from 'utils/apiError';
+import type { FieldError } from 'utils/apiError';
+import { apiErrorStatus, isUnanswered } from 'utils/apiErrorStatus';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 import { useEventFields } from './EventFieldsContext';
@@ -180,11 +181,17 @@ export const addressProblem = (error: unknown, { isPickOnly = false } = {}): Add
     if (isRateLimited(error)) {
         return { message: "You're searching too often. Wait a moment, then try again.", isDown: false };
     }
-    const status = apiErrorStatus(error);
-    return status === undefined || status >= 500
-        ? searchDown(isPickOnly)
-        : { message: getApiErrorMessage(error), isDown: false };
+    return isUnanswered(error) ? searchDown(isPickOnly) : { message: getApiErrorMessage(error), isDown: false };
 };
+
+/**
+ * The problems with fields that saving a held pick was refused for. The API looks the match up again, and says 503
+ * for nothing else.
+ */
+export const refusedPick = (error: unknown, options?: { isPickOnly: boolean }): FieldError[] =>
+    apiErrorStatus(error) === 503
+        ? [{ field: 'reference', message: addressProblem(error, options).message }]
+        : getFieldErrors(error);
 
 const useAddressSearch = (onPick: PickMatch, isPickOnly: boolean) => {
     const { form } = useEventFields();

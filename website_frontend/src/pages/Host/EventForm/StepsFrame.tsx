@@ -4,13 +4,13 @@ import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 import { useEventFields } from './EventFieldsContext';
 import { useEventSteps } from './EventStepsContext';
-import type { PublishProblem } from './publishProblems';
+import type { StepProblem } from './stepProblems';
 import type { OpenStep } from './useOpenStep';
 
 type StepsFrameProps = {
     open: OpenStep;
     /** What's in the way of finishing, to mark the steps it's on. */
-    whatIsWrong: PublishProblem[];
+    whatIsWrong: StepProblem[];
     /** Above the open step. */
     status?: ReactNode;
     isMoving?: boolean;
