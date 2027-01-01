@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
 import { LoadingWheel } from 'components';
 import { useLanInfo } from 'hooks';
+import { EventPageMessage } from 'pages/Games/Shared/EventPage/EventPageMessage';
 import { lanUrl } from 'routes/routePaths';
 import type { ApiSchema } from 'types/api';
 import { getLoadErrorMessage } from 'utils/apiError';
@@ -22,12 +22,8 @@ const REASONS: Record<ApiSchema<'LanInformationOut'>['stage'], string> = {
     cancelled: CANCELLED,
 };
 
-const Message = ({ children }: { children: ReactNode }) => (
-    <p style={{ textAlign: 'center', color: 'white', fontSize: '1.5rem', padding: '2rem 0' }}>{children}</p>
-);
-
 export const PassesLoadError = ({ error }: { error: unknown }) => (
-    <Message>{getLoadErrorMessage(error, 'Unable to load passes for this event right now.')}</Message>
+    <EventPageMessage>{getLoadErrorMessage(error, 'Unable to load passes for this event right now.')}</EventPageMessage>
 );
 
 /** Why a LAN has no passes on sale. Asks for its stage itself, because the passes response is only a list. */
@@ -38,7 +34,7 @@ export const NothingOnSale = ({ eventPath }: { eventPath: string }) => {
     if (error || !lan) return <PassesLoadError error={error} />;
     return (
         <div style={{ textAlign: 'center' }}>
-            <Message>{REASONS[lan.stage]}</Message>
+            <EventPageMessage>{REASONS[lan.stage]}</EventPageMessage>
             <CheckoutLink to={lanUrl(eventPath)}>Back to event</CheckoutLink>
         </div>
     );
