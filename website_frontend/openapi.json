@@ -434,7 +434,7 @@
           "Events"
         ],
         "summary": "Host Profile Events",
-        "description": "The events a profile is shown as the host of, hosted and listed, a page at a time: current ones,\nthen Past Events. Cancelled Events are left out.\n\n::param public_id the host profile's (404 if there is none)\n::param cursor the previous page's nextCursor",
+        "description": "What a profile is shown as the host of, a page at a time: hosted and listed events, League Parents\nand listed platforms. Current ones first, then Past Events. Cancelled Events are left out, and so\nare the divisions a League Parent in the list has on its own page.\n\n::param public_id the host profile's (404 if there is none)\n::param cursor the previous page's nextCursor",
         "operationId": "host_profile_events_events_by_host__public_id__get",
         "parameters": [
           {
@@ -3112,7 +3112,7 @@
           "Admin"
         ],
         "summary": "Adminresetbracket",
-        "description": "Support: throws a published bracket away so the host can reseed it, until any match has a\nresult. Hosts can only reset a draft. Audit logged.",
+        "description": "Support: throws a published bracket away so the host can reseed it, until any match has a\nresult. Of a hosted event, hosts can only reset a draft. Audit logged.",
         "operationId": "adminResetBracket_admin_events__event_id__bracket_delete",
         "security": [
           {
@@ -6939,6 +6939,490 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brackets/{event_id}/bracket/published": {
+      "delete": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Resetpublishedbracket",
+        "description": "Throws a published bracket away so it can be reseeded, until any match has a result or a report\n(409). For whoever runs a listed LAN, and uSync staff; a hosted event's is staff's only. Apart from\nDELETE /brackets/{event_id}/bracket, so a page that still shows a draft can't reset a live one.",
+        "operationId": "resetPublishedBracket_brackets__event_id__bracket_published_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brackets/{event_id}/lan-entrants": {
+      "get": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Getlanentrants",
+        "description": "The entrants of a listed LAN's bracket, with nothing about who bought their passes. While it's a\ndraft, they're first reconciled with the LAN's paid team passes.",
+        "operationId": "getLanEntrants_brackets__event_id__lan_entrants_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanEntrantsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Addlanentrant",
+        "description": "Adds a team by hand. Returns the entrant list. 409 if the name is taken (ignoring case) or the\nbracket is published.",
+        "operationId": "addLanEntrant_brackets__event_id__lan_entrants_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPassEntrantAdd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanEntrantsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brackets/{event_id}/lan-entrants/{entrant_id}": {
+      "patch": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Changelanentrant",
+        "description": "Edits an entrant's name or gamertags, or leaves one with a pass out of the bracket or puts it\nback, while the bracket is a draft. Returns the entrant list.",
+        "operationId": "changeLanEntrant_brackets__event_id__lan_entrants__entrant_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          },
+          {
+            "name": "entrant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Entrant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPassEntrantChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanEntrantsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Removelanentrant",
+        "description": "Removes a team added by hand while the bracket is a draft; one with a pass is left out instead.\nReturns the entrant list.",
+        "operationId": "removeLanEntrant_brackets__event_id__lan_entrants__entrant_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          },
+          {
+            "name": "entrant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Entrant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanEntrantsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brackets/{event_id}/bracket/playoff": {
+      "get": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Getplayoffpreview",
+        "description": "The proposed playoff seeding of a Groups + Double Elimination bracket, from its final group\nstandings, with every tie the rules can't break. 409 if it has no group stage, isn't published\nor a group match has no result.",
+        "operationId": "getPlayoffPreview_brackets__event_id__bracket_playoff_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPlayoffPreviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Buildplayoff",
+        "description": "Builds the playoff bracket from the preview's seeding, with tied entrants in the order they were\nsettled. 409 if it's already built, 422 if anything but tied entrants moved.",
+        "operationId": "buildPlayoff_brackets__event_id__bracket_playoff_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPlayoffBuild"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Resetplayoff",
+        "description": "Deletes the playoff seeding and matches, so group results can change and it can be built again.\n409 if it isn't built or a playoff match has a result.",
+        "operationId": "resetPlayoff_brackets__event_id__bracket_playoff_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brackets/{event_id}/bracket/playoff/check": {
+      "post": {
+        "tags": [
+          "Brackets"
+        ],
+        "summary": "Checkplayoff",
+        "description": "The winners round 1 group rematches a playoff seeding leads to, without building it. Same\nrefusals as building.",
+        "operationId": "checkPlayoff_brackets__event_id__bracket_playoff_check_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPlayoffBuild"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPlayoffCheckOut"
                 }
               }
             }
@@ -14338,6 +14822,108 @@
         "title": "LanBracketOut",
         "description": "A LAN's published bracket, which its page links to (\"View bracket\")."
       },
+      "LanEntrantOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "The bracket entry's id, as in the event's seeds."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "pass_order",
+              "hand_added"
+            ],
+            "title": "Source",
+            "description": "\"pass_order\" if it bought a pass, \"hand_added\" if it was added by hand."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The entrant's current team name."
+          },
+          "purchased_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased Name",
+            "description": "The team name on its pass, as bought. Null if it was added by hand."
+          },
+          "gamertags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gamertags"
+          },
+          "excluded": {
+            "type": "boolean",
+            "title": "Excluded",
+            "description": "Left out of the bracket, without a refund."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "name",
+          "purchased_name",
+          "gamertags",
+          "excluded"
+        ],
+        "title": "LanEntrantOut"
+      },
+      "LanEntrantsOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "complete"
+            ],
+            "title": "Status",
+            "description": "The bracket's. Entrants only change while it's a \"draft\", which it is before any seeding is saved too."
+          },
+          "team_size": {
+            "type": "integer",
+            "title": "Team Size",
+            "description": "Players per team, from the LAN's team passes."
+          },
+          "entrants": {
+            "items": {
+              "$ref": "#/components/schemas/LanEntrantOut"
+            },
+            "type": "array",
+            "title": "Entrants",
+            "description": "In registration order: those with a pass by payment time, the others by when they were added."
+          },
+          "possible_duplicates": {
+            "items": {
+              "$ref": "#/components/schemas/StaffPassPossibleDuplicate"
+            },
+            "type": "array",
+            "title": "Possible Duplicates",
+            "description": "Entrants with a pass (not left out) bought under a name another entrant already has, ignoring case."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "team_size",
+          "entrants",
+          "possible_duplicates"
+        ],
+        "title": "LanEntrantsOut",
+        "description": "Brought in line with the LAN's paid passes first, while the bracket is a draft."
+      },
       "LanInformationOut": {
         "properties": {
           "host": {
@@ -17323,16 +17909,6 @@
             "type": "string",
             "title": "Name"
           },
-          "eventType": {
-            "type": "string",
-            "enum": [
-              "league",
-              "lan",
-              "tournament",
-              "convention"
-            ],
-            "title": "Eventtype"
-          },
           "game": {
             "anyOf": [
               {
@@ -17388,6 +17964,16 @@
             "title": "Path",
             "description": "With its leading slash. A league's is under its game's leagues"
           },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "league",
+              "lan",
+              "tournament",
+              "convention"
+            ],
+            "title": "Eventtype"
+          },
           "stage": {
             "type": "string",
             "enum": [
@@ -17437,12 +18023,12 @@
         "required": [
           "id",
           "name",
-          "eventType",
           "game",
           "startsAt",
           "endDate",
           "timezone",
           "path",
+          "eventType",
           "stage",
           "paidPasses",
           "canEdit",
@@ -18680,16 +19266,6 @@
             "type": "string",
             "title": "Name"
           },
-          "eventType": {
-            "type": "string",
-            "enum": [
-              "league",
-              "lan",
-              "tournament",
-              "convention"
-            ],
-            "title": "Eventtype"
-          },
           "game": {
             "anyOf": [
               {
@@ -18745,6 +19321,29 @@
             "title": "Path",
             "description": "With its leading slash. A league's is under its game's leagues"
           },
+          "eventType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "league",
+                  "lan",
+                  "tournament",
+                  "convention"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "league_parent",
+                  "wager",
+                  "head-to-head"
+                ]
+              }
+            ],
+            "title": "Eventtype",
+            "description": "A League Parent's page is under its game's leagues, and a platform's under its game's wagers or head-to-head"
+          },
           "bracketPublicId": {
             "anyOf": [
               {
@@ -18784,19 +19383,19 @@
               }
             ],
             "title": "Stage",
-            "description": "Null for what has no stage"
+            "description": "Null for a League Parent or platform, which has no dates either"
           }
         },
         "type": "object",
         "required": [
           "id",
           "name",
-          "eventType",
           "game",
           "startsAt",
           "endDate",
           "timezone",
           "path",
+          "eventType",
           "bracketPublicId",
           "stage"
         ],

@@ -78,11 +78,10 @@ export const ManageEvent = () => {
     }
 
     const stage = event.stage;
-    // A listed LAN's bracket: uSync staff change its entrants on the staff pass page and decide its
-    // matches in person, so it has no entrant list or issue queue here.
+    // A listed LAN's matches are decided in person, so its bracket has no issue queue.
     const tabs = [
         { to: manageEventUrl(event.id), label: 'Overview', end: true },
-        !isListedLan(event) && { to: eventEntrantsUrl(event.id), label: 'Entrants', count: event.entrants.length },
+        { to: eventEntrantsUrl(event.id), label: 'Entrants', count: event.entrants.length },
         { to: eventSeedingUrl(event.id), label: 'Seeding' },
         { to: eventBracketUrl(event.id), label: 'Bracket' },
         !isListedLan(event) && { to: eventIssueQueueUrl(event.id), label: 'Queue', count: event.openIssues || null },
@@ -191,8 +190,13 @@ const NEXT_STEPS = {
     },
 };
 
-const nextStep = (event) =>
-    event.stage === 'seeding' && !event.bracket ? NEXT_STEPS.seedingWithoutDraft : NEXT_STEPS[event.stage];
+// Its teams can't report scores, so there's nothing to wait for.
+const LISTED_LAN_LIVE = { ...NEXT_STEPS.live, text: 'The bracket is live. Enter each result as its match ends.' };
+
+const nextStep = (event) => {
+    if (event.stage === 'live' && isListedLan(event)) return LISTED_LAN_LIVE;
+    return event.stage === 'seeding' && !event.bracket ? NEXT_STEPS.seedingWithoutDraft : NEXT_STEPS[event.stage];
+};
 
 const payoutNote = (event) => {
     if (event.stage === 'paid_out') return ` Prizes and ${whose(event)} share have been paid out to wallets.`;
@@ -384,6 +388,7 @@ const RulesetSection = ({ event }) => {
 export const EventOverview = () => {
     const event = useManagedEvent();
     const navigate = useNavigate();
+    const role = useManagingRole(event);
     const [delaying, setDelaying] = useState(false);
     const stage = event.stage;
     const next = nextStep(event);
@@ -509,7 +514,7 @@ export const EventOverview = () => {
                         )}
                     </section>
 
-                    {/* A listed LAN's teams come from its passes: staff never open sign-ups or add admins. */}
+                    {/* A listed LAN's teams come from its passes, so it has no sign-ups to open. */}
                     {!isListedLan(event) && (
                         <>
                             <section className={styles.card}>
@@ -557,6 +562,7 @@ export const EventOverview = () => {
                             <AdminsCard event={event} />
                         </>
                     )}
+                    {isListedLan(event) && (role === 'owner' || role === 'event_admin') && <AdminsCard event={event} />}
                 </div>
             </div>
 
@@ -593,8 +599,9 @@ const AdminsCard = ({ event }) => {
             <h2 className={styles.sectionTitle}>Admins</h2>
             {role === 'owner' && (
                 <p className={styles.blurb}>
-                    Admins can edit the event, seed the bracket and report scores like you. Only you can delete the
-                    event or change admins.
+                    {isListedLan(event)
+                        ? 'Admins can run the bracket like you: its entrants, seeding and results. Only you can change the event or its admins.'
+                        : 'Admins can edit the event, seed the bracket and report scores like you. Only you can delete the event or change admins.'}
                 </p>
             )}
             {role === 'event_admin' && <p className={styles.blurb}>You&apos;re an admin for this event.</p>}

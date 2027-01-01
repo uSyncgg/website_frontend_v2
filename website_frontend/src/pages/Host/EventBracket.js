@@ -6,6 +6,7 @@ import { DismissibleError } from 'components/DismissibleError/DismissibleError';
 import {
     publishBracket,
     resetBracket,
+    resetPublishedBracket,
     ruleOnMatch,
     getDecisions,
     revertDecision,
@@ -14,7 +15,9 @@ import {
 } from 'services/brackets';
 import { bracketUrl, eventIssueQueueUrl, eventSeedingUrl } from 'routes/routePaths';
 import { LOCKED_GROUP_RESULT, allMatches, groupResultLocked } from 'utils/bracket';
+import { isListedLan } from 'utils/hostEvents';
 import { useManagedEvent } from './ManageEvent';
+import { PlayoffControls } from './PlayoffPreview';
 import { entrantsById } from './hostShared';
 import styles from './Host.module.css';
 
@@ -73,9 +76,15 @@ export const EventBracket = () => {
     const selected = selectedId && allMatches(built).find((m) => m.id === selectedId);
     const view = matchView(event, selected);
 
-    // Hosts can only throw away a draft. Once published, only uSync support can reset it.
+    const listedLan = isListedLan(event);
+    // Hosts can throw any draft away. Once published, only uSync support can reset a hosted event's.
+    const canReset = !live || listedLan;
+    const hasResult = live && Object.values(event.bracket.matches).some((match) => match.state === 'complete');
     const reset = () => {
-        if (window.confirm('Discard this bracket and go back to seeding?')) resetBracket(event.id);
+        if (live) {
+            if (window.confirm('Reset this bracket and go back to seeding? Its matches are thrown away.'))
+                resetPublishedBracket(event.id);
+        } else if (window.confirm('Discard this bracket and go back to seeding?')) resetBracket(event.id);
     };
 
     const close = () => {
@@ -148,8 +157,8 @@ export const EventBracket = () => {
                                 Edit seeding
                             </Link>
                         )}
-                        {!live && (
-                            <button type="button" className={styles.dangerBtn} onClick={reset}>
+                        {canReset && (
+                            <button type="button" className={styles.dangerBtn} disabled={hasResult} onClick={reset}>
                                 Reset bracket
                             </button>
                         )}
@@ -170,10 +179,17 @@ export const EventBracket = () => {
                     </div>
                 </div>
 
+                {canReset && hasResult && (
+                    <p className={styles.fieldHint}>
+                        A match already has a result, so the bracket can&apos;t be reset. To start over, the LAN&apos;s
+                        owner or uSync can delete it instead.
+                    </p>
+                )}
                 {live && (
                     <p className={styles.blurb}>
-                        Players report their own scores - when both name the same winner, that winner advances. Click
-                        any match to decide it yourself. Your decisions are final.
+                        {listedLan
+                            ? 'Click any match to enter its result.'
+                            : 'Players report their own scores - when both name the same winner, that winner advances. Click any match to decide it yourself. Your decisions are final.'}
                     </p>
                 )}
                 {live && event.bracket.playoff?.built && <p className={styles.fieldHint}>{LOCKED_GROUP_RESULT}</p>}
@@ -189,6 +205,8 @@ export const EventBracket = () => {
                     }
                 />
             </section>
+
+            <PlayoffControls event={event} entrants={byId} />
 
             {live && (
                 <section className={styles.card}>
