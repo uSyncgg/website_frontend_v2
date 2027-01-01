@@ -2,30 +2,32 @@ import { useEffect, useRef, useState } from 'react';
 import { FaArrowDown, FaArrowUp } from 'react-icons/fa';
 import { GroupStandingsTable } from 'components/Bracket/GroupStandingsTable';
 import { Modal } from './hostShared';
-import { showEvent } from 'services/brackets';
+import { showEvent, type HostedEvent } from 'services/brackets';
 import {
-    buildStaffPlayoff,
-    checkStaffPlayoff,
-    getStaffPlayoffPreview,
-    resetStaffPlayoff,
-    type StaffPlayoffPreviewOut,
-    type StaffPlayoffRematch,
-    type StaffPlayoffTie,
-} from 'services/staffPasses';
+    buildPlayoff,
+    checkPlayoff,
+    getPlayoffPreview,
+    resetPlayoff,
+    type PlayoffPreviewOut,
+    type PlayoffRematch,
+    type PlayoffTie,
+} from 'services/lanBrackets';
 import { getApiErrorMessage } from 'utils/apiError';
+import { groupStageDone } from 'utils/bracket';
+import { isListedLan } from 'utils/hostEvents';
 import { ordinal } from 'utils/placement';
 import styles from './Host.module.css';
 
-// Groups + Double Elimination on a listed LAN's play page: once every group match has a result, uSync staff open the
-// proposed playoff seeding, with every tie the rules can't break highlighted, settle the ties by moving tied entrants
-// among the seeds their tie holds, and confirm. The backend then builds the double elimination bracket from it.
+// Groups + Double Elimination on a listed LAN: once every group match has a result, whoever runs the bracket opens the
+// proposed playoff seeding, with every tie the rules can't break highlighted, settles the ties by moving tied entrants
+// among the seeds their tie holds, and confirms. The backend then builds the double elimination bracket from it.
 
 type Names = Record<string, { name: string } | undefined>;
 
 const listed = (names: string[]) =>
     names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 
-const tieText = (tie: StaffPlayoffTie, nameOf: (id: string) => string) => {
+const tieText = (tie: PlayoffTie, nameOf: (id: string) => string) => {
     const who = listed(tie.entrants.map(nameOf));
     return tie.group === null
         ? `${who} are tied for ${ordinal(tie.place)} across groups.`
@@ -33,7 +35,7 @@ const tieText = (tie: StaffPlayoffTie, nameOf: (id: string) => string) => {
 };
 
 // Ties sharing an entrant settle as one: each entrant's set of entrants it may swap seeds with (itself if untied).
-const tiedWith = (ties: StaffPlayoffTie[]) => {
+const tiedWith = (ties: PlayoffTie[]) => {
     const sets = new Map<string, Set<string>>();
     for (const tie of ties) {
         const merged = new Set(tie.entrants.flatMap((id) => [...(sets.get(id) ?? [id])]));
@@ -119,17 +121,17 @@ const Seeds = ({
 );
 
 const PreviewDialog = ({ eventId, entrants, onClose }: { eventId: string; entrants: Names; onClose: () => void }) => {
-    const [preview, setPreview] = useState<StaffPlayoffPreviewOut | null>(null);
+    const [preview, setPreview] = useState<PlayoffPreviewOut | null>(null);
     const [seeding, setSeeding] = useState<Seeding | null>(null);
     // Same-group winners round 1 matches: the backend's, for the proposal and then after each move. Only a warning.
-    const [rematches, setRematches] = useState<StaffPlayoffRematch[]>([]);
+    const [rematches, setRematches] = useState<PlayoffRematch[]>([]);
     const latestCheck = useRef(0);
     const [error, setError] = useState('');
     const [building, setBuilding] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
-        getStaffPlayoffPreview(eventId)
+        getPlayoffPreview(eventId)
             .then((loaded) => {
                 if (cancelled) return;
                 setPreview(loaded);
@@ -156,7 +158,7 @@ const PreviewDialog = ({ eventId, entrants, onClose }: { eventId: string; entran
         setSeeding(moved);
         // Only the answer to the latest move counts: an earlier one may arrive after it.
         const check = ++latestCheck.current;
-        checkStaffPlayoff(eventId, moved)
+        checkPlayoff(eventId, moved)
             .then((checkResult) => {
                 if (check === latestCheck.current) setRematches(checkResult.rematches);
             })
@@ -169,7 +171,7 @@ const PreviewDialog = ({ eventId, entrants, onClose }: { eventId: string; entran
         if (!seeding) return;
         setBuilding(true);
         setError('');
-        buildStaffPlayoff(eventId, seeding)
+        buildPlayoff(eventId, seeding)
             .then((event) => {
                 showEvent(event);
                 onClose();
@@ -249,36 +251,23 @@ const PreviewDialog = ({ eventId, entrants, onClose }: { eventId: string; entran
     );
 };
 
-export const PlayoffPreview = ({
-    eventId,
-    entrants,
-    groupStageDone,
-}: {
-    eventId: string;
-    entrants: Names;
-    groupStageDone: boolean;
-}) => {
+const PlayoffPreview = ({ eventId, entrants, ready }: { eventId: string; entrants: Names; ready: boolean }) => {
     const [open, setOpen] = useState(false);
     return (
         <section className={styles.card}>
             <h2 className={styles.sectionTitle}>Playoff bracket</h2>
-            <button
-                type="button"
-                className={styles.primaryBtn}
-                disabled={!groupStageDone}
-                onClick={() => setOpen(true)}
-            >
+            <button type="button" className={styles.primaryBtn} disabled={!ready} onClick={() => setOpen(true)}>
                 Build playoff bracket
             </button>
-            {!groupStageDone && <p className={styles.fieldHint}>Every group match needs a result first.</p>}
+            {!ready && <p className={styles.fieldHint}>Every group match needs a result first.</p>}
             {open && <PreviewDialog eventId={eventId} entrants={entrants} onClose={() => setOpen(false)} />}
         </section>
     );
 };
 
-// Once the playoff bracket is built, group results are locked. Staff reset it (seeding and matches) to correct one, until
-// a playoff match has a result.
-export const ResetPlayoff = ({ eventId }: { eventId: string }) => {
+// Once the playoff bracket is built, group results are locked. Resetting it (its seeding and matches) lets one be
+// corrected, until a playoff match has a result.
+const ResetPlayoff = ({ eventId }: { eventId: string }) => {
     const [working, setWorking] = useState(false);
     const [error, setError] = useState('');
 
@@ -286,7 +275,7 @@ export const ResetPlayoff = ({ eventId }: { eventId: string }) => {
         if (!window.confirm('Reset the playoff bracket? Its seeding and matches are thrown away.')) return;
         setWorking(true);
         setError('');
-        resetStaffPlayoff(eventId)
+        resetPlayoff(eventId)
             .then((event) => showEvent(event))
             .catch((requestError: unknown) => {
                 setError(getApiErrorMessage(requestError));
@@ -311,4 +300,14 @@ export const ResetPlayoff = ({ eventId }: { eventId: string }) => {
             )}
         </section>
     );
+};
+
+/** Builds or resets a listed LAN's playoff, for those who can manage it. Nothing for any other bracket. */
+export const PlayoffControls = ({ event, entrants }: { event: HostedEvent; entrants: Names }) => {
+    const playoff = event.bracket?.playoff;
+    if (!isListedLan(event) || !event.canManage || !event.bracket || !playoff) return null;
+    if (!playoff.built) {
+        return <PlayoffPreview eventId={event.id} entrants={entrants} ready={groupStageDone(event.bracket.built)} />;
+    }
+    return playoff.resettable ? <ResetPlayoff eventId={event.id} /> : null;
 };

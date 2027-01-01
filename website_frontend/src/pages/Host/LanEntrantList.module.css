@@ -1,0 +1,31 @@
+.fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+td .fields {
+    margin-top: 0;
+}
+
+.field {
+    flex: 0 1 12rem;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Each row's heading is its team: readable text, not the table's uppercase column label. */
+.team {
+    color: var(--ink) !important;
+    font-size: 0.88rem !important;
+    text-transform: none !important;
+    white-space: normal !important;
+}
+
+.actions {
+    display: flex;
+    gap: 0.5rem;
+}

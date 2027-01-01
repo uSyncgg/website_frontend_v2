@@ -129,7 +129,7 @@ const cacheEvent = (event: HostedEvent) => {
     return event;
 };
 
-// An event a write outside this module returned (e.g. a staff endpoint under /admin), so pages showing it refresh.
+// An event a write outside this module returned (e.g. a listed LAN's playoff), so pages showing it refresh.
 export const showEvent = (event: HostedEvent): HostedEvent => cacheEvent(event);
 
 /** Shows a hosted event's changed image, then loads the event again for the images its pages show. */
@@ -491,6 +491,14 @@ export const publishBracket = async (id: string) => {
 
 export const resetBracket = (id: string) =>
     eventCall(apiClient.delete<ApiResponse<'/brackets/{event_id}/bracket', 'delete'>>(url(id, '/bracket')));
+
+/** Throws a listed LAN's published bracket away, to seed it again. The server refuses once a match has a result. */
+export const resetPublishedBracket = (id: string) =>
+    eventCall(
+        apiClient.delete<ApiResponse<'/brackets/{event_id}/bracket/published', 'delete'>>(
+            url(id, '/bracket/published'),
+        ),
+    );
 
 // The host calls the event off: every entry fee and the guaranteed prize are refunded. Final.
 export const cancelEvent = (id: string) =>
