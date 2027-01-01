@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { Route, Routes } from 'react-router';
 import { ManageEvent, EventOverview } from './ManageEvent';
 import { EventSeeding } from './EventSeeding';
 import apiClient from 'services/apiClient';
 import { bracketEvent, bracketEntrant, builtMatch, apiGetFrom } from 'test/bracketFixtures';
+import { renderPages } from 'test/renderPages';
 import { findDetailTerms } from 'test/eventDetails';
 import 'test/noResizeObserver';
 
@@ -86,15 +87,14 @@ const serve = (event: ReturnType<typeof listedEvent>) => {
 };
 
 const renderAt = (path: string) =>
-    render(
-        <MemoryRouter initialEntries={[path]}>
-            <Routes>
-                <Route path="/host/events/:eventId" element={<ManageEvent />}>
-                    <Route index element={<EventOverview />} />
-                    <Route path="seeding" element={<EventSeeding />} />
-                </Route>
-            </Routes>
-        </MemoryRouter>,
+    renderPages(
+        <Routes>
+            <Route path="/host/events/:eventId" element={<ManageEvent />}>
+                <Route index element={<EventOverview />} />
+                <Route path="seeding" element={<EventSeeding />} />
+            </Route>
+        </Routes>,
+        [path],
     );
 
 const seedNames = () =>

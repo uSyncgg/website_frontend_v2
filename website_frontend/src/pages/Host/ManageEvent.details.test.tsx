@@ -32,9 +32,9 @@ const open = async (
 ) => {
     const event = eventToManage(overrides);
     haveFullEvent(event, address, matchedAddress);
-    await openManagePage(event);
+    const { address: openAddress } = await openManagePage(event);
     await settleAll();
-    return { id: event.id, event };
+    return { id: event.id, event, openAddress };
 };
 
 /** A LAN in Chicago that starts at 7:00 PM on July 10. */
@@ -336,4 +336,75 @@ it.each<[string, Partial<HostedEvent>]>([
 
     expect(nameCard()).not.toBeInTheDocument();
     expect(addressCard()).not.toBeInTheDocument();
+});
+
+describe('leaving with something unsaved', () => {
+    const question = () => screen.queryByRole('dialog', { name: 'Leave without saving?' });
+
+    it('asks first, and keeps what was typed', async () => {
+        const { id, openAddress } = await open();
+        type('Event name', 'Cash Cup');
+
+        await click('link', 'Event Dashboard');
+        expect(question()).toBeInTheDocument();
+        await click('button', 'Keep editing');
+        expect(openAddress()).toBe(`/host/events/${id}`);
+        expect(nameField()).toHaveValue('Cash Cup');
+
+        await click('link', 'Event Dashboard');
+        await click('button', 'Leave without saving');
+        expect(openAddress()).toBe('/dashboard?tab=hosting');
+        expect(detailSavesSent()).toEqual([]);
+    });
+
+    it("asks before another of the event's tabs opens", async () => {
+        await open();
+        type('Description', 'Doors at 9.');
+
+        await click('link', 'Queue');
+        expect(question()).toBeInTheDocument();
+    });
+
+    it('asks about an address that was typed but not picked', async () => {
+        await openLan();
+        type('Address', 'Example Plaza');
+
+        await click('link', 'Event Dashboard');
+        expect(question()).toBeInTheDocument();
+    });
+
+    it('still asks about one card once the other is saved', async () => {
+        await openLan();
+        type('Event name', 'Cash Cup');
+        type('Address', 'Example Plaza');
+        await saveDetails();
+
+        await click('link', 'Event Dashboard');
+        expect(question()).toBeInTheDocument();
+    });
+
+    it.each<[string, () => Promise<void>]>([
+        ['nothing was changed', () => Promise.resolve()],
+        [
+            'it was typed back',
+            async () => {
+                type('Event name', 'Cash Cup');
+                type('Event name', 'Money Cup');
+            },
+        ],
+        [
+            'it was saved',
+            async () => {
+                type('Event name', 'Cash Cup');
+                await saveDetails();
+            },
+        ],
+    ])("doesn't ask when %s", async (_what, edit) => {
+        const { openAddress } = await open();
+        await edit();
+
+        await click('link', 'Event Dashboard');
+        expect(question()).toBeNull();
+        expect(openAddress()).toBe('/dashboard?tab=hosting');
+    });
 });

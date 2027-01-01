@@ -5,6 +5,7 @@ import type { EventForm } from './EventForm/eventForm';
 import { EventFieldsContext } from './EventForm/EventFieldsContext';
 import formStyles from './EventForm/EventForm.module.css';
 import styles from './Host.module.css';
+import { useUnsavedCard } from './UnsavedCards';
 import type { CardSave } from './useCardSave';
 
 type HostedEventCardProps = {
@@ -15,6 +16,8 @@ type HostedEventCardProps = {
     fields: Partial<EventForm>;
     onEdit: (changes: Partial<EventForm>) => void;
     hasChanges: boolean;
+    /** If that's more than what a save would send, such as an address that isn't picked yet. */
+    hasUnsavedEdits?: boolean;
     cardSave: CardSave;
     onSave: () => Promise<void>;
     savedText?: string;
@@ -29,11 +32,13 @@ export const HostedEventCard = ({
     fields,
     onEdit,
     hasChanges,
+    hasUnsavedEdits = hasChanges,
     cardSave: { saving, problems, save, edited },
     onSave,
     savedText = 'Saved.',
     children,
 }: HostedEventCardProps) => {
+    useUnsavedCard(hasUnsavedEdits);
     const isSaving = saving.state === 'sending';
     const form: EventForm = {
         ...blankEventForm({ hostProfile: event.hostProfile ?? '', eventType: event.eventType === 'lan' ? 'lan' : '' }),

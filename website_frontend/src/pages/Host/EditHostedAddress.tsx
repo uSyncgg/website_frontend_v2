@@ -79,6 +79,7 @@ const AddressCard = ({ event, current, onMoved }: AddressCardProps) => {
             fields={fields}
             onEdit={(changes) => setTyped((before) => ({ ...before, ...changes }))}
             hasChanges={picked !== null}
+            hasUnsavedEdits={picked !== null || fields.address !== (current.address ?? '')}
             cardSave={cardSave}
             onSave={save}
             savedText={isOutOfDate ? SAVED_BUT_NOT_LOADED : undefined}

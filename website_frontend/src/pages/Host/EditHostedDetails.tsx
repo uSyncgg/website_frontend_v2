@@ -8,16 +8,17 @@ import { NameField } from './EventForm/basicsFields';
 import { DescriptionField } from './EventForm/DetailsStep';
 import { keysIn } from './EventForm/savedFields';
 import { HostedEventCard } from './HostedEventCard';
+import { UnsavedCards } from './UnsavedCards';
 import { useCardSave } from './useCardSave';
 
 /** What its host can fix about a hosted event on its manage page, for as long as it can change. */
 export const EditHostedDetails = ({ event }: { event: HostedEvent }) => {
     if (!canChangeDetails(event)) return null;
     return (
-        <>
+        <UnsavedCards>
             <NameAndDescription event={event} />
             {event.eventType === 'lan' && <EditHostedAddress event={event} />}
-        </>
+        </UnsavedCards>
     );
 };
 

@@ -19,7 +19,7 @@ export const eventToManage = (overrides: Partial<HostedEvent> = {}): HostedEvent
 };
 
 export const openManagePage = async (event: HostedEvent, tab: '' | 'queue' = '') => {
-    renderPages(
+    const view = renderPages(
         <CurrentUserProvider>
             <Routes>
                 <Route path="/host/events/:eventId" element={<ManageEvent />}>
@@ -31,4 +31,5 @@ export const openManagePage = async (event: HostedEvent, tab: '' | 'queue' = '')
         [`/host/events/${event.id}${tab && `/${tab}`}`],
     );
     await screen.findByRole('heading', { level: 1, name: event.name });
+    return view;
 };
