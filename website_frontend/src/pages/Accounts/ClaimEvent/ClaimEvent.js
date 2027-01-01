@@ -12,33 +12,29 @@ import { addProfileUrl } from 'routes/routePaths';
 import { getClaimTarget, submitEventClaim } from 'services/eventClaims';
 import { isSameSitePath } from 'services/authServices';
 import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
+import { CLAIM_ROLE_LABELS, CONTACT_METHOD_LABELS } from 'utils/eventClaims';
 import { EVENT_TYPES } from 'utils/hostEvents';
 import { ACCEPTED_IMAGE_TYPES, IMAGE_TYPES_LABEL, imageFileRules } from 'utils/imageUpload';
 import styles from './ClaimEvent.module.css';
 
-// Keys match the backend's ClaimRole / ContactMethod; it re-checks all of these.
-const ROLES = [
-    { value: 'owner', label: 'Owner / founder' },
-    { value: 'organizer', label: 'Tournament organizer' },
-    { value: 'staff', label: 'Staff / admin' },
-    { value: 'other', label: 'Other' },
-];
+const ROLES = Object.entries(CLAIM_ROLE_LABELS).map(([value, label]) => ({ value, label }));
 
+// Keys match the backend's ContactMethod; it re-checks all of these.
 const CONTACT_METHODS = {
     email: {
-        label: 'Email',
+        label: CONTACT_METHOD_LABELS.email,
         placeholder: 'you@example.com',
         pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
         error: 'Enter a valid email address',
     },
     discord: {
-        label: 'Discord',
+        label: CONTACT_METHOD_LABELS.discord,
         placeholder: 'Discord username',
         pattern: /^\S{2,32}$/,
         error: 'Enter your Discord username',
     },
     twitter: {
-        label: 'X / Twitter',
+        label: CONTACT_METHOD_LABELS.twitter,
         placeholder: '@handle',
         pattern: /^@?\w{1,15}$/,
         error: 'Enter your X / Twitter handle, e.g. @uSyncGG',

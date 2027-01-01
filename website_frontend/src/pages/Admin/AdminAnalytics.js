@@ -7,6 +7,7 @@ import { getLoadErrorMessage } from 'utils/apiError';
 import { AdminEventsTab } from './AdminEventsTab';
 import { AdminFinanceTab } from './AdminFinanceTab';
 import { AdminAccountsTab } from './AdminAccountsTab';
+import { ClaimsTab } from './ClaimsTab';
 import { StaffPassesTab } from './StaffPassesTab';
 import styles from './AdminAnalytics.module.css';
 
@@ -299,6 +300,7 @@ const TABS = [
     { key: 'events', label: 'Events', Component: AdminEventsTab },
     { key: 'finance', label: 'Finance', Component: AdminFinanceTab },
     { key: 'passes', label: 'Passes', Component: StaffPassesTab },
+    { key: 'claims', label: 'Claims', Component: ClaimsTab },
 ];
 
 export const AdminAnalytics = () => {

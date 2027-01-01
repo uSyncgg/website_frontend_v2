@@ -1,0 +1,290 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import apiClient from 'services/apiClient';
+import type { ClaimsOnListing, ClaimToReview } from 'services/claimReview';
+import type { ApiSchema } from 'types/api';
+import { AdminAnalytics } from './AdminAnalytics';
+
+// The 'components' barrel pulls in LanMap, which Jest can't load.
+jest.mock('components/LanMap/LanMap', () => ({ LanMap: () => null }));
+jest.mock('services/supabaseClient', () => ({ supabase: {} }));
+jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
+
+const get = apiClient.get as jest.Mock;
+const post = apiClient.post as jest.Mock;
+
+const claimOf = (host: string, changes: Partial<ClaimToReview> = {}): ClaimToReview => ({
+    id: `claim-${host}`,
+    status: 'pending',
+    accountEmail: `${host}@example.com`,
+    hostProfile: { type: 'host', username: host, public_id: `id-${host}`, profile_picture: null },
+    role: 'organizer',
+    contactMethod: 'discord',
+    contact: `${host}#1`,
+    description: 'I run this LAN every year.',
+    hasProof: true,
+    createdAt: '2027-01-02T15:00:00Z',
+    reviewedAt: null,
+    staffNote: null,
+    reasonForHost: null,
+    cantApproveReason: null,
+    losesBadge: false,
+    losesHeaderImage: false,
+    ...changes,
+});
+
+const fragFest: ClaimsOnListing['listing'] = {
+    eventId: 'e1',
+    name: 'Frag Fest',
+    kind: 'lan',
+    path: '/lans/frag-fest',
+    verified: true,
+};
+const cashMatches: ClaimsOnListing['listing'] = {
+    eventId: 'e2',
+    name: 'Cash Matches',
+    kind: 'wager',
+    path: '/games/halo/wagers/cash-matches',
+    verified: false,
+};
+
+type Page = ApiSchema<'ClaimsToReviewOut'>;
+const pageOf = (listings: ClaimsOnListing[], nextCursor: string | null = null): Page => ({ listings, nextCursor });
+
+let waiting: Page;
+let reviewed: Page;
+let proof: () => Promise<unknown>;
+
+beforeEach(() => {
+    waiting = pageOf([]);
+    reviewed = pageOf([]);
+    proof = () => Promise.reject(new Error('unexpected proof'));
+    get.mockReset();
+    post.mockReset();
+    get.mockImplementation((path: string, options?: { params: { list: string; cursor?: string } }) => {
+        if (path.endsWith('/proof')) return proof();
+        if (path !== '/admin/event-claims') return Promise.reject(new Error(`unexpected ${path}`));
+        return Promise.resolve({ data: options?.params.list === 'waiting' ? waiting : reviewed });
+    });
+});
+
+const openTab = async () => {
+    render(
+        <MemoryRouter initialEntries={['/admin/analytics?tab=claims']}>
+            <Routes>
+                <Route path="/admin/analytics" element={<AdminAnalytics />} />
+            </Routes>
+        </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.queryByText('Loading claims…')).not.toBeInTheDocument());
+};
+
+const section = (name: string) => within(screen.getByRole('region', { name }));
+const claimBy = (host: string) => within(screen.getByRole('listitem', { name: `Claim by ${host}` }));
+const approveButton = (host: string) => claimBy(host).getByRole('button', { name: /^Approve/ });
+const click = (button: HTMLElement) => act(async () => void fireEvent.click(button));
+
+test('the claims waiting on one listing are shown together, with all there is to judge them by', async () => {
+    waiting = pageOf([
+        { listing: fragFest, claims: [claimOf('ace'), claimOf('bo', { role: 'owner', contactMethod: 'twitter' })] },
+        { listing: cashMatches, claims: [claimOf('cy')] },
+    ]);
+
+    await openTab();
+
+    const listing = within(screen.getByRole('article', { name: 'Frag Fest' }));
+    expect(listing.getByRole('link', { name: 'Frag Fest' })).toHaveAttribute('href', '/lans/frag-fest');
+    expect(listing.getByText('LAN · Verified · 2 claims to compare')).toBeInTheDocument();
+    expect(listing.getAllByRole('listitem')).toHaveLength(2);
+    expect(claimBy('ace').getByRole('link', { name: 'ace' })).toHaveAttribute('href', '/profile/id-ace/ace');
+    for (const text of ['ace@example.com', 'Tournament organizer', 'ace#1 (Discord)', 'I run this LAN every year.']) {
+        expect(claimBy('ace').getByText(text)).toBeInTheDocument();
+    }
+    expect(claimBy('bo').getByText('bo#1 (X / Twitter)')).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Cash Matches' })).toHaveTextContent('Wager platform');
+});
+
+test('approving sends the staff note, then shows the claim under Reviewed', async () => {
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]);
+    post.mockImplementation(async () => {
+        waiting = pageOf([]);
+        reviewed = pageOf([
+            {
+                listing: fragFest,
+                claims: [
+                    claimOf('ace', { status: 'approved', reviewedAt: '2027-01-03T15:00:00Z', staffNote: 'Known host' }),
+                ],
+            },
+        ]);
+    });
+    await openTab();
+
+    fireEvent.change(claimBy('ace').getByLabelText('Note (optional, only uSync staff see it)'), {
+        target: { value: ' Known host ' },
+    });
+    await click(approveButton('ace'));
+
+    expect(post.mock.calls).toEqual([['/admin/event-claims/claim-ace/approve', { staffNote: 'Known host' }]]);
+    expect(screen.getByRole('status')).toHaveTextContent('ace now owns Frag Fest.');
+    expect(screen.getByRole('status')).toHaveFocus();
+    expect(section('Waiting for a review').getByText('No claims are waiting.')).toBeInTheDocument();
+    const done = section('Reviewed').getByRole('listitem', { name: 'Claim by ace' });
+    expect(done).toHaveTextContent('Approved');
+    expect(done).toHaveTextContent('Staff note: Known host');
+    expect(within(done).queryByRole('button', { name: /^Approve/ })).not.toBeInTheDocument();
+});
+
+test('an approval without a note sends none', async () => {
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]);
+    post.mockResolvedValue({});
+    await openTab();
+
+    await click(approveButton('ace'));
+
+    expect(post.mock.calls[0][1]).toEqual({ staffNote: null });
+});
+
+test.each([
+    [
+        'its badge',
+        { losesBadge: true },
+        "Before you approve: this host isn't verified, so Frag Fest will lose its Verified badge.",
+    ],
+    [
+        'its badge and header',
+        { losesBadge: true, losesHeaderImage: true },
+        "Before you approve: this host isn't verified, so Frag Fest will lose its Verified badge and its own Header Image.",
+    ],
+])('warns that the listing will lose %s, without stopping it', async (_what, losses, warning) => {
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace', losses), claimOf('bo')] }]);
+
+    await openTab();
+
+    expect(screen.getByRole('listitem', { name: 'Claim by ace' })).toHaveTextContent(warning);
+    expect(approveButton('ace')).toBeEnabled();
+    expect(screen.getByRole('listitem', { name: 'Claim by bo' })).not.toHaveTextContent('Before you approve');
+});
+
+test("a claim that can't be approved says why", async () => {
+    const reason = 'The claimant has deleted their host profile. You can approve this once they make a new one.';
+    waiting = pageOf([
+        { listing: fragFest, claims: [claimOf('ace', { hostProfile: null, cantApproveReason: reason })] },
+    ]);
+
+    await openTab();
+
+    const button = approveButton('ace@example.com');
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription(reason);
+    expect(screen.getByText('Deleted')).toBeInTheDocument();
+});
+
+test('a claim someone else just reviewed says so, and the lists reload', async () => {
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]);
+    post.mockImplementation(() => {
+        waiting = pageOf([]);
+        return Promise.reject({ response: { status: 409, data: { detail: 'This claim has already been reviewed.' } } });
+    });
+    await openTab();
+
+    await click(approveButton('ace'));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+        "ace's claim for Frag Fest wasn't approved: This claim has already been reviewed.",
+    );
+    expect(screen.getByText('No claims are waiting.')).toBeInTheDocument();
+});
+
+test('an approval that got no answer keeps the claim and its note', async () => {
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]);
+    post.mockRejectedValue(new Error('Network Error'));
+    await openTab();
+    const note = claimBy('ace').getByLabelText(/^Note/);
+    fireEvent.change(note, { target: { value: 'Known host' } });
+
+    await click(approveButton('ace'));
+
+    expect(claimBy('ace').getByRole('alert')).toHaveTextContent('Reload the page to check whether it was approved.');
+    expect(note).toHaveValue('Known host');
+    expect(approveButton('ace')).toBeEnabled();
+});
+
+test('the proof picture is only fetched when asked for', async () => {
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]);
+    proof = () => Promise.resolve({ data: { url: 'https://storage.example.com/signed?token=1' } });
+    await openTab();
+    expect(get.mock.calls.filter(([path]) => path.endsWith('/proof'))).toEqual([]);
+
+    await click(claimBy('ace').getByRole('button', { name: "Show ace's proof picture" }));
+
+    expect(claimBy('ace').getByRole('img', { name: 'Proof from ace' })).toHaveAttribute(
+        'src',
+        'https://storage.example.com/signed?token=1',
+    );
+    expect(get.mock.calls.map(([path]) => path)).toContain('/admin/event-claims/claim-ace/proof');
+});
+
+test("a proof picture that can't be opened says so, and can be tried again", async () => {
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]);
+    proof = () =>
+        Promise.reject({
+            response: { status: 502, data: { detail: 'Could not open the proof picture. Try again.' } },
+        });
+    await openTab();
+
+    await click(claimBy('ace').getByRole('button', { name: "Show ace's proof picture" }));
+
+    expect(claimBy('ace').getByRole('alert')).toHaveTextContent('Could not open the proof picture. Try again.');
+    expect(claimBy('ace').getByRole('button', { name: "Show ace's proof picture" })).toBeEnabled();
+});
+
+test('a reviewed claim shows its outcome, the reason its host was given, and that its picture is gone', async () => {
+    reviewed = pageOf([
+        {
+            listing: fragFest,
+            claims: [
+                claimOf('bo', {
+                    status: 'rejected',
+                    reviewedAt: '2027-01-03T15:00:00Z',
+                    reasonForHost: "Another host's claim was approved.",
+                    hasProof: false,
+                }),
+            ],
+        },
+    ]);
+
+    await openTab();
+
+    const claim = section('Reviewed').getByRole('listitem', { name: 'Claim by bo' });
+    expect(claim).toHaveTextContent('Rejected');
+    expect(claim).toHaveTextContent("Reason the host was given: Another host's claim was approved.");
+    expect(claim).toHaveTextContent('The proof picture was deleted.');
+});
+
+test('more waiting claims load from where the page ended', async () => {
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }], 'next');
+    await openTab();
+    waiting = pageOf([{ listing: cashMatches, claims: [claimOf('cy')] }]);
+
+    await click(screen.getByRole('button', { name: 'Show more: Waiting for a review' }));
+
+    expect(get).toHaveBeenLastCalledWith('/admin/event-claims', { params: { list: 'waiting', cursor: 'next' } });
+    expect(screen.getAllByRole('article').map((each) => each.getAttribute('aria-label'))).toEqual([
+        'Frag Fest',
+        'Cash Matches',
+    ]);
+    expect(screen.queryByRole('button', { name: /^Show more/ })).not.toBeInTheDocument();
+});
+
+test("claims that can't be loaded can be tried again", async () => {
+    get.mockRejectedValue(new Error('Network Error'));
+    await openTab();
+
+    expect(section('Waiting for a review').getByRole('alert')).toHaveTextContent(
+        "The claims can't be loaded right now.",
+    );
+    get.mockResolvedValue({ data: pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]) });
+    await click(section('Waiting for a review').getByRole('button', { name: 'Try again: Waiting for a review' }));
+
+    expect(section('Waiting for a review').getByRole('listitem', { name: 'Claim by ace' })).toBeInTheDocument();
+});
