@@ -46,6 +46,9 @@ export const EditHostedAddress = ({ event }: { event: HostedEvent }) => {
     return <AddressCard event={event} current={loaded} onMoved={setLoaded} />;
 };
 
+const SAVED_BUT_NOT_LOADED =
+    "Saved, but we couldn't load the event again. This page may show its old place and start until you refresh it.";
+
 const PICK_FIELDS = ['address', 'reference'] as const;
 
 type AddressCardProps = { event: HostedEvent; current: EventAddress; onMoved: (address: EventAddress) => void };
@@ -53,6 +56,7 @@ type AddressCardProps = { event: HostedEvent; current: EventAddress; onMoved: (a
 const AddressCard = ({ event, current, onMoved }: AddressCardProps) => {
     const [typed, setTyped] = useState<Partial<EventForm>>({});
     const [moves, setMoves] = useState(0);
+    const [isOutOfDate, setIsOutOfDate] = useState(false);
     const fields = { ...placeFields(event, current), ...typed };
     const picked = heldPick({ ...blankEventForm({ hostProfile: '' }), ...fields });
     const cardSave = useCardSave(picked ?? {}, {
@@ -64,7 +68,9 @@ const AddressCard = ({ event, current, onMoved }: AddressCardProps) => {
 
     const save = async () => {
         if (!picked) return;
-        onMoved(await moveHostedLan(event.id, picked));
+        const { address, isReloaded } = await moveHostedLan(event.id, picked);
+        onMoved(address);
+        setIsOutOfDate(!isReloaded);
         setTyped({});
         setMoves((count) => count + 1);
     };
@@ -78,12 +84,13 @@ const AddressCard = ({ event, current, onMoved }: AddressCardProps) => {
             hasChanges={picked !== null}
             cardSave={cardSave}
             onSave={save}
+            savedText={isOutOfDate ? SAVED_BUT_NOT_LOADED : undefined}
         >
             {!current.address && event.venue && (
                 <p className={styles.muted}>{event.venue}. It stays until you save a new address.</p>
             )}
-            {/* Anew after a move, as the start's note compares with the timezone before it. */}
-            <Fragment key={moves}>
+            {/* Anew once it has moved, as the start's note compares with the timezone before it. */}
+            <Fragment key={`${moves} ${event.timezone}`}>
                 <PickedAddress />
                 <KeptStartTime />
             </Fragment>

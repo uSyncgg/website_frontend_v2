@@ -239,6 +239,26 @@ describe('the address', () => {
         expect(screen.getByRole('button', { name: 'Save address' })).toBeDisabled();
     });
 
+    it('says it was saved, but not that the page shows it, when the event cannot be loaded again', async () => {
+        const { id } = await openLan();
+        await move(sanFrancisco);
+        failNext('get', `/brackets/${id}`, apiError(500, 'Server error'));
+        await saveAddress();
+
+        expect(
+            screen.getByText(
+                "Saved, but we couldn't load the event again. This page may show its old place and start until you refresh it.",
+            ),
+        ).toBeInTheDocument();
+        expect(screen.queryByText('Saved.')).not.toBeInTheDocument();
+        expect(address()).toHaveValue('Example Plaza');
+        expect(screen.getByRole('button', { name: 'Save address' })).toBeDisabled();
+
+        await passSeconds(30);
+        expect(screen.getAllByText('San Francisco, CA')).not.toHaveLength(0);
+        expect(screen.queryByText(/^Still/)).not.toBeInTheDocument();
+    });
+
     it('says nothing about the start in the same timezone', async () => {
         await openLan();
         await move(evanston);
