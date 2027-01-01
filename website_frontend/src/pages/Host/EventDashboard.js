@@ -48,7 +48,7 @@ const LoadMore = ({ hasMore, onClick }) =>
         </div>
     ) : null;
 
-// The events you're signed up for (any view), each linking to its public page.
+// The events you're signed up for (any view), each linking to its Bracket Page.
 const EnteredTab = () => {
     const page = useEnteredEvents();
     const entered = page.events.filter((e) => !isFinished(e));
@@ -105,7 +105,7 @@ const EnteredTab = () => {
                                 </Link>
                             )}
                             <Link to={bracketUrl(event.id)} className={`${styles.secondaryBtn} ${styles.smallBtn}`}>
-                                Event page
+                                Bracket page
                             </Link>
                         </div>
                     </div>
@@ -273,7 +273,7 @@ const HostedGrid = ({ events }) => (
                         )}
                         <ShareButton event={event} className={`${styles.ghostBtn} ${styles.smallBtn}`} />
                         <Link to={bracketUrl(event.id)} className={`${styles.ghostBtn} ${styles.smallBtn}`}>
-                            Public page
+                            Bracket page
                         </Link>
                     </div>
                 </div>

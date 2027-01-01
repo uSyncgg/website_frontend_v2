@@ -3,22 +3,12 @@ import { ProfileCard } from 'components';
 import { useAuth } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
 import { useOwnListedEvents } from 'hooks/useOwnListedEvents';
-import { findGameByApiName, SECTION_LABELS } from 'data/games';
-import {
-    bracketUrl,
-    createEventUrl,
-    editListedEventUrl,
-    eventDashboardUrl,
-    lanUrl,
-    manageEventUrl,
-} from 'routes/routePaths';
-import { getProfileEvents } from 'services/user';
-import { useHostEvents, useEnteredEvents, useProfileBracketEvents, STAGE_LABELS } from 'services/brackets';
+import { bracketUrl, createEventUrl, editListedEventUrl, eventDashboardUrl, manageEventUrl } from 'routes/routePaths';
+import { useHostEvents, useEnteredEvents, STAGE_LABELS } from 'services/brackets';
 import { getMyTeams } from 'services/teams';
 import { TeamCard } from 'components/Teams/TeamParts';
 import teamStyles from 'components/Teams/Teams.module.css';
 import { eventPageUrl } from 'utils/eventPageUrl';
-import { buildEventPath } from 'utils/eventPaths';
 import { EVENT_TYPES } from 'utils/hostEvents';
 import { canPostEvents } from 'utils/profiles';
 import { canEditOnSite } from 'pages/Host/EditListing/listingEditors';
@@ -27,91 +17,6 @@ import { LISTED_TYPE_LABELS } from 'pages/Host/listedEventLabels';
 import { dateText } from 'pages/Host/ListedEvents';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
-
-// Which Game Section (and so which page) each other kind of event lives under. LANs, conventions
-// included, have their own pages, and a bracket event's path is already its public bracket page.
-const KIND_SECTION = { league: 'leagues', wager: 'wagers', h2h: 'headToHead' };
-const KIND_LABEL = {
-    lan: 'LAN',
-    league: 'League',
-    wager: 'Wagers',
-    h2h: SECTION_LABELS.headToHead,
-    bracket: 'Bracket',
-};
-
-// Null when the event would be under a Game Section and uSync doesn't support its game: it has no page.
-const eventUrl = (event) => {
-    if (event.kind === 'bracket') return event.path;
-    if (event.kind === 'lan') return lanUrl(event.path);
-    const section = findGameByApiName(event.game)?.sections[KIND_SECTION[event.kind]];
-    return section ? buildEventPath(section.path, event.path) : null;
-};
-
-// Bracket events this profile runs (GET /brackets/profile/:id), shaped like the API's profile events.
-const bracketRows = (events) =>
-    events.map((e) => ({
-        kind: 'bracket',
-        event_type: e.eventType,
-        name: e.name,
-        game: e.game,
-        path: bracketUrl(e.id),
-        date: e.startsAt,
-    }));
-
-/**
- * The events a host or venue runs on uSync (the ones its account owns), as visitors see them.
- * The owner sees OwnerEventsCard instead.
- */
-export const EventsCard = ({ profile }) => {
-    const { data, loading, error } = useAsync(() => getProfileEvents(profile.public_id), [profile.public_id]);
-    const hostEvents = useProfileBracketEvents(profile.public_id).events;
-    // A 404 from the listings API just means no listed events to show.
-    const events = [...bracketRows(hostEvents), ...(data ?? [])];
-    const failed = error && error.response?.status !== 404 && events.length === 0;
-
-    return (
-        <ProfileCard title="Events">
-            {loading ? (
-                <p className={styles.muted}>Loading events…</p>
-            ) : failed ? (
-                <p className={styles.muted}>Events can't be loaded right now.</p>
-            ) : events.length === 0 ? (
-                <p className={styles.muted}>{`${profile.username} doesn't have any events on uSync yet.`}</p>
-            ) : (
-                <div>
-                    {events.map((event) => {
-                        const url = eventUrl(event);
-                        // Bracket events send their start as an ISO timestamp; other kinds send display text.
-                        const date = event.kind === 'bracket' && event.date ? formatDate(event.date) : event.date;
-                        return (
-                            <div key={`${event.kind}-${event.path}`} className={styles.game}>
-                                <div className={styles.emblem}>{initials(event.name)}</div>
-                                <div>
-                                    <div className={styles.eyebrow}>
-                                        {event.game} ·{' '}
-                                        {(event.kind === 'bracket' && EVENT_TYPES[event.event_type]) ||
-                                            KIND_LABEL[event.kind]}
-                                    </div>
-                                    <div className={styles.gameName}>{event.name}</div>
-                                    {(date || event.location) && (
-                                        <div className={styles.location}>
-                                            {[date, event.location].filter(Boolean).join(' · ')}
-                                        </div>
-                                    )}
-                                </div>
-                                {url && (
-                                    <Link to={url} className={styles.gameLink}>
-                                        View event
-                                    </Link>
-                                )}
-                            </div>
-                        );
-                    })}
-                </div>
-            )}
-        </ProfileCard>
-    );
-};
 
 const hostedRow = (event) => ({
     id: event.id,

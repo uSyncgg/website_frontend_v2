@@ -29,12 +29,11 @@ export type PayoutStatus = { state: 'paid'; at: string | null } | { state: 'due'
 type PageResponses = {
     hosting: ApiResponse<'/brackets/hosting', 'get'>;
     entered: ApiResponse<'/brackets/entered', 'get'>;
-    [profileKey: `profile:${string}`]: ApiResponse<'/brackets/profile/{public_id}', 'get'>;
     [discoverKey: `discover:${string}`]: ApiResponse<'/brackets/discover', 'get'>;
 };
 type PageKey = keyof PageResponses;
 const isPageKey = (key: string): key is PageKey =>
-    key === 'hosting' || key === 'entered' || key.startsWith('profile:') || key.startsWith('discover:');
+    key === 'hosting' || key === 'entered' || key.startsWith('discover:');
 type EventPage<Key extends PageKey> = {
     path?: string;
     events: PageResponses[Key]['events'][number][];
@@ -80,7 +79,7 @@ type BracketState = {
 //   admins, uSync staff and anyone on a side); chatId (event owners, event admins, uSync staff
 //   and the chat's members): the match's open chat, see services/chats.ts.
 //
-// Lists (hosting, entered, a profile's events) are pages of summaries, not full events.
+// Lists (hosting, entered) are pages of summaries, not full events.
 //
 // A small shared cache keeps every page showing the same copy: reads fill it, and every write
 // puts the event the API returns back into it. Writes resolve to their result, or to null when
@@ -237,10 +236,6 @@ export const useHostEvents = () => usePage('hosting', '/brackets/hosting');
 
 // Events the account is in (playing, or through a team it owns, captains or plays on).
 export const useEnteredEvents = () => usePage('entered', '/brackets/entered');
-
-// Events a host or venue profile runs, for its public profile page.
-export const useProfileBracketEvents = (publicId: string | undefined) =>
-    usePage(`profile:${publicId}`, publicId ? `/brackets/profile/${encodeURIComponent(publicId)}` : null);
 
 // The Hosted Events a game's Leagues / LANs / Tournaments page lists (GET /brackets/discover),
 // soonest first, 6 at a time. Public. A card: { id, name, eventType, hostProfile, hostName, game,
