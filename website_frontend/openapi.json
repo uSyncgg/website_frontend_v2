@@ -4183,6 +4183,188 @@
         ]
       }
     },
+    "/admin/event-claims": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Claimstoreview",
+        "description": "The Event Claims waiting for a review, a page of listings at a time, the one waiting longest first,\neach with every claim waiting on it. With `list=reviewed`, the reviewed ones, latest first, one claim\nto a listing.",
+        "operationId": "claimsToReview_admin_event_claims_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "waiting",
+                "reviewed"
+              ],
+              "type": "string",
+              "default": "waiting",
+              "title": "List"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimsToReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/event-claims/{claim_id}/proof": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Claimproof",
+        "description": "A link to the claim's proof picture, which works for 10 minutes. 404 once it's deleted.",
+        "operationId": "claimProof_admin_event_claims__claim_id__proof_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProofLinkOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/event-claims/{claim_id}/approve": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Approveclaim",
+        "description": "Makes the claimant the listing's owner, with their host profile as its host, and rejects the other\nclaims waiting on it. Every host is told in the app and by email. 409 with the claim's\n`cantApproveReason` if it can't be approved, 403 if this staff member can't. Audit logged.",
+        "operationId": "approveClaim_admin_event_claims__claim_id__approve_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimApprovalIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/event-drafts": {
       "get": {
         "tags": [
@@ -9347,6 +9529,25 @@
         ],
         "title": "ChatReadIn"
       },
+      "ClaimApprovalIn": {
+        "properties": {
+          "staffNote": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staffnote",
+            "description": "Only uSync staff ever see it"
+          }
+        },
+        "type": "object",
+        "title": "ClaimApprovalIn"
+      },
       "ClaimOut": {
         "properties": {
           "matchId": {
@@ -9401,6 +9602,108 @@
         ],
         "title": "ClaimTargetOut",
         "description": "GET /host/event-claims/events/{event_id}: what the claim page needs to show before the form.\n`owned` means another account already owns it; `pending_claim` means this account already has a\nclaim under review. Either one means the form shouldn't be shown."
+      },
+      "ClaimedListingOut": {
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Eventid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "league",
+              "lan",
+              "tournament",
+              "convention",
+              "league_parent",
+              "wager",
+              "head_to_head"
+            ],
+            "title": "Kind"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path",
+            "description": "Its page's path on the site. Null for an event uSync hosts by now"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eventId",
+          "name",
+          "kind",
+          "path",
+          "verified"
+        ],
+        "title": "ClaimedListingOut",
+        "description": "What a claim is for: a listed event, a listed platform or a League Parent."
+      },
+      "ClaimsOnListingOut": {
+        "properties": {
+          "listing": {
+            "$ref": "#/components/schemas/ClaimedListingOut"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/EventClaimToReviewOut"
+            },
+            "type": "array",
+            "title": "Claims",
+            "description": "Every waiting claim on it, the oldest first, or one reviewed claim"
+          }
+        },
+        "type": "object",
+        "required": [
+          "listing",
+          "claims"
+        ],
+        "title": "ClaimsOnListingOut"
+      },
+      "ClaimsToReviewOut": {
+        "properties": {
+          "listings": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimsOnListingOut"
+            },
+            "type": "array",
+            "title": "Listings"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor",
+            "description": "Null on the last page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "listings",
+          "nextCursor"
+        ],
+        "title": "ClaimsToReviewOut"
       },
       "CodTournamentOut": {
         "properties": {
@@ -10634,7 +10937,8 @@
             "enum": [
               "pending",
               "approved",
-              "rejected"
+              "rejected",
+              "revoked"
             ],
             "title": "Status"
           },
@@ -10653,6 +10957,157 @@
         ],
         "title": "EventClaimOut",
         "description": "The created claim. Contact details and the proof path are never echoed back."
+      },
+      "EventClaimToReviewOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "revoked"
+            ],
+            "title": "Status"
+          },
+          "accountEmail": {
+            "type": "string",
+            "title": "Accountemail"
+          },
+          "hostProfile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null if the claimant has deleted it since"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "organizer",
+              "staff",
+              "other"
+            ],
+            "title": "Role",
+            "description": "What they say they are. It gives them nothing"
+          },
+          "contactMethod": {
+            "type": "string",
+            "enum": [
+              "email",
+              "discord",
+              "twitter"
+            ],
+            "title": "Contactmethod"
+          },
+          "contact": {
+            "type": "string",
+            "title": "Contact"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "hasProof": {
+            "type": "boolean",
+            "title": "Hasproof",
+            "description": "False once its picture is deleted"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "reviewedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewedat",
+            "description": "Null while it's waiting, and for one reviewed before the site did that"
+          },
+          "staffNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staffnote",
+            "description": "Only uSync staff ever see it"
+          },
+          "reasonForHost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasonforhost",
+            "description": "Why it was rejected, or its approval undone"
+          },
+          "cantApproveReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantapprovereason",
+            "description": "Why the staff member asking can't approve it now. Null if they can, and once it's reviewed"
+          },
+          "losesBadge": {
+            "type": "boolean",
+            "title": "Losesbadge",
+            "description": "Whether approving it takes the listing's Verified badge away"
+          },
+          "losesHeaderImage": {
+            "type": "boolean",
+            "title": "Losesheaderimage",
+            "description": "Whether approving it hides the listing's own Header Image, as only a verified event shows one"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "accountEmail",
+          "hostProfile",
+          "role",
+          "contactMethod",
+          "contact",
+          "description",
+          "hasProof",
+          "createdAt",
+          "reviewedAt",
+          "staffNote",
+          "reasonForHost",
+          "cantApproveReason",
+          "losesBadge",
+          "losesHeaderImage"
+        ],
+        "title": "EventClaimToReviewOut"
       },
       "EventCreate": {
         "properties": {
@@ -16483,6 +16938,10 @@
               }
             ],
             "title": "Placement"
+          },
+          "contact_to_change": {
+            "type": "boolean",
+            "title": "Contact To Change"
           }
         },
         "type": "object",
@@ -16519,6 +16978,8 @@
               "event_cancelled",
               "staff_changed_event",
               "event_deleted",
+              "event_claim_approved",
+              "event_claim_rejected",
               "wallet_deposit",
               "wallet_frozen",
               "wallet_adjusted",
@@ -18539,6 +19000,19 @@
         "type": "object",
         "title": "ProfileUpdate",
         "description": "Partial update of one of the user's profiles. `links`, when sent, replaces the whole set.\n`details` is checked against the profile's type (PlayerUpdate, HostUpdate, VenueUpdate or OrgUpdate)."
+      },
+      "ProofLinkOut": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "ProofLinkOut"
       },
       "PublicPaymentsView": {
         "properties": {

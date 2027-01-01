@@ -41,6 +41,8 @@ const viewTeam = (teamId: string): Button => ({ to: teamUrl(teamId), action: 'Vi
 const goToEvent = (eventId: string): Button => ({ to: bracketUrl(eventId), action: 'Go to event' });
 const pickPlayers = (eventId: string): Button => ({ to: bracketUrl(eventId), action: 'Pick players' });
 const goToEventPage = (path: string): Button => ({ to: path, action: 'Go to event' });
+// A platform or League Parent isn't an event.
+const goToListing = (path: string): Button => ({ to: path, action: 'Go to listing' });
 const manageEvent = (eventId: string): Button => ({ to: manageEventUrl(eventId), action: 'Go to event' });
 // A listed event without a bracket is named by its own id, and no page is under that id.
 const isBracketId = (eventId: string) => eventId.startsWith('evt-');
@@ -170,6 +172,15 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
     event_deleted: entry(['event_name'], (data) => ({
         text: `${data.event_name} was deleted by uSync.`,
         ...NO_BUTTON,
+    })),
+    event_claim_approved: entry(['event_name', 'event_path'], (data) => ({
+        text: `uSync staff approved your claim. You now own ${data.event_name}.${data.contact_to_change ? ' Contact uSync to change its details.' : ''}`,
+        ...goToListing(data.event_path),
+    })),
+    event_claim_rejected: entry(['event_name', 'reason'], (data) => ({
+        text: `uSync staff didn't approve your claim for ${data.event_name}: ${data.reason}`,
+        // Missing once uSync hosts the event.
+        ...(data.event_path ? goToListing(data.event_path) : NO_BUTTON),
     })),
     wallet_deposit: entry([], (data) => ({
         text: `${amountText(data)} was added to your wallet.`,
