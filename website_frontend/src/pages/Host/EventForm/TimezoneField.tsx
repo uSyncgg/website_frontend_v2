@@ -10,18 +10,14 @@ type TimezoneFieldProps = {
 };
 
 /** The timezone a start is in, for when neither an address nor the browser can say. */
-export const TimezoneField = ({ value, onChange, others = [] }: TimezoneFieldProps) => {
-    const offered = [...US_TIMEZONES, ...others];
-    // One from a match picked earlier, or the browser's, can be missing.
-    const timezones = value && !offered.includes(value) ? [value, ...offered] : offered;
-    return (
-        <SelectField
-            field="timezone"
-            label="Timezone"
-            value={value}
-            onChange={onChange}
-            placeholder="Choose a timezone"
-            options={timezones.map((timezone) => ({ value: timezone, label: timezoneLabel(timezone) }))}
-        />
-    );
-};
+export const TimezoneField = ({ value, onChange, others = [] }: TimezoneFieldProps) => (
+    <SelectField
+        field="timezone"
+        label="Timezone"
+        value={value}
+        onChange={onChange}
+        placeholder="Choose a timezone"
+        options={[...US_TIMEZONES, ...others].map((timezone) => ({ value: timezone, label: timezoneLabel(timezone) }))}
+        labelOf={timezoneLabel}
+    />
+);

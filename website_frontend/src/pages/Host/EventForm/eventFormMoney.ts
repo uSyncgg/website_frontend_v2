@@ -170,6 +170,13 @@ const shareProblem = (split: string[]): UnsavedField | null =>
         ? null
         : { reason: SHARE_PROBLEM, isRefused: !split.every(isWholePercent) };
 
+/** What's missing until the host picks free, or paid with an amount. Null once they have. */
+export const missingEntryFee = ({ pricing, entryFee, eventType }: EventForm): string | null => {
+    if (pricing === 'free' || (pricing === 'paid' && entryFee.trim())) return null;
+    const cost = eventType === 'convention' ? 'price per person' : 'entry fee per player';
+    return `Add the ${cost}, or pick Free if it's free.`;
+};
+
 /** `insteadOfZero` is the choice that says the amount is $0. */
 const readAmount = (text: string, insteadOfZero: string): { cents: number | null; problem: string } => {
     if (!text.trim()) return { cents: null, problem: '' };

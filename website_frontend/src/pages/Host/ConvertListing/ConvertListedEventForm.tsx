@@ -93,7 +93,7 @@ export const ConvertListedEventForm = ({ event, start, hostProfile }: ConvertLis
         ...typedWrong,
     };
     return (
-        <ConversionContext.Provider value={{ start, whatIsWrong, converting, convert }}>
+        <ConversionContext.Provider value={{ start, feeBullets: event.feeDetails, whatIsWrong, converting, convert }}>
             <EventFieldsContext.Provider value={{ form, edit, problems, locked: NOTHING }}>
                 <EventStepsContext.Provider value={eventSteps}>
                     <LeaveGuard

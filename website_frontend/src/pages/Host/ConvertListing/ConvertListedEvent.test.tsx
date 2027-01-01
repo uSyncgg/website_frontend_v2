@@ -223,6 +223,44 @@ describe('leaving', () => {
     });
 });
 
+it("keeps a size the listing has that hosts can't pick", async () => {
+    await openConversion({ start: conversionStart({ teamSize: '8v8' }) });
+    expect(screen.getByLabelText('Team size')).toHaveDisplayValue('8v8');
+});
+
+describe('fee bullets, which players see instead of the entry fee and prize', () => {
+    const feeDetails = ['Team Fee: $100', '1st place: $1,000'];
+    const withBullets = {
+        listing: listingToEdit({ feeDetails }),
+        start: conversionStart({ prizeCents: null, prizeBasis: null }),
+    };
+    const bullets = () =>
+        within(screen.getByRole('list', { name: /^Your listing says/ }))
+            .getAllByRole('listitem')
+            .map(({ textContent }) => textContent);
+
+    it('are there to go by when setting the prize', async () => {
+        await openConversion(withBullets, 'entry-fee');
+        expect(screen.getByText("Your listing says this. It isn't carried over, so set it again here:")).toBeVisible();
+        expect(bullets()).toEqual(feeDetails);
+    });
+
+    it('go when the event converts, any prize in them included, which Review says', async () => {
+        await openConversion(withBullets, 'review');
+        expect(
+            screen.getByText(
+                "Your listing says this. Once it's converted, players no longer see it, and a prize it promises isn't kept:",
+            ),
+        ).toBeVisible();
+        expect(bullets()).toEqual(feeDetails);
+    });
+
+    it("aren't mentioned for a listing without any", async () => {
+        await openConversion({}, 'review');
+        expect(screen.queryByText(/Your listing says this/)).toBeNull();
+    });
+});
+
 describe('problems', () => {
     it('links each one the API finds to its field, and drops it once that changes', async () => {
         havePlayers('Zyphr');

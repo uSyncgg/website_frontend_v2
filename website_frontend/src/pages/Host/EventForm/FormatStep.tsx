@@ -171,12 +171,15 @@ const FinalBestOf = () => {
                     value={finalBestOf.text}
                     onChange={(text) => change({ text })}
                     placeholder="Choose a best of"
-                    options={BEST_OF.map((count) => ({ value: String(count), label: `Finals: best of ${count}` }))}
+                    options={BEST_OF.map((count) => ({ value: String(count), label: finalBestOfLabel(String(count)) }))}
+                    labelOf={finalBestOfLabel}
                 />
             )}
         </>
     );
 };
+
+const finalBestOfLabel = (count: string) => `Finals: best of ${count}`;
 
 const MinEntrants = ({ unit }: { unit: string }) => {
     const { settings, editSettings } = useHostedSettings();

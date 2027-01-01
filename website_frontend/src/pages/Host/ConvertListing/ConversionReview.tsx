@@ -7,6 +7,7 @@ import { StepSummaries } from '../EventForm/StepSummaries';
 import { GuaranteeNotice } from '../EventForm/WalletCover';
 import { useOpenConversion } from './ConversionContext';
 import { changedPrizeWarning } from './conversionForm';
+import { ListedFeeBullets } from './ListedFeeBullets';
 
 /** What's in the way, everything the host picked, what converting means, and doing it. */
 export const ConversionReview = () => {
@@ -29,8 +30,8 @@ export const ConversionReview = () => {
 const Convert = () => {
     const { form } = useEventFields();
     const { admins } = useEventSteps();
-    const { start, converting, convert } = useOpenConversion();
-    const prizeWarning = changedPrizeWarning(start, form);
+    const { start, feeBullets, converting, convert } = useOpenConversion();
+    const prizeWarning = changedPrizeWarning(start, feeBullets, form);
     const isConverting = converting.state === 'converting' || converting.state === 'converted';
     return (
         <div className={styles.publish}>
@@ -40,6 +41,7 @@ const Convert = () => {
                 <li>Teams who signed up somewhere else have to register again on uSync.</li>
                 {prizeWarning && <li>{prizeWarning}</li>}
             </ul>
+            <ListedFeeBullets intro="Your listing says this. Once it's converted, players no longer see it, and a prize it promises isn't kept:" />
             <p className={hostStyles.preWrap}>
                 Converting opens registration: players can enter as soon as you convert it.
                 {admins.players.length > 0 && ' Your event admins get their invites then too.'}

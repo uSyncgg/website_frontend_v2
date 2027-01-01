@@ -273,13 +273,6 @@ const Matches = ({ matches, picking, onPick }: MatchesProps) => (
     </div>
 );
 
-/** The states, and a Canadian province if uSync staff picked one. */
-const statesWith = (picked: string) => {
-    const states = US_STATES.map(({ code, name }) => ({ value: code, label: name }));
-    const isOffered = !picked || states.some(({ value }) => value === picked);
-    return isOffered ? states : [{ value: picked, label: picked }, ...states];
-};
-
 const PlaceByHand = () => {
     const { form, edit } = useEventFields();
     return (
@@ -297,7 +290,7 @@ const PlaceByHand = () => {
                 value={form.state}
                 onChange={(state) => edit({ state })}
                 placeholder="Choose a state"
-                options={statesWith(form.state)}
+                options={US_STATES.map(({ code, name }) => ({ value: code, label: name }))}
             />
             <TimezoneField value={form.venueTimezone} onChange={(venueTimezone) => edit({ venueTimezone })} />
         </div>

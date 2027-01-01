@@ -87,6 +87,36 @@ it('opens from the dashboard and saves only what changed', async () => {
     expect(screen.getByRole('heading', { name: 'Saturday Cup' })).toBeInTheDocument();
 });
 
+it("shows values uSync staff gave it that hosts can't pick, so they can be changed", async () => {
+    await openListing(listingToEdit({ teamSize: '8v8', bestOf: 9, gameTitle: 'black_ops_6' }));
+
+    expect(screen.getByLabelText('Team size')).toHaveDisplayValue('8v8');
+    expect(screen.getByLabelText('Matches are best of')).toHaveDisplayValue('Best of 9');
+    expect(screen.getByLabelText('Which Call of Duty game')).toHaveDisplayValue('black_ops_6');
+    type('Team size', '1v1');
+    await save();
+
+    expect(listingSavesSent()).toEqual([{ teamSize: '1v1' }]);
+});
+
+it('says there is no prize when the listing has none, before and after a save', async () => {
+    await openListing(listingToEdit({ prizeCents: null, prizeBasis: null }));
+    const none = () => screen.getByRole('radio', { name: 'None' });
+    expect(none()).toBeChecked();
+
+    pick(/^Guaranteed/);
+    type('Prize pool', '250');
+    await save();
+    pick(/^None/);
+    await save();
+
+    expect(listingSavesSent()).toEqual([
+        { prizeCents: 25_000, prizeBasis: 'guaranteed' },
+        { prizeCents: 0, prizeBasis: null },
+    ]);
+    expect(none()).toBeChecked();
+});
+
 it('sends a new start in the timezone it is shown in', async () => {
     await openListing(listingToEdit({ timezone: 'America/Los_Angeles' }));
     expect(screen.getByLabelText('Start time')).toHaveValue('16:00');
@@ -322,6 +352,25 @@ describe('bullets written by uSync staff', () => {
         expect(listingSavesSent()).toEqual([{ details: ['Double elimination', '4v4'], feeDetails: [] }]);
         expect(screen.getByLabelText('Detail bullets')).toHaveValue('Double elimination\n4v4');
         expect(screen.queryByLabelText('Fee bullets')).toBeNull();
+    });
+
+    it("don't let a fee without an amount go unsaid, and leave the prize unanswered", async () => {
+        await openListing(
+            listingToEdit({ feeDetails: ['Team Fee: $100'], entryFeeCents: null, prizeCents: null, prizeBasis: null }),
+        );
+        expect(screen.getByRole('radio', { name: 'None' })).not.toBeChecked();
+        type('Event name', 'Saturday Cup');
+        pick(/^Paid/);
+        await save();
+
+        expect(listingSavesSent()).toEqual([]);
+        expect(screen.getByLabelText('Entry fee per player')).toHaveAccessibleDescription(
+            "Add the entry fee per player, or pick Free if it's free.",
+        );
+
+        type('Entry fee per player', '25');
+        await save();
+        expect(listingSavesSent()).toEqual([{ name: 'Saturday Cup', entryFeeCents: 2500 }]);
     });
 
     it('need an entry fee in their place', async () => {

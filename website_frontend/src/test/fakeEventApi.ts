@@ -481,6 +481,7 @@ const saveListing = async (path: string, sent: ListingChanges) => {
         regions: changes.regions === undefined ? listing.regions : (changes.regions ?? []),
         skills: changes.skills === undefined ? listing.skills : (changes.skills ?? []),
         seasons: changes.seasons === undefined ? listing.seasons : (changes.seasons ?? []),
+        prizeCents: changes.prizeCents === undefined ? listing.prizeCents : changes.prizeCents || null,
         verified: changes.verified ?? listing.verified,
     });
     return { data: { id: listing.id, hosting: 'listed', path: listing.path } };

@@ -7,6 +7,8 @@ import type { Converting } from './useConversion';
 export type OpenConversion = {
     /** What the listing says, before the host changes any of it. */
     start: ConversionStart;
+    /** What uSync staff wrote about its fee and prize, which its page shows instead of them. */
+    feeBullets: string[];
     whatIsWrong: PublishProblem[];
     converting: Converting;
     convert: () => Promise<void>;

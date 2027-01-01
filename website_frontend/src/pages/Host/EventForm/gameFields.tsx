@@ -79,10 +79,13 @@ export const BestOfField = () => {
             value={bestOfFor(form)}
             onChange={(bestOf) => edit({ bestOf })}
             placeholder="Choose a best of"
-            options={BEST_OF.map((count) => ({ value: String(count), label: `Best of ${count}` }))}
+            options={BEST_OF.map((count) => ({ value: String(count), label: bestOfLabel(String(count)) }))}
+            labelOf={bestOfLabel}
         />
     );
 };
+
+const bestOfLabel = (count: string) => `Best of ${count}`;
 
 export const PlatformField = () => {
     const { form, edit } = useEventFields();
