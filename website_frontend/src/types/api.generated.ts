@@ -1734,7 +1734,7 @@ export interface paths {
          * Claimstoreview
          * @description The Event Claims waiting for a review, a page of listings at a time, the one waiting longest first,
          *     each with every claim waiting on it. With `list=reviewed`, the reviewed ones, latest first, one claim
-         *     to a listing.
+         *     to a listing. `listing`, an event id, leaves only the claims on that one.
          */
         get: operations["claimsToReview_admin_event_claims_get"];
         put?: never;
@@ -1779,6 +1779,9 @@ export interface paths {
          * @description Makes the claimant the listing's owner, with their host profile as its host, and rejects the other
          *     claims waiting on it. Every host is told in the app and by email. 409 with the claim's
          *     `cantApproveReason` if it can't be approved, 403 if this staff member can't. Audit logged.
+         *
+         *     A League Parent's claim also gives the divisions in `divisions.included`. 409 unless `divisions` has
+         *     exactly those that have no owner now, as the claim's own `divisions` gave them.
          */
         post: operations["approveClaim_admin_event_claims__claim_id__approve_post"];
         delete?: never;
@@ -3491,6 +3494,8 @@ export interface components {
              * @description Only uSync staff ever see it
              */
             staffNote?: string | null;
+            /** @description Needed for a League Parent that has divisions without an owner */
+            divisions?: components["schemas"]["PickedDivisionsIn"] | null;
         };
         /** ClaimOut */
         ClaimOut: {
@@ -3517,6 +3522,33 @@ export interface components {
             owned: boolean;
             /** Pending Claim */
             pending_claim: boolean;
+        };
+        /**
+         * ClaimedDivisionOut
+         * @description A League Division of the League Parent a claim is for.
+         */
+        ClaimedDivisionOut: {
+            listing: components["schemas"]["ClaimedListingOut"];
+            /**
+             * Hasowner
+             * @description It stays its owner's, so it isn't one to pick
+             */
+            hasOwner: boolean;
+            /**
+             * Claimedbyothers
+             * @description Whether another host has a claim waiting on the division itself. Giving it away rejects that claim
+             */
+            claimedByOthers: boolean;
+            /**
+             * Losesbadge
+             * @description The claim's `losesBadge`, for this division
+             */
+            losesBadge: boolean;
+            /**
+             * Losesheaderimage
+             * @description The claim's `losesHeaderImage`, for this division
+             */
+            losesHeaderImage: boolean;
         };
         /**
          * ClaimedListingOut
@@ -4025,6 +4057,11 @@ export interface components {
              * @description Whether approving it hides the listing's own Header Image, as only a verified event shows one
              */
             losesHeaderImage: boolean;
+            /**
+             * Divisions
+             * @description A waiting claim's League Parent's divisions that aren't cancelled, by name. Empty for any other claim
+             */
+            divisions: components["schemas"]["ClaimedDivisionOut"][];
         };
         /** EventCreate */
         EventCreate: {
@@ -6230,6 +6267,22 @@ export interface components {
             notifyEmail?: string;
             /** Tiers */
             tiers?: components["schemas"]["PassTierData"][];
+        };
+        /**
+         * PickedDivisionsIn
+         * @description Together, every division that was shown without an owner.
+         */
+        PickedDivisionsIn: {
+            /**
+             * Included
+             * @description Given to the claimant too
+             */
+            included: string[];
+            /**
+             * Leftout
+             * @description Still nobody's
+             */
+            leftOut: string[];
         };
         /**
          * PickedMatch
@@ -10725,6 +10778,7 @@ export interface operations {
         parameters: {
             query?: {
                 list?: "waiting" | "reviewed";
+                listing?: string | null;
                 cursor?: string | null;
                 limit?: number;
             };

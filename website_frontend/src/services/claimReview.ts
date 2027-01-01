@@ -5,14 +5,18 @@ import apiClient from './apiClient';
 
 export type ClaimsOnListing = ApiSchema<'ClaimsOnListingOut'>;
 export type ClaimToReview = ApiSchema<'EventClaimToReviewOut'>;
+export type ClaimedDivision = ApiSchema<'ClaimedDivisionOut'>;
+/** Together, every division the claim was shown with that has no owner. */
+export type PickedDivisions = ApiSchema<'PickedDivisionsIn'>;
 export type ClaimList = 'waiting' | 'reviewed';
 
 const claimUrl = (claimId: string) => `/admin/event-claims/${encodeURIComponent(claimId)}`;
 
-export const getClaimsToReview = (list: ClaimList, cursor: string | null) =>
+/** `listingId` leaves only the claims on that listing. */
+export const getClaimsToReview = (list: ClaimList, listingId: string | null, cursor: string | null) =>
     apiClient
         .get<ApiResponse<'/admin/event-claims', 'get'>>('/admin/event-claims', {
-            params: { list, ...(cursor && { cursor }) },
+            params: { list, ...(listingId && { listing: listingId }), ...(cursor && { cursor }) },
         })
         .then((response) => response.data);
 
@@ -22,6 +26,9 @@ export const getClaimProofUrl = (claimId: string) =>
         .get<ApiResponse<'/admin/event-claims/{claim_id}/proof', 'get'>>(`${claimUrl(claimId)}/proof`)
         .then((response) => response.data.url);
 
-/** `staffNote` is only ever shown to uSync staff. */
-export const approveClaim = (claimId: string, staffNote: string) =>
-    apiClient.post(`${claimUrl(claimId)}/approve`, { staffNote: staffNote.trim() || null });
+/** `staffNote` is only ever shown to uSync staff. `divisions` is null for a claim that has none to pick. */
+export const approveClaim = (claimId: string, staffNote: string, divisions: PickedDivisions | null) =>
+    apiClient.post(`${claimUrl(claimId)}/approve`, {
+        staffNote: staffNote.trim() || null,
+        ...(divisions && { divisions }),
+    });

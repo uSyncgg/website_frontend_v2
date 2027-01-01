@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import apiClient from 'services/apiClient';
-import type { ClaimsOnListing, ClaimToReview } from 'services/claimReview';
+import type { ClaimedDivision, ClaimsOnListing, ClaimToReview } from 'services/claimReview';
 import type { ApiSchema } from 'types/api';
 import { AdminAnalytics } from './AdminAnalytics';
 
@@ -30,6 +30,7 @@ const claimOf = (host: string, changes: Partial<ClaimToReview> = {}): ClaimToRev
     cantApproveReason: null,
     losesBadge: false,
     losesHeaderImage: false,
+    divisions: [],
     ...changes,
 });
 
@@ -68,9 +69,9 @@ beforeEach(() => {
     });
 });
 
-const openTab = async () => {
+const openTab = async (address = '/admin/analytics?tab=claims') => {
     render(
-        <MemoryRouter initialEntries={['/admin/analytics?tab=claims']}>
+        <MemoryRouter initialEntries={[address]}>
             <Routes>
                 <Route path="/admin/analytics" element={<AdminAnalytics />} />
             </Routes>
@@ -287,4 +288,120 @@ test("claims that can't be loaded can be tried again", async () => {
     await click(section('Waiting for a review').getByRole('button', { name: 'Try again: Waiting for a review' }));
 
     expect(section('Waiting for a review').getByRole('listitem', { name: 'Claim by ace' })).toBeInTheDocument();
+});
+
+// ---- a League Parent and its divisions ----
+
+const scholars: ClaimsOnListing['listing'] = {
+    eventId: 'p1',
+    name: 'Scholars League',
+    kind: 'league_parent',
+    path: '/games/halo/leagues/scholars-league',
+    verified: false,
+};
+const divisionOf = (name: string, changes: Partial<ClaimedDivision> = {}): ClaimedDivision => ({
+    listing: {
+        eventId: `id-${name}`,
+        name,
+        kind: 'league',
+        path: `/games/halo/leagues/${name.toLowerCase()}`,
+        verified: false,
+    },
+    hasOwner: false,
+    claimedByOthers: false,
+    losesBadge: false,
+    losesHeaderImage: false,
+    ...changes,
+});
+const scholarsClaim = (...divisions: ClaimedDivision[]) =>
+    pageOf([{ listing: scholars, claims: [claimOf('ace', { divisions })] }]);
+const tick = (division: string) => claimBy('ace').getByRole('checkbox', { name: division });
+
+test('the divisions without an owner come ticked, and those left out are sent as such', async () => {
+    waiting = scholarsClaim(divisionOf('Gold'), divisionOf('Silver'), divisionOf('Bronze', { hasOwner: true }));
+    post.mockResolvedValue({});
+    await openTab();
+
+    expect(claimBy('ace').getByRole('group', { name: 'Divisions this host gets too' })).toBeInTheDocument();
+    expect(tick('Gold')).toBeChecked();
+    expect(tick('Silver')).toBeChecked();
+    expect(claimBy('ace').queryByRole('checkbox', { name: 'Bronze' })).not.toBeInTheDocument();
+    expect(claimBy('ace').getByText('Already owned, and staying with their owner: Bronze.')).toBeInTheDocument();
+
+    fireEvent.click(tick('Silver'));
+    await click(approveButton('ace'));
+
+    expect(post.mock.calls).toEqual([
+        [
+            '/admin/event-claims/claim-ace/approve',
+            { staffNote: null, divisions: { included: ['id-Gold'], leftOut: ['id-Silver'] } },
+        ],
+    ]);
+});
+
+test('a division another host is claiming is flagged, with a link to their claim', async () => {
+    waiting = scholarsClaim(divisionOf('Gold', { claimedByOthers: true }), divisionOf('Silver'));
+    await openTab();
+
+    expect(tick('Gold')).toHaveAccessibleDescription(
+        'Another host has a claim waiting on this one, which will be rejected. See the claims on Gold',
+    );
+    expect(tick('Silver')).not.toHaveAccessibleDescription();
+    const link = claimBy('ace').getByRole('link', { name: 'See the claims on Gold' });
+    expect(link).toHaveAttribute('href', '/admin/analytics?tab=claims&listing=id-Gold');
+
+    fireEvent.click(tick('Gold'));
+
+    expect(tick('Gold')).toHaveAccessibleDescription(
+        'Another host has a claim waiting on this one. See the claims on Gold',
+    );
+});
+
+test('that link shows only the claims on the division', async () => {
+    await openTab('/admin/analytics?tab=claims&listing=id-Gold');
+
+    expect(get).toHaveBeenCalledWith('/admin/event-claims', { params: { list: 'waiting', listing: 'id-Gold' } });
+    expect(get).toHaveBeenCalledWith('/admin/event-claims', { params: { list: 'reviewed', listing: 'id-Gold' } });
+    get.mockClear();
+
+    await click(screen.getByRole('link', { name: 'Show every claim' }));
+
+    expect(get).toHaveBeenCalledWith('/admin/event-claims', { params: { list: 'waiting' } });
+    expect(screen.queryByText(/Only the claims on one listing/)).not.toBeInTheDocument();
+});
+
+test('each ticked division warns of what it will lose', async () => {
+    waiting = scholarsClaim(
+        divisionOf('Gold', { losesBadge: true, losesHeaderImage: true }),
+        divisionOf('Silver', { losesBadge: true }),
+    );
+    await openTab();
+
+    const goldLoses = "This host isn't verified, so Gold will lose its Verified badge and its own Header Image.";
+    expect(claimBy('ace').getByText(goldLoses)).toBeInTheDocument();
+    expect(
+        claimBy('ace').getByText("This host isn't verified, so Silver will lose its Verified badge."),
+    ).toBeInTheDocument();
+
+    fireEvent.click(tick('Gold'));
+
+    expect(claimBy('ace').queryByText(goldLoses)).not.toBeInTheDocument();
+});
+
+test('divisions that changed meanwhile reload, with the new one ticked and the picks kept', async () => {
+    waiting = scholarsClaim(divisionOf('Gold'), divisionOf('Silver'));
+    const detail = "This league's divisions have changed since you opened the claim. Check them again.";
+    post.mockImplementationOnce(() => {
+        waiting = scholarsClaim(divisionOf('Gold'), divisionOf('Silver'), divisionOf('Iron'));
+        return Promise.reject({ response: { status: 409, data: { detail } } });
+    });
+    await openTab();
+    fireEvent.click(tick('Silver'));
+
+    await click(approveButton('ace'));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(`ace's claim for Scholars League wasn't approved: ${detail}`);
+    expect(tick('Iron')).toBeChecked();
+    expect(tick('Silver')).not.toBeChecked();
+    expect(approveButton('ace')).toBeEnabled();
 });
