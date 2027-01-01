@@ -101,6 +101,18 @@
     color: var(--ink);
 }
 
+.eventList {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.loadMore {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+}
+
 /* ---------- card actions (Edit, All stats) ---------- */
 .cardActions {
     display: flex;

@@ -82,6 +82,16 @@ export const getOwnListedEvents = (only: ListedGroup, cursor: string | null) => 
     return apiClient.get<ApiResponse<'/events/listed', 'get'>>('/events/listed', { params }).then((res) => res.data);
 };
 
+// A host profile's hosted and listed events together, a page at a time. Public.
+export const getProfileEvents = (publicId: string, cursor: string | null) => {
+    const params: ApiQuery<'/events/by-host/{public_id}', 'get'> = cursor ? { cursor } : {};
+    return apiClient
+        .get<ApiResponse<'/events/by-host/{public_id}', 'get'>>(`/events/by-host/${encodeURIComponent(publicId)}`, {
+            params,
+        })
+        .then((res) => res.data);
+};
+
 export const cancelListedEvent = (eventId: string) =>
     apiClient
         .post<ApiResponse<'/events/{event_id}/cancel', 'post'>>(`/events/${encodeURIComponent(eventId)}/cancel`)
