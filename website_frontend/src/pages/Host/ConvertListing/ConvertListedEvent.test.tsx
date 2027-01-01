@@ -297,7 +297,8 @@ describe('problems', () => {
         failNext('post', CONVERT_PATH, apiError(409, reason));
         await convert();
         expect(screen.getByRole('alert')).toHaveTextContent(reason);
-        expect(screen.getByText('Best of').nextElementSibling).toHaveTextContent('5');
+        await openStep(/Format/);
+        expect(screen.getByLabelText('Matches are best of')).toHaveValue('5');
     });
 });
 
@@ -350,6 +351,13 @@ it('converts once when pressed twice', async () => {
     await settleAll();
     expect(conversionsSent()).toHaveLength(1);
     expect(view.address()).toBe('/host/events/bracket-1');
+});
+
+it("isn't converted by the second click of a double click on Next", async () => {
+    await openConversion({}, 'review');
+    fireEvent.click(screen.getByRole('button', { name: 'Convert to Hosted' }), { detail: 2 });
+    await settleAll();
+    expect(conversionsSent()).toEqual([]);
 });
 
 describe("an event that can't be converted", () => {

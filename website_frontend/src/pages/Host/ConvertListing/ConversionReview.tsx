@@ -50,11 +50,14 @@ const Convert = () => {
                     {converting.message}
                 </p>
             )}
+            {/* A double click on Next ends on this button, and converting can't be undone. */}
             <button
                 type="button"
                 className={hostStyles.primaryBtn}
                 disabled={isConverting}
-                onClick={() => void convert()}
+                onClick={({ detail: clicks }) => {
+                    if (clicks <= 1) void convert();
+                }}
             >
                 {isConverting ? 'Converting…' : 'Convert to Hosted'}
             </button>
