@@ -5,7 +5,6 @@ import { useAsync } from 'hooks/useEvents';
 import { useRouteParams } from 'hooks/useRouteParams';
 import { eventDashboardUrl, ROUTE_PATHS } from 'routes/routePaths';
 import { getListingToEdit } from 'services/events';
-import type { ListingToEdit } from 'services/events';
 import { getApiErrorMessage, getLoadErrorMessage, isNotFound } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import hostStyles from '../Host.module.css';
@@ -40,8 +39,9 @@ const ListedEvent = ({ eventId }: { eventId: string }) => {
         <>
             {hasSaved && <SavedNotice key={loads} />}
             {listing ? (
-                <OpenListing
+                <EditListedEventForm
                     listing={listing}
+                    editor={editorFor(listing.eventType)}
                     onEdited={() => setHasSaved(false)}
                     onSaved={() => {
                         setHasSaved(true);
@@ -55,23 +55,6 @@ const ListedEvent = ({ eventId }: { eventId: string }) => {
             )}
         </>
     );
-};
-
-type OpenListingProps = { listing: ListingToEdit; onEdited: () => void; onSaved: () => void };
-
-const OpenListing = ({ listing, ...props }: OpenListingProps) => {
-    const editor = editorFor(listing.eventType);
-    if (!editor) {
-        return (
-            <EmptyState title="This event can't be edited here yet">
-                <p className={hostStyles.muted}>
-                    This type of event can't be edited on the site for now. Contact uSync support to change it.
-                </p>
-                <DashboardLink />
-            </EmptyState>
-        );
-    }
-    return <EditListedEventForm listing={listing} editor={editor} {...props} />;
 };
 
 const NotEditable = ({ error, onTryAgain }: { error: unknown; onTryAgain: () => void }) => {
