@@ -51,7 +51,11 @@ export const convertListedEventUrl = (
     eventId: string,
     { step, field }: Pick<EventFormAddress, 'step' | 'field'> = {},
 ): string =>
-    `${generatePath(ROUTE_PATHS.convertListedEvent, { eventId })}${step ? `?step=${step}` : ''}${field ? `#${field}` : ''}`;
+    formStepUrl(
+        generatePath(ROUTE_PATHS.convertListedEvent, { eventId }),
+        new URLSearchParams(step ? { step } : {}),
+        field,
+    );
 
 type EventDashboardTab = 'entered' | 'teams' | 'hosting' | 'archived';
 export const eventDashboardUrl = (tab?: EventDashboardTab) =>
@@ -79,8 +83,12 @@ export const createEventUrl = ({ draftId, from, step, field, type, game }: Event
     if (step) params.set('step', step);
     if (type) params.set('type', type);
     if (game) params.set('game', game);
+    return formStepUrl(ROUTE_PATHS.createEvent, params, field);
+};
+
+const formStepUrl = (path: string, params: URLSearchParams, field: string | undefined): string => {
     const query = params.toString();
-    return `${ROUTE_PATHS.createEvent}${query ? `?${query}` : ''}${field ? `#${field}` : ''}`;
+    return `${path}${query ? `?${query}` : ''}${field ? `#${field}` : ''}`;
 };
 
 export const teamUrl = (teamId: string) => generatePath(ROUTE_PATHS.team, { teamId });

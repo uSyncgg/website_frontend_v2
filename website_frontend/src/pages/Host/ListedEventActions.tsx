@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { OwnListedEvent } from 'hooks/useOwnListedEvents';
 import { cancelListedEvent, deleteListedEvent } from 'services/events';
 import { getApiErrorMessage } from 'utils/apiError';
+import { passesSoldText } from 'utils/passesSold';
+import { DoneNotice } from './DoneNotice';
 import { Modal } from './hostShared';
 import styles from './Host.module.css';
 
@@ -38,9 +40,7 @@ const ACTIONS: Record<ListedEventAction, ActionTexts> = {
 
 // Never when: staff refund each pass by hand.
 const refundText = (paidPasses: number) =>
-    paidPasses === 1
-        ? '1 pass sold. uSync staff will refund it.'
-        : `${paidPasses} passes sold. uSync staff will refund them.`;
+    `${passesSoldText(paidPasses)} uSync staff will refund ${paidPasses === 1 ? 'it' : 'them'}.`;
 
 /** Cancelling and deleting the events of a list, which `reload` brings up to date. Show both elements beside it. */
 export const useListedEventActions = (reload: () => Promise<void>) => {
@@ -59,7 +59,7 @@ export const useListedEventActions = (reload: () => Promise<void>) => {
 
     return {
         ask,
-        doneNotice: done ? <DoneNotice message={done} /> : null,
+        doneNotice: done ? <DoneNotice>{done}</DoneNotice> : null,
         dialog: asking && (
             <ConfirmAction
                 {...asking}
@@ -73,17 +73,6 @@ export const useListedEventActions = (reload: () => Promise<void>) => {
             />
         ),
     };
-};
-
-const DoneNotice = ({ message }: { message: string }) => {
-    const notice = useRef<HTMLParagraphElement>(null);
-    // The button that had focus is gone.
-    useEffect(() => notice.current?.focus(), []);
-    return (
-        <p ref={notice} role="status" tabIndex={-1} className={styles.publishedNotice}>
-            {message}
-        </p>
-    );
 };
 
 type ConfirmActionProps = {

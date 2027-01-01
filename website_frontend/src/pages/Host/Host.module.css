@@ -41,7 +41,7 @@
 }
 
 /* The look of .mockBanner, for good news. */
-.publishedNotice {
+.doneNotice {
     composes: mockBanner;
     border-color: rgba(107, 207, 143, 0.45);
     background: rgba(107, 207, 143, 0.07);

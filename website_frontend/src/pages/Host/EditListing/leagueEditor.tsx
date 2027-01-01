@@ -1,13 +1,12 @@
-import type { ReactNode } from 'react';
-import { GAMES } from 'data/games';
 import type { ListingChanges, ListingToEdit } from 'services/events';
-import { localStartIn } from 'utils/zonedTime';
+import { dayAfter, todayIn } from 'utils/zonedTime';
 import hostStyles from '../Host.module.css';
 import { LastDayField } from '../EventForm/basicsFields';
 import { CheckboxField, ChoiceField, TextField } from '../EventForm/fields';
 import type { Choice } from '../EventForm/fields';
 import { TimezoneField } from '../EventForm/TimezoneField';
 import { ENDS_NOW } from './endsAtOnce';
+import { FixedFact, FixedGame } from './FixedFact';
 import { useListing } from './ListingContext';
 import type { ListingEditor } from './listingEditors';
 import { leagueTimezone } from './listingForm';
@@ -32,10 +31,9 @@ const LEAGUE_TYPES: Choice<LeagueType>[] = [
 
 const LeagueBasics = () => {
     const { listing, form, edit } = useListing();
-    const game = GAMES.find(({ bracketKey }) => bracketKey === listing.game);
     return (
         <>
-            <FixedFact label="Game">{game?.name ?? listing.game}. It can't be changed here.</FixedFact>
+            <FixedGame />
             {listing.leagueParentName && (
                 <FixedFact label="League Parent">{listing.leagueParentName}. Only uSync staff can change it.</FixedFact>
             )}
@@ -66,13 +64,6 @@ const LeagueBasics = () => {
         </>
     );
 };
-
-const FixedFact = ({ label, children }: { label: string; children: ReactNode }) => (
-    <div>
-        <span className={hostStyles.fieldLabel}>{label}</span>
-        <p className={hostStyles.muted}>{children}</p>
-    </div>
-);
 
 const WhenItRuns = () => {
     const { listing, form, edit } = useListing();
@@ -118,19 +109,13 @@ const leagueWarnings = (listing: ListingToEdit, form: ListingForm, changes: List
     const startDate = 'startDate' in changes ? changes.startDate : listing.startDate;
     if (!startDate) return [];
     const endDate = 'endDate' in changes ? changes.endDate : listing.endDate;
-    const today = localStartIn(new Date().toISOString(), leagueTimezone(form)).date;
+    const today = todayIn(leagueTimezone(form));
     return startDate <= today && (endDate ?? dayAfter(startDate)) < today ? [ENDS_NOW] : [];
 };
 
 const isSeasonal = (listing: ListingToEdit, changes: ListingChanges): boolean => {
     const seasons = changes.seasons ?? listing.seasons;
     return seasons.length > 0 || (listing.seasonText !== null && !changes.startDate);
-};
-
-const dayAfter = (day: string): string => {
-    const next = new Date(`${day}T00:00:00Z`);
-    next.setUTCDate(next.getUTCDate() + 1);
-    return next.toISOString().slice(0, 10);
 };
 
 export const LEAGUE_EDITOR: ListingEditor = {

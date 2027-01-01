@@ -1,11 +1,12 @@
 import type { ListingChanges, ListingToEdit } from 'services/events';
-import hostStyles from '../Host.module.css';
+import { passesSoldText } from 'utils/passesSold';
 import { AddressField } from '../EventForm/AddressField';
 import { LanGameField, LastDayField, TeamSizeField } from '../EventForm/basicsFields';
 import { isAsked } from '../EventForm/eventForm';
 import { useHeldPick } from '../EventForm/heldPick';
 import { VenueStart } from '../EventForm/StartFields';
 import { endsAtOnceWarnings } from './endsAtOnce';
+import { FixedFact } from './FixedFact';
 import { useListing } from './ListingContext';
 import type { ListingEditor } from './listingEditors';
 import { PLACE_FIELDS } from './listingForm';
@@ -30,10 +31,9 @@ const TextLocation = () => {
     const { listing } = useListing();
     if (listing.address || !listing.location) return null;
     return (
-        <div>
-            <span className={hostStyles.fieldLabel}>Location on your listing</span>
-            <p className={hostStyles.muted}>{listing.location}. It stays until you save a new address.</p>
-        </div>
+        <FixedFact label="Location on your listing">
+            {listing.location}. It stays until you save a new address.
+        </FixedFact>
     );
 };
 
@@ -48,9 +48,7 @@ const DATE_AND_PLACE = ['startsAt', 'endDate', ...PLACE_FIELDS] as const;
 const soldPassesWarnings = ({ paidPasses }: ListingToEdit, changes: ListingChanges): string[] => {
     if (paidPasses === 0 || !DATE_AND_PLACE.some((field) => field in changes)) return [];
     return [
-        paidPasses === 1
-            ? "1 pass sold. uSync won't tell the buyer, so contact them yourself."
-            : `${paidPasses.toLocaleString('en-US')} passes sold. uSync won't tell buyers, so contact them yourself.`,
+        `${passesSoldText(paidPasses)} uSync won't tell ${paidPasses === 1 ? 'the buyer' : 'buyers'}, so contact them yourself.`,
     ];
 };
 
