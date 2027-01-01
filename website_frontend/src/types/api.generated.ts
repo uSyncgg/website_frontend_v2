@@ -193,6 +193,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/listed/tournaments/{game}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Current Listed Tournaments
+         * @description A game's listed tournaments but Past and Cancelled Events, soonest first. The hosted ones are at
+         *     GET /brackets/discover.
+         *
+         *     ::param game the game's name, such as "Call of Duty"
+         */
+        get: operations["current_listed_tournaments_events_listed_tournaments__game__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/by-host/{public_id}": {
         parameters: {
             query?: never;
@@ -4863,6 +4886,61 @@ export interface components {
             game: string;
         };
         /**
+         * ListedTournamentOut
+         * @description A listed tournament's card on its game's tournaments page.
+         */
+        ListedTournamentOut: {
+            /**
+             * Hosting
+             * @enum {string}
+             */
+            hosting: "listed" | "hosted";
+            /**
+             * Bracket Public Id
+             * @description A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a staff-built bracket.
+             */
+            bracket_public_id: string | null;
+            /** Stage */
+            stage: ("upcoming" | "underway" | "complete" | "cancelled") | ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled");
+            /** Team Size */
+            team_size: string | null;
+            /**
+             * Staff Fee Details
+             * @description What uSync staff wrote of a listed event's cost, shown instead of its entry fee and prize. Empty if they wrote nothing, and for a hosted event.
+             */
+            staff_fee_details: string[];
+            /** Entry Fee Cents */
+            entry_fee_cents: number | null;
+            /** Prize Cents */
+            prize_cents: number | null;
+            /** Prize Basis */
+            prize_basis: ("guaranteed" | "entrant_based") | null;
+            /**
+             * Entry Fee Text
+             * @description What a hosted event's host says of its fee, such as one paid outside uSync. Null if they say nothing, and for a listed event.
+             */
+            entry_fee_text: string | null;
+            /**
+             * Prize Text
+             * @description What a hosted event's host says of its prize. Null if they say nothing, and for a listed event.
+             */
+            prize_text: string | null;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Path */
+            path: string;
+        };
+        /**
          * ListingEditForm
          * @description What to change of a listed event. A field that isn't sent stays as it is, and null empties it.
          *     Its type and URL can't change, so they're refused like any other key it doesn't know.
@@ -7677,6 +7755,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnListingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    current_listed_tournaments_events_listed_tournaments__game__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListedTournamentOut"][];
                 };
             };
             /** @description Validation Error */
