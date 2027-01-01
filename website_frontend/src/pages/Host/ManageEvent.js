@@ -29,6 +29,7 @@ import {
     manageEventUrl,
 } from 'routes/routePaths';
 import { refreshWallet } from 'services/wallet';
+import { formatDate } from 'utils/formatDate';
 import { formatMoney } from 'utils/moneyFormat';
 import { Avatar, PlayerPicker } from 'components/Teams/TeamParts';
 import {
@@ -37,7 +38,6 @@ import {
     ShareButton,
     StageChip,
     capacityLabel,
-    formatDate,
     formatLabel,
     unitLabel,
     EventLoading,
@@ -50,7 +50,7 @@ import {
 import { EditHostedDetails } from './EditHostedDetails';
 import { EventImagesCard } from './EventImagesCard';
 import { SearchSelect } from './SearchSelect';
-import { useManagingRole } from './useManagingRole';
+import { useManagingRole, whose } from './useManagingRole';
 import styles from './Host.module.css';
 import { isListedLan, statedPrize } from 'utils/hostEvents';
 
@@ -193,9 +193,6 @@ const NEXT_STEPS = {
 
 const nextStep = (event) =>
     event.stage === 'seeding' && !event.bracket ? NEXT_STEPS.seedingWithoutDraft : NEXT_STEPS[event.stage];
-
-// The guarantee and the host cut belong to the event's owner, whoever else is running the event.
-const whose = (event) => (event.isEventOwner ? 'your' : "the host's");
 
 const payoutNote = (event) => {
     if (event.stage === 'paid_out') return ` Prizes and ${whose(event)} share have been paid out to wallets.`;

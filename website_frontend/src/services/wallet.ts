@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import apiClient from './apiClient';
 import { formatMoney } from 'utils/moneyFormat';
 import type { ApiResponse, ApiSchema } from 'types/api';
-import { apiErrorStatus } from 'utils/apiErrorStatus';
+import { apiErrorStatus, isUnanswered } from 'utils/apiErrorStatus';
 
 export type Wallet = ApiSchema<'WalletOut'>;
 export type WalletState = { wallet: Wallet | null; loading: boolean; error: string };
@@ -102,11 +102,6 @@ export const newIdempotencyKey = (): string =>
         ? window.crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 
-const transient = (err: unknown): boolean => {
-    const status = apiErrorStatus(err);
-    return status === undefined || status >= 500;
-};
-
 const retrying = async <T>(
     call: () => Promise<T>,
     { tries = 3, waitMs = 800 }: { tries?: number; waitMs?: number } = {},
@@ -115,7 +110,7 @@ const retrying = async <T>(
         try {
             return await call();
         } catch (err) {
-            if (attempt >= tries || !transient(err)) throw err;
+            if (attempt >= tries || !isUnanswered(err)) throw err;
             await new Promise((resolve) => setTimeout(resolve, waitMs * attempt));
         }
     }

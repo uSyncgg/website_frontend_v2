@@ -4,7 +4,9 @@ import { ShareButton as SiteShareButton } from 'components/ShareButton/ShareButt
 import { EVENT_TYPES, PLATFORMS, gameDisplayName, isListedLan, statedPrize } from 'utils/hostEvents';
 import { DismissibleError } from 'components/DismissibleError/DismissibleError';
 import { bracketUrl } from 'routes/routePaths';
-import { useBracketError, clearBracketError, STAGE_LABELS } from 'services/brackets';
+import { useBracketError, clearBracketError } from 'services/brackets';
+import { EVENT_STAGE_LABELS } from 'utils/eventStage';
+import { formatDate } from 'utils/formatDate';
 import styles from './Host.module.css';
 
 export const TEAM_SIZES = ['1v1', '2v2', '3v3', '4v4', '5v5'];
@@ -47,15 +49,6 @@ export const RulesetInfo = ({ event }) =>
         <p className={styles.muted}>No ruleset picked for this event.</p>
     );
 
-export const formatDate = (iso) =>
-    new Date(iso).toLocaleString('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-    });
-
 export const entrantsById = (event) => Object.fromEntries(event.entrants.map((e) => [e.id, e]));
 
 export const isTeamEvent = (event) => event.teamSize !== '1v1';
@@ -72,7 +65,7 @@ export const capacityLabel = (event) => {
 export const publicEventUrl = (event) => `${window.location.origin}${bracketUrl(event.id)}`;
 
 export const StageChip = ({ stage }) => (
-    <span className={`${styles.chip} ${styles[`stage_${stage}`]}`}>{STAGE_LABELS[stage]}</span>
+    <span className={`${styles.chip} ${styles[`stage_${stage}`]}`}>{EVENT_STAGE_LABELS[stage]}</span>
 );
 
 // The last thing that went wrong saving to the server (a sign-up, a score, a seeding...).

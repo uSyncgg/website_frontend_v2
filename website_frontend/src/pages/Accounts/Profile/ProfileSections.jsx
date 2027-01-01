@@ -4,23 +4,23 @@ import { useAuth } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
 import { useOwnListedEvents } from 'hooks/useOwnListedEvents';
 import { bracketUrl, createEventUrl, editListedEventUrl, eventDashboardUrl, manageEventUrl } from 'routes/routePaths';
-import { useHostEvents, useEnteredEvents, STAGE_LABELS } from 'services/brackets';
+import { useHostEvents, useEnteredEvents } from 'services/brackets';
 import { getMyTeams } from 'services/teams';
 import { TeamCard } from 'components/Teams/TeamParts';
 import teamStyles from 'components/Teams/Teams.module.css';
 import { eventPageUrl } from 'utils/eventPageUrl';
 import { EVENT_TYPES } from 'utils/hostEvents';
 import { canPostEvents } from 'utils/profiles';
-import { formatDate } from 'pages/Host/hostShared';
-import { LISTED_TYPE_LABELS } from 'pages/Host/listedEventLabels';
-import { dateText } from 'pages/Host/ListedEvents';
+import { EVENT_STAGE_LABELS } from 'utils/eventStage';
+import { formatDate } from 'utils/formatDate';
+import { dateText, LISTED_TYPE_LABELS } from 'utils/listedEvents';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
 
 const hostedRow = (event) => ({
     id: event.id,
     name: event.name,
-    about: [event.game, EVENT_TYPES[event.eventType] ?? 'Event', STAGE_LABELS[event.stage]],
+    about: [event.game, EVENT_TYPES[event.eventType] ?? 'Event', EVENT_STAGE_LABELS[event.stage]],
     startsAt: event.startsAt,
     when: formatDate(event.startsAt),
 });
@@ -28,7 +28,7 @@ const hostedRow = (event) => ({
 const listedRow = (event) => ({
     id: event.id,
     name: event.name,
-    about: [event.game, LISTED_TYPE_LABELS[event.eventType], STAGE_LABELS[event.stage]],
+    about: [event.game, LISTED_TYPE_LABELS[event.eventType], EVENT_STAGE_LABELS[event.stage]],
     startsAt: event.startsAt,
     when: dateText(event),
     note: 'Listed',

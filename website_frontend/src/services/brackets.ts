@@ -4,7 +4,6 @@ import { getApiErrorMessage } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { allMatches, type BuiltBracket, type BuiltMatch } from 'utils/bracket';
 import { eventPoolBreakdown, type EventMoneyInputs, type EventPoolBreakdown } from 'utils/eventPool';
-import { EVENT_STAGE_LABELS } from 'utils/eventStage';
 import { isListedLan, type EventType } from 'utils/hostEvents';
 import type { AxiosResponse } from 'axios';
 import { changeEventAddress } from './addresses';
@@ -356,8 +355,6 @@ export const canChangeDetails = (event: Pick<HostedEvent, 'listedLan' | 'stage'>
 // misleading notice. A listed LAN's bracket keeps its delay: its stages are #170's.
 export const canDelayStart = (event: Pick<HostedEvent, 'listedLan' | 'stage'>): boolean =>
     isListedLan(event) || isBeforeLive(event);
-
-export const STAGE_LABELS: Partial<Record<string, string>> = EVENT_STAGE_LABELS;
 
 // ---- money ------------------------------------------------------------------
 

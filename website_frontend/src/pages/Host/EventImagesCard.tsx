@@ -1,6 +1,7 @@
 import { canChangeDetails, showOwnImages } from 'services/brackets';
 import type { HostedEvent } from 'services/brackets';
 import { PublishedEventImages, usePublishedImages } from './PublishedEventImages';
+import { whose } from './useManagingRole';
 import styles from './Host.module.css';
 
 /** A hosted event's own images on its manage page, for as long as they can change. */
@@ -15,7 +16,7 @@ export const EventImagesCard = ({ event }: { event: HostedEvent }) => {
                 changes={changes}
                 onChange={changeImage}
                 isVerified={event.verified}
-                verifiedSubject={event.isEventOwner ? 'your account' : "the host's account"}
+                verifiedSubject={`${whose(event)} account`}
             />
         </section>
     );

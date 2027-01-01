@@ -4,28 +4,11 @@ import { FaCalendarAlt } from 'react-icons/fa';
 import type { OwnListedEvent, OwnListedEvents } from 'hooks/useOwnListedEvents';
 import { convertListedEventUrl, editListedEventUrl } from 'routes/routePaths';
 import { eventPageUrl } from 'utils/eventPageUrl';
-import { localStartIn } from 'utils/zonedTime';
-import { StageChip, formatDate } from './hostShared';
-import { LISTED_TYPE_LABELS } from './listedEventLabels';
+import { dateText, LISTED_TYPE_LABELS } from 'utils/listedEvents';
+import { StageChip } from './hostShared';
 import { useListedEventActions } from './ListedEventActions';
 import type { AskListedEventAction } from './ListedEventActions';
 import styles from './Host.module.css';
-
-// Both days are read as UTC midnights, so the viewer's own timezone can't move them.
-const DAYS = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-
-// A tournament is played online, so its start is in the viewer's own time. The others are days where the event is.
-export const dateText = ({
-    eventType,
-    startsAt,
-    endDate,
-    timezone,
-}: Pick<OwnListedEvent, 'eventType' | 'startsAt' | 'endDate' | 'timezone'>): string => {
-    if (startsAt === null || timezone === null) return 'No dates set';
-    if (eventType === 'tournament') return formatDate(startsAt);
-    const firstDay = localStartIn(startsAt, timezone).date;
-    return DAYS.formatRange(new Date(firstDay), new Date(endDate ?? firstDay));
-};
 
 type ListedEventCardProps = {
     event: OwnListedEvent;

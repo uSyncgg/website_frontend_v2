@@ -1,5 +1,5 @@
 import type { ListingChanges, ListingToEdit } from 'services/events';
-import { localStartIn } from 'utils/zonedTime';
+import { todayIn } from 'utils/zonedTime';
 import { startTimezone } from '../EventForm/eventForm';
 import type { ListingForm } from './listingForm';
 
@@ -13,7 +13,7 @@ export const ENDS_NOW =
 export const endsAtOnceWarnings = (listing: ListingToEdit, form: ListingForm, changes: ListingChanges): string[] => {
     const startsAt = changes.startsAt ?? listing.startsAt;
     if (!('endDate' in changes) || !startsAt || Date.parse(startsAt) > Date.now()) return [];
-    const today = localStartIn(new Date().toISOString(), startTimezone(form)).date;
+    const today = todayIn(startTimezone(form));
     if (changes.endDate && changes.endDate >= today) return [];
     return [ENDS_NOW];
 };

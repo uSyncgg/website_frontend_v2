@@ -2,24 +2,18 @@ import { Link, useLocation } from 'react-router';
 import { FaRegClock, FaGamepad, FaUsers, FaTrophy, FaMapMarkerAlt } from 'react-icons/fa';
 import { useCurrentUser } from 'hooks';
 import { bracketUrl, createEventUrl, profileUrl } from 'routes/routePaths';
-import { useDiscoverEvents, STAGE_LABELS } from 'services/brackets';
+import { useDiscoverEvents } from 'services/brackets';
 import { findGameByApiName } from 'data/games';
 import { eventContextFromPath, gameDisplayName, EVENT_TYPES, PLATFORMS, POSTABLE_EVENT_TYPES } from 'utils/hostEvents';
 import { isOfferedPosting } from 'utils/profiles';
+import { EVENT_STAGE_LABELS } from 'utils/eventStage';
 import { formatMoney } from 'utils/moneyFormat';
+import { viewerStart } from 'utils/tournamentTimes';
 import card from 'components/TournamentCard/TournamentCard.module.css';
 import styles from './HostedEvents.module.css';
 
 // Event cards show whole dollars compactly: "$5 / player", "$500 guaranteed".
 const WHOLE = { wholeDollars: true };
-
-// "Sat, Nov 28 · 8:00 PM EST", in the viewer's own time zone.
-const startText = (iso) => {
-    const date = new Date(iso);
-    const day = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-    const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
-    return `${day} · ${time}`;
-};
 
 const prizeText = (event) => {
     if (event.prizeFunding === 'guaranteed') return `${formatMoney(event.guaranteeCents, WHOLE)} guaranteed`;
@@ -54,7 +48,7 @@ const HostedEventCard = ({ event }) => {
                         {event.name}
                     </Link>
                     <span className={`${styles.stage} ${event.stage === 'live' ? styles.live : ''}`}>
-                        {STAGE_LABELS[event.stage] ?? event.stage}
+                        {EVENT_STAGE_LABELS[event.stage] ?? event.stage}
                     </span>
                 </h3>
                 <p className={styles.details}>
@@ -76,7 +70,7 @@ const HostedEventCard = ({ event }) => {
 
                 <div className={card.metaRow}>
                     <span className={card.metaTime}>
-                        <FaRegClock /> {startText(event.startsAt)}
+                        <FaRegClock /> {viewerStart(event.startsAt)}
                     </span>
                     <span className={card.metaItem}>
                         <FaGamepad /> {PLATFORMS[event.platform] ?? event.platform}

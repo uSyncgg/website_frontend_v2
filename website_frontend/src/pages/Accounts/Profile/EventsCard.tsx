@@ -2,11 +2,10 @@ import { Link } from 'react-router';
 import { ProfileCard } from 'components';
 import { useProfileEvents } from 'hooks/useProfileEvents';
 import type { ProfileEvent } from 'hooks/useProfileEvents';
-import { LISTED_TYPE_LABELS } from 'pages/Host/listedEventLabels';
-import { dateText } from 'pages/Host/ListedEvents';
 import { bracketUrl } from 'routes/routePaths';
 import { eventPageUrl } from 'utils/eventPageUrl';
 import { EVENT_STAGE_LABELS } from 'utils/eventStage';
+import { dateText, LISTED_TYPE_LABELS } from 'utils/listedEvents';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
 

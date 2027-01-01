@@ -1,5 +1,6 @@
 import type { ConversionForm, ConversionStart, ListingToEdit } from 'services/events';
 import { formatMoney } from 'utils/moneyFormat';
+import { PRIZE_BASIS_LABELS } from 'utils/prizeBasis';
 import { eventFormFromSaved, isAsked, readEventForm } from '../EventForm/eventForm';
 import type { EventForm } from '../EventForm/eventForm';
 import { guaranteeToPay, hostedMoney, missingEntryFee } from '../EventForm/eventFormMoney';
@@ -59,12 +60,7 @@ export const advertisedPrize = (
 ): string | null => {
     if (!prizeCents || feeBullets.length > 0) return null;
     const amount = `a ${formatMoney(prizeCents, { wholeDollars: true })} prize pool`;
-    return prizeBasis ? `${amount}, ${BASIS[prizeBasis]}` : amount;
-};
-
-const BASIS: Record<NonNullable<ConversionStart['prizeBasis']>, string> = {
-    guaranteed: 'guaranteed',
-    entrant_based: 'based on entrants',
+    return prizeBasis ? `${amount}, ${PRIZE_BASIS_LABELS[prizeBasis].toLowerCase()}` : amount;
 };
 
 /** Tells the host when players won't get the prize the listing promises. Null while the new one isn't filled in. */

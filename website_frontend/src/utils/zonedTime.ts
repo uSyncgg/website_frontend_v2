@@ -67,9 +67,28 @@ export const dayAndTime = (at: string, timezone: string): { day: string; time: s
     }).format(new Date(at)),
 });
 
+// A day has no time or timezone ("2027-03-05"). Read as a UTC midnight, the viewer's own timezone can't move it.
+const utcMidnight = (day: string): Date => new Date(`${day}T00:00:00Z`);
+
 /** "Friday, March 5, 2027" for "2027-03-05". */
 export const longDay = (day: string): string =>
-    new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', dateStyle: 'full' }).format(new Date(`${day}T00:00:00Z`));
+    new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', dateStyle: 'full' }).format(utcMidnight(day));
+
+/** "Mar 5" for "2027-03-05". */
+export const shortDay = (day: string): string =>
+    new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(utcMidnight(day));
+
+/** "Mar 5 – 7, 2027", or one day alone. */
+export const dayRange = (firstDay: string, lastDay: string, month: 'short' | 'long' = 'short'): string =>
+    new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month, day: 'numeric', year: 'numeric' }).formatRange(
+        utcMidnight(firstDay),
+        utcMidnight(lastDay),
+    );
+
+export const dayAfter = (day: string): string =>
+    new Date(utcMidnight(day).getTime() + DAY_MS).toISOString().slice(0, 10);
+
+export const todayIn = (timezone: string): string => localStartIn(new Date().toISOString(), timezone).date;
 
 /** "7:00 PM" for "19:00". */
 export const clockTime = (time: string): string =>
