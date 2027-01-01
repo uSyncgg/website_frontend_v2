@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Link } from 'react-router';
 import { FaCalendarAlt } from 'react-icons/fa';
 import type { OwnListedEvent, OwnListedEvents } from 'hooks/useOwnListedEvents';
-import { editListedEventUrl } from 'routes/routePaths';
+import { convertListedEventUrl, editListedEventUrl } from 'routes/routePaths';
 import { eventPageUrl } from 'utils/eventPageUrl';
 import { localStartIn } from 'utils/zonedTime';
 import { StageChip, formatDate } from './hostShared';
@@ -54,7 +54,8 @@ export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEvent
                     <FaCalendarAlt aria-hidden="true" /> <span>{dateText(event)}</span>
                 </span>
             </div>
-            {(pageUrl || canEdit || event.canCancel || event.canDelete) && (
+            {event.cantConvertReason && <p className={styles.muted}>{event.cantConvertReason}</p>}
+            {(pageUrl || canEdit || event.canConvert || event.canCancel || event.canDelete) && (
                 <div className={styles.eventCardActions}>
                     {pageUrl && (
                         <Link
@@ -72,6 +73,15 @@ export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEvent
                             aria-label={`Edit ${event.name}`}
                         >
                             Edit
+                        </Link>
+                    )}
+                    {event.canConvert && (
+                        <Link
+                            to={convertListedEventUrl(event.id)}
+                            className={`${styles.secondaryBtn} ${styles.smallBtn}`}
+                            aria-label={`Convert ${event.name} to Hosted`}
+                        >
+                            Convert to Hosted
                         </Link>
                     )}
                     {event.canCancel && (
