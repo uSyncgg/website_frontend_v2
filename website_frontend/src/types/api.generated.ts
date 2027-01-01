@@ -1786,6 +1786,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/event-claims/{claim_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rejectclaim
+         * @description Rejects one waiting claim, and tells its host why in the app and by email. They can file a new one.
+         *     409 if it's been reviewed already, 403 if this staff member can't. Audit logged.
+         */
+        post: operations["rejectClaim_admin_event_claims__claim_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/event-drafts": {
         parameters: {
             query?: never;
@@ -3369,11 +3390,34 @@ export interface components {
             /** Matchid */
             matchId: string | null;
         };
+        /** ClaimRefusalOut */
+        ClaimRefusalOut: {
+            /**
+             * Status
+             * @description Revoked: it was approved, and uSync staff undid that
+             * @enum {string}
+             */
+            status: "rejected" | "revoked";
+            /**
+             * Reason
+             * @description What uSync staff told the host. Null for one reviewed before they had to say
+             */
+            reason: string | null;
+        };
+        /** ClaimRejectionIn */
+        ClaimRejectionIn: {
+            /**
+             * Reasonforhost
+             * @description The host is sent it, and sees it on the claim page
+             */
+            reasonForHost: string;
+        };
         /**
          * ClaimTargetOut
          * @description GET /host/event-claims/events/{event_id}: what the claim page needs to show before the form.
          *     `owned` means another account already owns it; `pending_claim` means this account already has a
-         *     claim under review. Either one means the form shouldn't be shown.
+         *     claim under review. `cancelled` means the event was called off. Any of them means the form
+         *     shouldn't be shown.
          */
         ClaimTargetOut: {
             /**
@@ -3389,6 +3433,10 @@ export interface components {
             owned: boolean;
             /** Pending Claim */
             pending_claim: boolean;
+            /** Cancelled */
+            cancelled: boolean;
+            /** @description Why this account's last claim on it was turned down. Null if that one is waiting or approved, or there is none */
+            last_refusal: components["schemas"]["ClaimRefusalOut"] | null;
         };
         /**
          * ClaimedListingOut
@@ -3887,6 +3935,11 @@ export interface components {
              * @description Why the staff member asking can't approve it now. Null if they can, and once it's reviewed
              */
             cantApproveReason: string | null;
+            /**
+             * Cantrejectreason
+             * @description As cantApproveReason, for rejecting it
+             */
+            cantRejectReason: string | null;
             /**
              * Losesbadge
              * @description Whether approving it takes the listing's Verified badge away
@@ -10440,6 +10493,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ClaimApprovalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rejectClaim_admin_event_claims__claim_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimRejectionIn"];
             };
         };
         responses: {

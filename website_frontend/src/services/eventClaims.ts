@@ -4,8 +4,8 @@ import type { ApiResponse } from 'types/api';
 // Both routes need a logged-in user. apiClient's interceptor attaches Supabase's current
 // access token to every request, so nothing here sets the Authorization header.
 
-// { event_id, name, event_type, owned, pending_claim }: the event's real name (from the
-// backend, not the URL) and whether this account can still claim it. 404 if there's no such event.
+// The event's real name (from the backend, not the URL), whether this account can still claim it, and
+// why its last claim was turned down. 404 if there's no such event.
 export const getClaimTarget = (eventId: string) =>
     apiClient
         .get<ApiResponse<'/host/event-claims/events/{event_id}', 'get'>>(

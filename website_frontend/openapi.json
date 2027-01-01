@@ -4368,6 +4368,58 @@
         }
       }
     },
+    "/admin/event-claims/{claim_id}/reject": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Rejectclaim",
+        "description": "Rejects one waiting claim, and tells its host why in the app and by email. They can file a new one.\n409 if it's been reviewed already, 403 if this staff member can't. Audit logged.",
+        "operationId": "rejectClaim_admin_event_claims__claim_id__reject_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimRejectionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/event-drafts": {
       "get": {
         "tags": [
@@ -9571,6 +9623,53 @@
         ],
         "title": "ClaimOut"
       },
+      "ClaimRefusalOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "rejected",
+              "revoked"
+            ],
+            "title": "Status",
+            "description": "Revoked: it was approved, and uSync staff undid that"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "What uSync staff told the host. Null for one reviewed before they had to say"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "reason"
+        ],
+        "title": "ClaimRefusalOut"
+      },
+      "ClaimRejectionIn": {
+        "properties": {
+          "reasonForHost": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reasonforhost",
+            "description": "The host is sent it, and sees it on the claim page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reasonForHost"
+        ],
+        "title": "ClaimRejectionIn"
+      },
       "ClaimTargetOut": {
         "properties": {
           "event_id": {
@@ -9593,6 +9692,21 @@
           "pending_claim": {
             "type": "boolean",
             "title": "Pending Claim"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "title": "Cancelled"
+          },
+          "last_refusal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClaimRefusalOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why this account's last claim on it was turned down. Null if that one is waiting or approved, or there is none"
           }
         },
         "type": "object",
@@ -9601,10 +9715,12 @@
           "name",
           "event_type",
           "owned",
-          "pending_claim"
+          "pending_claim",
+          "cancelled",
+          "last_refusal"
         ],
         "title": "ClaimTargetOut",
-        "description": "GET /host/event-claims/events/{event_id}: what the claim page needs to show before the form.\n`owned` means another account already owns it; `pending_claim` means this account already has a\nclaim under review. Either one means the form shouldn't be shown."
+        "description": "GET /host/event-claims/events/{event_id}: what the claim page needs to show before the form.\n`owned` means another account already owns it; `pending_claim` means this account already has a\nclaim under review. `cancelled` means the event was called off. Any of them means the form\nshouldn't be shown."
       },
       "ClaimedListingOut": {
         "properties": {
@@ -11080,6 +11196,18 @@
             "title": "Cantapprovereason",
             "description": "Why the staff member asking can't approve it now. Null if they can, and once it's reviewed"
           },
+          "cantRejectReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantrejectreason",
+            "description": "As cantApproveReason, for rejecting it"
+          },
           "losesBadge": {
             "type": "boolean",
             "title": "Losesbadge",
@@ -11107,6 +11235,7 @@
           "staffNote",
           "reasonForHost",
           "cantApproveReason",
+          "cantRejectReason",
           "losesBadge",
           "losesHeaderImage"
         ],

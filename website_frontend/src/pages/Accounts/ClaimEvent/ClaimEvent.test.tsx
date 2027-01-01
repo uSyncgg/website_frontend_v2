@@ -39,6 +39,8 @@ const claimTarget = (fields: Partial<ApiSchema<'ClaimTargetOut'>> = {}): ApiSche
     event_type: 'tournament',
     owned: false,
     pending_claim: false,
+    cancelled: false,
+    last_refusal: null,
     ...fields,
 });
 
@@ -92,4 +94,39 @@ it('says so when the tournament has an owner', async () => {
     await open(CLAIM_PAGE, claimTarget({ owned: true }));
     expect(main().getByText(/already has an owner on uSync/)).toHaveTextContent('Friday Cup');
     expect(main().queryByRole('button', { name: 'Submit claim' })).toBeNull();
+});
+
+const lastRefusal = () => within(main().getByRole('region', { name: "Your last claim wasn't approved" }));
+
+it("shows why the host's last claim was rejected above an empty form", async () => {
+    await open(CLAIM_PAGE, claimTarget({ last_refusal: { status: 'rejected', reason: 'The picture is blurry.' } }));
+
+    expect(lastRefusal().getByText('The picture is blurry.')).toBeInTheDocument();
+    expect(main().getByLabelText(/How does this prove/)).toHaveValue('');
+    expect(main().getByRole('button', { name: 'Submit claim' })).toBeEnabled();
+});
+
+it("shows a host whose claim lost to another's why, and that it has an owner", async () => {
+    const reason = "Another host's claim was approved. If you think that's a mistake, contact us at contact@usync.gg.";
+    await open(CLAIM_PAGE, claimTarget({ owned: true, last_refusal: { status: 'rejected', reason } }));
+
+    expect(lastRefusal().getByText(reason)).toBeInTheDocument();
+    expect(main().getByText(/already has an owner on uSync/)).toHaveTextContent('Friday Cup');
+    expect(main().queryByRole('button', { name: 'Submit claim' })).toBeNull();
+});
+
+it('shows no form for an event that was cancelled, with or without an earlier claim', async () => {
+    const reason = "This event was cancelled, so it can't be claimed.";
+    await open(CLAIM_PAGE, claimTarget({ cancelled: true, last_refusal: { status: 'rejected', reason } }));
+
+    expect(lastRefusal().getByText(reason)).toBeInTheDocument();
+    expect(main().getByText(/was cancelled, so nobody can claim it/)).toHaveTextContent('Friday Cup');
+    expect(main().queryByRole('button', { name: 'Submit claim' })).toBeNull();
+});
+
+it('says a rejected claim has no reason when it was reviewed before one was needed', async () => {
+    await open(CLAIM_PAGE, claimTarget({ last_refusal: { status: 'rejected', reason: null } }));
+
+    expect(lastRefusal().getByText(/No reason was recorded/)).toBeInTheDocument();
+    expect(main().getByRole('button', { name: 'Submit claim' })).toBeEnabled();
 });

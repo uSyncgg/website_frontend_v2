@@ -5,17 +5,18 @@ import { useClaimsToReview } from 'hooks/useClaimsToReview';
 import type { ClaimsToReview } from 'hooks/useClaimsToReview';
 import { approveClaim } from 'services/claimReview';
 import type { ClaimsOnListing, ClaimToReview } from 'services/claimReview';
-import { getApiErrorMessage } from 'utils/apiError';
-import { isUnanswered } from 'utils/apiErrorStatus';
 import { CLAIM_ROLE_LABELS, CONTACT_METHOD_LABELS } from 'utils/eventClaims';
 import { formatDate } from 'utils/formatDate';
 import { LISTED_TYPE_LABELS } from 'utils/listedEvents';
 import { ProfileName } from './ProfileName';
 import { ProofPicture } from './ProofPicture';
+import { RejectClaim } from './RejectClaim';
+import { useClaimRequest } from './useClaimRequest';
+import type { Outcome } from './useClaimRequest';
 import styles from './AdminAnalytics.module.css';
 import claimStyles from './ClaimsTab.module.css';
 
-// uSync staff compare the Event Claims waiting on each listing and approve one. Whether a claim can be approved, and
+// uSync staff compare the Event Claims waiting on each listing and approve or reject each. Whether they can, and
 // what the listing loses by it, come from the API.
 
 const KIND_LABELS: Record<ClaimsOnListing['listing']['kind'], string> = {
@@ -31,8 +32,6 @@ const STATUS_LABELS: Record<ClaimToReview['status'], string> = {
     rejected: 'Rejected',
     revoked: 'Approval undone',
 };
-
-type Outcome = { text: string; isProblem: boolean };
 
 export const ClaimsTab = () => {
     const waiting = useClaimsToReview('waiting');
@@ -167,32 +166,16 @@ type WaitingClaimProps = {
 const WaitingClaim = ({ claim, listing, onReviewed }: WaitingClaimProps) => {
     const reasonId = useId();
     const [note, setNote] = useState('');
-    const [isSending, setIsSending] = useState(false);
-    const [error, setError] = useState('');
     const claimant = claimantName(claim);
+    const claimName = `${claimant}'s claim for ${listing.name}`;
+    const request = useClaimRequest(claimName, onReviewed);
     const { cantApproveReason } = claim;
 
-    const approve = async () => {
-        setIsSending(true);
-        setError('');
-        try {
-            await approveClaim(claim.id, note);
-        } catch (failure) {
-            if (isUnanswered(failure)) {
-                setError(`${getApiErrorMessage(failure)} Reload the page to check whether it was approved.`);
-                setIsSending(false);
-                return;
-            }
-            // Something has changed since the list was loaded, such as another staff member's review.
-            await onReviewed({
-                text: `${claimant}'s claim for ${listing.name} wasn't approved: ${getApiErrorMessage(failure)}`,
-                isProblem: true,
-            });
-            setIsSending(false);
-            return;
-        }
-        await onReviewed({ text: `${claimant} now owns ${listing.name}.`, isProblem: false });
-    };
+    const approve = () =>
+        request.send(() => approveClaim(claim.id, note), {
+            happened: 'approved',
+            outcome: `${claimant} now owns ${listing.name}.`,
+        });
 
     return (
         <li className={claimStyles.claim} aria-label={`Claim by ${claimant}`}>
@@ -218,21 +201,22 @@ const WaitingClaim = ({ claim, listing, onReviewed }: WaitingClaimProps) => {
                     {cantApproveReason}
                 </p>
             )}
-            {error && (
+            {request.error && (
                 <p role="alert" className={claimStyles.problem}>
-                    {error}
+                    {request.error}
                 </p>
             )}
             <button
                 type="button"
                 className={claimStyles.approve}
-                disabled={isSending || cantApproveReason !== null}
-                aria-label={`Approve ${claimant}'s claim for ${listing.name}`}
+                disabled={request.sending !== null || cantApproveReason !== null}
+                aria-label={`Approve ${claimName}`}
                 aria-describedby={cantApproveReason ? reasonId : undefined}
                 onClick={() => void approve()}
             >
-                {isSending ? 'Approving…' : 'Approve'}
+                {request.sending === 'approved' ? 'Approving…' : 'Approve'}
             </button>
+            <RejectClaim claim={claim} claimName={claimName} request={request} cantApproveId={reasonId} />
         </li>
     );
 };

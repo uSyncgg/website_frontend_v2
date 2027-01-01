@@ -22,6 +22,10 @@ export const getClaimProofUrl = (claimId: string) =>
         .get<ApiResponse<'/admin/event-claims/{claim_id}/proof', 'get'>>(`${claimUrl(claimId)}/proof`)
         .then((response) => response.data.url);
 
+/** The host is sent `reason`. */
+export const rejectClaim = (claimId: string, reason: string) =>
+    apiClient.post(`${claimUrl(claimId)}/reject`, { reasonForHost: reason.trim() });
+
 /** `staffNote` is only ever shown to uSync staff. */
 export const approveClaim = (claimId: string, staffNote: string) =>
     apiClient.post(`${claimUrl(claimId)}/approve`, { staffNote: staffNote.trim() || null });

@@ -15,6 +15,7 @@ import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
 import { CLAIM_ROLE_LABELS, CONTACT_METHOD_LABELS } from 'utils/eventClaims';
 import { EVENT_TYPES } from 'utils/hostEvents';
 import { ACCEPTED_IMAGE_TYPES, IMAGE_TYPES_LABEL, imageFileRules } from 'utils/imageUpload';
+import { LastRefusal } from './LastRefusal';
 import styles from './ClaimEvent.module.css';
 
 const ROLES = Object.entries(CLAIM_ROLE_LABELS).map(([value, label]) => ({ value, label }));
@@ -178,6 +179,18 @@ export const ClaimEvent = () => {
                 </Link>
             </div>
         );
+    } else if (target.data.cancelled) {
+        body = (
+            <Notice
+                action={
+                    <Link to={eventPath} className={styles.primaryBtn}>
+                        Back to the event
+                    </Link>
+                }
+            >
+                <strong>{target.data.name}</strong> was cancelled, so nobody can claim it.
+            </Notice>
+        );
     } else if (target.data.owned) {
         body = (
             <Notice
@@ -320,6 +333,7 @@ export const ClaimEvent = () => {
             <div className={styles.inner}>
                 <p className={styles.eyebrow}>Host tools</p>
                 <h1 className={styles.title}>Claim this event</h1>
+                {target.data?.last_refusal && !done && <LastRefusal refusal={target.data.last_refusal} />}
                 {body}
             </div>
         </div>
