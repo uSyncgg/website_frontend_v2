@@ -14,7 +14,7 @@ import {
     prizeChoices,
 } from '../PrizeMoney';
 import { useEventFields } from './EventFieldsContext';
-import { useEventForm } from './EventFormContext';
+import { useEventSteps } from './EventStepsContext';
 import { hostedSettings, isAsked } from './eventForm';
 import type { EventForm, PrizeKind } from './eventForm';
 import { canPayFromEntryFees, MAX_PRIZE_DESCRIPTION_LENGTH, guaranteeToPay, hostedMoney } from './eventFormMoney';
@@ -127,11 +127,13 @@ const HostedEntryFee = () => {
 };
 
 const PrizeMoney = () => {
-    const { form, stepUrl } = useEventForm();
+    const { form } = useEventFields();
+    const { steps, stepUrl, finishWords } = useEventSteps();
     const { editSettings } = useHostedSettings();
     const unit = unitLabel(form);
     const money = hostedMoney(form);
     const { maxEntrants } = hostedSettings(form);
+    const teamSizeStep = steps.find(({ fields }) => fields.includes('teamSize'));
     const isPaid = form.pricing === 'paid';
     const preview = eventPoolPreview(money, {
         // What a team pays isn't known without its size, so nothing that comes from fees is shown.
@@ -146,7 +148,7 @@ const PrizeMoney = () => {
                     <TextField
                         field="guaranteeCents"
                         label="Guaranteed prize pool"
-                        hint={`In whole US dollars. Taken from your uSync wallet when registration opens (as soon as you publish this event) and held for the event; it comes back if you cancel.${isPaid ? ` You keep the entry fees after uSync's ${PLATFORM_FEE_PERCENT}%.` : ''}`}
+                        hint={`In whole US dollars. Taken from your uSync wallet when registration opens (as soon as you ${finishWords.verb} this event) and held for the event; it comes back if you cancel.${isPaid ? ` You keep the entry fees after uSync's ${PLATFORM_FEE_PERCENT}%.` : ''}`}
                         inputMode="numeric"
                         value={money.guarantee}
                         onChange={(guaranteeCents) => editSettings({ guaranteeCents })}
@@ -166,10 +168,10 @@ const PrizeMoney = () => {
                     onChange={(hostCutBps) => editSettings({ hostCutBps })}
                 />
             )}
-            {isPaid && !form.teamSize && (
+            {isPaid && !form.teamSize && teamSizeStep && (
                 <p className={hostStyles.muted}>
-                    <Link to={stepUrl('basics', 'teamSize')} className={hostStyles.externalLink}>
-                        Pick a team size in Basics
+                    <Link to={stepUrl(teamSizeStep.name, 'teamSize')} className={hostStyles.externalLink}>
+                        Pick a team size in {teamSizeStep.title}
                     </Link>{' '}
                     to see what the entry fees add up to.
                 </p>

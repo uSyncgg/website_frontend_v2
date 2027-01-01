@@ -6,7 +6,7 @@ import { RestrictionsEditor } from '../RestrictionsEditor';
 import { RulesetHint } from '../RulesetHint';
 import styles from './EventForm.module.css';
 import { useEventFields } from './EventFieldsContext';
-import { useEventForm } from './EventFormContext';
+import { useEventSteps } from './EventStepsContext';
 import { bestOfFor, gameOf, hostedSettings } from './eventForm';
 import type { HostedSettings, OptionalNumber } from './eventForm';
 import { ChoiceField, Field, FieldGroup, SelectField } from './fields';
@@ -96,7 +96,8 @@ export const useHostedSettings = () => {
 };
 
 const GamePicks = () => {
-    const { form, edit, stepUrl } = useEventForm();
+    const { form, edit } = useEventFields();
+    const { stepUrl } = useEventSteps();
     const meta = useBracketMeta();
     const game = useEventGame();
     if (!gameOf(form)) {

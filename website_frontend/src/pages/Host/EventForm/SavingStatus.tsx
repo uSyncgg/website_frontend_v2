@@ -3,6 +3,7 @@ import { createEventUrl } from 'routes/routePaths';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 import { useEventForm } from './EventFormContext';
+import { useEventSteps } from './EventStepsContext';
 import { FailedNotice } from './FailedNotice';
 
 /** Whether the host's latest edits are saved, always in view above the steps. */
@@ -39,7 +40,8 @@ export const SavingStatus = ({ onTryAgain }: { onTryAgain: () => void }) => {
 };
 
 const useSavedText = (): string => {
-    const { steps, draftId, hasUnsavedEdits, problems } = useEventForm();
+    const { steps } = useEventSteps();
+    const { draftId, hasUnsavedEdits, problems } = useEventForm();
     if (!draftId) return 'Nothing is saved until you press Next.';
     const unsavedSteps = steps.filter(({ fields }) => fields.some((field) => problems[field]));
     if (unsavedSteps.length > 0)

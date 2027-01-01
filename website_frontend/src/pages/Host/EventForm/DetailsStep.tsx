@@ -71,7 +71,7 @@ export const DetailsSummary = () => {
     );
 };
 
-const SignupFormField = () => {
+export const SignupFormField = () => {
     const { form, edit } = useEventFields();
     return (
         <FieldGroup field="signupForm" label="Sign-up form">
@@ -84,7 +84,7 @@ const SignupFormField = () => {
     );
 };
 
-const SignupFormSummary = () => {
+export const SignupFormSummary = () => {
     const { form } = useEventFields();
     const { playerFields, questions } = hostedSettings(form).signupForm;
     const asked = questions.map(({ label }) => label.trim()).filter(Boolean);
