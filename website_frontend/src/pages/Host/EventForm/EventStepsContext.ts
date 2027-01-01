@@ -1,13 +1,8 @@
 import { createContext, useContext } from 'react';
 import type { StepName } from 'utils/eventFormUrl';
+import type { FinishWords } from './finishWords';
 import type { Step } from './steps';
 import type { EventAdmins } from './useEventAdmins';
-
-/** What the last step does with the event, as the steps before it word it. */
-export type FinishWords = { verb: string; past: string; doing: string };
-
-export const PUBLISHING: FinishWords = { verb: 'publish', past: 'published', doing: 'Publishing' };
-export const CONVERTING: FinishWords = { verb: 'convert', past: 'converted', doing: 'Converting' };
 
 /** What the steps need besides their fields, whether they post an event or convert one that's listed. */
 export type EventSteps = {

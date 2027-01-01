@@ -49,13 +49,13 @@ export const useEventPages = <Event extends { id: string }>({
                 if (list !== currentList.current) return;
                 setEvents((shown) => (after ? withoutRepeats(shown, page.events) : page.events));
                 setCursor(page.nextCursor);
-            } catch (err) {
+            } catch (failure) {
                 if (list !== currentList.current) return;
                 if (!after) {
                     setEvents([]);
                     setCursor(null);
                 }
-                setError(getLoadErrorMessage(err, after ? loadMoreError : loadError));
+                setError(getLoadErrorMessage(failure, after ? loadMoreError : loadError));
             }
             setLoading(false);
         },

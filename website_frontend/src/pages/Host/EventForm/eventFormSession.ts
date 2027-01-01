@@ -16,12 +16,13 @@ import type {
 } from 'services/eventDrafts';
 import { getApiErrorMessage, getFieldErrors, getRefusedFields, isNotFound, isRateLimited } from 'utils/apiError';
 import type { FieldError } from 'utils/apiError';
-import { apiErrorStatus } from 'utils/apiErrorStatus';
+import { apiErrorStatus, isUnanswered } from 'utils/apiErrorStatus';
 import { eventFormFromSaved, imagesFromSaved, isAsked, readEventForm } from './eventForm';
 import type { EventForm } from './eventForm';
 import { changedFields, copyField, isSameValue, keysIn, pickFields } from './savedFields';
 import type { EventFormReading, SavedField, UnsavedFields } from './savedFields';
-import { formField } from './publishProblems';
+import { fixWhatIsListedText, notFinishedText, PUBLISHING, unansweredText } from './finishWords';
+import { formField } from './stepProblems';
 
 // One event being filled in: its form, saving it as a Draft Event, and publishing that. Everything that touches the
 // saved Draft Event goes through its queue, so saves arrive one at a time and in order.
@@ -446,25 +447,19 @@ export const whyImageNotChanged = (error: unknown, isUpload: boolean): string =>
         ? "You've uploaded too many images in the last hour. Try again later."
         : getApiErrorMessage(error);
 
-const NOT_PUBLISHED = "Your event wasn't published.";
-const FIX_WHAT_IS_LISTED = `${NOT_PUBLISHED} Fix what's listed above, then try again.`;
+const NOT_PUBLISHED = notFinishedText(PUBLISHING);
+const FIX_WHAT_IS_LISTED = fixWhatIsListedText(PUBLISHING);
 const UNSAVED_VALUES = `${NOT_PUBLISHED} Some of what you entered isn't saved. Fix what's listed above, then try again.`;
 
 const whyNotPublished = (error: unknown): string => {
     if (isNotFound(error)) {
         return 'This Draft Event is gone. It may already be published, so check your Event Dashboard before you post it again.';
     }
-    const status = apiErrorStatus(error);
-    // It may have been published all the same.
-    return status === undefined || status >= 500
-        ? "We didn't hear back, so we can't tell if your event was published. Try again: it won't be posted twice."
-        : `${NOT_PUBLISHED} ${getApiErrorMessage(error)}`;
+    return isUnanswered(error) ? unansweredText(PUBLISHING) : `${NOT_PUBLISHED} ${getApiErrorMessage(error)}`;
 };
 
 const isSame = (one: unknown, other: unknown): boolean => JSON.stringify(one) === JSON.stringify(other);
 
 /** No answer, a server error, too many requests, or a login that's about to be renewed. */
-const canPass = (error: unknown): boolean => {
-    const status = apiErrorStatus(error);
-    return status === undefined || status >= 500 || status === 401 || isRateLimited(error);
-};
+const canPass = (error: unknown): boolean =>
+    isUnanswered(error) || apiErrorStatus(error) === 401 || isRateLimited(error);

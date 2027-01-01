@@ -4,7 +4,6 @@ import { getApiErrorMessage } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { allMatches, type BuiltBracket, type BuiltMatch } from 'utils/bracket';
 import { eventPoolBreakdown, type EventMoneyInputs, type EventPoolBreakdown } from 'utils/eventPool';
-import { EVENT_STAGE_LABELS } from 'utils/eventStage';
 import { isListedLan, type EventType } from 'utils/hostEvents';
 import type { AxiosResponse } from 'axios';
 import { changeEventAddress } from './addresses';
@@ -169,12 +168,16 @@ const url = (id: string, rest = '') => `/brackets/${encodeURIComponent(id)}${res
 export const getHostedEvent = (id: string): Promise<HostedEvent> =>
     apiClient.get<ApiResponse<'/brackets/{event_id}', 'get'>>(url(id)).then((res) => res.data);
 
-export const fetchEvent = (id: string) =>
-    getHostedEvent(id)
-        .then(put)
-        .catch((err: unknown) => {
-            if (apiErrorStatus(err) === 404) set((s) => ({ events: { ...s.events, [id]: null } }));
-        });
+/** Loads the event for every page that shows it. False if it couldn't, so they still show it as it was. */
+export const fetchEvent = async (id: string): Promise<boolean> => {
+    try {
+        put(await getHostedEvent(id));
+        return true;
+    } catch (err) {
+        if (apiErrorStatus(err) === 404) set((s) => ({ events: { ...s.events, [id]: null } }));
+        return false;
+    }
+};
 
 // One event: undefined while loading, null if it doesn't exist. Refreshes every 30 seconds while
 // the tab is visible, and straight away when you come back to it, so live brackets pick up the
@@ -353,8 +356,6 @@ export const canChangeDetails = (event: Pick<HostedEvent, 'listedLan' | 'stage'>
 export const canDelayStart = (event: Pick<HostedEvent, 'listedLan' | 'stage'>): boolean =>
     isListedLan(event) || isBeforeLive(event);
 
-export const STAGE_LABELS: Partial<Record<string, string>> = EVENT_STAGE_LABELS;
-
 // ---- money ------------------------------------------------------------------
 
 export const hasEntryFee = (event: Pick<HostedEvent, 'money'> | null | undefined): boolean =>
@@ -414,11 +415,16 @@ export const saveHostedDetails = async (id: string, changes: HostedDetails): Pro
     cacheEvent(data);
 };
 
+type MovedLan = {
+    address: EventAddress;
+    /** False if pages still show its old place and start. */
+    isReloaded: boolean;
+};
+
 /** Moves a hosted LAN, and loads it again for its new place and start. Throws when it's refused. */
-export const moveHostedLan = async (id: string, pick: ApiSchema<'AddressPickIn'>): Promise<EventAddress> => {
+export const moveHostedLan = async (id: string, pick: ApiSchema<'AddressPickIn'>): Promise<MovedLan> => {
     const address = await changeEventAddress(id, pick);
-    await fetchEvent(id);
-    return address;
+    return { address, isReloaded: await fetchEvent(id) };
 };
 
 export const deleteEvent = async (id: string) => {

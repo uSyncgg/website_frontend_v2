@@ -53,7 +53,6 @@ import {
     StageChip,
     capacityLabel,
     entrantsById,
-    formatDate,
     formatLabel,
     unitLabel,
     isTeamEvent,
@@ -63,6 +62,7 @@ import {
     RulesetInfo,
     EventDetailsCard,
 } from './hostShared';
+import { formatDate } from 'utils/formatDate';
 import { lowestPassPriceCents, passPricing } from 'utils/platformFee';
 import { entryCostCents } from 'utils/eventPool';
 import styles from './Host.module.css';

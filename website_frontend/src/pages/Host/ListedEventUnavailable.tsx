@@ -40,7 +40,7 @@ export const ListedEventUnavailable = ({ error, refusedTitle, onTryAgain }: List
     );
 };
 
-export const DashboardLink = () => (
+const DashboardLink = () => (
     <Link to={eventDashboardUrl('hosting')} className={hostStyles.secondaryBtn}>
         Go to your Event Dashboard
     </Link>

@@ -5441,7 +5441,7 @@ export interface components {
             game: string | null;
             /**
              * Startsat
-             * @description Null, with the last day and timezone, for a league without dates or between seasons
+             * @description Null, with the last day and timezone, if it has no dates to show, such as a league between seasons
              */
             startsAt: string | null;
             /**
@@ -5455,15 +5455,15 @@ export interface components {
              */
             timezone: string | null;
             /**
+             * Path
+             * @description With its leading slash. A league's is under its game's leagues
+             */
+            path: string;
+            /**
              * Stage
              * @enum {string}
              */
             stage: "upcoming" | "underway" | "complete" | "cancelled";
-            /**
-             * Path
-             * @description With its leading slash. A league's is under its game's leagues. A listed tournament has one before it has a page
-             */
-            path: string;
             /**
              * Paidpasses
              * @description How many are paid and not refunded. uSync staff refund them if it's cancelled
@@ -5851,11 +5851,6 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /**
-             * Bracketpublicid
-             * @description A hosted event's id, for its Bracket Page. Null for a listed event, even a LAN with a bracket
-             */
-            bracketPublicId: string | null;
             /** Name */
             name: string;
             /**
@@ -5884,15 +5879,20 @@ export interface components {
              */
             timezone: string | null;
             /**
-             * Stage
-             * @description Null for what has no stage
-             */
-            stage: ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled") | ("upcoming" | "underway" | "complete" | "cancelled") | null;
-            /**
              * Path
              * @description With its leading slash. A league's is under its game's leagues
              */
             path: string;
+            /**
+             * Bracketpublicid
+             * @description A hosted event's id, for its Bracket Page. Null for a listed event, even a LAN with a bracket
+             */
+            bracketPublicId: string | null;
+            /**
+             * Stage
+             * @description Null for what has no stage
+             */
+            stage: ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled") | ("upcoming" | "underway" | "complete" | "cancelled") | null;
         };
         /** ProfileEventsOut */
         ProfileEventsOut: {

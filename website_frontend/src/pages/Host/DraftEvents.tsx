@@ -8,7 +8,8 @@ import { getApiErrorMessage, getLoadErrorMessage, isNotFound } from 'utils/apiEr
 import { canStartAnother, draftEventName, timeLeftLabel } from 'utils/draftEvents';
 import { createEventUrl } from 'routes/routePaths';
 import { canPostEvents } from 'utils/profiles';
-import { Modal, formatDate } from './hostShared';
+import { formatDate } from 'utils/formatDate';
+import { Modal } from './hostShared';
 import styles from './DraftEvents.module.css';
 import hostStyles from './Host.module.css';
 

@@ -24,6 +24,29 @@ const team = (id: string, name: string) => bracketEntrant(id, name, { captain: `
 
 const quiet = { reportedBy: [], issues: [], canReport: false, canReportNoShow: false, canDispute: false };
 
+const bracket = {
+    status: 'published',
+    format: 'single_elim',
+    seeds: ['e1', 'e2', 'e3', 'e4'],
+    built: {
+        rounds: [
+            [
+                builtMatch('r0m0', 0, 0, 'e1', 'e4', { status: 'complete', winner: 'e1', scoreA: 2, scoreB: 0 }),
+                builtMatch('r0m1', 0, 1, 'e2', 'e3', { status: 'complete', winner: 'e2', scoreA: 2, scoreB: 1 }),
+            ],
+            [builtMatch('r1m0', 1, 0, 'e1', 'e2', { status: 'complete', winner: 'e1', scoreA: 2, scoreB: 0 })],
+        ],
+        champion: 'e1',
+        placements: null,
+        progress: { done: 3, total: 3 },
+    },
+    matches: {
+        r0m0: { ...quiet, state: 'complete' },
+        r0m1: { ...quiet, state: 'complete' },
+        r1m0: { ...quiet, state: 'complete' },
+    },
+};
+
 // A live hosted event: Alpha beat Delta, and the final Alpha plays next has been decided too.
 const liveEvent = bracketEvent({
     id: 'evt-hosted',
@@ -31,28 +54,7 @@ const liveEvent = bracketEvent({
     canManage: true,
     isEventOwner: true,
     entrants: [team('e1', 'Alpha'), team('e2', 'Bravo'), team('e3', 'Charlie'), team('e4', 'Delta')],
-    bracket: {
-        status: 'published',
-        format: 'single_elim',
-        seeds: ['e1', 'e2', 'e3', 'e4'],
-        built: {
-            rounds: [
-                [
-                    builtMatch('r0m0', 0, 0, 'e1', 'e4', { status: 'complete', winner: 'e1', scoreA: 2, scoreB: 0 }),
-                    builtMatch('r0m1', 0, 1, 'e2', 'e3', { status: 'complete', winner: 'e2', scoreA: 2, scoreB: 1 }),
-                ],
-                [builtMatch('r1m0', 1, 0, 'e1', 'e2', { status: 'complete', winner: 'e1', scoreA: 2, scoreB: 0 })],
-            ],
-            champion: 'e1',
-            placements: null,
-            progress: { done: 3, total: 3 },
-        },
-        matches: {
-            r0m0: { ...quiet, state: 'complete' },
-            r0m1: { ...quiet, state: 'complete' },
-            r1m0: { ...quiet, state: 'complete' },
-        },
-    },
+    bracket,
 });
 
 const renderBracketTab = () =>
@@ -75,6 +77,26 @@ const tryToClear = async () => {
     fireEvent.click(within(dialog).getByRole('button', { name: "Clear so it's replayed" }));
     return dialog;
 };
+
+describe('Whoever runs the event, uSync staff too', () => {
+    const show = async (event: object, link: string) => {
+        get.mockImplementation(apiGetFrom({ '/brackets/evt-hosted': event, '/brackets/evt-hosted/decisions': [] }));
+        renderBracketTab();
+        await screen.findByRole('link', { name: link });
+    };
+
+    it('is who issues in the queue wait for', async () => {
+        await show({ ...liveEvent, openIssues: 2 }, 'Open the queue');
+        expect(
+            screen.getByText('Disputes, no-shows and unanswered reports wait in the queue for whoever runs the event.'),
+        ).toBeInTheDocument();
+    });
+
+    it('is who can see a draft', async () => {
+        await show({ ...liveEvent, stage: 'seeding', bracket: { ...bracket, status: 'draft' } }, 'Edit seeding');
+        expect(screen.getByText(/^Only the people running this event can see this\./)).toBeInTheDocument();
+    });
+});
 
 describe('Clearing a hosted match result after the next match is decided', () => {
     it('shows the error in the match dialog, not at the top of the page', async () => {

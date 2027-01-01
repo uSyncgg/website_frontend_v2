@@ -4,7 +4,7 @@ import type { EventFields } from '../EventForm/EventFieldsContext';
 import { LAN_EDITOR } from './lanEditor';
 import { LEAGUE_EDITOR } from './leagueEditor';
 import type { ListingForm } from './listingForm';
-import { TOURNAMENT_EDITOR } from './TournamentEditor';
+import { TOURNAMENT_EDITOR } from './tournamentEditor';
 
 /** What the edit page has for one type of event, besides what every type has. */
 export type ListingEditor = {

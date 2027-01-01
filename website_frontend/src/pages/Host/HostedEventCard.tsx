@@ -17,6 +17,7 @@ type HostedEventCardProps = {
     hasChanges: boolean;
     cardSave: CardSave;
     onSave: () => Promise<void>;
+    savedText?: string;
     children: ReactNode;
 };
 
@@ -30,9 +31,10 @@ export const HostedEventCard = ({
     hasChanges,
     cardSave: { saving, problems, save, edited },
     onSave,
+    savedText = 'Saved.',
     children,
 }: HostedEventCardProps) => {
-    const isSaving = saving.state === 'saving';
+    const isSaving = saving.state === 'sending';
     const form: EventForm = {
         ...blankEventForm({ hostProfile: event.hostProfile ?? '', eventType: event.eventType === 'lan' ? 'lan' : '' }),
         ...fields,
@@ -59,7 +61,7 @@ export const HostedEventCard = ({
                         )}
                         <div className={styles.formActions}>
                             <p className={formStyles.saveStatus} role="status">
-                                {statusText(hasChanges, saving.state)}
+                                {statusText(hasChanges, saving.state, savedText)}
                             </p>
                             <button type="submit" className={styles.secondaryBtn} disabled={!hasChanges}>
                                 {isSaving ? 'Saving…' : saveLabel}
@@ -72,7 +74,7 @@ export const HostedEventCard = ({
     );
 };
 
-const statusText = (hasChanges: boolean, state: CardSave['saving']['state']): string => {
+const statusText = (hasChanges: boolean, state: CardSave['saving']['state'], savedText: string): string => {
     if (hasChanges) return 'Nothing changes on your event until you save.';
-    return state === 'saved' ? 'Saved.' : '';
+    return state === 'sent' ? savedText : '';
 };

@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import type { OwnImages } from 'services/eventDrafts';
 import type { ListingToEdit } from 'services/events';
+import { LISTED_TYPE_LABELS } from 'utils/listedEvents';
 import { Modal } from '../hostShared';
 import hostStyles from '../Host.module.css';
 import { LinkField, NameField } from '../EventForm/basicsFields';
@@ -14,7 +15,6 @@ import { focusField } from '../EventForm/fields';
 import { LeaveGuard } from '../EventForm/LeaveGuard';
 import { keysIn } from '../EventForm/savedFields';
 import type { FieldProblems } from '../EventForm/savedFields';
-import { LISTED_TYPE_LABELS } from '../listedEventLabels';
 import { PublishedEventImages, usePublishedImages } from '../PublishedEventImages';
 import { ListingContext } from './ListingContext';
 import type { ListingEditor } from './listingEditors';
@@ -45,7 +45,7 @@ export const EditListedEventForm = ({ listing, editor, onEdited, onSaved }: Edit
 
     const hasEdits = keysIn(changed.changes).length > 0 || keysIn(changed.problems).length > 0;
     const hasUnsavedEdits = useCallback(() => hasEdits || isChangingAny, [hasEdits, isChangingAny]);
-    const isSaving = saving.state === 'saving';
+    const isSaving = saving.state === 'sending' || saving.state === 'sent';
 
     const edit = (changes: Partial<ListingForm>) => {
         setForm((before) => ({ ...before, ...changes }));
@@ -83,7 +83,7 @@ export const EditListedEventForm = ({ listing, editor, onEdited, onSaved }: Edit
                                 changes={imageChanges}
                                 onChange={changeImage}
                                 isVerified={listing.verified}
-                                isOwner
+                                verifiedSubject={listing.hasHost ? 'your account' : 'this event'}
                             />
                         </Section>
                         <Section title="Entry fee & prize">

@@ -14,7 +14,7 @@ import type { EventFormReading, SavedField, UnsavedFields } from './savedFields'
 
 export type EventHosting = NonNullable<DraftFields['hosting']>;
 export type DraftEventType = NonNullable<DraftFields['eventType']>;
-export type Region = NonNullable<DraftFields['regions']>[number];
+type Region = NonNullable<DraftFields['regions']>[number];
 export type SkillLevel = NonNullable<DraftFields['skills']>[number];
 /** `exact` is null for a published event's match, as the API doesn't say. */
 type PickedMatch = Pick<NonNullable<SavedDraftFields['addressMatch']>, 'address' | 'timezone'> & {

@@ -10,6 +10,7 @@ import { SummaryRow } from '../EventForm/SummaryRow';
 import { useOpenConversion } from './ConversionContext';
 import { advertisedPrize } from './conversionForm';
 import { ConversionReview } from './ConversionReview';
+import { ListedFeeBullets } from './ListedFeeBullets';
 
 const ConversionFormat = () => (
     <>
@@ -29,9 +30,11 @@ const ConversionFormatSummary = () => {
 };
 
 const ConversionEntryFee = () => {
-    const promised = advertisedPrize(useOpenConversion().start);
+    const { start, feeBullets } = useOpenConversion();
+    const promised = advertisedPrize(start, feeBullets);
     return (
         <>
+            <ListedFeeBullets intro="Your listing says this. It isn't carried over, so set it again here:" />
             {promised && (
                 <p className={hostStyles.muted}>
                     {`Your listing says ${promised}. It isn't carried over, so set the prize again here.`}

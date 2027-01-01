@@ -20,13 +20,13 @@ export const ReviewStep = () => (
 );
 
 const Problems = () => {
-    const { form, host, check, checkAgain, publishProblems } = useEventForm();
-    const hasProblems = publishProblems.length > 0 || check.refusals.length > 0;
+    const { form, host, check, checkAgain, stepProblems } = useEventForm();
+    const hasProblems = stepProblems.length > 0 || check.refusals.length > 0;
     return (
         <div className={hasProblems ? styles.problems : undefined}>
             {hasProblems && (
                 <>
-                    <ProblemList problems={publishProblems} refusals={check.refusals} />
+                    <ProblemList problems={stepProblems} refusals={check.refusals} />
                     {/* A refusal has no code, so what the account's own profile says is all there is to go by. */}
                     {form.hosting === 'hosted' && check.refusals.length > 0 && !canHostBrackets(host) && (
                         <p>

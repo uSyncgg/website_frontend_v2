@@ -368,6 +368,7 @@ describe('publishing', () => {
         expect(unfinishedSteps()).toEqual([]);
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
         await publish();
+        expect(saveBodies().at(-1)).toEqual({ name: 'Saturday Cup' });
         expect(view.address()).toBe('/tournaments/friday-cup');
     });
 

@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
-import { inBrowserTimezone, check, click, NEW_YORK, pick, type } from 'test/eventFormPage';
-import { openAddress, openListing, save, savedNotice } from 'test/editListingPage';
+import { check, click, pick, setUpEventFormPage, type } from 'test/eventFormPage';
+import { CANT_MOVE_START, ENDS_NOW, openAddress, openListing, question, save, savedNotice } from 'test/editListingPage';
 import {
     apiError,
     failNext,
@@ -17,8 +17,6 @@ jest.mock('services/apiClient', () => require('test/fakeEventApi'));
 jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const CANT_MOVE_START = 'This event has started, so only uSync can move its start. Contact uSync support.';
-const ENDS_NOW = "This ends your event now. It will show as completed, and you won't be able to edit it any more.";
 const NOW = new Date('2027-03-04T12:00:00Z');
 
 const started = listingToEdit({
@@ -28,18 +26,9 @@ const started = listingToEdit({
     cantMoveStartReason: CANT_MOVE_START,
 });
 
-beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(NOW);
-    inBrowserTimezone(NEW_YORK);
-});
-afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
-});
+setUpEventFormPage({ now: NOW });
 
 const saveButton = () => screen.getByRole('button', { name: 'Save' });
-const question = () => screen.queryByRole('dialog');
 
 it('starts with the current values', async () => {
     await openListing(listingToEdit({ startsAt: '2027-04-03T00:00:00Z', endDate: '2027-04-04' }));
@@ -85,6 +74,36 @@ it('opens from the dashboard and saves only what changed', async () => {
     await settleAll();
     expect(view.address()).toBe('/dashboard?tab=hosting');
     expect(screen.getByRole('heading', { name: 'Saturday Cup' })).toBeInTheDocument();
+});
+
+it("shows values uSync staff gave it that hosts can't pick, so they can be changed", async () => {
+    await openListing(listingToEdit({ teamSize: '8v8', bestOf: 9, gameTitle: 'black_ops_6' }));
+
+    expect(screen.getByLabelText('Team size')).toHaveDisplayValue('8v8');
+    expect(screen.getByLabelText('Matches are best of')).toHaveDisplayValue('Best of 9');
+    expect(screen.getByLabelText('Which Call of Duty game')).toHaveDisplayValue('black_ops_6');
+    type('Team size', '1v1');
+    await save();
+
+    expect(listingSavesSent()).toEqual([{ teamSize: '1v1' }]);
+});
+
+it('says there is no prize when the listing has none, before and after a save', async () => {
+    await openListing(listingToEdit({ prizeCents: null, prizeBasis: null }));
+    const none = () => screen.getByRole('radio', { name: 'None' });
+    expect(none()).toBeChecked();
+
+    pick(/^Guaranteed/);
+    type('Prize pool', '250');
+    await save();
+    pick(/^None/);
+    await save();
+
+    expect(listingSavesSent()).toEqual([
+        { prizeCents: 25_000, prizeBasis: 'guaranteed' },
+        { prizeCents: 0, prizeBasis: null },
+    ]);
+    expect(none()).toBeChecked();
 });
 
 it('sends a new start in the timezone it is shown in', async () => {
@@ -322,6 +341,25 @@ describe('bullets written by uSync staff', () => {
         expect(listingSavesSent()).toEqual([{ details: ['Double elimination', '4v4'], feeDetails: [] }]);
         expect(screen.getByLabelText('Detail bullets')).toHaveValue('Double elimination\n4v4');
         expect(screen.queryByLabelText('Fee bullets')).toBeNull();
+    });
+
+    it("don't let a fee without an amount go unsaid, and leave the prize unanswered", async () => {
+        await openListing(
+            listingToEdit({ feeDetails: ['Team Fee: $100'], entryFeeCents: null, prizeCents: null, prizeBasis: null }),
+        );
+        expect(screen.getByRole('radio', { name: 'None' })).not.toBeChecked();
+        type('Event name', 'Saturday Cup');
+        pick(/^Paid/);
+        await save();
+
+        expect(listingSavesSent()).toEqual([]);
+        expect(screen.getByLabelText('Entry fee per player')).toHaveAccessibleDescription(
+            "Add the entry fee per player, or pick Free if it's free.",
+        );
+
+        type('Entry fee per player', '25');
+        await save();
+        expect(listingSavesSent()).toEqual([{ name: 'Saturday Cup', entryFeeCents: 2500 }]);
     });
 
     it('need an entry fee in their place', async () => {

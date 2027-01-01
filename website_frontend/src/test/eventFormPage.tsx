@@ -17,10 +17,11 @@ import { settle, settleAll } from './settle';
 export { inBrowserTimezone };
 export { NEW_YORK, savedTournament } from './savedEvents';
 
-/** Fake timers, and a browser in New York. Call it at the top of the test file. */
-export const setUpEventFormPage = () => {
+/** Fake timers, and a browser in New York. Call it at the top of the test file. `now` is today's by default. */
+export const setUpEventFormPage = ({ now }: { now?: Date } = {}) => {
     beforeEach(() => {
         jest.useFakeTimers();
+        if (now) jest.setSystemTime(now);
         inBrowserTimezone(NEW_YORK);
     });
     afterEach(() => {

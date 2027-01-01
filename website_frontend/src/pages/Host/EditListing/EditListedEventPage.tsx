@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAsync } from 'hooks/useEvents';
 import { useRouteParams } from 'hooks/useRouteParams';
 import { eventDashboardUrl, ROUTE_PATHS } from 'routes/routePaths';
 import { getListingToEdit } from 'services/events';
+import { DoneNotice } from '../DoneNotice';
 import hostStyles from '../Host.module.css';
 import { HostPage } from '../HostPage';
 import { ListedEventUnavailable } from '../ListedEventUnavailable';
@@ -53,16 +54,11 @@ const ListedEvent = ({ eventId }: { eventId: string }) => {
     );
 };
 
-const SavedNotice = () => {
-    const notice = useRef<HTMLDivElement>(null);
-    // The Save button that had focus is gone while the event loads again.
-    useEffect(() => notice.current?.focus(), []);
-    return (
-        <div ref={notice} role="status" tabIndex={-1} className={hostStyles.publishedNotice}>
-            Your changes are saved.{' '}
-            <Link to={eventDashboardUrl('hosting')} className={hostStyles.externalLink}>
-                Back to your Event Dashboard
-            </Link>
-        </div>
-    );
-};
+const SavedNotice = () => (
+    <DoneNotice>
+        Your changes are saved.{' '}
+        <Link to={eventDashboardUrl('hosting')} className={hostStyles.externalLink}>
+            Back to your Event Dashboard
+        </Link>
+    </DoneNotice>
+);

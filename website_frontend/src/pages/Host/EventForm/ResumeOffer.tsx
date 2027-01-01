@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { createEventUrl } from 'routes/routePaths';
 import type { DraftEvent } from 'services/eventDrafts';
 import { draftEventName, timeLeftLabel } from 'utils/draftEvents';
-import { formatDate } from '../hostShared';
+import { formatDate } from 'utils/formatDate';
 import hostStyles from '../Host.module.css';
 import styles from './EventForm.module.css';
 

@@ -2,6 +2,7 @@ import { teamSizeOf } from 'services/brackets';
 import type { ApiSchema } from 'types/api';
 import { entryFeeText, type FeePayer } from 'utils/entryFeeText';
 import { formatMoney } from 'utils/moneyFormat';
+import { PRIZE_BASIS_LABELS } from 'utils/prizeBasis';
 
 type EventCost = Pick<
     ApiSchema<'LanInformationOut'>,
@@ -14,11 +15,6 @@ type EventCost = Pick<
     | 'prize_basis'
     | 'prize_text'
 >;
-
-const BASIS_LABELS: Record<NonNullable<EventCost['prize_basis']>, string> = {
-    guaranteed: 'Guaranteed',
-    entrant_based: 'Based on entrants',
-};
 
 /** What an Event Page says an event costs and pays. Empty for an older listing that doesn't say. */
 export const costLines = (event: EventCost, payer: FeePayer = 'player'): string[] =>
@@ -37,7 +33,7 @@ const prizeLines = ({ hosting, prize_cents, prize_basis, prize_text }: EventCost
     if (prize_basis === null) return prize_text === null ? [] : [prize_text];
     // Entry fees pay for a prize pool with no set amount.
     const pool = prize_cents ? `${formatMoney(prize_cents, { wholeDollars: true })} prize pool` : 'Prize pool';
-    const prize = `${pool} · ${BASIS_LABELS[prize_basis]}`;
+    const prize = `${pool} · ${PRIZE_BASIS_LABELS[prize_basis]}`;
     // uSync only pays out hosted events' prizes, so players need to know whom to ask.
     return hosting === 'listed' ? [prize, 'Prize paid by the host, not uSync'] : [prize];
 };

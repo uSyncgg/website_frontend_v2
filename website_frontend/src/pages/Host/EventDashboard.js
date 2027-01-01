@@ -21,7 +21,8 @@ import { DraftEvents } from './DraftEvents';
 import { useListedEventActions } from './ListedEventActions';
 import { ListedEventCard, ListedEvents } from './ListedEvents';
 import { TeamsTab } from './TeamsTab';
-import { BracketError, ShareButton, StageChip, formatDate, formatLabel } from './hostShared';
+import { formatDate } from 'utils/formatDate';
+import { BracketError, ShareButton, StageChip, formatLabel } from './hostShared';
 import styles from './Host.module.css';
 
 // The cards here are summaries the server sends a page at a time (see services/brackets):
@@ -297,7 +298,7 @@ const ARCHIVE_EMPTY = {
 
 // An event with no dates to show comes first among the newest, as the API sorts them.
 const startOf = ({ event }) => (event.startsAt === null ? Infinity : new Date(event.startsAt).getTime());
-const byOldest = (x, y) => (startOf(x) === startOf(y) ? 0 : startOf(x) < startOf(y) ? -1 : 1);
+const byOldest = (one, other) => (startOf(one) === startOf(other) ? 0 : startOf(one) < startOf(other) ? -1 : 1);
 
 // Finished events: the ones you ran (or helped run), the ones you played in and the ones you listed.
 // Filter by which, sort by date, see who won, start a new event from one you hosted with Duplicate,
@@ -321,8 +322,8 @@ const ArchivedTab = () => {
         }
         const list = [...byId.values(), ...listed.events.map((event) => ({ event, listed: true }))];
         return list
-            .filter((r) => filter === 'all' || r[filter])
-            .sort((x, y) => (sort === 'newest' ? byOldest(y, x) : byOldest(x, y)));
+            .filter((row) => filter === 'all' || row[filter])
+            .sort((one, other) => (sort === 'newest' ? byOldest(other, one) : byOldest(one, other)));
     }, [hosting.events, entered.events, listed.events, filter, sort]);
 
     const showsListed = filter === 'all' || filter === 'listed';
@@ -436,7 +437,7 @@ const ArchivedTab = () => {
                                         to={bracketUrl(event.id)}
                                         className={`${styles.secondaryBtn} ${styles.smallBtn}`}
                                     >
-                                        Results
+                                        Bracket page
                                     </Link>
                                     {canDuplicate && hosted && event.isEventOwner && (
                                         <Link

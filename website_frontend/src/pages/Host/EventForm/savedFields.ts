@@ -1,7 +1,7 @@
 import type { DraftFields, SavedDraftFields } from 'services/eventDrafts';
 import type { ListingChanges } from 'services/events';
 
-// The fields a Draft Event is saved with, by the API's names, and comparing and copying them.
+// The fields a Draft Event or a listed event is saved with, by the API's names, and comparing and copying them.
 
 export type SavedField = keyof DraftFields;
 /** Any field the form's inputs can be for: a listed event has some that a Draft Event doesn't. */

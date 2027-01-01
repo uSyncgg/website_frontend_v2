@@ -4,6 +4,7 @@ import { entryFeeText } from 'utils/entryFeeText';
 import { eventPoolPreview } from 'utils/eventPool';
 import { formatMoney, parseMoneyInput } from 'utils/moneyFormat';
 import { ordinal } from 'utils/placement';
+import { PRIZE_BASIS_LABELS } from 'utils/prizeBasis';
 import { unitLabel } from '../hostShared';
 import hostStyles from '../Host.module.css';
 import {
@@ -235,8 +236,16 @@ const PRICINGS: Choice<'free' | 'paid'>[] = [
 
 const PRIZE_KINDS: Choice<PrizeKind>[] = [
     { value: 'none', label: 'None' },
-    { value: 'guaranteed', label: 'Guaranteed', description: "It won't change with the number of entrants." },
-    { value: 'entrant_based', label: 'Based on entrants', description: 'It depends on how many entrants you get.' },
+    {
+        value: 'guaranteed',
+        label: PRIZE_BASIS_LABELS.guaranteed,
+        description: "It won't change with the number of entrants.",
+    },
+    {
+        value: 'entrant_based',
+        label: PRIZE_BASIS_LABELS.entrant_based,
+        description: 'It depends on how many entrants you get.',
+    },
 ];
 
 const dollars = (cents: number): string => formatMoney(cents, { wholeDollars: true });

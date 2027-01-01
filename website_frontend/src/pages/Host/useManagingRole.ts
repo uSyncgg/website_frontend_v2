@@ -3,6 +3,10 @@ import type { HostedEvent } from 'services/brackets';
 
 export type ManagingRole = 'owner' | 'event_admin' | 'staff';
 
+/** Whose the event, its guarantee and the host cut are, whoever else is running it. */
+export const whose = ({ isEventOwner }: Pick<HostedEvent, 'isEventOwner'>): string =>
+    isEventOwner ? 'your' : "the host's";
+
 /**
  * The role the signed-in account runs an event in, for an event it can manage. Null until its own profiles
  * are loaded, and if they can't be: an event admin must not be taken for uSync staff.

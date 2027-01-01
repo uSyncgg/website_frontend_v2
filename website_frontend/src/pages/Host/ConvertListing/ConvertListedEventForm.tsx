@@ -8,11 +8,12 @@ import { EventFieldsContext } from '../EventForm/EventFieldsContext';
 import type { EventFields } from '../EventForm/EventFieldsContext';
 import type { EventForm } from '../EventForm/eventForm';
 import { guaranteeToPay } from '../EventForm/eventFormMoney';
-import { CONVERTING, EventStepsContext } from '../EventForm/EventStepsContext';
+import { EventStepsContext } from '../EventForm/EventStepsContext';
 import type { EventSteps } from '../EventForm/EventStepsContext';
 import { focusField } from '../EventForm/fields';
+import { CONVERTING } from '../EventForm/finishWords';
 import { LeaveGuard } from '../EventForm/LeaveGuard';
-import { formField, publishProblems } from '../EventForm/publishProblems';
+import { formField, stepProblems } from '../EventForm/stepProblems';
 import { problemsByField } from '../EventForm/refusedFields';
 import { keysIn, pickFields } from '../EventForm/savedFields';
 import type { SavedField } from '../EventForm/savedFields';
@@ -48,7 +49,7 @@ export const ConvertListedEventForm = ({ event, start, hostProfile }: ConvertLis
     const admins = useEventAdmins(form.admins);
     // Not while it's being typed, but once they move on from it.
     const typedWrong = pickFields(reading.problems, (field) => noticed.includes(field));
-    const whatIsWrong = publishProblems(CONVERSION_STEPS, { problems: typedWrong, errors }, admins.players);
+    const whatIsWrong = stepProblems(CONVERSION_STEPS, { problems: typedWrong, errors }, admins.players);
 
     const noticeProblems = () => setNoticed(keysIn(reading.problems));
     const open = useOpenStep(CONVERSION_STEPS, readEventFormParams(params).step, forgetRefusal);
@@ -85,7 +86,7 @@ export const ConvertListedEventForm = ({ event, start, hostProfile }: ConvertLis
         stepUrl: (to, field) => convertListedEventUrl(event.id, { step: to, field }),
         admins,
         finishWords: CONVERTING,
-        isFinishing: converting.state === 'converting',
+        isFinishing: converting.state === 'sending',
         saveBeforeLeaving: null,
     };
     const problems = {
@@ -93,7 +94,7 @@ export const ConvertListedEventForm = ({ event, start, hostProfile }: ConvertLis
         ...typedWrong,
     };
     return (
-        <ConversionContext.Provider value={{ start, whatIsWrong, converting, convert }}>
+        <ConversionContext.Provider value={{ start, feeBullets: event.feeDetails, whatIsWrong, converting, convert }}>
             <EventFieldsContext.Provider value={{ form, edit, problems, locked: NOTHING }}>
                 <EventStepsContext.Provider value={eventSteps}>
                     <LeaveGuard

@@ -1,4 +1,4 @@
-import { AddYourEventButton, BackButton, ClaimEventPrompt, EventInfoCard, SeoData, VerifiedText } from 'components';
+import { ClaimEventPrompt, EventInfoCard } from 'components';
 import { findGameByApiName } from 'data/games';
 import { useTournamentInfo } from 'hooks';
 import { useRouteParams } from 'hooks/useRouteParams';
@@ -6,13 +6,11 @@ import { NotFound } from 'pages/NotFound';
 import { Link } from 'react-router';
 import { profileUrl, ROUTE_PATHS, tournamentUrl } from 'routes/routePaths';
 import type { ApiSchema } from 'types/api';
-import { getLoadErrorMessage } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { lastDayText, viewerStart } from 'utils/tournamentTimes';
-import '../EventInformation.css';
 import { costLines } from './EventPage/costLines';
-import { EventHeader } from './EventPage/EventHeader';
 import { CancelledBracketLink, EventMainButton } from './EventPage/EventMainButton';
+import { EventPageFrame } from './EventPage/EventPageFrame';
 import styles from './EventPage/EventPage.module.css';
 import { EventStageNotice } from './EventPage/EventStageNotice';
 import { MatchSettings } from './EventPage/MatchSettings';
@@ -28,31 +26,18 @@ export const TournamentDetail = () => {
 
     const tournamentsPage = findGameByApiName(data?.game)?.sections.tournaments?.path ?? '/tournaments';
     return (
-        <div className="standardContainer">
-            <SeoData title={data?.seo_title} description={data?.seo_description} canonicalPath={tournamentUrl(path)} />
-            <EventHeader event={data} />
-            <AddYourEventButton type="tournament" game={data?.game} />
-
-            {data?.verified && (
-                <div className="verifiedContainer">
-                    <VerifiedText />
-                </div>
-            )}
-
-            {data ? (
-                <TournamentInformation tournament={data} />
-            ) : (
-                <p style={{ textAlign: 'center', color: 'white', fontSize: '1.5rem', padding: '2rem 0' }}>
-                    {loading
-                        ? 'Loading tournament info...'
-                        : getLoadErrorMessage(error, 'Unable to load this tournament right now.')}
-                </p>
-            )}
-
-            <div className="backButtonContainer">
-                <BackButton path={tournamentsPage} />
-            </div>
-        </div>
+        <EventPageFrame
+            type="tournament"
+            typeName="tournament"
+            event={data}
+            game={data?.game}
+            loading={loading}
+            error={error}
+            canonicalPath={tournamentUrl(path)}
+            backPath={tournamentsPage}
+        >
+            {data && <TournamentInformation tournament={data} />}
+        </EventPageFrame>
     );
 };
 

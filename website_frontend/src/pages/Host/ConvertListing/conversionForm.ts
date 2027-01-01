@@ -1,8 +1,9 @@
 import type { ConversionForm, ConversionStart, ListingToEdit } from 'services/events';
 import { formatMoney } from 'utils/moneyFormat';
+import { PRIZE_BASIS_LABELS } from 'utils/prizeBasis';
 import { eventFormFromSaved, isAsked, readEventForm } from '../EventForm/eventForm';
 import type { EventForm } from '../EventForm/eventForm';
-import { guaranteeToPay, hostedMoney } from '../EventForm/eventFormMoney';
+import { guaranteeToPay, hostedMoney, missingEntryFee } from '../EventForm/eventFormMoney';
 import { pickFields } from '../EventForm/savedFields';
 import type { UnsavedFields } from '../EventForm/savedFields';
 
@@ -47,30 +48,28 @@ export const readConversionForm = (form: EventForm): { values: ConversionForm; p
     const { values, unsaved } = readEventForm(form);
     const problems = { ...unsaved };
     // The API takes it as free, which has to be the host's own choice.
-    if (!problems.entryFeeCents && typeof values.entryFeeCents !== 'number') {
-        problems.entryFeeCents = {
-            reason: "Add the entry fee per player, or pick Free if it's free.",
-            isRefused: false,
-        };
-    }
+    const noEntryFee = missingEntryFee(form);
+    if (noEntryFee) problems.entryFeeCents = { reason: noEntryFee, isRefused: false };
     return { values: pickFields(values, (field) => field in SENT && isAsked(form, field)), problems };
 };
 
-/** The prize the listing promises, or null if it doesn't promise money. */
-export const advertisedPrize = ({ prizeCents, prizeBasis }: ConversionStart): string | null => {
-    if (!prizeCents) return null;
+/** The prize the listing promises, or null if it doesn't promise money. Its page shows any fee bullets instead. */
+export const advertisedPrize = (
+    { prizeCents, prizeBasis }: ConversionStart,
+    feeBullets: readonly string[],
+): string | null => {
+    if (!prizeCents || feeBullets.length > 0) return null;
     const amount = `a ${formatMoney(prizeCents, { wholeDollars: true })} prize pool`;
-    return prizeBasis ? `${amount}, ${BASIS[prizeBasis]}` : amount;
-};
-
-const BASIS: Record<NonNullable<ConversionStart['prizeBasis']>, string> = {
-    guaranteed: 'guaranteed',
-    entrant_based: 'based on entrants',
+    return prizeBasis ? `${amount}, ${PRIZE_BASIS_LABELS[prizeBasis].toLowerCase()}` : amount;
 };
 
 /** Tells the host when players won't get the prize the listing promises. Null while the new one isn't filled in. */
-export const changedPrizeWarning = (start: ConversionStart, form: EventForm): string | null => {
-    const promised = advertisedPrize(start);
+export const changedPrizeWarning = (
+    start: ConversionStart,
+    feeBullets: readonly string[],
+    form: EventForm,
+): string | null => {
+    const promised = advertisedPrize(start, feeBullets);
     const { prize } = hostedMoney(form);
     const guarantee = guaranteeToPay(form);
     if (!promised) return null;

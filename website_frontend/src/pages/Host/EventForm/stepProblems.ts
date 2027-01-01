@@ -5,17 +5,17 @@ import type { Step } from './steps';
 import type { EventAdmin } from './useEventAdmins';
 
 /** Something that stops the event from being published or converted, and the step to fix it on if it has one. */
-export type PublishProblem = FieldError & { step: Step | undefined };
+export type StepProblem = FieldError & { step: Step | undefined };
 
 /** The form's field in a problem's: one with an event admin is on `admins.<profile id>`. */
 export const formField = (problemField: string): string => problemField.split('.')[0];
 
 /** Everything known to be wrong with the event, in the order of the steps. */
-export const publishProblems = (
+export const stepProblems = (
     steps: Step[],
     { problems, errors }: { problems: UnsavedFields; errors: FieldError[] },
     admins: EventAdmin[],
-): PublishProblem[] => {
+): StepProblem[] => {
     const unsaved = keysIn(problems).flatMap((field) => {
         const problem = problems[field];
         return problem ? [{ field, message: problem.reason }] : [];

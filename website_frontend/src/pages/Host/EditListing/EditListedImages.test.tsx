@@ -93,6 +93,15 @@ it.each([
     expect(screen.getByText(note)).toBeVisible();
 });
 
+it("says it's the event that isn't verified when it has no host, whose account would count", async () => {
+    await openListing({ ...withImages, hasHost: false });
+    expect(
+        screen.getByText(
+            /It's only shown while this event is verified\. It isn't now, so uSync's default shows instead\./,
+        ),
+    ).toBeVisible();
+});
+
 it.each([
     ['is refused', apiError(422, 'This image is not allowed. Please upload another.'), /This image is not allowed/],
     ['is one too many', apiError(429, 'Rate limit exceeded: 60 per 1 hour'), /too many images in the last hour/],

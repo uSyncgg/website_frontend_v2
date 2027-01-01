@@ -1,61 +1,29 @@
-import { useRef, useState } from 'react';
 import { convertListedEvent } from 'services/events';
-import type { ConversionForm, ConvertedEvent } from 'services/events';
-import { getApiErrorMessage, getFieldErrors } from 'utils/apiError';
-import type { FieldError } from 'utils/apiError';
-import { apiErrorStatus } from 'utils/apiErrorStatus';
-import { NOTHING_REFUSED, stillRefused } from '../EventForm/refusedFields';
+import type { ConversionForm } from 'services/events';
+import { getApiErrorMessage } from 'utils/apiError';
+import { isUnanswered } from 'utils/apiErrorStatus';
+import { CONVERTING, fixWhatIsListedText, unansweredText } from '../EventForm/finishWords';
+import { useSending } from '../useSending';
 
-export type Converting =
-    | { state: 'idle' }
-    | { state: 'converting' }
-    | { state: 'converted' }
-    /** The event is still listed, as it was. */
-    | { state: 'refused'; message: string };
+const FIX_WHAT_IS_LISTED = fixWhatIsListedText(CONVERTING);
 
-const FIX_WHAT_IS_LISTED = "Your event wasn't converted. Fix what's listed above, then try again.";
-
-/** Converts the event, once. After a refusal, a field's problem goes away once its value changes. */
+/** Converts the event, once. After a refusal, it's still listed as it was. */
 export const useConversion = (eventId: string, values: ConversionForm) => {
-    const [converting, setConverting] = useState<Converting>({ state: 'idle' });
-    const [refusal, setRefusal] = useState(NOTHING_REFUSED);
-    // Set at once, unlike state, so a second press can't convert again.
-    const isSent = useRef(false);
-
-    const errors: FieldError[] = stillRefused(refusal, values);
-
-    const refuse = () => setConverting({ state: 'refused', message: FIX_WHAT_IS_LISTED });
-
-    /** Null if it wasn't converted, or if that's already under way. */
-    const send = async (): Promise<ConvertedEvent | null> => {
-        if (isSent.current) return null;
-        isSent.current = true;
-        setConverting({ state: 'converting' });
-        try {
-            const converted = await convertListedEvent(eventId, values);
-            setConverting({ state: 'converted' });
-            return converted;
-        } catch (error) {
-            isSent.current = false;
-            const found = getFieldErrors(error);
-            setRefusal({ errors: found, sent: values });
-            setConverting({
-                state: 'refused',
-                message: found.length > 0 ? FIX_WHAT_IS_LISTED : whyNotConverted(error),
-            });
-            return null;
-        }
+    const { sending, errors, send, refuse, reset } = useSending(values, {
+        refusalText: (error, found) => (found.length > 0 ? FIX_WHAT_IS_LISTED : whyNotConverted(error)),
+    });
+    return {
+        converting: sending,
+        errors,
+        /** Null if it wasn't converted, or if that's already under way. */
+        send: () => send(() => convertListedEvent(eventId, values)),
+        refuse: () => refuse(FIX_WHAT_IS_LISTED),
+        /** Once the host moves on from a refusal, it's no longer about what's on screen. */
+        forgetRefusal: () => {
+            if (sending.state === 'refused') reset();
+        },
     };
-
-    /** Once the host moves on from a refusal, it's no longer about what's on screen. */
-    const forgetRefusal = () => setConverting((now) => (now.state === 'refused' ? { state: 'idle' } : now));
-
-    return { converting, errors, send, refuse, forgetRefusal };
 };
 
-const whyNotConverted = (error: unknown): string => {
-    const status = apiErrorStatus(error);
-    return status === undefined || status >= 500
-        ? "We didn't hear back, so we can't tell if your event was converted. Try again: it won't be converted twice."
-        : getApiErrorMessage(error);
-};
+const whyNotConverted = (error: unknown): string =>
+    isUnanswered(error) ? unansweredText(CONVERTING) : getApiErrorMessage(error);

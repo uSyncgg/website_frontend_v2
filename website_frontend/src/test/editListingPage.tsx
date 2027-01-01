@@ -13,6 +13,13 @@ import { settleAll } from './settle';
 // The page that edits a listed event, and the dashboard that leads to it. What a host does on it is as on the event
 // form (test/eventFormPage), and needs the same two jest.mock lines.
 
+/** What the page asks before a save that completes the event. */
+export const ENDS_NOW =
+    "This ends your event now. It will show as completed, and you won't be able to edit it any more.";
+/** Why the API doesn't let the owner of a started event move its start. */
+export const CANT_MOVE_START = 'This event has started, so only uSync can move its start. Contact uSync support.';
+export const question = () => screen.queryByRole('dialog');
+
 export const openAddress = async (address: string) => {
     const view = renderPages(
         <CurrentUserProvider>

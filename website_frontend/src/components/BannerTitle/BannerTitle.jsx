@@ -1,5 +1,6 @@
 import styles from './BannerTitle.module.css';
 import { Link } from 'react-router';
+import { EVENT_STAGE_LABELS } from 'utils/eventStage';
 
 /**
  * @param {{
@@ -14,7 +15,7 @@ function BannerTitle({ path, verified, stage, children }) {
                 <h1>{children}</h1>
             </Link>
             {/* The lists leave out past and cancelled events, so "Upcoming" would only repeat what being listed says. */}
-            {stage === 'underway' && <span className={styles.underwayPill}>Underway</span>}
+            {stage === 'underway' && <span className={styles.underwayPill}>{EVENT_STAGE_LABELS.underway}</span>}
             {verified === true && (
                 <Link to="/more/verification" className={styles.verifiedPill} onClick={(e) => e.stopPropagation()}>
                     <span className={styles.checkBadge}>

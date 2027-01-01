@@ -1,15 +1,12 @@
 import { screen } from '@testing-library/react';
-import { inBrowserTimezone, check, click, NEW_YORK, pick, type } from 'test/eventFormPage';
-import { openListing, save, savedNotice } from 'test/editListingPage';
+import { check, click, inBrowserTimezone, pick, setUpEventFormPage, type } from 'test/eventFormPage';
+import { CANT_MOVE_START, ENDS_NOW, openListing, question, save, savedNotice } from 'test/editListingPage';
 import { failNext, listingSavesSent, publishRefused } from 'test/fakeEventApi';
 import { leagueToEdit } from 'test/ownListings';
 import { settleAll } from 'test/settle';
 
 jest.mock('services/apiClient', () => require('test/fakeEventApi'));
 jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
-
-const CANT_MOVE_START = 'This event has started, so only uSync can move its start. Contact uSync support.';
-const ENDS_NOW = "This ends your event now. It will show as completed, and you won't be able to edit it any more.";
 
 const byDates = leagueToEdit({
     seasons: [],
@@ -31,17 +28,7 @@ const betweenSeasons = leagueToEdit({
     betweenSeasons: true,
 });
 
-beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2027-03-04T12:00:00Z'));
-    inBrowserTimezone(NEW_YORK);
-});
-afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
-});
-
-const question = () => screen.queryByRole('dialog');
+setUpEventFormPage({ now: new Date('2027-03-04T12:00:00Z') });
 
 it('starts with the current values, and a start without a time', async () => {
     await openListing({ ...byDates, seasons: ['spring'] });

@@ -4,6 +4,7 @@ import { SKILL_LEVELS } from 'utils/matchSettings';
 import { browserTimezone } from 'utils/zonedTime';
 import { dayProblem, eventFormFromSaved, isInPerson, pickedMatch, readEventForm } from '../EventForm/eventForm';
 import type { EventForm, SkillLevel } from '../EventForm/eventForm';
+import { missingEntryFee } from '../EventForm/eventFormMoney';
 import { heldPick, publishedPick } from '../EventForm/heldPick';
 import { isSameValue, keysIn, pickFields } from '../EventForm/savedFields';
 import type { FieldName, UnsavedField } from '../EventForm/savedFields';
@@ -70,6 +71,8 @@ export const listingFormFrom = (listing: ListingToEdit): ListingForm => {
         addressPick,
         // A match's own aren't entered by hand.
         ...(addressPick ? { city: '', state: '' } : {}),
+        // The API keeps "None" as no prize at all. With fee bullets, those can be what names one.
+        ...(listing.prizeCents === null && listing.feeDetails.length === 0 ? { prizeKind: 'none' } : {}),
         details: listing.details.join('\n'),
         feeDetails: listing.feeDetails.join('\n'),
         seasons: listing.seasons,
@@ -196,5 +199,9 @@ export const listingEdit = (listing: ListingToEdit, form: ListingForm): ListingE
     // Only a field typed in as it's sent can start out with a problem: a link or a city.
     const isAsItWas = (field: FieldName) =>
         field in before.unsaved && keysIn(form).some((key) => key === field && form[key] === formBefore[key]);
-    return { changes, problems: pickFields(unsaved, (field) => !isAsItWas(field)) };
+    const problems = pickFields(unsaved, (field) => !isAsItWas(field));
+    // Left out, it would be lost without a word. One that isn't answered at all is the API's to refuse.
+    const noEntryFee = form.pricing === 'paid' ? missingEntryFee(form) : null;
+    if (noEntryFee) problems.entryFeeCents = { reason: noEntryFee, isRefused: true };
+    return { changes, problems };
 };

@@ -114,7 +114,7 @@ export const EventBracket = () => {
                         {event.openIssues} issue{event.openIssues > 1 ? 's' : ''} in the queue
                     </h2>
                     <p className={styles.blurb}>
-                        Disputes, no-shows and unanswered reports wait in the queue for you or another admin.
+                        Disputes, no-shows and unanswered reports wait in the queue for whoever runs the event.
                     </p>
                     <Link to={eventIssueQueueUrl(event.id)} className={styles.primaryBtn}>
                         Open the queue
@@ -137,7 +137,8 @@ export const EventBracket = () => {
                             </div>
                         ) : (
                             <p className={styles.muted} style={{ margin: '.25rem 0 0' }}>
-                                Only you and your admins can see this. Publish it to show players and start the matches.
+                                Only the people running this event can see this. Publish it to show players and start
+                                the matches.
                             </p>
                         )}
                     </div>
