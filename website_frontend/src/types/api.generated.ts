@@ -1368,7 +1368,7 @@ export interface paths {
         /**
          * Adminresetbracket
          * @description Support: throws a published bracket away so the host can reseed it, until any match has a
-         *     result. Hosts can only reset a draft. Audit logged.
+         *     result. Of a hosted event, hosts can only reset a draft. Audit logged.
          */
         delete: operations["adminResetBracket_admin_events__event_id__bracket_delete"];
         options?: never;
@@ -2427,6 +2427,133 @@ export interface paths {
         put?: never;
         /** Publishbracket */
         post: operations["publishBracket_brackets__event_id__bracket_publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/bracket/published": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Resetpublishedbracket
+         * @description Throws a published bracket away so it can be reseeded, until any match has a result or a report
+         *     (409). For whoever runs a listed LAN, and uSync staff; a hosted event's is staff's only. Apart from
+         *     DELETE /brackets/{event_id}/bracket, so a page that still shows a draft can't reset a live one.
+         */
+        delete: operations["resetPublishedBracket_brackets__event_id__bracket_published_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/lan-entrants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Getlanentrants
+         * @description The entrants of a listed LAN's bracket, with nothing about who bought their passes. While it's a
+         *     draft, they're first reconciled with the LAN's paid team passes.
+         */
+        get: operations["getLanEntrants_brackets__event_id__lan_entrants_get"];
+        put?: never;
+        /**
+         * Addlanentrant
+         * @description Adds a team by hand. Returns the entrant list. 409 if the name is taken (ignoring case) or the
+         *     bracket is published.
+         */
+        post: operations["addLanEntrant_brackets__event_id__lan_entrants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/lan-entrants/{entrant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Removelanentrant
+         * @description Removes a team added by hand while the bracket is a draft; one with a pass is left out instead.
+         *     Returns the entrant list.
+         */
+        delete: operations["removeLanEntrant_brackets__event_id__lan_entrants__entrant_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Changelanentrant
+         * @description Edits an entrant's name or gamertags, or leaves one with a pass out of the bracket or puts it
+         *     back, while the bracket is a draft. Returns the entrant list.
+         */
+        patch: operations["changeLanEntrant_brackets__event_id__lan_entrants__entrant_id__patch"];
+        trace?: never;
+    };
+    "/brackets/{event_id}/bracket/playoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Getplayoffpreview
+         * @description The proposed playoff seeding of a Groups + Double Elimination bracket, from its final group
+         *     standings, with every tie the rules can't break. 409 if it has no group stage, isn't published
+         *     or a group match has no result.
+         */
+        get: operations["getPlayoffPreview_brackets__event_id__bracket_playoff_get"];
+        put?: never;
+        /**
+         * Buildplayoff
+         * @description Builds the playoff bracket from the preview's seeding, with tied entrants in the order they were
+         *     settled. 409 if it's already built, 422 if anything but tied entrants moved.
+         */
+        post: operations["buildPlayoff_brackets__event_id__bracket_playoff_post"];
+        /**
+         * Resetplayoff
+         * @description Deletes the playoff seeding and matches, so group results can change and it can be built again.
+         *     409 if it isn't built or a playoff match has a result.
+         */
+        delete: operations["resetPlayoff_brackets__event_id__bracket_playoff_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brackets/{event_id}/bracket/playoff/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Checkplayoff
+         * @description The winners round 1 group rematches a playoff seeding leads to, without building it. Same
+         *     refusals as building.
+         */
+        post: operations["checkPlayoff_brackets__event_id__bracket_playoff_check_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4582,6 +4709,65 @@ export interface components {
              * @enum {string}
              */
             status: "published" | "complete";
+        };
+        /** LanEntrantOut */
+        LanEntrantOut: {
+            /**
+             * Id
+             * Format: uuid
+             * @description The bracket entry's id, as in the event's seeds.
+             */
+            id: string;
+            /**
+             * Source
+             * @description "pass_order" if it bought a pass, "hand_added" if it was added by hand.
+             * @enum {string}
+             */
+            source: "pass_order" | "hand_added";
+            /**
+             * Name
+             * @description The entrant's current team name.
+             */
+            name: string;
+            /**
+             * Purchased Name
+             * @description The team name on its pass, as bought. Null if it was added by hand.
+             */
+            purchased_name: string | null;
+            /** Gamertags */
+            gamertags: string[];
+            /**
+             * Excluded
+             * @description Left out of the bracket, without a refund.
+             */
+            excluded: boolean;
+        };
+        /**
+         * LanEntrantsOut
+         * @description Brought in line with the LAN's paid passes first, while the bracket is a draft.
+         */
+        LanEntrantsOut: {
+            /**
+             * Status
+             * @description The bracket's. Entrants only change while it's a "draft", which it is before any seeding is saved too.
+             * @enum {string}
+             */
+            status: "draft" | "published" | "complete";
+            /**
+             * Team Size
+             * @description Players per team, from the LAN's team passes.
+             */
+            team_size: number;
+            /**
+             * Entrants
+             * @description In registration order: those with a pass by payment time, the others by when they were added.
+             */
+            entrants: components["schemas"]["LanEntrantOut"][];
+            /**
+             * Possible Duplicates
+             * @description Entrants with a pass (not left out) bought under a name another entrant already has, ignoring case.
+             */
+            possible_duplicates: components["schemas"]["StaffPassPossibleDuplicate"][];
         };
         /**
          * LanInformationOut
@@ -11695,6 +11881,303 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resetPublishedBracket_brackets__event_id__bracket_published_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLanEntrants_brackets__event_id__lan_entrants_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanEntrantsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addLanEntrant_brackets__event_id__lan_entrants_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPassEntrantAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanEntrantsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removeLanEntrant_brackets__event_id__lan_entrants__entrant_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                entrant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanEntrantsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    changeLanEntrant_brackets__event_id__lan_entrants__entrant_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                entrant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPassEntrantChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanEntrantsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getPlayoffPreview_brackets__event_id__bracket_playoff_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPlayoffPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    buildPlayoff_brackets__event_id__bracket_playoff_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPlayoffBuild"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resetPlayoff_brackets__event_id__bracket_playoff_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkPlayoff_brackets__event_id__bracket_playoff_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPlayoffBuild"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPlayoffCheckOut"];
                 };
             };
             /** @description Validation Error */

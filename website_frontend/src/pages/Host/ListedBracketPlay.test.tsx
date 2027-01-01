@@ -386,7 +386,7 @@ describe("A listed LAN bracket's play", () => {
 
         const openPreview = async (id: string, playoff: unknown = preview) => {
             get.mockImplementation(
-                apiGetFrom({ [`/brackets/${id}`]: groupsDone(id), [`/admin/events/${id}/bracket/playoff`]: playoff }),
+                apiGetFrom({ [`/brackets/${id}`]: groupsDone(id), [`/brackets/${id}/bracket/playoff`]: playoff }),
             );
             renderAt(`/brackets/${id}`);
             fireEvent.click(await screen.findByRole('button', { name: 'Build playoff bracket' }));
@@ -473,7 +473,7 @@ describe("A listed LAN bracket's play", () => {
             expect(
                 await within(dialog).findByText('Bravo and Charlie (group B) meet in winners round 1.'),
             ).toBeInTheDocument();
-            expect(post).toHaveBeenCalledWith(`/admin/events/${id}/bracket/playoff/check`, {
+            expect(post).toHaveBeenCalledWith(`/brackets/${id}/bracket/playoff/check`, {
                 winners: ['e2', 'e1', 'e4', 'e3'],
                 losers: ['e5', 'e6'],
             });
@@ -535,7 +535,7 @@ describe("A listed LAN bracket's play", () => {
             fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm seeding' }));
 
             await waitForElementToBeRemoved(dialog);
-            expect(post).toHaveBeenCalledWith(`/admin/events/${id}/bracket/playoff`, {
+            expect(post).toHaveBeenCalledWith(`/brackets/${id}/bracket/playoff`, {
                 winners: ['e2', 'e3', 'e1', 'e4'],
                 losers: ['e5', 'e6'],
             });
@@ -620,7 +620,7 @@ describe("A listed LAN bracket's play", () => {
                 fireEvent.click(await screen.findByRole('button', { name: 'Reset playoff bracket' }));
 
                 expect(await screen.findByRole('button', { name: 'Build playoff bracket' })).toBeEnabled();
-                expect(del).toHaveBeenCalledWith(`/admin/events/${id}/bracket/playoff`);
+                expect(del).toHaveBeenCalledWith(`/brackets/${id}/bracket/playoff`);
                 expect(screen.queryByRole('button', { name: 'Reset playoff bracket' })).toBeNull();
                 expect(screen.queryByRole('heading', { name: 'Losers bracket' })).toBeNull();
             });
