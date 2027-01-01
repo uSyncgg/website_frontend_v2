@@ -176,7 +176,7 @@ describe('EventDashboard for a venue, which can no longer post events', () => {
         hostingList([{ ...hosted, stage: 'complete' }]);
         mockUser = { defaultProfile: venue, profiles, switchProfile: jest.fn() };
         renderAt('/dashboard?tab=archived');
-        expect(await screen.findByRole('link', { name: 'Results' })).toBeInTheDocument();
+        expect(await screen.findByRole('link', { name: 'Bracket page' })).toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Duplicate' })).toBeNull();
     });
 });

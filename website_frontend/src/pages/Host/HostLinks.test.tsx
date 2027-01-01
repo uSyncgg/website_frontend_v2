@@ -269,12 +269,12 @@ describe('The Event Dashboard', () => {
         await expectLink('Bracket page', '/brackets/evt-cup');
     });
 
-    it('links a finished event to its results', async () => {
+    it('links a finished event to its Bracket Page', async () => {
         const finished = { ...cup, stage: 'complete' };
         answer({ '/brackets/entered': page([finished]), '/brackets/hosting': page([]) });
         openAt('/dashboard?tab=archived');
         await expectLink(/Friday Cup/, '/brackets/evt-cup');
-        await expectLink('Results', '/brackets/evt-cup');
+        await expectLink('Bracket page', '/brackets/evt-cup');
     });
 
     it('opens the page of a team just created', async () => {

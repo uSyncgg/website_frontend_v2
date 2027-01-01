@@ -436,7 +436,7 @@ const ArchivedTab = () => {
                                         to={bracketUrl(event.id)}
                                         className={`${styles.secondaryBtn} ${styles.smallBtn}`}
                                     >
-                                        Results
+                                        Bracket page
                                     </Link>
                                     {canDuplicate && hosted && event.isEventOwner && (
                                         <Link
