@@ -19,8 +19,8 @@ import type { Outcome } from './useClaimRequest';
 import styles from './AdminAnalytics.module.css';
 import claimStyles from './ClaimsTab.module.css';
 
-// uSync staff compare the Event Claims waiting on each listing, approve or reject each, and undo approvals. Whether they can, and
-// what the listing loses by it, come from the API.
+// uSync staff compare the Event Claims waiting on each listing, approve or reject each, and undo approvals. Whether
+// they can, and what the listing loses by it, come from the API.
 
 const KIND_LABELS: Record<ClaimsOnListing['listing']['kind'], string> = {
     ...LISTED_TYPE_LABELS,
