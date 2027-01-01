@@ -26,7 +26,8 @@ import {
     usePictureEditor,
 } from './ProfileEditors';
 import { PlayerStats } from './PlayerStats';
-import { AboutCard, EventsCard, OwnerEventsCard, OwnerTeamsCard } from './ProfileSections';
+import { EventsCard } from './EventsCard';
+import { AboutCard, OwnerEventsCard, OwnerTeamsCard } from './ProfileSections';
 import { WalletCard } from 'components/Wallet/WalletCard';
 import { gameEmblem, initials, playerGames } from './profileGames';
 import { PROFILE_LABELS } from 'utils/profiles';

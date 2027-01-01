@@ -8,7 +8,7 @@ import { lanUrl, passesUrl } from 'routes/routePaths';
 import { getLoadErrorMessage } from 'utils/apiError';
 import { costLines } from './EventPage/costLines';
 import { EventHeader } from './EventPage/EventHeader';
-import { EventMainButton } from './EventPage/EventMainButton';
+import { CancelledBracketLink, EventMainButton } from './EventPage/EventMainButton';
 import { EventStageNotice } from './EventPage/EventStageNotice';
 import { LanBracketLink } from './LanBracketLink';
 
@@ -22,7 +22,6 @@ export const LanDetail = () => {
     }
 
     const sectionPath = findLanGroup(data?.game)?.path ?? '/lans/all';
-    const mainButtonOpensBracket = data?.hosting === 'hosted' && data.stage !== 'cancelled';
 
     return (
         <div className="standardContainer">
@@ -76,7 +75,8 @@ export const LanDetail = () => {
                 </>
             )}
 
-            {!loading && data && !mainButtonOpensBracket && <LanBracketLink path={slug} />}
+            {!loading && data?.hosting === 'hosted' && <CancelledBracketLink event={data} />}
+            {!loading && data?.hosting === 'listed' && <LanBracketLink path={slug} />}
 
             {!loading && data?.hosting === 'listed' && <ClaimEventPrompt eventId={data.event_id} />}
 

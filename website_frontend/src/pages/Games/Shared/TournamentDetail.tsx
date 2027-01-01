@@ -12,7 +12,7 @@ import { lastDayText, viewerStart } from 'utils/tournamentTimes';
 import '../EventInformation.css';
 import { costLines } from './EventPage/costLines';
 import { EventHeader } from './EventPage/EventHeader';
-import { EventMainButton } from './EventPage/EventMainButton';
+import { CancelledBracketLink, EventMainButton } from './EventPage/EventMainButton';
 import styles from './EventPage/EventPage.module.css';
 import { EventStageNotice } from './EventPage/EventStageNotice';
 import { MatchSettings } from './EventPage/MatchSettings';
@@ -86,6 +86,7 @@ const TournamentInformation = ({ tournament }: { tournament: Tournament }) => {
                 </div>
                 <MatchSettings tournament={tournament} />
             </div>
+            <CancelledBracketLink event={tournament} />
             {canBeClaimed && <ClaimEventPrompt eventId={event_id} />}
         </>
     );
