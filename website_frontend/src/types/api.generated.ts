@@ -1722,6 +1722,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/event-claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Claimstoreview
+         * @description The Event Claims waiting for a review, a page of listings at a time, the one waiting longest first,
+         *     each with every claim waiting on it. With `list=reviewed`, the reviewed ones, latest first, one claim
+         *     to a listing.
+         */
+        get: operations["claimsToReview_admin_event_claims_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-claims/{claim_id}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Claimproof
+         * @description A link to the claim's proof picture, which works for 10 minutes. 404 once it's deleted.
+         */
+        get: operations["claimProof_admin_event_claims__claim_id__proof_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/event-claims/{claim_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approveclaim
+         * @description Makes the claimant the listing's owner, with their host profile as its host, and rejects the other
+         *     claims waiting on it. Every host is told in the app and by email. 409 with the claim's
+         *     `cantApproveReason` if it can't be approved, 403 if this staff member can't. Audit logged.
+         */
+        post: operations["approveClaim_admin_event_claims__claim_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/event-drafts": {
         parameters: {
             query?: never;
@@ -3292,6 +3356,14 @@ export interface components {
             /** Lastmessageid */
             lastMessageId: number;
         };
+        /** ClaimApprovalIn */
+        ClaimApprovalIn: {
+            /**
+             * Staffnote
+             * @description Only uSync staff ever see it
+             */
+            staffNote?: string | null;
+        };
         /** ClaimOut */
         ClaimOut: {
             /** Matchid */
@@ -3317,6 +3389,50 @@ export interface components {
             owned: boolean;
             /** Pending Claim */
             pending_claim: boolean;
+        };
+        /**
+         * ClaimedListingOut
+         * @description What a claim is for: a listed event, a listed platform or a League Parent.
+         */
+        ClaimedListingOut: {
+            /**
+             * Eventid
+             * Format: uuid
+             */
+            eventId: string;
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "league" | "lan" | "tournament" | "convention" | "league_parent" | "wager" | "head_to_head";
+            /**
+             * Path
+             * @description Its page's path on the site. Null for an event uSync hosts by now
+             */
+            path: string | null;
+            /** Verified */
+            verified: boolean;
+        };
+        /** ClaimsOnListingOut */
+        ClaimsOnListingOut: {
+            listing: components["schemas"]["ClaimedListingOut"];
+            /**
+             * Claims
+             * @description Every waiting claim on it, the oldest first, or one reviewed claim
+             */
+            claims: components["schemas"]["EventClaimToReviewOut"][];
+        };
+        /** ClaimsToReviewOut */
+        ClaimsToReviewOut: {
+            /** Listings */
+            listings: components["schemas"]["ClaimsOnListingOut"][];
+            /**
+             * Nextcursor
+             * @description Null on the last page
+             */
+            nextCursor: string | null;
         };
         /**
          * CodTournamentOut
@@ -3703,12 +3819,84 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "pending" | "approved" | "rejected";
+            status: "pending" | "approved" | "rejected" | "revoked";
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+        };
+        /** EventClaimToReviewOut */
+        EventClaimToReviewOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected" | "revoked";
+            /** Accountemail */
+            accountEmail: string;
+            /** @description Null if the claimant has deleted it since */
+            hostProfile: components["schemas"]["ProfileSummary"] | null;
+            /**
+             * Role
+             * @description What they say they are. It gives them nothing
+             * @enum {string}
+             */
+            role: "owner" | "organizer" | "staff" | "other";
+            /**
+             * Contactmethod
+             * @enum {string}
+             */
+            contactMethod: "email" | "discord" | "twitter";
+            /** Contact */
+            contact: string;
+            /** Description */
+            description: string;
+            /**
+             * Hasproof
+             * @description False once its picture is deleted
+             */
+            hasProof: boolean;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /**
+             * Reviewedat
+             * @description Null while it's waiting, and for one reviewed before the site did that
+             */
+            reviewedAt: string | null;
+            /**
+             * Staffnote
+             * @description Only uSync staff ever see it
+             */
+            staffNote: string | null;
+            /**
+             * Reasonforhost
+             * @description Why it was rejected, or its approval undone
+             */
+            reasonForHost: string | null;
+            /**
+             * Cantapprovereason
+             * @description Why the staff member asking can't approve it now. Null if they can, and once it's reviewed
+             */
+            cantApproveReason: string | null;
+            /**
+             * Losesbadge
+             * @description Whether approving it takes the listing's Verified badge away
+             */
+            losesBadge: boolean;
+            /**
+             * Losesheaderimage
+             * @description Whether approving it hides the listing's own Header Image, as only a verified event shows one
+             */
+            losesHeaderImage: boolean;
         };
         /** EventCreate */
         EventCreate: {
@@ -5338,6 +5526,8 @@ export interface components {
             amount_cents?: number | null;
             /** Placement */
             placement?: number | null;
+            /** Contact To Change */
+            contact_to_change?: boolean;
         };
         /** NotificationOut */
         NotificationOut: {
@@ -5347,7 +5537,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "team_joined" | "team_signed_up" | "team_pending" | "entry_dropped" | "sign_ups_closed" | "event_delayed" | "event_moved" | "match_ready" | "opponent_reported" | "score_disputed" | "no_show_reported" | "issue_opened" | "admin_joined" | "team_ownership" | "prize_paid" | "host_payout" | "auto_pay_requested" | "entry_fee_paid" | "entry_refunded" | "event_cancelled" | "staff_changed_event" | "event_deleted" | "wallet_deposit" | "wallet_frozen" | "wallet_adjusted" | "deposit_refunded" | "withdrawal_requested" | "withdrawal_completed" | "withdrawal_returned";
+            type: "team_joined" | "team_signed_up" | "team_pending" | "entry_dropped" | "sign_ups_closed" | "event_delayed" | "event_moved" | "match_ready" | "opponent_reported" | "score_disputed" | "no_show_reported" | "issue_opened" | "admin_joined" | "team_ownership" | "prize_paid" | "host_payout" | "auto_pay_requested" | "entry_fee_paid" | "entry_refunded" | "event_cancelled" | "staff_changed_event" | "event_deleted" | "event_claim_approved" | "event_claim_rejected" | "wallet_deposit" | "wallet_frozen" | "wallet_adjusted" | "deposit_refunded" | "withdrawal_requested" | "withdrawal_completed" | "withdrawal_returned";
             data: components["schemas"]["NotificationData"];
             /** Read */
             read: boolean;
@@ -5995,6 +6185,11 @@ export interface components {
             details?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** ProofLinkOut */
+        ProofLinkOut: {
+            /** Url */
+            url: string;
         };
         /** PublicPaymentsView */
         PublicPaymentsView: {
@@ -10157,6 +10352,103 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EventClaimOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claimsToReview_admin_event_claims_get: {
+        parameters: {
+            query?: {
+                list?: "waiting" | "reviewed";
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimsToReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claimProof_admin_event_claims__claim_id__proof_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProofLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approveClaim_admin_event_claims__claim_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimApprovalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
