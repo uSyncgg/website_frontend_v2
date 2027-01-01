@@ -12,7 +12,7 @@ import {
     isStringOrNull,
 } from 'utils/responseGuards';
 
-// Running a listed LAN's bracket: its entrants and playoff, for its owner, its event admins and uSync staff. The
+// Creating and running a listed LAN's bracket: its settings, entrants and playoff, for its owner, its event admins and uSync staff. The
 // backend decides who may. Everything else about it goes through services/brackets, as a hosted event's does.
 
 /** Says nothing about who bought an entrant's pass: only the staff pass page does. */
@@ -115,6 +115,32 @@ const isPlayoffPreview = (value: unknown): value is PlayoffPreviewOut =>
 
 const isPlayoffCheck = (value: unknown): value is PlayoffCheckOut =>
     isObject(value) && isArrayOf(isPlayoffRematch)(value.rematches);
+
+export type LanBracketSettings = ApiSchema<'StaffPassBracketCreate'>;
+
+/** Hosted event creation's formats plus those only a listed LAN's bracket has. Just what the form reads. */
+export type BracketFormatOption = Pick<ApiSchema<'FormatMeta'>, 'key' | 'label' | 'hasFinal'>;
+
+const isBracketFormatOption = (value: unknown): value is BracketFormatOption =>
+    isObject(value) && isString(value.key) && isString(value.label) && isBoolean(value.hasFinal);
+
+const isBracketFormats = (value: unknown): value is { formats: BracketFormatOption[] } =>
+    isObject(value) && isArrayOf(isBracketFormatOption)(value.formats);
+
+export const readBracketFormats = (response: { data: unknown }): BracketFormatOption[] =>
+    checked(isBracketFormats, 'the bracket formats', response.data).formats;
+
+export const getLanBracketFormats = () =>
+    apiClient.get<ApiResponse<'/brackets/lan-formats', 'get'>>('/brackets/lan-formats').then(readBracketFormats);
+
+/** As the LAN's owner. It can move the LAN's start, which is the bracket's. */
+export const createLanBracket = (lanId: string, settings: LanBracketSettings) =>
+    apiClient
+        .post<ApiResponse<'/events/{event_id}/bracket', 'post'>>(
+            `/events/${encodeURIComponent(lanId)}/bracket`,
+            settings,
+        )
+        .then((response) => response.data);
 
 const readEntrants = (response: { data: unknown }): LanEntrants =>
     checked(isLanEntrants, 'the entrants', response.data);

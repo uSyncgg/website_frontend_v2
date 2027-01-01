@@ -16,6 +16,7 @@ import {
 import { bracketUrl, eventIssueQueueUrl, eventSeedingUrl } from 'routes/routePaths';
 import { LOCKED_GROUP_RESULT, allMatches, groupResultLocked } from 'utils/bracket';
 import { isListedLan } from 'utils/hostEvents';
+import { DeleteLanBracket } from './DeleteLanBracket';
 import { useManagedEvent } from './ManageEvent';
 import { PlayoffControls } from './PlayoffPreview';
 import { entrantsById } from './hostShared';
@@ -55,14 +56,19 @@ export const EventBracket = () => {
             .catch(() => {});
     }, [event.id, live, progressKey, event.bracket?.matches]);
 
+    const hasResult = !!live && Object.values(event.bracket.matches).some((match) => match.state === 'complete');
+
     if (!event.bracket) {
         return (
             <div className={styles.emptyState}>
                 <h2 className={styles.sectionTitle}>No bracket yet</h2>
                 <p className={styles.muted}>Set the seeding order to generate the bracket.</p>
-                <Link to={eventSeedingUrl(event.id)} className={styles.primaryBtn}>
-                    Set seeding
-                </Link>
+                <div className={styles.btnRow} style={{ justifyContent: 'center' }}>
+                    <Link to={eventSeedingUrl(event.id)} className={styles.primaryBtn}>
+                        Set seeding
+                    </Link>
+                    <DeleteLanBracket event={event} hasResult={hasResult} />
+                </div>
             </div>
         );
     }
@@ -79,7 +85,6 @@ export const EventBracket = () => {
     const listedLan = isListedLan(event);
     // Hosts can throw any draft away. Once published, only uSync support can reset a hosted event's.
     const canReset = !live || listedLan;
-    const hasResult = live && Object.values(event.bracket.matches).some((match) => match.state === 'complete');
     const reset = () => {
         if (live) {
             if (window.confirm('Reset this bracket and go back to seeding? Its matches are thrown away.'))
@@ -162,6 +167,7 @@ export const EventBracket = () => {
                                 Reset bracket
                             </button>
                         )}
+                        <DeleteLanBracket event={event} hasResult={hasResult} />
                         {!live && (
                             <button
                                 type="button"
