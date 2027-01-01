@@ -15,7 +15,7 @@ export const EventImagesCard = ({ event }: { event: HostedEvent }) => {
                 changes={changes}
                 onChange={changeImage}
                 isVerified={event.verified}
-                isOwner={event.isEventOwner}
+                verifiedSubject={event.isEventOwner ? 'your account' : "the host's account"}
             />
         </section>
     );

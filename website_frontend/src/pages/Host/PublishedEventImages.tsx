@@ -36,12 +36,18 @@ type PublishedEventImagesProps = {
     changes: ImageChanges;
     onChange: (image: EventImage, file: File | null) => Promise<void>;
     isVerified: boolean;
-    /** Off for an event admin or uSync staff, who change them for the host. */
-    isOwner: boolean;
+    /** Whose verification decides if the Header Image shows, such as "your account". */
+    verifiedSubject: string;
 };
 
 /** A published event's own images, to replace or remove. */
-export const PublishedEventImages = ({ images, changes, onChange, isVerified, isOwner }: PublishedEventImagesProps) => (
+export const PublishedEventImages = ({
+    images,
+    changes,
+    onChange,
+    isVerified,
+    verifiedSubject,
+}: PublishedEventImagesProps) => (
     <>
         <p className={styles.muted}>Images change at once. You don't need to save them.</p>
         <EventImages
@@ -50,12 +56,12 @@ export const PublishedEventImages = ({ images, changes, onChange, isVerified, is
                 header: { url: images.headerImg ?? '', change: changes.header },
             }}
             onChange={onChange}
-            headerNote={headerNote(isVerified, isOwner)}
+            headerNote={headerNote(isVerified, verifiedSubject)}
         />
     </>
 );
 
-const headerNote = (isVerified: boolean, isOwner: boolean): string => {
-    const rule = `It's only shown while ${isOwner ? 'your' : "the host's"} account is verified.`;
+const headerNote = (isVerified: boolean, verifiedSubject: string): string => {
+    const rule = `It's only shown while ${verifiedSubject} is verified.`;
     return isVerified ? rule : `${rule} It isn't now, so uSync's default shows instead.`;
 };

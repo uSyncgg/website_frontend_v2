@@ -83,7 +83,7 @@ export const EditListedEventForm = ({ listing, editor, onEdited, onSaved }: Edit
                                 changes={imageChanges}
                                 onChange={changeImage}
                                 isVerified={listing.verified}
-                                isOwner
+                                verifiedSubject={listing.hasHost ? 'your account' : 'this event'}
                             />
                         </Section>
                         <Section title="Entry fee & prize">
