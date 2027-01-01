@@ -225,8 +225,9 @@ export interface paths {
         };
         /**
          * Host Profile Events
-         * @description The events a profile is shown as the host of, hosted and listed, a page at a time: current ones,
-         *     then Past Events. Cancelled Events are left out.
+         * @description What a profile is shown as the host of, a page at a time: hosted and listed events, League Parents
+         *     and listed platforms. Current ones first, then Past Events. Cancelled Events are left out, and so
+         *     are the divisions a League Parent in the list has on its own page.
          *
          *     ::param public_id the host profile's (404 if there is none)
          *     ::param cursor the previous page's nextCursor
@@ -5934,11 +5935,6 @@ export interface components {
             /** Name */
             name: string;
             /**
-             * Eventtype
-             * @enum {string}
-             */
-            eventType: "league" | "lan" | "tournament" | "convention";
-            /**
              * Game
              * @description Its name. Null for a convention
              */
@@ -5963,6 +5959,11 @@ export interface components {
              * @description With its leading slash. A league's is under its game's leagues
              */
             path: string;
+            /**
+             * Eventtype
+             * @enum {string}
+             */
+            eventType: "league" | "lan" | "tournament" | "convention";
             /**
              * Stage
              * @enum {string}
@@ -6400,11 +6401,6 @@ export interface components {
             /** Name */
             name: string;
             /**
-             * Eventtype
-             * @enum {string}
-             */
-            eventType: "league" | "lan" | "tournament" | "convention";
-            /**
              * Game
              * @description Its name. Null for a convention
              */
@@ -6430,13 +6426,18 @@ export interface components {
              */
             path: string;
             /**
+             * Eventtype
+             * @description A League Parent's page is under its game's leagues, and a platform's under its game's wagers or head-to-head
+             */
+            eventType: ("league" | "lan" | "tournament" | "convention") | ("league_parent" | "wager" | "head-to-head");
+            /**
              * Bracketpublicid
              * @description A hosted event's id, for its Bracket Page. Null for a listed event, even a LAN with a bracket
              */
             bracketPublicId: string | null;
             /**
              * Stage
-             * @description Null for what has no stage
+             * @description Null for a League Parent or platform, which has no dates either
              */
             stage: ("registration" | "seeding" | "live" | "complete" | "paid_out" | "cancelled") | ("upcoming" | "underway" | "complete" | "cancelled") | null;
         };

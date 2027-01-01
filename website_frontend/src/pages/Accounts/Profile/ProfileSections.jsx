@@ -3,6 +3,7 @@ import { ProfileCard } from 'components';
 import { useAuth } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
 import { useOwnListedEvents } from 'hooks/useOwnListedEvents';
+import { useProfileEvents } from 'hooks/useProfileEvents';
 import { bracketUrl, createEventUrl, editListedEventUrl, eventDashboardUrl, manageEventUrl } from 'routes/routePaths';
 import { useHostEvents, useEnteredEvents } from 'services/brackets';
 import { getMyTeams } from 'services/teams';
@@ -13,7 +14,8 @@ import { EVENT_TYPES } from 'utils/hostEvents';
 import { canPostEvents } from 'utils/profiles';
 import { EVENT_STAGE_LABELS } from 'utils/eventStage';
 import { formatDate } from 'utils/formatDate';
-import { dateText, LISTED_TYPE_LABELS } from 'utils/listedEvents';
+import { dateText, isEvent, LISTED_TYPE_LABELS } from 'utils/listedEvents';
+import { EventRow } from './EventsCard';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
 
@@ -51,13 +53,18 @@ const OWNER_EVENTS_SHOWN = 5;
  * events you're entered in, on a host or venue profile the events you run (it takes the place of
  * the public Events card there, with "+ Add event" on a host's). Listed events are on the host
  * profile, which is what they're posted from. Each row opens the event (the manage page for ones
- * you host, the edit page for listed ones), and the card links to the Event Dashboard.
+ * you host, the edit page for listed ones), and the card links to the Event Dashboard. The League
+ * Parents and platforms the profile runs follow as visitors see them, because owners can't manage
+ * those yet.
  */
 export const OwnerEventsCard = ({ profile }) => {
     const entered = useEnteredEvents().events;
     const hosted = useHostEvents().events;
     const hosting = profile.type !== 'player';
     const listed = useOwnListedEvents({ only: 'current', skip: !canPostEvents(profile) });
+    const onProfile = useProfileEvents(profile.public_id, { skip: !hosting });
+    // The API sends what has no dates first, so these are on its first page.
+    const notEvents = onProfile.events.filter((listing) => !isEvent(listing));
     const rows = hosting
         ? [
               ...hosted
@@ -96,7 +103,10 @@ export const OwnerEventsCard = ({ profile }) => {
         >
             {listed.error && <p className={styles.muted}>{listed.error}</p>}
             {rows.length === 0 ? (
-                !listed.error && (
+                !listed.error &&
+                !onProfile.loading &&
+                !onProfile.error &&
+                notEvents.length === 0 && (
                     <p className={styles.muted}>
                         {hosting ? "You aren't running any events yet." : "You aren't entered in any events yet."}
                     </p>
@@ -128,6 +138,16 @@ export const OwnerEventsCard = ({ profile }) => {
                         </p>
                     )}
                 </div>
+            )}
+            {notEvents.length > 0 && (
+                <ul className={styles.eventList}>
+                    {notEvents.map((listing) => (
+                        <EventRow key={listing.id} event={listing} />
+                    ))}
+                </ul>
+            )}
+            {onProfile.error && (
+                <p className={styles.muted}>Your League Parents and platforms can't be loaded right now.</p>
             )}
         </ProfileCard>
     );
