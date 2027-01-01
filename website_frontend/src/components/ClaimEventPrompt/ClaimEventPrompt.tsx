@@ -23,7 +23,6 @@ export const ClaimEventPrompt = ({ event }: { event: ClaimableListing }) => {
     const location = useLocation();
     const { event_id, has_owner, hosting, stage } = event;
 
-    // A League Parent's page doesn't have the id yet; nothing to claim without it.
     if (!event_id || status === 'loading') return null;
     if (has_owner || hosting === 'hosted' || stage === 'cancelled') return null;
 
