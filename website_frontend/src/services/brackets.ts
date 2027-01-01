@@ -7,6 +7,7 @@ import { eventPoolBreakdown, type EventMoneyInputs, type EventPoolBreakdown } fr
 import { EVENT_STAGE_LABELS } from 'utils/eventStage';
 import { isListedLan, type EventType } from 'utils/hostEvents';
 import type { AxiosResponse } from 'axios';
+import type { OwnImages } from './eventDrafts';
 import type { ApiResponse, ApiSchema } from 'types/api';
 
 export type HostedEvent = ApiSchema<'EventOut'>;
@@ -129,6 +130,17 @@ const cacheEvent = (event: HostedEvent) => {
 
 // An event a write outside this module returned (e.g. a staff endpoint under /admin), so pages showing it refresh.
 export const showEvent = (event: HostedEvent): HostedEvent => cacheEvent(event);
+
+/** Shows a hosted event's changed image, then loads the event again for the images its pages show. */
+export const showOwnImages = (id: string, changed: Partial<OwnImages>): void => {
+    set((s) => {
+        const event = s.events[id];
+        return event?.ownImages
+            ? { events: { ...s.events, [id]: { ...event, ownImages: { ...event.ownImages, ...changed } } } }
+            : {};
+    });
+    void fetchEvent(id);
+};
 
 const eventCall = async (request: Promise<AxiosResponse<HostedEvent>>): Promise<HostedEvent | null> => {
     const event = await run(request);
@@ -329,6 +341,10 @@ export const isLive = (event: Pick<HostedEvent, 'stage'>): boolean => event.stag
 
 export const isBeforeLive = (event: Pick<HostedEvent, 'stage'>): boolean =>
     ['registration', 'seeding'].includes(event.stage);
+
+/** Whether a hosted event's name, images and such can still change. A listed LAN's bracket has none of its own. */
+export const canChangeDetails = (event: Pick<HostedEvent, 'listedLan' | 'stage'>): boolean =>
+    !isListedLan(event) && event.stage !== 'paid_out' && event.stage !== 'cancelled';
 
 // The server refuses a hosted event's delay once the bracket is live: entrants would get a
 // misleading notice. A listed LAN's bracket keeps its delay: its stages are #170's.

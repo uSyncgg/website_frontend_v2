@@ -1,5 +1,7 @@
 import apiClient from './apiClient';
+import type { EventImage } from './eventDrafts';
 import type { ApiQuery, ApiResponse, ApiSchema } from 'types/api';
+import { imagePayload } from 'utils/imageUpload';
 
 export const getLeagueEvents = ({ game }: { game: string }) =>
     apiClient
@@ -110,4 +112,18 @@ export const getListingToEdit = (eventId: string) =>
 export const saveListing = (eventId: string, changes: ListingChanges) =>
     apiClient
         .patch<ApiResponse<'/events/{event_id}', 'patch'>>(`/events/${encodeURIComponent(eventId)}`, changes)
+        .then((res) => res.data);
+
+const eventImageUrl = (eventId: string, image: EventImage) => `/events/${encodeURIComponent(eventId)}/images/${image}`;
+
+/** `eventId` is a published event's own id, or its bracket's. */
+export const uploadEventImage = (eventId: string, image: EventImage, file: File) =>
+    apiClient
+        .put<ApiResponse<'/events/{event_id}/images/{image}', 'put'>>(eventImageUrl(eventId, image), imagePayload(file))
+        .then((res) => res.data);
+
+/** `eventId` as in uploadEventImage. */
+export const removeEventImage = (eventId: string, image: EventImage) =>
+    apiClient
+        .delete<ApiResponse<'/events/{event_id}/images/{image}', 'delete'>>(eventImageUrl(eventId, image))
         .then((res) => res.data);

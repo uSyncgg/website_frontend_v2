@@ -4047,6 +4047,7 @@ export interface components {
             isEventOwner: boolean;
             /** Admins */
             admins: components["schemas"]["AdminOut"][];
+            ownImages: components["schemas"]["OwnImagesOut"] | null;
             /** Openissues */
             openIssues: number;
             /** Viewerentrantid */
