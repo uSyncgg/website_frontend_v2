@@ -10,9 +10,16 @@ export type Refusal = { errors: FieldError[]; sent: object };
 
 export const NOTHING_REFUSED: Refusal = { errors: [], sent: {} };
 
-/** A problem goes away once the value it's about changes. */
-export const stillRefused = ({ errors, sent }: Refusal, now: object): FieldError[] =>
-    errors.filter(({ field }) => isSameValue(field, valueIn(now, field), valueIn(sent, field)));
+const onlyItself = (field: string): readonly string[] => [field];
+
+/**
+ * A problem goes away once the value it's about changes. `fieldsAbout` names every field that can put one right,
+ * where that's more than its own.
+ */
+export const stillRefused = ({ errors, sent }: Refusal, now: object, fieldsAbout = onlyItself): FieldError[] =>
+    errors.filter(({ field }) =>
+        fieldsAbout(field).every((name) => isSameValue(name, valueIn(now, name), valueIn(sent, name))),
+    );
 
 const valueIn = (values: object, field: string): unknown =>
     new Map<string, unknown>(Object.entries(values)).get(formField(field));

@@ -113,21 +113,23 @@ describe('OwnerEventsCard', () => {
                 ownListing({ id: 'league', name: 'League', eventType: 'league', startsAt: null, timezone: null }),
                 ownListing(cup),
                 ownListing({ startsAt: '2030-01-05T09:00:00Z', canEdit: true }),
+                ownListing({ id: 'old', name: 'Old LAN', path: '/old-lan', startsAt: '2030-01-04T09:00:00Z' }),
             );
             renderCard({ type: 'host', public_id: 'hostpub' });
 
-            expect(await screen.findByRole('link', { name: 'Edit' })).toHaveAttribute(
-                'href',
-                '/host/listed/listed-cup/edit',
-            );
             expect(
-                screen.getAllByText(/^(League|Listed Cup|Hosted Cup|Island LAN)$/).map((name) => name.textContent),
-            ).toEqual(['League', 'Listed Cup', 'Hosted Cup', 'Island LAN']);
+                (await screen.findAllByRole('link', { name: 'Edit' })).map((link) => link.getAttribute('href')),
+            ).toEqual(['/host/listed/listed-cup/edit', '/host/listed/lan/edit']);
+            expect(
+                screen
+                    .getAllByText(/^(League|Listed Cup|Hosted Cup|Island LAN|Old LAN)$/)
+                    .map((name) => name.textContent),
+            ).toEqual(['League', 'Listed Cup', 'Hosted Cup', 'Island LAN', 'Old LAN']);
             expect(screen.getByText('Call of Duty · Tournament · Upcoming')).toBeInTheDocument();
             expect(screen.getByText('No dates set · Listed')).toBeInTheDocument();
             expect(
                 screen.getAllByRole('link', { name: 'View event' }).map((link) => link.getAttribute('href')),
-            ).toEqual(['/games/halo/leagues/island-lan', '/lans/island-lan']);
+            ).toEqual(['/games/halo/leagues/island-lan', '/lans/old-lan']);
         });
 
         it("doesn't list them on a venue or player profile", async () => {

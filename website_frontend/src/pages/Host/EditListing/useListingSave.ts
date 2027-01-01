@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
 import { saveListing } from 'services/events';
-import type { ListingToEdit } from 'services/events';
+import type { ListingChanges, ListingToEdit } from 'services/events';
 import { getApiErrorMessage, getFieldErrors } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
+import { addressProblem } from '../EventForm/AddressField';
 import { NOTHING_REFUSED, problemsByField, stillRefused } from '../EventForm/refusedFields';
 import { keysIn } from '../EventForm/savedFields';
 import type { FieldProblems } from '../EventForm/savedFields';
+import { PLACE_FIELDS } from './listingForm';
 import type { ListingEdit } from './listingForm';
 
 export type SaveState =
@@ -25,7 +27,7 @@ export const useListingSave = (listing: ListingToEdit, { changes, problems }: Li
     const isSaving = useRef(false);
 
     const shown: FieldProblems = {
-        ...problemsByField(stillRefused(refusal, changes)),
+        ...problemsByField(stillRefused(refusal, changes, fieldsAbout)),
         ...(hasTried ? problems : {}),
     };
 
@@ -45,7 +47,9 @@ export const useListingSave = (listing: ListingToEdit, { changes, problems }: Li
         try {
             await saveListing(listing.id, changes);
         } catch (error) {
-            const errors = getFieldErrors(error);
+            const errors = isSearchDown(error, changes)
+                ? [{ field: 'reference', message: addressProblem(error).message }]
+                : getFieldErrors(error);
             setRefusal({ errors, sent: changes });
             setSaving({ state: 'refused', message: errors.length > 0 ? '' : whyNotSaved(error) });
             isSaving.current = false;
@@ -56,6 +60,14 @@ export const useListingSave = (listing: ListingToEdit, { changes, problems }: Li
 
     return { saving, problems: shown, canSend, send };
 };
+
+/** What can put a problem with a field right. A new address can also clash with the event's dates. */
+const fieldsAbout = (field: string): readonly string[] =>
+    field === 'address' ? [...PLACE_FIELDS, 'startsAt', 'endDate'] : [field];
+
+/** The API looks a picked match up again, and says 503 for nothing else. */
+const isSearchDown = (error: unknown, { reference }: ListingChanges): boolean =>
+    !!reference && apiErrorStatus(error) === 503;
 
 const whyNotSaved = (error: unknown): string => {
     const status = apiErrorStatus(error);

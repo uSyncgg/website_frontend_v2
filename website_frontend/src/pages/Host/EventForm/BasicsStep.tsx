@@ -107,7 +107,7 @@ export const BasicsSummary = () => {
 
 const mapText = (form: EventForm): string => {
     const match = pickedMatch(form);
-    if (match) return match.exact ? match.address : `${match.address} (approximate)`;
+    if (match) return match.exact === false ? `${match.address} (approximate)` : match.address;
     return [form.city.trim(), form.state].filter(Boolean).join(', ');
 };
 

@@ -378,14 +378,17 @@ describe('an event that cannot be edited', () => {
 
         expect(screen.getByLabelText('Event name')).toHaveValue('Friday Cup');
     });
-
-    it('is a type without an edit page yet', async () => {
-        const view = await openListing(listingToEdit({ eventType: 'lan', name: 'Autumn LAN' }));
-        expect(screen.getByRole('alert')).toHaveTextContent("This event can't be edited here yet");
-
-        await view.goTo('/dashboard?tab=hosting');
-        await settleAll();
-        expect(screen.getByRole('heading', { name: 'Autumn LAN' })).toBeInTheDocument();
-        expect(screen.queryByRole('link', { name: 'Edit Autumn LAN' })).toBeNull();
-    });
 });
+
+it.each(['tournament', 'lan', 'convention', 'league'] as const)(
+    'is offered on the dashboard for every type, such as a %s',
+    async (eventType) => {
+        haveListing(listingToEdit({ eventType, name: 'Autumn Event' }));
+        await openAddress('/dashboard?tab=hosting');
+
+        await click('link', 'Edit Autumn Event');
+        await settleAll();
+
+        expect(screen.getByLabelText('Event name')).toHaveValue('Autumn Event');
+    },
+);

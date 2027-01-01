@@ -31,19 +31,28 @@ export type PickMatch = (match: AddressMatch, address: string) => Promise<Addres
  * its city, state and timezone by hand. `onPick` decides what keeping a match means.
  */
 export const AddressField = ({ onPick }: { onPick: PickMatch }) => {
-    const { form, edit } = useEventFields();
+    const { form, edit, problems } = useEventFields();
     const match = pickedMatch(form);
+    // One that's only sent with everything else can still turn out to be gone, or the search down.
+    const isPickRefused = !!match && !!problems.reference;
     // Until there's a timezone the start can't be focused, so a link to it leads to what unlocks it.
-    const { controlProps, problem } = useFieldProblem('address', ...(startTimezone(form) ? [] : ['startsAt' as const]));
+    const { controlProps, problem } = useFieldProblem(
+        'address',
+        'reference',
+        ...(startTimezone(form) ? [] : ['startsAt' as const]),
+    );
     const { search, pickProblem, picking, find, pick, reset } = useAddressSearch(onPick);
     const [hasLostPick, setHasLostPick] = useState(false);
     const [isOpenedByHand, setIsOpenedByHand] = useState(form.city !== '' || form.state !== '');
 
     const isByHand = !match && isOpenedByHand;
     const canEnterByHand =
-        !match &&
-        !isByHand &&
-        (search.state === 'found' || (search.state === 'failed' && search.problem.isDown) || !!pickProblem?.isDown);
+        isPickRefused ||
+        (!match &&
+            !isByHand &&
+            (search.state === 'found' ||
+                (search.state === 'failed' && search.problem.isDown) ||
+                !!pickProblem?.isDown));
     const needsSearch = !match && !isByHand && search.state === 'none' && form.address.trim() !== '';
 
     const changeAddress = (address: string) => {
@@ -59,7 +68,10 @@ export const AddressField = ({ onPick }: { onPick: PickMatch }) => {
     };
     const enterByHand = () => {
         // Rendered at once, as the button that had the focus goes away.
-        flushSync(() => setIsOpenedByHand(true));
+        flushSync(() => {
+            setIsOpenedByHand(true);
+            if (isPickRefused) edit({ addressPick: null });
+        });
         focusField('city');
     };
     const pickAndClose = async (picked: AddressMatch, address: string) => {
@@ -145,8 +157,9 @@ export const AddressField = ({ onPick }: { onPick: PickMatch }) => {
     );
 };
 
-const pinText = (match: { exact: boolean } | null, isByHand: boolean): string => {
+const pinText = (match: { exact: boolean | null } | null, isByHand: boolean): string => {
     if (isByHand) return "The map will show the city, as this address wasn't matched.";
+    if (match?.exact === null) return '';
     if (match && !match.exact) {
         return "This match isn't an exact address, so the map pin will be approximate. For an exact pin, try a more complete address.";
     }
@@ -255,6 +268,13 @@ const Matches = ({ matches, picking, onPick }: MatchesProps) => (
     </div>
 );
 
+/** The states, and a Canadian province if uSync staff picked one. */
+const statesWith = (picked: string) => {
+    const states = US_STATES.map(({ code, name }) => ({ value: code, label: name }));
+    const isOffered = !picked || states.some(({ value }) => value === picked);
+    return isOffered ? states : [{ value: picked, label: picked }, ...states];
+};
+
 const PlaceByHand = () => {
     const { form, edit } = useEventFields();
     return (
@@ -272,7 +292,7 @@ const PlaceByHand = () => {
                 value={form.state}
                 onChange={(state) => edit({ state })}
                 placeholder="Choose a state"
-                options={US_STATES.map(({ code, name }) => ({ value: code, label: name }))}
+                options={statesWith(form.state)}
             />
             <TimezoneField value={form.venueTimezone} onChange={(venueTimezone) => edit({ venueTimezone })} />
         </div>

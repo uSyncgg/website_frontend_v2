@@ -2,8 +2,9 @@ import type { SavedDraftFields } from 'services/eventDrafts';
 import type { ListingChanges, ListingToEdit } from 'services/events';
 import { SKILL_LEVELS } from 'utils/matchSettings';
 import { browserTimezone } from 'utils/zonedTime';
-import { dayProblem, eventFormFromSaved, readEventForm } from '../EventForm/eventForm';
+import { dayProblem, eventFormFromSaved, isInPerson, pickedMatch, readEventForm } from '../EventForm/eventForm';
 import type { EventForm, SkillLevel } from '../EventForm/eventForm';
+import { heldPick, publishedPick } from '../EventForm/heldPick';
 import { isSameValue, keysIn, pickFields } from '../EventForm/savedFields';
 import type { FieldName, UnsavedField } from '../EventForm/savedFields';
 
@@ -63,8 +64,12 @@ export const listingFormFrom = (listing: ListingToEdit): ListingForm => {
         bannerImg,
         headerImg,
     };
+    const addressPick = publishedPick(listing);
     return {
         ...eventFormFromSaved(saved),
+        addressPick,
+        // A match's own aren't entered by hand.
+        ...(addressPick ? { city: '', state: '' } : {}),
         details: listing.details.join('\n'),
         feeDetails: listing.feeDetails.join('\n'),
         seasons: listing.seasons,
@@ -126,6 +131,39 @@ const linesOf = (text: string): string[] =>
         .map((line) => line.trim())
         .filter(Boolean);
 
+/** Where a LAN is held, which is only ever sent as a whole. */
+export const PLACE_FIELDS = ['address', 'reference', 'city', 'state', 'timezone'] as const;
+
+const VENUE_FIELDS: readonly string[] = ['startsAt', ...PLACE_FIELDS];
+
+/** What to send of a LAN's place and start, which depend on each other. */
+const venueChanges = (listing: ListingToEdit, form: ListingForm, formBefore: ListingForm): ListingChanges => {
+    const { values } = readListingForm(listing, form);
+    const changes: ListingChanges = { ...placeChanges(listing, form, formBefore) };
+    // Without a start, the API keeps the local time in a new timezone. One that's sent is an exact moment, so it's
+    // sent whenever the owner changed it, even if that makes it the same moment as before.
+    const hasNewStart = form.startDate !== formBefore.startDate || form.startTime !== formBefore.startTime;
+    if (hasNewStart && 'startsAt' in values) changes.startsAt = values.startsAt;
+    return changes;
+};
+
+const placeChanges = (listing: ListingToEdit, form: ListingForm, formBefore: ListingForm): ListingChanges => {
+    const picked = heldPick(form);
+    if (picked) return picked;
+    if (pickedMatch(form)) return {};
+    const { values } = readListingForm(listing, form);
+    // A match has a timezone that the form didn't have to send.
+    const before: ListingChanges = { ...readListingForm(listing, formBefore).values, timezone: listing.timezone };
+    const isChanged = PLACE_FIELDS.some((field) => !isSameValue(field, values[field], before[field]));
+    if (!isChanged) return {};
+    // The API reads an empty city or state as a move out of the one it has, so only one that was emptied is sent.
+    const place = pickFields(values, (field) => PLACE_FIELDS.some((placeField) => placeField === field));
+    return pickFields(
+        place,
+        (field) => !isSameValue(field, place[field], null) || !isSameValue(field, before[field], null),
+    );
+};
+
 export type ListingEdit = {
     changes: ListingChanges;
     /** What was typed that can't be sent. */
@@ -140,9 +178,19 @@ export const listingEdit = (listing: ListingToEdit, form: ListingForm): ListingE
     const formBefore = listingFormFrom(listing);
     const before = readListingForm(listing, formBefore);
     const { values, unsaved } = readListingForm(listing, form);
-    const changes = pickFields(values, (field) => !isSameValue(field, values[field], before.values[field]));
+    const isAtVenue = isInPerson(form);
+    const changes: ListingChanges = {
+        ...pickFields(
+            values,
+            (field) =>
+                !(isAtVenue && VENUE_FIELDS.includes(field)) &&
+                !isSameValue(field, values[field], before.values[field]),
+        ),
+        ...(isAtVenue ? venueChanges(listing, form, formBefore) : {}),
+    };
     // An older tournament can be without a timezone, and its last day needs the one its start is shown in.
-    if (('startsAt' in changes || 'endDate' in changes) && values.timezone && values.timezone !== listing.timezone) {
+    const hasNewDate = 'startsAt' in changes || 'endDate' in changes;
+    if (!isAtVenue && hasNewDate && values.timezone && values.timezone !== listing.timezone) {
         changes.timezone = values.timezone;
     }
     // Only a field typed in as it's sent can start out with a problem: a link or a city.

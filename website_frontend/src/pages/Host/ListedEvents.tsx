@@ -6,7 +6,6 @@ import { convertListedEventUrl, editListedEventUrl } from 'routes/routePaths';
 import { eventPageUrl } from 'utils/eventPageUrl';
 import { localStartIn } from 'utils/zonedTime';
 import { StageChip, formatDate } from './hostShared';
-import { canEditOnSite } from './EditListing/listingEditors';
 import { LISTED_TYPE_LABELS } from './listedEventLabels';
 import { useListedEventActions } from './ListedEventActions';
 import type { AskListedEventAction } from './ListedEventActions';
@@ -37,7 +36,7 @@ type ListedEventCardProps = {
 
 export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEventCardProps) => {
     const pageUrl = eventPageUrl(event);
-    const canEdit = canEditOnSite(event);
+    const { canEdit } = event;
     const Card = inArchive ? 'div' : 'li';
     const Name = inArchive ? 'h2' : 'h3';
     return (
