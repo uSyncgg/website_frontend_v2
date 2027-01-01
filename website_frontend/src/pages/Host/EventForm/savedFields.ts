@@ -11,7 +11,7 @@ export type FieldName = SavedField | keyof ListingChanges;
 export type UnsavedField = { reason: string; isRefused: boolean };
 export type UnsavedFields = Partial<Record<SavedField, UnsavedField>>;
 /** By any name the API gives a field, as its problems can be with one the form doesn't know. */
-export type FieldProblems = Partial<Record<string, Pick<UnsavedField, 'reason'>>>;
+export type FieldProblems = Partial<Record<string, Pick<UnsavedField, 'reason'> & Partial<UnsavedField>>>;
 
 /** Fields in neither are kept as they're saved. */
 export type EventFormReading = { values: DraftFields; unsaved: UnsavedFields };

@@ -2,11 +2,10 @@ import { useRef, useState } from 'react';
 import { saveListing } from 'services/events';
 import type { ListingChanges, ListingToEdit } from 'services/events';
 import { getFieldErrors } from 'utils/apiError';
-import type { FieldError } from 'utils/apiError';
 import { apiErrorStatus } from 'utils/apiErrorStatus';
 import { addressProblem } from '../EventForm/AddressField';
-import { problemsByField, whyNotSaved } from '../EventForm/refusedSave';
-import { isSameValue, keysIn } from '../EventForm/savedFields';
+import { NOTHING_REFUSED, problemsByField, stillRefused, whyNotSaved } from '../EventForm/refusedFields';
+import { keysIn } from '../EventForm/savedFields';
 import type { FieldProblems } from '../EventForm/savedFields';
 import { PLACE_FIELDS } from './listingForm';
 import type { ListingEdit } from './listingForm';
@@ -17,9 +16,6 @@ export type SaveState =
     /** `message` is about the save as a whole. '' if every problem is with a field. */
     | { state: 'refused'; message: string };
 
-/** What the API refused, and the changes it was about. */
-type Refusal = { errors: FieldError[]; sent: ListingChanges };
-
 /**
  * Saves an edit of a listed event, and says what's wrong with it. Nothing is wrong until the owner presses Save:
  * after that, a problem goes away once what it's about changes.
@@ -27,24 +23,18 @@ type Refusal = { errors: FieldError[]; sent: ListingChanges };
 export const useListingSave = (listing: ListingToEdit, { changes, problems }: ListingEdit, onSaved: () => void) => {
     const [saving, setSaving] = useState<SaveState>({ state: 'idle' });
     const [hasTried, setHasTried] = useState(false);
-    const [refusal, setRefusal] = useState<Refusal>({ errors: [], sent: {} });
+    const [refusal, setRefusal] = useState(NOTHING_REFUSED);
     const isSaving = useRef(false);
 
     const shown: FieldProblems = {
-        ...problemsByField(
-            refusal.errors.filter(({ field }) =>
-                fieldsAbout(field).every((name) =>
-                    isSameValue(name, valueIn(changes, name), valueIn(refusal.sent, name)),
-                ),
-            ),
-        ),
+        ...problemsByField(stillRefused(refusal, changes, fieldsAbout)),
         ...(hasTried ? problems : {}),
     };
 
     /** False if something the owner typed can't be sent, which then shows. */
     const canSend = (): boolean => {
         setHasTried(true);
-        setRefusal({ errors: [], sent: {} });
+        setRefusal(NOTHING_REFUSED);
         const isReady = keysIn(problems).length === 0;
         setSaving(isReady ? { state: 'idle' } : { state: 'refused', message: '' });
         return isReady;
@@ -78,6 +68,3 @@ const fieldsAbout = (field: string): readonly string[] =>
 /** The API looks a picked match up again, and says 503 for nothing else. */
 const isSearchDown = (error: unknown, { reference }: ListingChanges): boolean =>
     !!reference && apiErrorStatus(error) === 503;
-
-const valueIn = (changes: ListingChanges, field: string): unknown =>
-    new Map<string, unknown>(Object.entries(changes)).get(field);

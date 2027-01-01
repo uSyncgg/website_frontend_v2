@@ -26,8 +26,8 @@ type TypedDetails = Partial<Pick<HostedEvent, 'name' | 'description'>>;
 const NameAndDescription = ({ event }: { event: HostedEvent }) => {
     // Only what was typed, so the rest follows the event when someone else changes it.
     const [typed, setTyped] = useState<TypedDetails>({});
-    const cardSave = useCardSave(['name', 'description'], refusedDetails);
     const changes = detailChanges(event, typed);
+    const cardSave = useCardSave(changes, { fields: ['name', 'description'], refusedFields: refusedDetails });
 
     const save = async () => {
         await saveHostedDetails(event.id, changes);

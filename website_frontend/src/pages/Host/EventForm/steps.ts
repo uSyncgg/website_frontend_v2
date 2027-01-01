@@ -43,7 +43,7 @@ const BASICS: Step = {
     Content: BasicsStep,
     Summary: BasicsSummary,
 };
-const FORMAT: Step = {
+export const FORMAT: Step = {
     name: 'format',
     title: 'Format',
     fields: [
@@ -62,21 +62,21 @@ const FORMAT: Step = {
     Content: FormatStep,
     Summary: FormatSummary,
 };
-const DETAILS: Step = {
+export const DETAILS: Step = {
     name: 'details',
     title: 'Details',
     fields: ['description', 'bestOf', 'gameTitle', 'gameMode', 'regions', 'platform', 'skills', 'signupForm'],
     Content: DetailsStep,
     Summary: DetailsSummary,
 };
-const ADMINS: Step = {
+export const ADMINS: Step = {
     name: 'admins',
     title: 'Event admins',
     fields: ['admins'],
     Content: AdminsStep,
     Summary: AdminsSummary,
 };
-const ENTRY_FEE: Step = {
+export const ENTRY_FEE: Step = {
     name: 'entry-fee',
     title: 'Entry fee & prize',
     fields: [
@@ -92,7 +92,7 @@ const ENTRY_FEE: Step = {
     Content: EntryFeeStep,
     Summary: EntryFeeSummary,
 };
-const REVIEW: Step = { name: 'review', title: 'Review', fields: [], Content: ReviewStep };
+export const REVIEW: Step = { name: 'review', title: 'Review', fields: [], Content: ReviewStep };
 
 const LISTED_STEPS = [BASICS, DETAILS, ENTRY_FEE, REVIEW];
 const HOSTED_STEPS = [BASICS, FORMAT, DETAILS, ADMINS, ENTRY_FEE, REVIEW];

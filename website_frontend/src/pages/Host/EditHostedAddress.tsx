@@ -46,14 +46,21 @@ export const EditHostedAddress = ({ event }: { event: HostedEvent }) => {
     return <AddressCard event={event} current={loaded} onMoved={setLoaded} />;
 };
 
+const PICK_FIELDS = ['address', 'reference'] as const;
+
 type AddressCardProps = { event: HostedEvent; current: EventAddress; onMoved: (address: EventAddress) => void };
 
 const AddressCard = ({ event, current, onMoved }: AddressCardProps) => {
     const [typed, setTyped] = useState<Partial<EventForm>>({});
     const [moves, setMoves] = useState(0);
-    const cardSave = useCardSave(['address', 'reference'], refusedAddress);
     const fields = { ...placeFields(event, current), ...typed };
     const picked = heldPick({ ...blankEventForm({ hostProfile: '' }), ...fields });
+    const cardSave = useCardSave(picked ?? {}, {
+        fields: PICK_FIELDS,
+        refusedFields: refusedAddress,
+        // A problem with the pick or with the address is put right by changing either.
+        fieldsAbout: () => PICK_FIELDS,
+    });
 
     const save = async () => {
         if (!picked) return;
@@ -61,19 +68,13 @@ const AddressCard = ({ event, current, onMoved }: AddressCardProps) => {
         setTyped({});
         setMoves((count) => count + 1);
     };
-    const edit = (changes: Partial<EventForm>) => {
-        setTyped((before) => ({ ...before, ...changes }));
-        // A problem with the pick or with the address is put right by changing either.
-        cardSave.edited(['address', 'reference']);
-    };
-
     return (
         <HostedEventCard
             event={event}
             title="Venue"
             saveLabel="Save address"
             fields={fields}
-            onEdit={edit}
+            onEdit={(changes) => setTyped((before) => ({ ...before, ...changes }))}
             hasChanges={picked !== null}
             cardSave={cardSave}
             onSave={save}

@@ -4,7 +4,6 @@ import { blankEventForm } from './EventForm/eventForm';
 import type { EventForm } from './EventForm/eventForm';
 import { EventFieldsContext } from './EventForm/EventFieldsContext';
 import formStyles from './EventForm/EventForm.module.css';
-import { keysIn } from './EventForm/savedFields';
 import styles from './Host.module.css';
 import type { CardSave } from './useCardSave';
 
@@ -40,7 +39,7 @@ export const HostedEventCard = ({
     };
     const edit = (changes: Partial<EventForm>) => {
         onEdit(changes);
-        edited(keysIn(changes));
+        edited();
     };
     const submit = (submitted: FormEvent) => {
         submitted.preventDefault();
