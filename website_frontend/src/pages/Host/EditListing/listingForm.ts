@@ -1,11 +1,12 @@
 import type { SavedDraftFields } from 'services/eventDrafts';
 import type { ListingChanges, ListingToEdit } from 'services/events';
 import { SKILL_LEVELS } from 'utils/matchSettings';
-import { eventFormFromSaved, isInPerson, pickedMatch, readEventForm } from '../EventForm/eventForm';
+import { browserTimezone } from 'utils/zonedTime';
+import { dayProblem, eventFormFromSaved, isInPerson, pickedMatch, readEventForm } from '../EventForm/eventForm';
 import type { EventForm, SkillLevel } from '../EventForm/eventForm';
 import { heldPick, publishedPick } from '../EventForm/heldPick';
 import { isSameValue, keysIn, pickFields } from '../EventForm/savedFields';
-import type { FieldName, UnsavedFields } from '../EventForm/savedFields';
+import type { FieldName, UnsavedField } from '../EventForm/savedFields';
 
 // A listed event's current values as the event form's state, and what to send of it once it's edited.
 
@@ -14,9 +15,20 @@ export type ListingForm = EventForm & {
     /** Staff-written bullets, one on each line. */
     details: string;
     feeDetails: string;
+    // Only a league has these. Its start is a day, so `startTime` stays empty.
+    seasons: Season[];
+    region: string;
+    leagueType: LeagueType | '';
 };
 
-type ListingReading = { values: ListingChanges; unsaved: UnsavedFields };
+export type Season = ListingToEdit['seasons'][number];
+export type LeagueType = NonNullable<ListingToEdit['leagueType']>;
+
+type ListingProblems = Partial<Record<FieldName, UnsavedField>>;
+type ListingReading = { values: ListingChanges; unsaved: ListingProblems };
+
+/** What the API reads a league's dates in when it has no timezone. */
+const DEFAULT_LEAGUE_TIMEZONE = 'America/New_York';
 
 const isSkillLevel = (skill: string): skill is SkillLevel => SKILL_LEVELS.some((level) => level === skill);
 
@@ -60,12 +72,57 @@ export const listingFormFrom = (listing: ListingToEdit): ListingForm => {
         ...(addressPick ? { city: '', state: '' } : {}),
         details: listing.details.join('\n'),
         feeDetails: listing.feeDetails.join('\n'),
+        seasons: listing.seasons,
+        region: listing.region ?? '',
+        leagueType: listing.leagueType ?? '',
+        ...(listing.eventType === 'league' ? leagueDatesFrom(listing) : {}),
     };
 };
 
-const readListingForm = (form: ListingForm): ListingReading => {
+/** The last season's dates are left out: its page no longer shows them, and the next season needs its own. */
+const leagueDatesFrom = ({
+    betweenSeasons,
+    startDate,
+    endDate,
+    timezone,
+}: ListingToEdit): Pick<ListingForm, 'startDate' | 'lastDay' | 'timezone'> => ({
+    startDate: betweenSeasons ? '' : (startDate ?? ''),
+    lastDay: betweenSeasons ? '' : (endDate ?? ''),
+    timezone: timezone ?? (startDate ? DEFAULT_LEAGUE_TIMEZONE : ''),
+});
+
+/** The timezone a league's dates are in: the browser's, until its first dates are saved with one. */
+export const leagueTimezone = ({ timezone }: Pick<ListingForm, 'timezone'>): string => timezone || browserTimezone();
+
+const readListingForm = (listing: ListingToEdit, form: ListingForm): ListingReading => {
     const { values, unsaved } = readEventForm(form);
-    return { values: { ...values, details: linesOf(form.details), feeDetails: linesOf(form.feeDetails) }, unsaved };
+    const bullets = { details: linesOf(form.details), feeDetails: linesOf(form.feeDetails) };
+    if (listing.eventType !== 'league') return { values: { ...values, ...bullets }, unsaved };
+    const league = readLeague(listing, form);
+    return { values: { ...values, ...bullets, ...league.values }, unsaved: { ...unsaved, ...league.unsaved } };
+};
+
+const readLeague = ({ betweenSeasons }: ListingToEdit, form: ListingForm): ListingReading => {
+    const { startDate, lastDay } = form;
+    const startProblem =
+        dayProblem(startDate) || (betweenSeasons && lastDay && !startDate && "Add the next season's start date too.");
+    const lastDayProblem =
+        dayProblem(lastDay) || (betweenSeasons && startDate && !lastDay && "Add the next season's last day too.");
+    const unsaved: ListingProblems = {};
+    if (startProblem) unsaved.startDate = { reason: startProblem, isRefused: true };
+    if (lastDayProblem) unsaved.endDate = { reason: lastDayProblem, isRefused: true };
+    return {
+        values: {
+            seasons: form.seasons,
+            startDate: startDate || null,
+            endDate: lastDay || null,
+            timezone: startDate ? leagueTimezone(form) : form.timezone || null,
+            region: form.region.trim() || null,
+            leagueType: form.leagueType || null,
+            teamSize: form.teamSize.trim() || null,
+        },
+        unsaved,
+    };
 };
 
 const linesOf = (text: string): string[] =>
@@ -81,7 +138,7 @@ const VENUE_FIELDS: readonly string[] = ['startsAt', ...PLACE_FIELDS];
 
 /** What to send of a LAN's place and start, which depend on each other. */
 const venueChanges = (listing: ListingToEdit, form: ListingForm, formBefore: ListingForm): ListingChanges => {
-    const { values } = readListingForm(form);
+    const { values } = readListingForm(listing, form);
     const changes: ListingChanges = { ...placeChanges(listing, form, formBefore) };
     // Without a start, the API keeps the local time in a new timezone. One that's sent is an exact moment, so it's
     // sent whenever the owner changed it, even if that makes it the same moment as before.
@@ -94,9 +151,9 @@ const placeChanges = (listing: ListingToEdit, form: ListingForm, formBefore: Lis
     const picked = heldPick(form);
     if (picked) return picked;
     if (pickedMatch(form)) return {};
-    const { values } = readListingForm(form);
+    const { values } = readListingForm(listing, form);
     // A match has a timezone that the form didn't have to send.
-    const before: ListingChanges = { ...readListingForm(formBefore).values, timezone: listing.timezone };
+    const before: ListingChanges = { ...readListingForm(listing, formBefore).values, timezone: listing.timezone };
     const isChanged = PLACE_FIELDS.some((field) => !isSameValue(field, values[field], before[field]));
     if (!isChanged) return {};
     // The API reads an empty city or state as a move out of the one it has, so only one that was emptied is sent.
@@ -110,7 +167,7 @@ const placeChanges = (listing: ListingToEdit, form: ListingForm, formBefore: Lis
 export type ListingEdit = {
     changes: ListingChanges;
     /** What was typed that can't be sent. */
-    problems: UnsavedFields;
+    problems: ListingProblems;
 };
 
 /**
@@ -119,8 +176,8 @@ export type ListingEdit = {
  */
 export const listingEdit = (listing: ListingToEdit, form: ListingForm): ListingEdit => {
     const formBefore = listingFormFrom(listing);
-    const before = readListingForm(formBefore);
-    const { values, unsaved } = readListingForm(form);
+    const before = readListingForm(listing, formBefore);
+    const { values, unsaved } = readListingForm(listing, form);
     const isAtVenue = isInPerson(form);
     const changes: ListingChanges = {
         ...pickFields(

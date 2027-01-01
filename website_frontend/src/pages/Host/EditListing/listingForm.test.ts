@@ -47,6 +47,12 @@ const LISTINGS: [string, Partial<ListingToEdit>][] = [
     ['a LAN with only a text location', { ...inPerson, eventType: 'lan', game: 'halo', location: 'The old mill' }],
     ['a convention', { ...inPerson, eventType: 'convention', game: null, teamSize: null }],
     ['a league by its seasons', { ...league, seasons: ['fall'], endDate: null, timezone: null }],
+    ['a league with nothing but its season text', { ...league, seasonText: 'Every other month', timezone: null }],
+    [
+        'a league between seasons',
+        { ...league, seasons: ['fall'], startDate: '2026-09-01', endDate: '2026-12-01', betweenSeasons: true },
+    ],
+    ['a league with dates but no timezone', { ...league, startDate: '2027-03-01', timezone: null }],
     ['a league by its dates', { ...league, startDate: '2027-03-01', endDate: '2027-05-01' }],
 ];
 
