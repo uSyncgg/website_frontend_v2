@@ -4493,6 +4493,105 @@
         }
       }
     },
+    "/admin/event-claims/{claim_id}/undo": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Claimtoundo",
+        "description": "What undoing an approved claim would take back, with the images and address each listing has now.\nRefused as undoing it would be.",
+        "operationId": "claimToUndo_admin_event_claims__claim_id__undo_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimToUndoOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Undoclaim",
+        "description": "Undoes an approval: the listing has no owner or host again, its bracket's event admins and pending\ninvites are removed, and the host is told why in the app and by email. Its bracket, images, address\nand text stay as they are. 409 with the claim's `cantUndoReason` if it can't be undone, 403 if this\nstaff member can't. Audit logged.\n\nThe divisions in `divisions.included` are taken back too. 409 unless `divisions` has exactly those\nGET gives now.",
+        "operationId": "undoClaim_admin_event_claims__claim_id__undo_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimUndoIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/event-drafts": {
       "get": {
         "tags": [
@@ -10329,6 +10428,84 @@
         "title": "ClaimTargetOut",
         "description": "GET /host/event-claims/events/{event_id}: what the claim page needs to show before the form.\n`owned` means another account already owns it; `pending_claim` means this account already has a\nclaim under review. `cancelled` means the event was called off. Any of them means the form\nshouldn't be shown."
       },
+      "ClaimToUndoOut": {
+        "properties": {
+          "listing": {
+            "$ref": "#/components/schemas/ClaimedListingOut"
+          },
+          "images": {
+            "$ref": "#/components/schemas/OwnImagesOut"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location",
+            "description": "A LAN's or convention's city and state, or an older one's whole place. Null for anything else"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address",
+            "description": "As it was typed. Null for an older LAN without one, and as `location`"
+          },
+          "divisions": {
+            "items": {
+              "$ref": "#/components/schemas/ListingToTakeBackOut"
+            },
+            "type": "array",
+            "title": "Divisions",
+            "description": "What else the host owns because of the claim on their League Parent, later divisions included, by name. Empty for any other claim"
+          }
+        },
+        "type": "object",
+        "required": [
+          "listing",
+          "images",
+          "location",
+          "address",
+          "divisions"
+        ],
+        "title": "ClaimToUndoOut"
+      },
+      "ClaimUndoIn": {
+        "properties": {
+          "reasonForHost": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reasonforhost",
+            "description": "The host is sent it, and sees it on the claim page"
+          },
+          "divisions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PickedDivisionsIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Needed if the claim has `divisions` to take back"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reasonForHost"
+        ],
+        "title": "ClaimUndoIn"
+      },
       "ClaimedDivisionOut": {
         "properties": {
           "listing": {
@@ -11866,6 +12043,18 @@
             "title": "Cantrejectreason",
             "description": "As cantApproveReason, for rejecting it"
           },
+          "cantUndoReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantundoreason",
+            "description": "Why the staff member asking can't undo its approval now. Null if they can, and unless its `status` is approved"
+          },
           "losesBadge": {
             "type": "boolean",
             "title": "Losesbadge",
@@ -11902,6 +12091,7 @@
           "reasonForHost",
           "cantApproveReason",
           "cantRejectReason",
+          "cantUndoReason",
           "losesBadge",
           "losesHeaderImage",
           "divisions"
@@ -17438,6 +17628,49 @@
         "title": "ListingToEditOut",
         "description": "What there is to edit of a listed event, and what to know before changing it."
       },
+      "ListingToTakeBackOut": {
+        "properties": {
+          "listing": {
+            "$ref": "#/components/schemas/ClaimedListingOut"
+          },
+          "images": {
+            "$ref": "#/components/schemas/OwnImagesOut"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location",
+            "description": "A LAN's or convention's city and state, or an older one's whole place. Null for anything else"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address",
+            "description": "As it was typed. Null for an older LAN without one, and as `location`"
+          }
+        },
+        "type": "object",
+        "required": [
+          "listing",
+          "images",
+          "location",
+          "address"
+        ],
+        "title": "ListingToTakeBackOut",
+        "description": "A listing as it is now, for staff to see what to put right once its owner is gone."
+      },
       "ManualMoveIn": {
         "properties": {
           "email": {
@@ -17898,6 +18131,7 @@
               "event_deleted",
               "event_claim_approved",
               "event_claim_rejected",
+              "event_claim_undone",
               "wallet_deposit",
               "wallet_frozen",
               "wallet_adjusted",
@@ -19007,7 +19241,7 @@
             "type": "array",
             "maxItems": 500,
             "title": "Included",
-            "description": "Given to the claimant too"
+            "description": "Given to the claimant too, or taken back from them too"
           },
           "leftOut": {
             "items": {
@@ -19017,7 +19251,7 @@
             "type": "array",
             "maxItems": 500,
             "title": "Leftout",
-            "description": "Still nobody's"
+            "description": "Still nobody's, or still the claimant's"
           }
         },
         "type": "object",
@@ -19026,7 +19260,7 @@
           "leftOut"
         ],
         "title": "PickedDivisionsIn",
-        "description": "Together, every division that was shown without an owner."
+        "description": "Together, every division that was shown to pick from."
       },
       "PickedMatch": {
         "properties": {

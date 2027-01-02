@@ -181,6 +181,14 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
             action: 'Go to listing',
         },
     ],
+    event_claim_undone: [
+        { ...fragFest, event_path: '/lans/frag-fest', reason: "You don't run this event." },
+        {
+            text: "uSync staff undid the approval of your claim, so you don't own Frag Fest any more: You don't run this event.",
+            to: '/lans/frag-fest',
+            action: 'Go to listing',
+        },
+    ],
     wallet_deposit: [
         { amount_cents: 500 },
         { text: '$5.00 was added to your wallet.', to: '/profile#wallet', action: 'View wallet' },

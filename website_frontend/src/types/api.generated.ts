@@ -1836,6 +1836,37 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/event-claims/{claim_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Claimtoundo
+         * @description What undoing an approved claim would take back, with the images and address each listing has now.
+         *     Refused as undoing it would be.
+         */
+        get: operations["claimToUndo_admin_event_claims__claim_id__undo_get"];
+        put?: never;
+        /**
+         * Undoclaim
+         * @description Undoes an approval: the listing has no owner or host again, its bracket's event admins and pending
+         *     invites are removed, and the host is told why in the app and by email. Its bracket, images, address
+         *     and text stay as they are. 409 with the claim's `cantUndoReason` if it can't be undone, 403 if this
+         *     staff member can't. Audit logged.
+         *
+         *     The divisions in `divisions.included` are taken back too. 409 unless `divisions` has exactly those
+         *     GET gives now.
+         */
+        post: operations["undoClaim_admin_event_claims__claim_id__undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/event-drafts": {
         parameters: {
             query?: never;
@@ -3616,6 +3647,36 @@ export interface components {
             /** @description Why this account's last claim on it was turned down. Null if that one is waiting or approved, or there is none */
             last_refusal: components["schemas"]["ClaimRefusalOut"] | null;
         };
+        /** ClaimToUndoOut */
+        ClaimToUndoOut: {
+            listing: components["schemas"]["ClaimedListingOut"];
+            images: components["schemas"]["OwnImagesOut"];
+            /**
+             * Location
+             * @description A LAN's or convention's city and state, or an older one's whole place. Null for anything else
+             */
+            location: string | null;
+            /**
+             * Address
+             * @description As it was typed. Null for an older LAN without one, and as `location`
+             */
+            address: string | null;
+            /**
+             * Divisions
+             * @description What else the host owns because of the claim on their League Parent, later divisions included, by name. Empty for any other claim
+             */
+            divisions: components["schemas"]["ListingToTakeBackOut"][];
+        };
+        /** ClaimUndoIn */
+        ClaimUndoIn: {
+            /**
+             * Reasonforhost
+             * @description The host is sent it, and sees it on the claim page
+             */
+            reasonForHost: string;
+            /** @description Needed if the claim has `divisions` to take back */
+            divisions?: components["schemas"]["PickedDivisionsIn"] | null;
+        };
         /**
          * ClaimedDivisionOut
          * @description A League Division of the League Parent a claim is for.
@@ -4153,6 +4214,11 @@ export interface components {
              * @description As cantApproveReason, for rejecting it
              */
             cantRejectReason: string | null;
+            /**
+             * Cantundoreason
+             * @description Why the staff member asking can't undo its approval now. Null if they can, and unless its `status` is approved
+             */
+            cantUndoReason: string | null;
             /**
              * Losesbadge
              * @description Whether approving it takes the listing's Verified badge away
@@ -5839,6 +5905,24 @@ export interface components {
              */
             paidPasses: number;
         };
+        /**
+         * ListingToTakeBackOut
+         * @description A listing as it is now, for staff to see what to put right once its owner is gone.
+         */
+        ListingToTakeBackOut: {
+            listing: components["schemas"]["ClaimedListingOut"];
+            images: components["schemas"]["OwnImagesOut"];
+            /**
+             * Location
+             * @description A LAN's or convention's city and state, or an older one's whole place. Null for anything else
+             */
+            location: string | null;
+            /**
+             * Address
+             * @description As it was typed. Null for an older LAN without one, and as `location`
+             */
+            address: string | null;
+        };
         /** ManualMoveIn */
         ManualMoveIn: {
             /** Email */
@@ -6003,7 +6087,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "team_joined" | "team_signed_up" | "team_pending" | "entry_dropped" | "sign_ups_closed" | "event_delayed" | "event_moved" | "match_ready" | "opponent_reported" | "score_disputed" | "no_show_reported" | "issue_opened" | "admin_joined" | "team_ownership" | "prize_paid" | "host_payout" | "auto_pay_requested" | "entry_fee_paid" | "entry_refunded" | "event_cancelled" | "staff_changed_event" | "event_deleted" | "event_claim_approved" | "event_claim_rejected" | "wallet_deposit" | "wallet_frozen" | "wallet_adjusted" | "deposit_refunded" | "withdrawal_requested" | "withdrawal_completed" | "withdrawal_returned";
+            type: "team_joined" | "team_signed_up" | "team_pending" | "entry_dropped" | "sign_ups_closed" | "event_delayed" | "event_moved" | "match_ready" | "opponent_reported" | "score_disputed" | "no_show_reported" | "issue_opened" | "admin_joined" | "team_ownership" | "prize_paid" | "host_payout" | "auto_pay_requested" | "entry_fee_paid" | "entry_refunded" | "event_cancelled" | "staff_changed_event" | "event_deleted" | "event_claim_approved" | "event_claim_rejected" | "event_claim_undone" | "wallet_deposit" | "wallet_frozen" | "wallet_adjusted" | "deposit_refunded" | "withdrawal_requested" | "withdrawal_completed" | "withdrawal_returned";
             data: components["schemas"]["NotificationData"];
             /** Read */
             read: boolean;
@@ -6394,17 +6478,17 @@ export interface components {
         };
         /**
          * PickedDivisionsIn
-         * @description Together, every division that was shown without an owner.
+         * @description Together, every division that was shown to pick from.
          */
         PickedDivisionsIn: {
             /**
              * Included
-             * @description Given to the claimant too
+             * @description Given to the claimant too, or taken back from them too
              */
             included: string[];
             /**
              * Leftout
-             * @description Still nobody's
+             * @description Still nobody's, or still the claimant's
              */
             leftOut: string[];
         };
@@ -11043,6 +11127,70 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ClaimRejectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claimToUndo_admin_event_claims__claim_id__undo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimToUndoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undoClaim_admin_event_claims__claim_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimUndoIn"];
             };
         };
         responses: {
