@@ -5,7 +5,7 @@ import { isUnanswered } from 'utils/apiErrorStatus';
 /** What a review did, to tell staff once the lists have reloaded. */
 export type Outcome = { text: string; isProblem: boolean };
 
-type Review = 'approved' | 'rejected' | 'undone';
+type Review = 'approved' | 'rejected' | 'undone' | 'taken back';
 
 export type ClaimRequest = {
     /** The review being sent, so no other can start. */

@@ -38,6 +38,7 @@ const claimOf = (host: string, changes: Partial<ClaimToReview> = {}): ClaimToRev
     cantApproveReason: null,
     cantRejectReason: null,
     cantUndoReason: null,
+    leftToUndo: changes.status === 'approved' ? 'approval' : null,
     losesBadge: false,
     losesHeaderImage: false,
     divisions: [],
@@ -536,7 +537,10 @@ const approvedClaim = (listing = fragFest, changes: Partial<ClaimToReview> = {})
     pageOf([
         { listing, claims: [claimOf('ace', { status: 'approved', reviewedAt: '2027-01-03T15:00:00Z', ...changes })] },
     ]);
-const canUndo = (claim: ClaimToUndo) => () => Promise.resolve({ data: claim });
+const canUndo =
+    (claim: Omit<ClaimToUndo, 'leftToUndo'>, leftToUndo: ClaimToUndo['leftToUndo'] = 'approval') =>
+    () =>
+        Promise.resolve({ data: { ...claim, leftToUndo } });
 const openUndo = async () => {
     await openTab();
     await click(undoToggle());
@@ -684,4 +688,117 @@ test('a division added meanwhile is shown, ticked, before anything is undone', a
     expect(tick('Silver')).not.toBeChecked();
     expect(claimBy('ace').getByLabelText(UNDO_REASON_LABEL)).toHaveValue("You don't run it.");
     expect(undoButton()).toBeEnabled();
+});
+
+// ---- taking back later what an undo left with the host ----
+
+const REASON_FOR_PARENT = "You don't run it.";
+const undoneClaim = (leftToUndo: ClaimToReview['leftToUndo'], changes: Partial<ClaimToReview> = {}) =>
+    approvedClaim(scholars, { status: 'revoked', reasonForHost: REASON_FOR_PARENT, leftToUndo, ...changes });
+const leftWithHost = (...names: string[]) =>
+    canUndo({ ...nowOf(scholars), divisions: names.map(divisionNow) }, 'divisions');
+const takeBackToggle = () => claimBy('ace').getByRole('button', { name: /^Take back more divisions/ });
+const takeBackButton = () => claimBy('ace').getByRole('button', { name: /^Take back divisions from/ });
+const giveTakeBackReason = (reason: string) =>
+    fireEvent.change(claimBy('ace').getByLabelText('Reason for taking them back (the host will see it)'), {
+        target: { value: reason },
+    });
+const openTakeBack = async () => {
+    await openTab();
+    await click(takeBackToggle());
+};
+
+test('an undone claim shows only the divisions the host still has, and takes back those ticked', async () => {
+    reviewed = undoneClaim('divisions');
+    toUndo = leftWithHost('Gold', 'Silver');
+    post.mockImplementation(async () => {
+        reviewed = undoneClaim(null);
+    });
+    await openTakeBack();
+
+    const claim = screen.getByRole('listitem', { name: 'Claim by ace' });
+    expect(claim).toHaveTextContent('Only these divisions are taken back. Scholars League itself stays as it is.');
+    expect(claim).not.toHaveTextContent('will have no owner');
+    expect(claimBy('ace').queryByLabelText('Scholars League now')).not.toBeInTheDocument();
+    expect(claimBy('ace').getByLabelText('Gold now')).toBeInTheDocument();
+    expect(claimBy('ace').getByRole('group', { name: 'Divisions to take back' })).toBeInTheDocument();
+    expect(claimBy('ace').queryByRole('button', { name: /^Undo/ })).not.toBeInTheDocument();
+    fireEvent.click(tick('Silver'));
+    giveTakeBackReason("Gold isn't yours either.");
+    await click(takeBackButton());
+
+    expect(post.mock.calls).toEqual([
+        [
+            '/admin/event-claims/claim-ace/undo',
+            { reasonForHost: "Gold isn't yours either.", divisions: { included: ['id-Gold'], leftOut: ['id-Silver'] } },
+        ],
+    ]);
+    expect(screen.getByRole('status')).toHaveTextContent("Taken back from ace's claim for Scholars League: Gold.");
+    expect(claimBy('ace').queryByRole('button', { name: /^(Undo|Take back)/ })).not.toBeInTheDocument();
+});
+
+test('undoing an approval that leaves divisions with the host closes the form, and offers them next', async () => {
+    reviewed = approvedClaim(scholars);
+    toUndo = canUndo({ ...nowOf(scholars), divisions: [divisionNow('Gold'), divisionNow('Silver')] });
+    post.mockImplementation(async () => {
+        reviewed = undoneClaim('divisions');
+        toUndo = leftWithHost('Silver');
+    });
+    await openUndo();
+    expect(screen.getByRole('listitem', { name: 'Claim by ace' })).toHaveTextContent('You can take them back later.');
+    fireEvent.click(tick('Silver'));
+    giveUndoReason(REASON_FOR_PARENT);
+    await click(undoButton());
+
+    expect(takeBackToggle()).toHaveAttribute('aria-expanded', 'false');
+    expect(claimBy('ace').queryByRole('group')).not.toBeInTheDocument();
+
+    await click(takeBackToggle());
+
+    expect(claimBy('ace').queryByRole('checkbox', { name: 'Gold' })).not.toBeInTheDocument();
+    expect(tick('Silver')).toBeChecked();
+});
+
+test('taking back none of them says what the API says, and keeps the form', async () => {
+    reviewed = undoneClaim('divisions');
+    toUndo = leftWithHost('Silver');
+    post.mockRejectedValue(apiError(422, 'Pick at least one division to take back.'));
+    await openTakeBack();
+    fireEvent.click(tick('Silver'));
+    giveTakeBackReason('Not yours.');
+
+    await click(takeBackButton());
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+        "The rest of ace's claim for Scholars League wasn't taken back: Pick at least one division to take back.",
+    );
+    expect(tick('Silver')).not.toBeChecked();
+    expect(takeBackButton()).toBeEnabled();
+});
+
+test("staff who can't take back the divisions left are told why", async () => {
+    const reason = 'This is your own claim. Ask another staff member to review it.';
+    reviewed = undoneClaim('divisions', { cantUndoReason: reason });
+    await openTab();
+
+    expect(takeBackToggle()).toBeDisabled();
+    expect(takeBackToggle()).toHaveAccessibleDescription(reason);
+});
+
+test("an approval that gives the host nothing any more still says why it can't be undone", async () => {
+    const reason = "Nobody owns this listing any more, so there's nothing to undo.";
+    reviewed = approvedClaim(fragFest, { leftToUndo: null, cantUndoReason: reason });
+    await openTab();
+
+    expect(undoToggle()).toBeDisabled();
+    expect(undoToggle()).toHaveAccessibleDescription(reason);
+});
+
+test('the divisions come from what is left once the form opens, even if another colleague undid the rest', async () => {
+    reviewed = approvedClaim(scholars);
+    toUndo = leftWithHost('Silver');
+    await openUndo();
+
+    expect(screen.getByRole('listitem', { name: 'Claim by ace' })).not.toHaveTextContent('will have no owner');
+    expect(takeBackButton()).toBeInTheDocument();
 });
