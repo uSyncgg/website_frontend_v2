@@ -31,14 +31,16 @@ export const getClaimProofUrl = (claimId: string) =>
 
 /** The host is sent `reason`. */
 export const rejectClaim = (claimId: string, reason: string) =>
-    apiClient.post(`${claimUrl(claimId)}/reject`, { reasonForHost: reason.trim() });
+    apiClient.post<ApiResponse<'/admin/event-claims/{claim_id}/reject', 'post'>>(`${claimUrl(claimId)}/reject`, {
+        reasonForHost: reason.trim(),
+    } satisfies ApiSchema<'ClaimRejectionIn'>);
 
 /** `staffNote` is only ever shown to uSync staff. `divisions` is null for a claim that has none to pick. */
 export const approveClaim = (claimId: string, staffNote: string, divisions: PickedDivisions | null) =>
-    apiClient.post(`${claimUrl(claimId)}/approve`, {
+    apiClient.post<ApiResponse<'/admin/event-claims/{claim_id}/approve', 'post'>>(`${claimUrl(claimId)}/approve`, {
         staffNote: staffNote.trim() || null,
         ...(divisions && { divisions }),
-    });
+    } satisfies ApiSchema<'ClaimApprovalIn'>);
 
 /** What undoing an approval would take back. Refused, with the reason, if it can't be undone. */
 export const getClaimToUndo = (claimId: string) =>
@@ -48,7 +50,7 @@ export const getClaimToUndo = (claimId: string) =>
 
 /** The host is sent `reason`. `divisions` is null for a claim that has none to pick. */
 export const undoClaim = (claimId: string, reason: string, divisions: PickedDivisions | null) =>
-    apiClient.post(`${claimUrl(claimId)}/undo`, {
+    apiClient.post<ApiResponse<'/admin/event-claims/{claim_id}/undo', 'post'>>(`${claimUrl(claimId)}/undo`, {
         reasonForHost: reason.trim(),
         ...(divisions && { divisions }),
-    });
+    } satisfies ApiSchema<'ClaimUndoIn'>);
