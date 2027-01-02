@@ -183,7 +183,10 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
         ...(data.event_path ? goToListing(data.event_path) : NO_BUTTON),
     })),
     event_claim_undone: entry(['event_name', 'event_path', 'reason'], (data) => ({
-        text: `uSync staff undid the approval of your claim, so you don't own ${data.event_name} any more: ${data.reason}`,
+        // Only for divisions an earlier undo left with the host.
+        text: data.divisions
+            ? `uSync staff took back ${data.divisions}, which you got with your claim for ${data.event_name}: ${data.reason}`
+            : `uSync staff undid the approval of your claim, so you don't own ${data.event_name} any more: ${data.reason}`,
         ...goToListing(data.event_path),
     })),
     wallet_deposit: entry([], (data) => ({

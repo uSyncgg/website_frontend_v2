@@ -1846,7 +1846,8 @@ export interface paths {
         /**
          * Claimtoundo
          * @description What undoing an approved claim would take back, with the images and address each listing has now.
-         *     Refused as undoing it would be.
+         *     For one that's undone already, the divisions that were left with the host. Refused as undoing it
+         *     would be.
          */
         get: operations["claimToUndo_admin_event_claims__claim_id__undo_get"];
         put?: never;
@@ -1858,7 +1859,8 @@ export interface paths {
          *     staff member can't. Audit logged.
          *
          *     The divisions in `divisions.included` are taken back too. 409 unless `divisions` has exactly those
-         *     GET gives now.
+         *     GET gives now. Those left out can be taken back later, by undoing the claim again: that changes
+         *     nothing about its own listing, and 422 if none is included.
          */
         post: operations["undoClaim_admin_event_claims__claim_id__undo_post"];
         delete?: never;
@@ -3670,6 +3672,12 @@ export interface components {
              */
             address: string | null;
             /**
+             * Lefttoundo
+             * @description As the claim's `leftToUndo`. If it's only `divisions`, the listing here isn't taken back, and can be somebody else's by now
+             * @enum {string}
+             */
+            leftToUndo: "approval" | "divisions";
+            /**
              * Divisions
              * @description What else the host owns because of the claim on their League Parent, later divisions included, by name. Empty for any other claim
              */
@@ -4224,9 +4232,14 @@ export interface components {
             cantRejectReason: string | null;
             /**
              * Cantundoreason
-             * @description Why the staff member asking can't undo its approval now. Null if they can, and unless its `status` is approved
+             * @description Why the staff member asking can't undo its approval, or the rest of it, now. Null if they can, if it was never approved, and once it's undone with nothing left
              */
             cantUndoReason: string | null;
+            /**
+             * Lefttoundo
+             * @description What the host still owns because of it: what it's for, with any divisions that came with it, or only `divisions` that an earlier undo left with them. Null if nothing
+             */
+            leftToUndo: ("approval" | "divisions") | null;
             /**
              * Losesbadge
              * @description Whether approving it takes the listing's Verified badge away
@@ -6147,6 +6160,8 @@ export interface components {
             placement?: number | null;
             /** Contact To Change */
             contact_to_change?: boolean;
+            /** Divisions */
+            divisions?: string;
         };
         /** NotificationOut */
         NotificationOut: {

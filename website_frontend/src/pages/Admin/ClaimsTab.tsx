@@ -243,7 +243,7 @@ const ReviewedClaim = ({ claim, listing, onReviewed }: ClaimProps) => (
         <ClaimFacts claim={claim} />
         {claim.staffNote && <p>Staff note: {claim.staffNote}</p>}
         {claim.reasonForHost && <p>Reason the host was given: {claim.reasonForHost}</p>}
-        {claim.status === 'approved' && (
+        {(claim.leftToUndo || claim.cantUndoReason) && (
             <UndoApproval claim={claim} claimName={claimNameOf(claim, listing)} onReviewed={onReviewed} />
         )}
     </li>

@@ -4499,7 +4499,7 @@
           "Admin"
         ],
         "summary": "Claimtoundo",
-        "description": "What undoing an approved claim would take back, with the images and address each listing has now.\nRefused as undoing it would be.",
+        "description": "What undoing an approved claim would take back, with the images and address each listing has now.\nFor one that's undone already, the divisions that were left with the host. Refused as undoing it\nwould be.",
         "operationId": "claimToUndo_admin_event_claims__claim_id__undo_get",
         "security": [
           {
@@ -4546,7 +4546,7 @@
           "Admin"
         ],
         "summary": "Undoclaim",
-        "description": "Undoes an approval: the listing has no owner or host again, its bracket's event admins and pending\ninvites are removed, and the host is told why in the app and by email. Its bracket, images, address\nand text stay as they are. 409 with the claim's `cantUndoReason` if it can't be undone, 403 if this\nstaff member can't. Audit logged.\n\nThe divisions in `divisions.included` are taken back too. 409 unless `divisions` has exactly those\nGET gives now.",
+        "description": "Undoes an approval: the listing has no owner or host again, its bracket's event admins and pending\ninvites are removed, and the host is told why in the app and by email. Its bracket, images, address\nand text stay as they are. 409 with the claim's `cantUndoReason` if it can't be undone, 403 if this\nstaff member can't. Audit logged.\n\nThe divisions in `divisions.included` are taken back too. 409 unless `divisions` has exactly those\nGET gives now. Those left out can be taken back later, by undoing the claim again: that changes\nnothing about its own listing, and 422 if none is included.",
         "operationId": "undoClaim_admin_event_claims__claim_id__undo_post",
         "security": [
           {
@@ -10475,6 +10475,15 @@
             "title": "Address",
             "description": "As it was typed. Null for an older LAN without one, and as `location`"
           },
+          "leftToUndo": {
+            "type": "string",
+            "enum": [
+              "approval",
+              "divisions"
+            ],
+            "title": "Lefttoundo",
+            "description": "As the claim's `leftToUndo`. If it's only `divisions`, the listing here isn't taken back, and can be somebody else's by now"
+          },
           "divisions": {
             "items": {
               "$ref": "#/components/schemas/ListingToTakeBackOut"
@@ -10490,6 +10499,7 @@
           "images",
           "location",
           "address",
+          "leftToUndo",
           "divisions"
         ],
         "title": "ClaimToUndoOut"
@@ -12068,7 +12078,23 @@
               }
             ],
             "title": "Cantundoreason",
-            "description": "Why the staff member asking can't undo its approval now. Null if they can, and unless its `status` is approved"
+            "description": "Why the staff member asking can't undo its approval, or the rest of it, now. Null if they can, if it was never approved, and once it's undone with nothing left"
+          },
+          "leftToUndo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "approval",
+                  "divisions"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lefttoundo",
+            "description": "What the host still owns because of it: what it's for, with any divisions that came with it, or only `divisions` that an earlier undo left with them. Null if nothing"
           },
           "losesBadge": {
             "type": "boolean",
@@ -12107,6 +12133,7 @@
           "cantApproveReason",
           "cantRejectReason",
           "cantUndoReason",
+          "leftToUndo",
           "losesBadge",
           "losesHeaderImage",
           "divisions"
@@ -18252,6 +18279,10 @@
           "contact_to_change": {
             "type": "boolean",
             "title": "Contact To Change"
+          },
+          "divisions": {
+            "type": "string",
+            "title": "Divisions"
           }
         },
         "type": "object",

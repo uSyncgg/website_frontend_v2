@@ -17,11 +17,20 @@ type UndoApprovalProps = {
     onReviewed: (outcome: Outcome) => Promise<void>;
 };
 
-/** Takes a listing back from the host whose claim was approved. Whether staff can comes from the API. */
+/**
+ * Takes a listing back from the host whose claim was approved, or later the divisions that left with them. Whether staff
+ * can, and what there is to take back, come from the API.
+ */
 export const UndoApproval = ({ claim, claimName, onReviewed }: UndoApprovalProps) => {
     const reasonId = useId();
     const [isOpen, setIsOpen] = useState(false);
     const { cantUndoReason } = claim;
+    const action = claim.leftToUndo === 'divisions' ? 'Take back more divisions' : 'Undo this approval';
+    const afterUndo = async (outcome: Outcome) => {
+        // What the form shows is gone by then, but the claim can still have divisions to take back.
+        if (!outcome.isProblem) setIsOpen(false);
+        await onReviewed(outcome);
+    };
     return (
         <div className={claimStyles.furtherAction}>
             {cantUndoReason && (
@@ -33,14 +42,14 @@ export const UndoApproval = ({ claim, claimName, onReviewed }: UndoApprovalProps
                 type="button"
                 className={styles.ghostButton}
                 disabled={cantUndoReason !== null}
-                aria-label={`Undo this approval: ${claimName}`}
+                aria-label={`${action}: ${claimName}`}
                 aria-describedby={cantUndoReason ? reasonId : undefined}
                 aria-expanded={isOpen}
                 onClick={() => setIsOpen(!isOpen)}
             >
-                Undo this approval…
+                {action}…
             </button>
-            {isOpen && !cantUndoReason && <UndoForm claimId={claim.id} claimName={claimName} onReviewed={onReviewed} />}
+            {isOpen && !cantUndoReason && <UndoForm claimId={claim.id} claimName={claimName} onReviewed={afterUndo} />}
         </div>
     );
 };
@@ -52,7 +61,8 @@ const UndoForm = ({ claimId, claimName, onReviewed }: UndoFormProps) => {
     const { data: toUndo, loading, error, reload } = useRead(load);
     const reason = useReasonForHost();
     const divisions = usePickedDivisions();
-    const request = useClaimRequest(`The approval of ${claimName}`, async (outcome) => {
+    const onlyDivisions = toUndo?.leftToUndo === 'divisions';
+    const request = useClaimRequest(`The ${onlyDivisions ? 'rest' : 'approval'} of ${claimName}`, async (outcome) => {
         // Something changed since this was loaded, such as a division added to the League Parent.
         if (outcome.isProblem) reload();
         await onReviewed(outcome);
@@ -67,23 +77,34 @@ const UndoForm = ({ claimId, claimName, onReviewed }: UndoFormProps) => {
     }
     if (!toUndo) return <p>Loading what it has now…</p>;
 
+    const [sendLabel, sendingLabel] = onlyDivisions
+        ? ['Take back divisions', 'Taking back…']
+        : ['Undo approval', 'Undoing…'];
     const undo = () => {
         if (!reason.require()) return;
         const picked = divisions.pickedOf(toUndo.divisions.map(({ listing }) => listing.eventId));
-        void request.send(() => undoClaim(claimId, reason.text, picked), {
-            happened: 'undone',
-            outcome: `The approval of ${claimName} was undone.`,
-        });
+        const takenBack = toUndo.divisions.filter(({ listing }) => !divisions.isLeftOut(listing.eventId));
+        void request.send(
+            () => undoClaim(claimId, reason.text, picked),
+            onlyDivisions
+                ? {
+                      happened: 'taken back',
+                      outcome: `Taken back from ${claimName}: ${takenBack.map(({ listing }) => listing.name).join(', ')}.`,
+                  }
+                : { happened: 'undone', outcome: `The approval of ${claimName} was undone.` },
+        );
     };
 
     return (
         <>
             <WhatUndoingDoes toUndo={toUndo} />
-            <ListingNow now={toUndo} />
+            {!onlyDivisions && <ListingNow now={toUndo} />}
             {toUndo.divisions.length > 0 && (
                 <fieldset className={claimStyles.divisions}>
-                    <legend>Divisions to take back too</legend>
-                    <p>This host got them with the claim. Those you untick stay theirs.</p>
+                    <legend>{onlyDivisions ? 'Divisions to take back' : 'Divisions to take back too'}</legend>
+                    <p>
+                        This host got them with the claim. Those you untick stay theirs. You can take them back later.
+                    </p>
                     <ul>
                         {toUndo.divisions.map((division) => {
                             const { eventId, name } = division.listing;
@@ -106,7 +127,7 @@ const UndoForm = ({ claimId, claimName, onReviewed }: UndoFormProps) => {
             )}
             <ReasonForHost
                 reason={reason}
-                label="Reason for undoing"
+                label={onlyDivisions ? 'Reason for taking them back' : 'Reason for undoing'}
                 missing="Tell the host why, so they can sort it out."
             />
             {request.error && (
@@ -118,10 +139,10 @@ const UndoForm = ({ claimId, claimName, onReviewed }: UndoFormProps) => {
                 type="button"
                 className={styles.ghostButton}
                 disabled={loading || request.sending !== null}
-                aria-label={`Undo approval of ${claimName}`}
+                aria-label={`${onlyDivisions ? 'Take back divisions from' : 'Undo approval of'} ${claimName}`}
                 onClick={undo}
             >
-                {request.sending ? 'Undoing…' : 'Undo approval'}
+                {request.sending ? sendingLabel : sendLabel}
             </button>
         </>
     );
@@ -130,15 +151,19 @@ const UndoForm = ({ claimId, claimName, onReviewed }: UndoFormProps) => {
 const WhatUndoingDoes = ({ toUndo }: { toUndo: ClaimToUndo }) => {
     const { name, kind } = toUndo.listing;
     const canHaveBracket = kind === 'lan' || kind === 'convention';
+    const onlyDivisions = toUndo.leftToUndo === 'divisions';
     return (
         <>
             <p>
-                {name} will have no owner or host.
+                {onlyDivisions
+                    ? `Only these divisions are taken back. ${name} itself stays as it is.`
+                    : `${name} will have no owner or host.`}
                 {canHaveBracket && ' If it has a bracket, its event admins and pending invites are removed.'}
             </p>
             <p className={claimStyles.warning}>
-                Nothing else is changed back. Its images{canHaveBracket && ', address, bracket'} and text stay as they
-                are, so check them. uSync staff have to put right what this host shouldn't have changed.
+                Nothing else is changed back. {onlyDivisions ? 'Their' : 'Its'} images
+                {canHaveBracket && ', address, bracket'} and text stay as they are, so check them. uSync staff have to
+                put right what this host shouldn't have changed.
             </p>
         </>
     );

@@ -42,7 +42,10 @@ export const approveClaim = (claimId: string, staffNote: string, divisions: Pick
         ...(divisions && { divisions }),
     } satisfies ApiSchema<'ClaimApprovalIn'>);
 
-/** What undoing an approval would take back. Refused, with the reason, if it can't be undone. */
+/**
+ * What undoing an approval would take back, or the rest of it if it was undone before. Refused, with the reason, if it
+ * can't be undone.
+ */
 export const getClaimToUndo = (claimId: string) =>
     apiClient
         .get<ApiResponse<'/admin/event-claims/{claim_id}/undo', 'get'>>(`${claimUrl(claimId)}/undo`)

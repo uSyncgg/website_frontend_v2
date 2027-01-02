@@ -241,6 +241,22 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
 
 const variants: [string, NotificationType, NotificationData, Shown][] = [
     [
+        'divisions an earlier undo left with the host',
+        'event_claim_undone',
+        {
+            event_id: 'parent-1',
+            event_name: 'Scholars League',
+            event_path: '/games/halo/leagues/scholars-league',
+            divisions: 'Gold and Silver',
+            reason: "You don't run them.",
+        },
+        {
+            text: "uSync staff took back Gold and Silver, which you got with your claim for Scholars League: You don't run them.",
+            to: '/games/halo/leagues/scholars-league',
+            action: 'Go to listing',
+        },
+    ],
+    [
         'registration closing on an entry still short of players',
         'sign_ups_closed',
         { ...cup, team_name: 'Reds' },
