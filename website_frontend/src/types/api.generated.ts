@@ -618,6 +618,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/{event_id}/bracket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Lan Bracket
+         * @description The owner of a listed LAN that sells team passes creates its bracket, with the settings uSync
+         *     staff have. The LAN starts when its bracket does, so a different start is refused where its
+         *     owner couldn't move it: 409 once it has started, 422 if the new one has passed.
+         *
+         *     ::param event_id the LAN's own id
+         */
+        post: operations["create_lan_bracket_events__event_id__bracket_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{event_id}/images/{image}": {
         parameters: {
             query?: never;
@@ -2285,6 +2309,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/brackets/lan-formats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Getlanbracketformats
+         * @description The formats a listed LAN's owner can create its bracket with, in display order.
+         */
+        get: operations["getLanBracketFormats_brackets_lan_formats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/brackets/{event_id}": {
         parameters: {
             query?: never;
@@ -2299,7 +2343,7 @@ export interface paths {
         /**
          * Deleteevent
          * @description DELETE /events/{id} by a hosted event's public id. For a listed LAN's bracket, it deletes only
-         *     the bracket, and only for staff allowed to manage money.
+         *     the bracket, for the LAN's owner and staff allowed to manage money.
          */
         delete: operations["deleteEvent_brackets__event_id__delete"];
         options?: never;
@@ -3812,6 +3856,14 @@ export interface components {
             /** Bracketpublicid */
             bracketPublicId: string;
         };
+        /** CreatedLanBracketOut */
+        CreatedLanBracketOut: {
+            /**
+             * Public Id
+             * @description Run at /host/events/{public_id}, public at /brackets/{public_id}.
+             */
+            public_id: string;
+        };
         /** DecisionResultView */
         DecisionResultView: {
             /**
@@ -4921,6 +4973,14 @@ export interface components {
             closedAt: string | null;
         };
         /**
+         * LanBracketFormatsOut
+         * @description Every format a listed LAN's bracket can use, which are more than a hosted event's.
+         */
+        LanBracketFormatsOut: {
+            /** Formats */
+            formats: components["schemas"]["FormatMeta"][];
+        };
+        /**
          * LanBracketOut
          * @description A LAN's published bracket, which its page links to ("View bracket").
          */
@@ -6027,6 +6087,16 @@ export interface components {
             canCancel: boolean;
             /** Candelete */
             canDelete: boolean;
+            /**
+             * Bracketid
+             * @description A LAN's bracket, which its owner runs at /host/events/{bracket_id}
+             */
+            bracketId: string | null;
+            /**
+             * Cancreatebracket
+             * @description A LAN with a team pass and no bracket yet, by POST /events/{id}/bracket
+             */
+            canCreateBracket: boolean;
         };
         /**
          * OwnListingToEditOut
@@ -7089,7 +7159,7 @@ export interface components {
         };
         /**
          * StaffPassBracket
-         * @description The bracket uSync staff build for a listed LAN's main event, on a hidden hosted event.
+         * @description The bracket of a listed LAN's main event, on the LAN's own event.
          */
         StaffPassBracket: {
             /**
@@ -7108,7 +7178,7 @@ export interface components {
         StaffPassBracketCreate: {
             /**
              * Format
-             * @description A format key from /admin/passes/bracket-formats
+             * @description A format key from /admin/passes/bracket-formats or /brackets/lan-formats
              */
             format: string;
             /** Best Of */
@@ -7152,7 +7222,7 @@ export interface components {
         };
         /**
          * StaffPassBracketFormatsOut
-         * @description Every format a listed LAN bracket can use, including the listed-only ones hosts never see.
+         * @description Every format a listed LAN bracket can use, including the listed-only ones.
          */
         StaffPassBracketFormatsOut: {
             /** Formats */
@@ -7290,7 +7360,7 @@ export interface components {
              * @description Newest paid first; pass orders never paid come after, newest placed first.
              */
             pass_orders: components["schemas"]["StaffPassOrder"][];
-            /** @description The main event's bracket. Null until staff create one. */
+            /** @description The main event's bracket. Null until it's created. */
             bracket: components["schemas"]["StaffPassBracket"] | null;
         };
         /**
@@ -8937,6 +9007,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConvertedEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_lan_bracket_events__event_id__bracket_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPassBracketCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedLanBracketOut"];
                 };
             };
             /** @description Validation Error */
@@ -11703,6 +11808,8 @@ export interface operations {
             query?: {
                 cursor?: string | null;
                 limit?: number;
+                /** @description False leaves out the brackets of listed LANs the account owns, which GET /events/listed links to. Those it only helps run as an event admin stay. */
+                own_listed?: boolean;
             };
             header?: never;
             path?: never;
@@ -11881,6 +11988,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLanBracketFormats_brackets_lan_formats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanBracketFormatsOut"];
                 };
             };
         };

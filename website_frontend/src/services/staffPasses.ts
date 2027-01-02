@@ -16,7 +16,9 @@ import {
     isLanEntrant,
     isMatchState,
     isPossibleDuplicate,
+    readBracketFormats,
     type EntrantRequests,
+    type LanBracketSettings,
     type LanEntrants,
 } from './lanBrackets';
 
@@ -50,11 +52,6 @@ export type PassPlayer = StaffPassOrder['players'][number];
 
 // The bracket of the listed LAN's main event, on a hidden hosted event.
 export type StaffPassBracket = ApiSchema<'StaffPassBracket'>;
-export type StaffPassBracketCreate = ApiSchema<'StaffPassBracketCreate'>;
-
-// A format from /admin/passes/bracket-formats: hosted event creation's formats plus the listed-only ones. Only the
-// fields the bracket form reads, which are the ones checked on the way in.
-export type BracketFormatOption = Pick<ApiSchema<'StaffPassBracketFormat'>, 'key' | 'label' | 'hasFinal'>;
 
 export type StaffPassEntrant = ApiSchema<'StaffPassEntrant'>;
 // The entrant list, reconciled with the paid pass orders by the backend on each load while the bracket is a draft.
@@ -152,12 +149,6 @@ const isPassEntrantsOut = (value: unknown): value is StaffPassEntrantsOut =>
     isArrayOf(isPassEntrant)(value.entrants) &&
     isArrayOf(isPossibleDuplicate)(value.possible_duplicates);
 
-const isBracketFormatOption = (value: unknown): value is BracketFormatOption =>
-    isObject(value) && isString(value.key) && isString(value.label) && isBoolean(value.hasFinal);
-
-const isBracketFormats = (value: unknown): value is { formats: BracketFormatOption[] } =>
-    isObject(value) && isArrayOf(isBracketFormatOption)(value.formats);
-
 export const getStaffPassEvents = () =>
     apiClient
         .get<ApiResponse<'/admin/passes/events', 'get'>>('/admin/passes/events')
@@ -171,7 +162,7 @@ export const getStaffPassEvent = (eventId: string, status: PassOrderStatus) =>
         )
         .then((response) => checked(isPassEventOut, 'a pass page', response.data));
 
-export const createStaffPassBracket = (eventId: string, settings: StaffPassBracketCreate) =>
+export const createStaffPassBracket = (eventId: string, settings: LanBracketSettings) =>
     apiClient
         .post<ApiResponse<'/admin/passes/events/{event_id}/bracket', 'post'>>(
             `/admin/passes/events/${encodeURIComponent(eventId)}/bracket`,
@@ -216,7 +207,7 @@ export const staffPassEntrantRequests = (eventId: string): EntrantRequests => {
 export const getBracketFormats = () =>
     apiClient
         .get<ApiResponse<'/admin/passes/bracket-formats', 'get'>>('/admin/passes/bracket-formats')
-        .then((response) => checked(isBracketFormats, 'the bracket formats', response.data).formats);
+        .then(readBracketFormats);
 
 // Only what the staff pass page reads of the public bracket (GET /brackets/:id): its matches' states. The schema
 // leaves matches free-form until home-repository#129, so this narrows them.
