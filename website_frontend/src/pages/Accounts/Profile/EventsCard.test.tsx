@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import apiClient from 'services/apiClient';
-import { profileEvent, profileEvents } from 'test/profileEvents';
+import { profileEvent, profileEvents, undatedListing } from 'test/profileEvents';
 import { renderPages } from 'test/renderPages';
 import { settleAll } from 'test/settle';
 import type { ApiSchema } from 'types/api';
@@ -133,26 +133,17 @@ describe("A host's public profile", () => {
     });
 
     it('lists League Parents and platforms without a date or stage, each linked to its page', async () => {
-        const undated = { startsAt: null, endDate: null, timezone: null, stage: null };
         await openProfile(
             answer([
-                profileEvent({
-                    ...undated,
-                    id: 'parent',
-                    name: 'Halo Leagues',
-                    eventType: 'league_parent',
-                    path: '/halo-leagues',
-                }),
-                profileEvent({
-                    ...undated,
+                undatedListing(),
+                undatedListing({
                     id: 'wager',
                     name: 'Checkmate Gaming',
                     eventType: 'wager',
                     game: 'Call of Duty',
                     path: '/checkmate',
                 }),
-                profileEvent({
-                    ...undated,
+                undatedListing({
                     id: 'head-to-head',
                     name: 'Scrim Finder',
                     eventType: 'head-to-head',
