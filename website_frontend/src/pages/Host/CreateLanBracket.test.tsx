@@ -3,13 +3,13 @@ import { Route, Routes } from 'react-router';
 import { CurrentUserProvider } from 'hooks';
 import apiClient from 'services/apiClient';
 import { bracketSummary, page } from 'test/bracketFixtures';
-import { apiError } from 'test/fakeEventApi';
+import { apiError, hostProfile } from 'test/fakeEventApi';
 import { hostedEvent } from 'test/hostedEvent';
 import 'test/noResizeObserver';
 import { ownListing } from 'test/ownListings';
 import type { OwnListing } from 'test/ownListings';
 import { renderPages } from 'test/renderPages';
-import type { ApiResponse, ApiSchema } from 'types/api';
+import type { ApiResponse } from 'types/api';
 import { EventDashboard } from './EventDashboard';
 import { EventOverview, ManageEvent } from './ManageEvent';
 
@@ -21,13 +21,11 @@ jest.mock('services/supabaseClient', () => require('test/fakeLogin'));
 const get = jest.mocked(apiClient.get);
 const post = jest.mocked(apiClient.post);
 
-const profile: ApiSchema<'OwnProfileSummary'> = {
-    type: 'host',
-    username: 'HostCo',
-    public_id: 'hostpub',
-    bracket_hosting: true,
+const me: ApiResponse<'/users/me', 'get'> = {
+    verified: false,
+    default_profile: hostProfile,
+    profiles: [hostProfile],
 };
-const me: ApiResponse<'/users/me', 'get'> = { verified: false, default_profile: profile, profiles: [profile] };
 const formats: ApiResponse<'/brackets/lan-formats', 'get'> = {
     formats: [
         { key: 'single_elim', label: 'Single Elimination', description: '', hasFinal: true, minEntrants: 2 },

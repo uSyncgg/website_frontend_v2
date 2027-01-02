@@ -14,7 +14,7 @@ import {
     matchView,
 } from 'services/brackets';
 import { bracketUrl, eventIssueQueueUrl, eventSeedingUrl } from 'routes/routePaths';
-import { LOCKED_GROUP_RESULT, allMatches, groupResultLocked } from 'utils/bracket';
+import { LOCKED_GROUP_RESULT, allMatches, groupResultLocked, hasResult } from 'utils/bracket';
 import { isListedLan } from 'utils/hostEvents';
 import { DeleteLanBracket } from './DeleteLanBracket';
 import { useManagedEvent } from './ManageEvent';
@@ -56,7 +56,7 @@ export const EventBracket = () => {
             .catch(() => {});
     }, [event.id, live, progressKey, event.bracket?.matches]);
 
-    const hasResult = !!live && Object.values(event.bracket.matches).some((match) => match.state === 'complete');
+    const isPlayed = !!live && hasResult(event.bracket);
 
     if (!event.bracket) {
         return (
@@ -67,7 +67,7 @@ export const EventBracket = () => {
                     <Link to={eventSeedingUrl(event.id)} className={styles.primaryBtn}>
                         Set seeding
                     </Link>
-                    <DeleteLanBracket event={event} hasResult={hasResult} />
+                    <DeleteLanBracket event={event} hasResult={isPlayed} />
                 </div>
             </div>
         );
@@ -163,11 +163,11 @@ export const EventBracket = () => {
                             </Link>
                         )}
                         {canReset && (
-                            <button type="button" className={styles.dangerBtn} disabled={hasResult} onClick={reset}>
+                            <button type="button" className={styles.dangerBtn} disabled={isPlayed} onClick={reset}>
                                 Reset bracket
                             </button>
                         )}
-                        <DeleteLanBracket event={event} hasResult={hasResult} />
+                        <DeleteLanBracket event={event} hasResult={isPlayed} />
                         {!live && (
                             <button
                                 type="button"
@@ -185,10 +185,10 @@ export const EventBracket = () => {
                     </div>
                 </div>
 
-                {canReset && hasResult && (
+                {canReset && isPlayed && (
                     <p className={styles.fieldHint}>
-                        A match already has a result, so the bracket can&apos;t be reset. To start over, the LAN&apos;s
-                        owner or uSync can delete it instead.
+                        A match already has a result, so the bracket can&apos;t be reset. To start over,{' '}
+                        {event.canDelete ? 'delete it instead.' : "the LAN's owner or uSync can delete it instead."}
                     </p>
                 )}
                 {live && (

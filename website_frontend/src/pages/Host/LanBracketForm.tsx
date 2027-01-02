@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import { useRead } from 'hooks/useRead';
 import type { BracketFormatOption, LanBracketSettings } from 'services/lanBrackets';
 import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
 import { GROUPS_DOUBLE_ELIM } from 'utils/bracketFormats';
@@ -37,9 +38,8 @@ export const LanBracketForm = ({
     fixedStart,
     classes,
 }: LanBracketFormProps) => {
-    const [formats, setFormats] = useState<BracketFormatOption[] | null>(null);
-    const [formatsError, setFormatsError] = useState<unknown>(null);
-    const [format, setFormat] = useState('');
+    const { data: formats, error: formatsError } = useRead(loadFormats);
+    const [picked, setPicked] = useState('');
     const [bestOf, setBestOf] = useState(3);
     const [differentFinals, setDifferentFinals] = useState(false);
     const [finalBestOf, setFinalBestOf] = useState(5);
@@ -49,25 +49,9 @@ export const LanBracketForm = ({
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
 
-    useEffect(() => {
-        let cancelled = false;
-        loadFormats()
-            .then((options) => {
-                if (cancelled) return;
-                setFormats(options);
-                setFormat((current) => current || (options[0]?.key ?? ''));
-            })
-            .catch((loadError: unknown) => {
-                if (!cancelled) setFormatsError(loadError);
-            });
-        return () => {
-            cancelled = true;
-        };
-    }, [loadFormats]);
-
     if (!formats) {
         return formatsError ? (
-            <p className={classes.error}>
+            <p role="alert" className={classes.error}>
                 {getLoadErrorMessage(formatsError, 'Unable to load the bracket formats right now.')}
             </p>
         ) : (
@@ -75,6 +59,7 @@ export const LanBracketForm = ({
         );
     }
 
+    const format = picked || (formats[0]?.key ?? '');
     const hasFinal = formats.find((option) => option.key === format)?.hasFinal ?? false;
     const hasGroups = format === GROUPS_DOUBLE_ELIM;
 
@@ -110,7 +95,7 @@ export const LanBracketForm = ({
         <form aria-label="Create bracket" onSubmit={submit} className={classes.form}>
             <label className={classes.label}>
                 Format{' '}
-                <select className={classes.control} value={format} onChange={(e) => setFormat(e.target.value)}>
+                <select className={classes.control} value={format} onChange={(e) => setPicked(e.target.value)}>
                     {formats.map((option) => (
                         <option key={option.key} value={option.key}>
                             {option.label}

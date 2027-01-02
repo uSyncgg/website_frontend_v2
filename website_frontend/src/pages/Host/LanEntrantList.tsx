@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { useRead } from 'hooks/useRead';
 import type { EntrantChange, EntrantRequests, EntrantSource, LanEntrant, LanEntrants } from 'services/lanBrackets';
 import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
@@ -100,6 +100,8 @@ const EntrantRow = ({
     locked: boolean;
     change: Change;
 }) => {
+    // Every row has the same buttons, so each says which team it's for.
+    const nameId = useId();
     const [editing, setEditing] = useState(false);
     const [name, setName] = useState(entrant.name);
     const [gamertags, setGamertags] = useState<string[]>([]);
@@ -139,7 +141,7 @@ const EntrantRow = ({
     return (
         <tr className={duplicateOf ? styles.tiedRow : undefined}>
             <th scope="row" className={listStyles.team}>
-                {entrant.name}
+                <span id={nameId}>{entrant.name}</span>
                 {boughtAs && <div className={styles.fieldHint}>Bought as: {entrant.purchased_name}</div>}
                 {duplicateOf && <div className={styles.fieldError}>Possible duplicate of {duplicateOf}</div>}
             </th>
@@ -177,6 +179,7 @@ const EntrantRow = ({
                             type="button"
                             className={`${styles.ghostBtn} ${styles.smallBtn}`}
                             disabled={busy}
+                            aria-describedby={nameId}
                             onClick={startEditing}
                         >
                             Edit
@@ -187,6 +190,7 @@ const EntrantRow = ({
                             type="button"
                             className={`${styles.ghostBtn} ${styles.smallBtn}`}
                             disabled={busy}
+                            aria-describedby={nameId}
                             onClick={() => void run(() => requests.change(entrant.id, { excluded: !entrant.excluded }))}
                         >
                             {entrant.excluded ? 'Include' : 'Exclude'}
@@ -196,6 +200,7 @@ const EntrantRow = ({
                             type="button"
                             className={`${styles.ghostBtn} ${styles.smallBtn}`}
                             disabled={busy}
+                            aria-describedby={nameId}
                             onClick={() => void run(() => requests.remove(entrant.id))}
                         >
                             Remove
@@ -223,7 +228,9 @@ export const LanEntrantList = ({ requests, onChanged }: { requests: EntrantReque
     if (!list) {
         if (loading) return <p>Loading entrants...</p>;
         return (
-            <p className={styles.fieldError}>{getLoadErrorMessage(error, 'Unable to load the entrants right now.')}</p>
+            <p role="alert" className={styles.fieldError}>
+                {getLoadErrorMessage(error, 'Unable to load the entrants right now.')}
+            </p>
         );
     }
 
