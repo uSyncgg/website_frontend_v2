@@ -5,7 +5,7 @@ export function useRead<T>(fetcher: () => Promise<T>) {
     const [data, setData] = useState<T | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<unknown>(null);
-    // Bumped by reload() to fetch again, e.g. after a money action changed a balance.
+    // Bumped by reload() to fetch again, e.g. after a change was refused because it was out of date.
     const [version, setVersion] = useState(0);
     const reload = useCallback(() => setVersion((v) => v + 1), []);
 

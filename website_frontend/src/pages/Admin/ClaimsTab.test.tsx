@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { Route, Routes } from 'react-router';
 import apiClient from 'services/apiClient';
 import type {
     ClaimedDivision,
@@ -8,6 +8,8 @@ import type {
     ClaimToUndo,
     ListingToTakeBack,
 } from 'services/claimReview';
+import { apiError } from 'test/fakeEventApi';
+import { renderPages } from 'test/renderPages';
 import type { ApiSchema } from 'types/api';
 import { AdminAnalytics } from './AdminAnalytics';
 
@@ -16,8 +18,8 @@ jest.mock('components/LanMap/LanMap', () => ({ LanMap: () => null }));
 jest.mock('services/supabaseClient', () => ({ supabase: {} }));
 jest.mock('services/apiClient', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
 
-const get = apiClient.get as jest.Mock;
-const post = apiClient.post as jest.Mock;
+const get = jest.mocked(apiClient.get);
+const post = jest.mocked(apiClient.post);
 
 const claimOf = (host: string, changes: Partial<ClaimToReview> = {}): ClaimToReview => ({
     id: `claim-${host}`,
@@ -72,7 +74,7 @@ beforeEach(() => {
     toUndo = () => Promise.reject(new Error('unexpected undo'));
     get.mockReset();
     post.mockReset();
-    get.mockImplementation((path: string, options?: { params: { list: string; cursor?: string } }) => {
+    get.mockImplementation((path, options) => {
         if (path.endsWith('/proof')) return proof();
         if (path.endsWith('/undo')) return toUndo();
         if (path !== '/admin/event-claims') return Promise.reject(new Error(`unexpected ${path}`));
@@ -81,12 +83,11 @@ beforeEach(() => {
 });
 
 const openTab = async (address = '/admin/analytics?tab=claims') => {
-    render(
-        <MemoryRouter initialEntries={[address]}>
-            <Routes>
-                <Route path="/admin/analytics" element={<AdminAnalytics />} />
-            </Routes>
-        </MemoryRouter>,
+    renderPages(
+        <Routes>
+            <Route path="/admin/analytics" element={<AdminAnalytics />} />
+        </Routes>,
+        [address],
     );
     await waitFor(() => expect(screen.queryByText('Loading claims…')).not.toBeInTheDocument());
 };
@@ -195,7 +196,7 @@ test('a claim someone else just reviewed says so, and the lists reload', async (
     waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]);
     post.mockImplementation(() => {
         waiting = pageOf([]);
-        return Promise.reject({ response: { status: 409, data: { detail: 'This claim has already been reviewed.' } } });
+        return Promise.reject(apiError(409, 'This claim has already been reviewed.'));
     });
     await openTab();
 
@@ -297,7 +298,7 @@ test('a claim someone else reviewed before it was rejected says so', async () =>
     waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]);
     post.mockImplementation(() => {
         waiting = pageOf([]);
-        return Promise.reject({ response: { status: 409, data: { detail: 'This claim has already been reviewed.' } } });
+        return Promise.reject(apiError(409, 'This claim has already been reviewed.'));
     });
     await openTab();
 
@@ -340,10 +341,7 @@ test('the proof picture is only fetched when asked for', async () => {
 
 test("a proof picture that can't be opened says so, and can be tried again", async () => {
     waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]);
-    proof = () =>
-        Promise.reject({
-            response: { status: 502, data: { detail: 'Could not open the proof picture. Try again.' } },
-        });
+    proof = () => Promise.reject(apiError(502, 'Could not open the proof picture. Try again.'));
     await openTab();
 
     await click(claimBy('ace').getByRole('button', { name: "Show ace's proof picture" }));
@@ -506,7 +504,7 @@ test('divisions that changed meanwhile reload, with the new one ticked and the p
     const detail = "This league's divisions have changed since you opened the claim. Check them again.";
     post.mockImplementationOnce(() => {
         waiting = scholarsClaim(divisionOf('Gold'), divisionOf('Silver'), divisionOf('Iron'));
-        return Promise.reject({ response: { status: 409, data: { detail } } });
+        return Promise.reject(apiError(409, detail));
     });
     await openTab();
     fireEvent.click(tick('Silver'));
@@ -564,10 +562,10 @@ test('undoing shows what the listing has now, sends the reason, then shows the c
 
     expect(undoToggle()).toHaveAttribute('aria-expanded', 'true');
     const claim = screen.getByRole('listitem', { name: 'Claim by ace' });
-    expect(claim).toHaveTextContent('Frag Fest will have no owner or host, and any host can claim it.');
+    expect(claim).toHaveTextContent('Frag Fest will have no owner or host.');
     expect(claim).toHaveTextContent('its event admins and pending invites are removed');
     expect(claim).toHaveTextContent("uSync staff have to put right what this host shouldn't have changed.");
-    expect(claimBy('ace').getByRole('img', { name: 'Banner of Frag Fest' })).toHaveAttribute(
+    expect(claimBy('ace').getByRole('img', { name: 'Banner Image of Frag Fest' })).toHaveAttribute(
         'src',
         'https://example.com/banner.webp',
     );
@@ -616,7 +614,7 @@ test("an approval that can't be undone says why, and only an approved claim has 
 test("one that can't be undone any more once it's opened says why", async () => {
     reviewed = approvedClaim();
     const detail = "This claim's approval has already been undone.";
-    toUndo = () => Promise.reject({ response: { status: 409, data: { detail } } });
+    toUndo = () => Promise.reject(apiError(409, detail));
 
     await openUndo();
 
@@ -671,7 +669,7 @@ test('a division added meanwhile is shown, ticked, before anything is undone', a
             ...nowOf(scholars),
             divisions: [divisionNow('Gold'), divisionNow('Iron'), divisionNow('Silver')],
         });
-        return Promise.reject({ response: { status: 409, data: { detail } } });
+        return Promise.reject(apiError(409, detail));
     });
     await openUndo();
     fireEvent.click(tick('Silver'));

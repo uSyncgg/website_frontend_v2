@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Link } from 'react-router';
 import { claimsTabUrl } from 'routes/routePaths';
 import type { ClaimedDivision, PickedDivisions } from 'services/claimReview';
+import { LosesBadge } from './LosesBadge';
 import { usePickedDivisions } from './usePickedDivisions';
 import styles from './AdminAnalytics.module.css';
 import claimStyles from './ClaimsTab.module.css';
@@ -84,8 +85,7 @@ const DivisionToGive = ({ division, isIncluded, onToggle }: DivisionToGiveProps)
                 )}
                 {isIncluded && losesBadge && (
                     <p className={claimStyles.warning}>
-                        This host isn't verified, so {listing.name} will lose its Verified badge
-                        {losesHeaderImage && ' and its own Header Image'}.
+                        This <LosesBadge name={listing.name} losesHeaderImage={losesHeaderImage} />
                     </p>
                 )}
             </div>

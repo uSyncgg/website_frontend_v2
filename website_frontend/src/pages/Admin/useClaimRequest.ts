@@ -17,8 +17,9 @@ export type ClaimRequest = {
 };
 
 /**
- * Sends a review of one claim. `reviewed` is what it's about, such as "ace's claim for Frag Fest". `onReviewed` also runs when it's
- * refused, as something has changed since the list was loaded, such as another staff member's review.
+ * Sends a review of one claim. `reviewed` is what it's about, such as "ace's claim for Frag Fest". `onReviewed` also
+ * runs when it's refused, as something has changed since the list was loaded, such as another staff member's review.
+ * That's why it isn't useSending, which keeps a refusal on the form.
  */
 export const useClaimRequest = (reviewed: string, onReviewed: (outcome: Outcome) => Promise<void>): ClaimRequest => {
     const [sending, setSending] = useState<Review | null>(null);
