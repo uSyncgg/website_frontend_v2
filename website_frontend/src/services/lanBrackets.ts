@@ -12,15 +12,15 @@ import {
     isStringOrNull,
 } from 'utils/responseGuards';
 
-// Creating and running a listed LAN's bracket: its settings, entrants and playoff, for its owner, its event admins and uSync staff. The
-// backend decides who may. Everything else about it goes through services/brackets, as a hosted event's does.
+// Creating and running a listed LAN's bracket: its settings, entrants and playoff, for its owner, its event admins
+// and uSync staff. The backend decides who may. Everything else about it goes through services/brackets, as a hosted event's does.
 
 /** Says nothing about who bought an entrant's pass: only the staff pass page does. */
 export type LanEntrant = ApiSchema<'LanEntrantOut'>;
 export type LanEntrants = ApiSchema<'LanEntrantsOut'>;
 export type EntrantSource = LanEntrant['source'];
-type EntrantToAdd = ApiSchema<'StaffPassEntrantAdd'>;
-export type EntrantChange = ApiSchema<'StaffPassEntrantChange'>;
+type EntrantToAdd = ApiSchema<'LanEntrantAdd'>;
+export type EntrantChange = ApiSchema<'LanEntrantChange'>;
 
 /** Each change answers with the whole list. */
 export type EntrantRequests = {
@@ -33,13 +33,13 @@ export type EntrantRequests = {
 type BracketStatus = LanEntrants['status'];
 const BRACKET_STATUSES = ['draft', 'published', 'complete'] as const satisfies readonly BracketStatus[];
 
-export type PlayoffStandingsRow = ApiSchema<'StaffPlayoffStandingsRow'>;
-export type PlayoffGroup = ApiSchema<'StaffPlayoffGroup'>;
-export type PlayoffTie = ApiSchema<'StaffPlayoffTie'>;
-export type PlayoffRematch = ApiSchema<'StaffPlayoffRematch'>;
-export type PlayoffPreviewOut = ApiSchema<'StaffPlayoffPreviewOut'>;
-export type PlayoffCheckOut = ApiSchema<'StaffPlayoffCheckOut'>;
-export type PlayoffBuild = ApiSchema<'StaffPlayoffBuild'>;
+export type PlayoffStandingsRow = ApiSchema<'PlayoffStandingsRow'>;
+export type PlayoffGroup = ApiSchema<'PlayoffGroup'>;
+export type PlayoffTie = ApiSchema<'PlayoffTie'>;
+export type PlayoffRematch = ApiSchema<'PlayoffRematchOut'>;
+export type PlayoffPreviewOut = ApiSchema<'PlayoffPreviewOut'>;
+export type PlayoffCheckOut = ApiSchema<'PlayoffCheckOut'>;
+export type PlayoffBuild = ApiSchema<'PlayoffBuild'>;
 
 // GET /brackets/{id}'s EventOut, as the playoff build and reset return it. Only the fields checked on the way in.
 type PlayoffEntrant = Pick<ApiSchema<'EntrantOut'>, 'id' | 'name'>;
@@ -74,7 +74,7 @@ export const isLanEntrant = (value: unknown): value is LanEntrant =>
     isArrayOf(isString)(value.gamertags) &&
     isBoolean(value.excluded);
 
-export const isPossibleDuplicate = (value: unknown): value is ApiSchema<'StaffPassPossibleDuplicate'> =>
+export const isPossibleDuplicate = (value: unknown): value is ApiSchema<'PossibleDuplicate'> =>
     isObject(value) && isString(value.entrant_id) && isString(value.duplicate_of);
 
 const isLanEntrants = (value: unknown): value is LanEntrants =>
@@ -116,7 +116,7 @@ const isPlayoffPreview = (value: unknown): value is PlayoffPreviewOut =>
 const isPlayoffCheck = (value: unknown): value is PlayoffCheckOut =>
     isObject(value) && isArrayOf(isPlayoffRematch)(value.rematches);
 
-export type LanBracketSettings = ApiSchema<'StaffPassBracketCreate'>;
+export type LanBracketSettings = ApiSchema<'LanBracketCreate'>;
 
 /** Hosted event creation's formats plus those only a listed LAN's bracket has. Just what the form reads. */
 export type BracketFormatOption = Pick<ApiSchema<'FormatMeta'>, 'key' | 'label' | 'hasFinal'>;
@@ -175,7 +175,7 @@ export const getPlayoffPreview = (publicId: string) =>
         )
         .then((response) => checked(isPlayoffPreview, 'the playoff preview', response.data));
 
-// The winners round 1 group rematches a seeding staff are settling leads to, without building it. The backend refuses
+// The winners round 1 group rematches a seeding that's being settled leads to, without building it. The backend refuses
 // as it does the build (409, and 422 for seeds that differ from its proposal outside the flagged ties).
 export const checkPlayoff = (publicId: string, body: PlayoffBuild) =>
     apiClient

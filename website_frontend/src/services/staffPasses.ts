@@ -1,5 +1,6 @@
 import apiClient from './apiClient';
 import type { ApiResponse, ApiSchema } from 'types/api';
+import { hasResult } from 'utils/bracket';
 import {
     checked,
     isArrayOf,
@@ -223,7 +224,7 @@ export const staffPassBracketHasResults = (publicId: string) =>
         .get<ApiResponse<'/brackets/{event_id}', 'get'>>(`/brackets/${encodeURIComponent(publicId)}`)
         .then((response) => {
             const { bracket } = checked(isBracketMatches, 'the bracket', response.data);
-            return bracket !== null && Object.values(bracket.matches).some((match) => match.state === 'complete');
+            return bracket !== null && hasResult(bracket);
         });
 
 // Throws a published bracket away and puts it back to seeding. The backend refuses once a match has a result.

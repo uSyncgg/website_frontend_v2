@@ -5,7 +5,7 @@ import { OwnerEventsCard } from './ProfileSections';
 import apiClient from 'services/apiClient';
 import { bracketSummary, page, apiGetFrom } from 'test/bracketFixtures';
 import { ownListing } from 'test/ownListings';
-import { profileEvent, profileEvents } from 'test/profileEvents';
+import { profileEvent, profileEvents, undatedListing } from 'test/profileEvents';
 
 // The components index pulls in the map library, which Jest can't load; the card's frame is all that's needed.
 jest.mock('components', () => ({
@@ -90,16 +90,8 @@ describe('OwnerEventsCard', () => {
     });
 
     describe('with League Parents and platforms', () => {
-        const undated = { startsAt: null, endDate: null, timezone: null, stage: null };
-        const parent = profileEvent({
-            ...undated,
-            id: 'parent',
-            name: 'Halo Leagues',
-            eventType: 'league_parent',
-            path: '/halo-leagues',
-        });
-        const wager = profileEvent({
-            ...undated,
+        const parent = undatedListing();
+        const wager = undatedListing({
             id: 'wager',
             name: 'Checkmate Gaming',
             eventType: 'wager',

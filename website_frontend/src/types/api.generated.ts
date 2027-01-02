@@ -526,7 +526,7 @@ export interface paths {
          *
          *     Only staff can set `verified` (of an event with no host), `seoTitle`, `seoDescription` and
          *     `leagueParent`, and only they can move the start once the event has begun, or to a time that has passed. The game and
-         *     team size can't change once uSync staff have built a LAN's bracket. A league without an owner that
+         *     team size can't change once a LAN has a bracket. A league without an owner that
          *     moves into a League Parent gets the parent's.
          *
          *     A league has a `startDate` instead of `startsAt`. Between seasons, its owner can't change what
@@ -1738,7 +1738,7 @@ export interface paths {
         /**
          * Createeventclaim
          * @description Files a claim that the signed in host runs an existing event, with a picture as proof.
-         *     uSync reviews it by hand, and contact@usync.gg is emailed about it. The claimant comes from
+         *     uSync staff review it on the Claims tab, and contact@usync.gg is emailed about it. The claimant comes from
          *     the token, never the form.
          */
         post: operations["createEventClaim_host_event_claims_post"];
@@ -3636,8 +3636,16 @@ export interface components {
             event_id: string;
             /** Name */
             name: string;
-            /** Event Type */
+            /**
+             * Event Type
+             * @description `kind`, but "lan" for a convention and "league" for a League Parent, as it was before there was a `kind`
+             */
             event_type: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "league" | "lan" | "tournament" | "convention" | "league_parent" | "wager" | "head-to-head";
             /** Owned */
             owned: boolean;
             /** Pending Claim */
@@ -3720,7 +3728,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "league" | "lan" | "tournament" | "convention" | "league_parent" | "wager" | "head_to_head";
+            kind: "league" | "lan" | "tournament" | "convention" | "league_parent" | "wager" | "head-to-head";
             /**
              * Path
              * @description Its page's path on the site. Null for an event uSync hosts by now
@@ -5092,6 +5100,36 @@ export interface components {
             /** Closedat */
             closedAt: string | null;
         };
+        /** LanBracketCreate */
+        LanBracketCreate: {
+            /**
+             * Format
+             * @description A format key from /admin/passes/bracket-formats or /brackets/lan-formats
+             */
+            format: string;
+            /** Best Of */
+            best_of: number;
+            /**
+             * Final Best Of
+             * @description Elimination formats only; ignored for the others.
+             */
+            final_best_of?: number | null;
+            /**
+             * Group Count
+             * @description Groups + Double Elimination only, where it's required: how many groups (named A to Z).
+             */
+            group_count?: number | null;
+            /**
+             * Group Best Of
+             * @description Groups + Double Elimination only, where it's required: the odd best of of group matches. best_of and final_best_of apply to the double elimination bracket.
+             */
+            group_best_of?: number | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+        };
         /**
          * LanBracketFormatsOut
          * @description Every format a listed LAN's bracket can use, which are more than a hosted event's.
@@ -5115,6 +5153,37 @@ export interface components {
              * @enum {string}
              */
             status: "published" | "complete";
+        };
+        /**
+         * LanEntrantAdd
+         * @description A team added by hand, for one that paid the LAN outside uSync.
+         */
+        LanEntrantAdd: {
+            /** Name */
+            name: string;
+            /**
+             * Gamertags
+             * @description Optional, up to the bracket's team size.
+             */
+            gamertags?: string[];
+        };
+        /**
+         * LanEntrantChange
+         * @description An edit to an entrant. Only the fields sent change; the pass order is never written to.
+         */
+        LanEntrantChange: {
+            /** Name */
+            name?: string | null;
+            /**
+             * Gamertags
+             * @description Replaces the gamertags; up to the bracket's team size.
+             */
+            gamertags?: string[] | null;
+            /**
+             * Excluded
+             * @description Pass order entrants only: true keeps it out of the bracket, without a refund; false puts it back.
+             */
+            excluded?: boolean | null;
         };
         /** LanEntrantOut */
         LanEntrantOut: {
@@ -5173,7 +5242,7 @@ export interface components {
              * Possible Duplicates
              * @description Entrants with a pass (not left out) bought under a name another entrant already has, ignoring case.
              */
-            possible_duplicates: components["schemas"]["StaffPassPossibleDuplicate"][];
+            possible_duplicates: components["schemas"]["PossibleDuplicate"][];
         };
         /**
          * LanInformationOut
@@ -5193,7 +5262,7 @@ export interface components {
             hosting: "listed" | "hosted";
             /**
              * Bracket Public Id
-             * @description A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a staff-built bracket.
+             * @description A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a bracket.
              */
             bracket_public_id: string | null;
             /** Stage */
@@ -5617,7 +5686,7 @@ export interface components {
             hosting: "listed" | "hosted";
             /**
              * Bracket Public Id
-             * @description A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a staff-built bracket.
+             * @description A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a bracket.
              */
             bracket_public_id: string | null;
             /** Stage */
@@ -6218,7 +6287,7 @@ export interface components {
             canConvert: boolean;
             /**
              * Cantconvertreason
-             * @description Set for a LAN that could convert but for its passes or staff-built bracket. Null for any other event that can't
+             * @description Set for a LAN that could convert but for its passes or bracket. Null for any other event that can't
              */
             cantConvertReason: string | null;
             /** Cancancel */
@@ -6602,12 +6671,170 @@ export interface components {
             /** Entrantid */
             entrantId?: string | null;
         };
+        /**
+         * PlayoffBuild
+         * @description The playoff seeding whoever runs the event confirms: the preview's lists, with tied entrants (see its `ties`)
+         *     in the order they were settled. Nothing else may move.
+         */
+        PlayoffBuild: {
+            /**
+             * Winners
+             * @description Winners bracket seeds, seed 1 first.
+             */
+            winners: string[];
+            /**
+             * Losers
+             * @description Losers bracket seeds, seed 1 first.
+             */
+            losers: string[];
+        };
+        /**
+         * PlayoffCheckOut
+         * @description What a playoff seeding that's being settled would lead to, before they confirm it.
+         */
+        PlayoffCheckOut: {
+            /**
+             * Rematches
+             * @description Its winners round 1 matches between entrants of the same group, in match order. A warning only: building with them is allowed.
+             */
+            rematches: components["schemas"]["PlayoffRematchOut"][];
+        };
+        /** PlayoffGroup */
+        PlayoffGroup: {
+            /**
+             * Name
+             * @description "A", "B", ...
+             */
+            name: string;
+            /**
+             * Standings
+             * @description In ranked order; tied entrants in group order.
+             */
+            standings: components["schemas"]["PlayoffStandingsRow"][];
+        };
+        /**
+         * PlayoffPreviewOut
+         * @description The proposed playoff seeding of a Groups + Double Elimination bracket, from its final group
+         *     standings.
+         */
+        PlayoffPreviewOut: {
+            /** Groups */
+            groups: components["schemas"]["PlayoffGroup"][];
+            /**
+             * Winners
+             * @description Winners bracket seeds, seed 1 first: every entrant but each group's bottom one, by group place, then record, then map diff, with same-group entrants kept apart in winners round 1 where the places allow.
+             */
+            winners: string[];
+            /**
+             * Losers
+             * @description Losers bracket seeds, seed 1 first: each group's bottom entrant, by record then map diff. Seed 1 meets the lowest seed dropping from winners round 1, or the bye.
+             */
+            losers: string[];
+            /**
+             * Ties
+             * @description Every tie the rules can't break: within a group first, then across groups.
+             */
+            ties: components["schemas"]["PlayoffTie"][];
+            /**
+             * Rematches
+             * @description The proposal's winners round 1 matches between entrants of the same group, in match order (only when the places don't allow keeping them apart).
+             */
+            rematches: components["schemas"]["PlayoffRematchOut"][];
+        };
+        /**
+         * PlayoffRematchOut
+         * @description Two entrants of the same group who meet in winners round 1.
+         */
+        PlayoffRematchOut: {
+            /**
+             * Entrants
+             * @description The match's two entrants, the better seed first.
+             */
+            entrants: string[];
+            /**
+             * Group
+             * @description The group they met in, e.g. "A".
+             */
+            group: string;
+        };
+        /**
+         * PlayoffStandingsRow
+         * @description One entrant's line in its group's final standings.
+         */
+        PlayoffStandingsRow: {
+            /**
+             * Id
+             * Format: uuid
+             * @description The bracket entry's id.
+             */
+            id: string;
+            /**
+             * Place
+             * @description 1-based, shared by tied entrants.
+             */
+            place: number;
+            /** Played */
+            played: number;
+            /** Wins */
+            wins: number;
+            /** Losses */
+            losses: number;
+            /**
+             * Diff
+             * @description Maps won minus maps lost.
+             */
+            diff: number;
+            /**
+             * Tied
+             * @description The tiebreakers can't split it from the others in its place.
+             */
+            tied: boolean;
+        };
         /** PlayoffStateOut */
         PlayoffStateOut: {
             /** Built */
             built: boolean;
             /** Resettable */
             resettable: boolean;
+        };
+        /**
+         * PlayoffTie
+         * @description Entrants the rules can't order. They may swap among the seeds they hold in the proposal
+         *     (in winners, losers or both); nothing else may move.
+         */
+        PlayoffTie: {
+            /**
+             * Entrants
+             * @description In the order the proposal seeds them.
+             */
+            entrants: string[];
+            /**
+             * Group
+             * @description The group they tie in, e.g. "A". Null for entrants of different groups with the same place, record and map diff.
+             */
+            group: string | null;
+            /**
+             * Place
+             * @description The group place they tie for (the first place of the tie).
+             */
+            place: number;
+        };
+        /**
+         * PossibleDuplicate
+         * @description A pass order entrant bought under a name another entrant already had (numbered on entry).
+         */
+        PossibleDuplicate: {
+            /**
+             * Entrant Id
+             * Format: uuid
+             * @description The pass order entrant, e.g. "Alpha (2)".
+             */
+            entrant_id: string;
+            /**
+             * Duplicate Of
+             * @description The other entrant's current name, e.g. "Alpha".
+             */
+            duplicate_of: string;
         };
         /**
          * Profile
@@ -7312,36 +7539,6 @@ export interface components {
              */
             status: "draft" | "published" | "complete";
         };
-        /** StaffPassBracketCreate */
-        StaffPassBracketCreate: {
-            /**
-             * Format
-             * @description A format key from /admin/passes/bracket-formats or /brackets/lan-formats
-             */
-            format: string;
-            /** Best Of */
-            best_of: number;
-            /**
-             * Final Best Of
-             * @description Elimination formats only; ignored for the others.
-             */
-            final_best_of?: number | null;
-            /**
-             * Group Count
-             * @description Groups + Double Elimination only, where it's required: how many groups (named A to Z).
-             */
-            group_count?: number | null;
-            /**
-             * Group Best Of
-             * @description Groups + Double Elimination only, where it's required: the odd best of of group matches. best_of and final_best_of apply to the double elimination bracket.
-             */
-            group_best_of?: number | null;
-            /**
-             * Starts At
-             * Format: date-time
-             */
-            starts_at: string;
-        };
         /** StaffPassBracketFormat */
         StaffPassBracketFormat: {
             /** Key */
@@ -7406,37 +7603,6 @@ export interface components {
             excluded: boolean;
         };
         /**
-         * StaffPassEntrantAdd
-         * @description A team staff add by hand, for one that paid the LAN outside uSync.
-         */
-        StaffPassEntrantAdd: {
-            /** Name */
-            name: string;
-            /**
-             * Gamertags
-             * @description Optional, up to the bracket's team size.
-             */
-            gamertags?: string[];
-        };
-        /**
-         * StaffPassEntrantChange
-         * @description An edit to an entrant. Only the fields sent change; the pass order is never written to.
-         */
-        StaffPassEntrantChange: {
-            /** Name */
-            name?: string | null;
-            /**
-             * Gamertags
-             * @description Replaces the gamertags; up to the bracket's team size.
-             */
-            gamertags?: string[] | null;
-            /**
-             * Excluded
-             * @description Pass order entrants only: true keeps it out of the bracket, without a refund; false puts it back.
-             */
-            excluded?: boolean | null;
-        };
-        /**
          * StaffPassEntrantsOut
          * @description The entrant list of a listed LAN's bracket. Reconciled from paid orders while a draft.
          */
@@ -7456,7 +7622,7 @@ export interface components {
              * Possible Duplicates
              * @description Pass order entrants (not excluded) whose purchased name another entrant in the bracket already has, ignoring case: staff remove one or exclude the order.
              */
-            possible_duplicates: components["schemas"]["StaffPassPossibleDuplicate"][];
+            possible_duplicates: components["schemas"]["PossibleDuplicate"][];
         };
         /** StaffPassEventHeader */
         StaffPassEventHeader: {
@@ -7611,23 +7777,6 @@ export interface components {
             /** Stripe Payment Intent Id */
             stripe_payment_intent_id: string | null;
         };
-        /**
-         * StaffPassPossibleDuplicate
-         * @description A pass order entrant bought under a name another entrant already had (numbered on entry).
-         */
-        StaffPassPossibleDuplicate: {
-            /**
-             * Entrant Id
-             * Format: uuid
-             * @description The pass order entrant, e.g. "Alpha (2)".
-             */
-            entrant_id: string;
-            /**
-             * Duplicate Of
-             * @description The other entrant's current name, e.g. "Alpha".
-             */
-            duplicate_of: string;
-        };
         /** StaffPassTier */
         StaffPassTier: {
             /** Paid */
@@ -7681,147 +7830,6 @@ export interface components {
             player_field_labels: {
                 [key: string]: string;
             };
-        };
-        /**
-         * StaffPlayoffBuild
-         * @description The playoff seeding staff confirm: the preview's lists, with tied entrants (see its `ties`)
-         *     in the order staff settled them. Nothing else may move.
-         */
-        StaffPlayoffBuild: {
-            /**
-             * Winners
-             * @description Winners bracket seeds, seed 1 first.
-             */
-            winners: string[];
-            /**
-             * Losers
-             * @description Losers bracket seeds, seed 1 first.
-             */
-            losers: string[];
-        };
-        /**
-         * StaffPlayoffCheckOut
-         * @description What a playoff seeding staff are settling would lead to, before they confirm it.
-         */
-        StaffPlayoffCheckOut: {
-            /**
-             * Rematches
-             * @description Its winners round 1 matches between entrants of the same group, in match order. A warning only: building with them is allowed.
-             */
-            rematches: components["schemas"]["StaffPlayoffRematch"][];
-        };
-        /** StaffPlayoffGroup */
-        StaffPlayoffGroup: {
-            /**
-             * Name
-             * @description "A", "B", ...
-             */
-            name: string;
-            /**
-             * Standings
-             * @description In ranked order; tied entrants in group order.
-             */
-            standings: components["schemas"]["StaffPlayoffStandingsRow"][];
-        };
-        /**
-         * StaffPlayoffPreviewOut
-         * @description The proposed playoff seeding of a Groups + Double Elimination bracket, from its final group
-         *     standings.
-         */
-        StaffPlayoffPreviewOut: {
-            /** Groups */
-            groups: components["schemas"]["StaffPlayoffGroup"][];
-            /**
-             * Winners
-             * @description Winners bracket seeds, seed 1 first: every entrant but each group's bottom one, by group place, then record, then map diff, with same-group entrants kept apart in winners round 1 where the places allow.
-             */
-            winners: string[];
-            /**
-             * Losers
-             * @description Losers bracket seeds, seed 1 first: each group's bottom entrant, by record then map diff. Seed 1 meets the lowest seed dropping from winners round 1, or the bye.
-             */
-            losers: string[];
-            /**
-             * Ties
-             * @description Every tie the rules can't break: within a group first, then across groups.
-             */
-            ties: components["schemas"]["StaffPlayoffTie"][];
-            /**
-             * Rematches
-             * @description The proposal's winners round 1 matches between entrants of the same group, in match order (only when the places don't allow keeping them apart).
-             */
-            rematches: components["schemas"]["StaffPlayoffRematch"][];
-        };
-        /**
-         * StaffPlayoffRematch
-         * @description Two entrants of the same group who meet in winners round 1.
-         */
-        StaffPlayoffRematch: {
-            /**
-             * Entrants
-             * @description The match's two entrants, the better seed first.
-             */
-            entrants: string[];
-            /**
-             * Group
-             * @description The group they met in, e.g. "A".
-             */
-            group: string;
-        };
-        /**
-         * StaffPlayoffStandingsRow
-         * @description One entrant's line in its group's final standings.
-         */
-        StaffPlayoffStandingsRow: {
-            /**
-             * Id
-             * Format: uuid
-             * @description The bracket entry's id.
-             */
-            id: string;
-            /**
-             * Place
-             * @description 1-based, shared by tied entrants.
-             */
-            place: number;
-            /** Played */
-            played: number;
-            /** Wins */
-            wins: number;
-            /** Losses */
-            losses: number;
-            /**
-             * Diff
-             * @description Maps won minus maps lost.
-             */
-            diff: number;
-            /**
-             * Tied
-             * @description The tiebreakers can't split it from the others in its place.
-             */
-            tied: boolean;
-        };
-        /**
-         * StaffPlayoffTie
-         * @description Entrants the rules can't order. Staff may swap them among the seeds they hold in the proposal
-         *     (in winners, losers or both); nothing else may move.
-         */
-        StaffPlayoffTie: {
-            /**
-             * Entrants
-             * @description In the order the proposal seeds them.
-             */
-            entrants: string[];
-            /**
-             * Group
-             * @description The group they tie in, e.g. "A". Null for entrants of different groups with the same place, record and map diff.
-             */
-            group: string | null;
-            /**
-             * Place
-             * @description The group place they tie for (the first place of the tie).
-             */
-            place: number;
         };
         /** StaffSharedPassCapacity */
         StaffSharedPassCapacity: {
@@ -7990,7 +7998,7 @@ export interface components {
             hosting: "listed" | "hosted";
             /**
              * Bracket Public Id
-             * @description A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a staff-built bracket.
+             * @description A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a bracket.
              */
             bracket_public_id: string | null;
             /** Stage */
@@ -9169,7 +9177,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffPassBracketCreate"];
+                "application/json": components["schemas"]["LanBracketCreate"];
             };
         };
         responses: {
@@ -10183,7 +10191,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffPassBracketCreate"];
+                "application/json": components["schemas"]["LanBracketCreate"];
             };
         };
         responses: {
@@ -10249,7 +10257,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffPassEntrantAdd"];
+                "application/json": components["schemas"]["LanEntrantAdd"];
             };
         };
         responses: {
@@ -10317,7 +10325,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffPassEntrantChange"];
+                "application/json": components["schemas"]["LanEntrantChange"];
             };
         };
         responses: {
@@ -10387,7 +10395,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StaffPlayoffPreviewOut"];
+                    "application/json": components["schemas"]["PlayoffPreviewOut"];
                 };
             };
             /** @description Validation Error */
@@ -10412,7 +10420,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffPlayoffBuild"];
+                "application/json": components["schemas"]["PlayoffBuild"];
             };
         };
         responses: {
@@ -10478,7 +10486,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffPlayoffBuild"];
+                "application/json": components["schemas"]["PlayoffBuild"];
             };
         };
         responses: {
@@ -10488,7 +10496,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StaffPlayoffCheckOut"];
+                    "application/json": components["schemas"]["PlayoffCheckOut"];
                 };
             };
             /** @description Validation Error */
@@ -12846,7 +12854,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffPassEntrantAdd"];
+                "application/json": components["schemas"]["LanEntrantAdd"];
             };
         };
         responses: {
@@ -12914,7 +12922,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffPassEntrantChange"];
+                "application/json": components["schemas"]["LanEntrantChange"];
             };
         };
         responses: {
@@ -12955,7 +12963,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StaffPlayoffPreviewOut"];
+                    "application/json": components["schemas"]["PlayoffPreviewOut"];
                 };
             };
             /** @description Validation Error */
@@ -12980,7 +12988,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffPlayoffBuild"];
+                "application/json": components["schemas"]["PlayoffBuild"];
             };
         };
         responses: {
@@ -13046,7 +13054,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StaffPlayoffBuild"];
+                "application/json": components["schemas"]["PlayoffBuild"];
             };
         };
         responses: {
@@ -13056,7 +13064,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StaffPlayoffCheckOut"];
+                    "application/json": components["schemas"]["PlayoffCheckOut"];
                 };
             };
             /** @description Validation Error */

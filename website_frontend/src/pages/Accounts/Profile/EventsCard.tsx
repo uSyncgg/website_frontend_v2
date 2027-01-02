@@ -5,14 +5,14 @@ import type { ProfileEvent } from 'hooks/useProfileEvents';
 import { bracketUrl } from 'routes/routePaths';
 import { eventPageUrl } from 'utils/eventPageUrl';
 import { EVENT_STAGE_LABELS } from 'utils/eventStage';
-import { dateText, isEvent, PROFILE_TYPE_LABELS } from 'utils/listedEvents';
+import { dateText, isEvent, LISTING_TYPE_LABELS } from 'utils/listedEvents';
 import { initials } from './profileGames';
 import styles from './Profile.module.css';
 
 /** A row of a profile's public list. The owner's card shows their League Parents and platforms with it too. */
 export const EventRow = ({ event }: { event: ProfileEvent }) => {
     const url = event.bracketPublicId === null ? eventPageUrl(event) : bracketUrl(event.bracketPublicId);
-    const about = [event.game, PROFILE_TYPE_LABELS[event.eventType], event.stage && EVENT_STAGE_LABELS[event.stage]];
+    const about = [event.game, LISTING_TYPE_LABELS[event.eventType], event.stage && EVENT_STAGE_LABELS[event.stage]];
     return (
         <li className={styles.game}>
             <div className={styles.emblem} aria-hidden="true">

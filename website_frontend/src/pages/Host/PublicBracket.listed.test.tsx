@@ -174,7 +174,7 @@ describe("A listed LAN's bracket before staff publish it", () => {
 
         renderAt('/brackets/evt-lan');
 
-        expect(await screen.findByText('The teams are shown once uSync publishes the bracket.')).toBeInTheDocument();
+        expect(await screen.findByText('The teams are shown once the bracket is published.')).toBeInTheDocument();
         expect(screen.queryByRole('list', { name: 'Teams' })).toBeNull();
         expect(screen.queryByText('No teams yet.')).toBeNull();
     });

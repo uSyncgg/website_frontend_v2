@@ -1,6 +1,8 @@
 import { screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router';
 import { CurrentUserProvider } from 'hooks';
+import { EventBracket } from 'pages/Host/EventBracket';
+import { EventEntrants } from 'pages/Host/EventEntrants';
 import { EventQueue } from 'pages/Host/EventQueue';
 import { EventOverview, ManageEvent } from 'pages/Host/ManageEvent';
 import type { HostedEvent } from 'services/brackets';
@@ -18,14 +20,17 @@ export const eventToManage = (overrides: Partial<HostedEvent> = {}): HostedEvent
     return hostedEvent({ id: `evt-manage-${eventCount}`, stage: 'registration', ...overrides });
 };
 
-export const openManagePage = async (event: HostedEvent, tab: '' | 'queue' = '') => {
+export const openManagePage = async (event: HostedEvent, tab: '' | 'entrants' | 'bracket' | 'queue' = '') => {
     const view = renderPages(
         <CurrentUserProvider>
             <Routes>
                 <Route path="/host/events/:eventId" element={<ManageEvent />}>
                     <Route index element={<EventOverview />} />
+                    <Route path="entrants" element={<EventEntrants />} />
+                    <Route path="bracket" element={<EventBracket />} />
                     <Route path="queue" element={<EventQueue />} />
                 </Route>
+                <Route path="/dashboard" element={<p>The dashboard</p>} />
             </Routes>
         </CurrentUserProvider>,
         [`/host/events/${event.id}${tab && `/${tab}`}`],

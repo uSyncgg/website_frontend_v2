@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import apiClient from 'services/apiClient';
 import { apiGetFrom } from 'test/bracketFixtures';
+import { hostProfile } from 'test/fakeEventApi';
 import { imageFile, setUpImageFiles } from 'test/imageFiles';
 import { renderPages } from 'test/renderPages';
 import { settleAll } from 'test/settle';
@@ -27,16 +28,11 @@ afterEach(() => jest.restoreAllMocks());
 const EVENT_ID = '33333333-3333-4333-8333-333333333333';
 const CLAIM_PAGE = `/claim-event/${EVENT_ID}`;
 
-const host: ApiSchema<'OwnProfileSummary'> = {
-    type: 'host',
-    username: 'HostCo',
-    public_id: 'hostpub',
-    bracket_hosting: true,
-};
 const claimTarget = (fields: Partial<ApiSchema<'ClaimTargetOut'>> = {}): ApiSchema<'ClaimTargetOut'> => ({
     event_id: EVENT_ID,
     name: 'Friday Cup',
     event_type: 'tournament',
+    kind: 'tournament',
     owned: false,
     pending_claim: false,
     cancelled: false,
@@ -47,7 +43,7 @@ const claimTarget = (fields: Partial<ApiSchema<'ClaimTargetOut'>> = {}): ApiSche
 const open = async (address: string, target = claimTarget()) => {
     get.mockImplementation(
         apiGetFrom({
-            '/users/me': { verified: false, default_profile: host, profiles: [host] },
+            '/users/me': { verified: false, default_profile: hostProfile, profiles: [hostProfile] },
             '/events/tournaments/friday-cup/information': tournamentPage({ has_owner: false, host: null }),
             [`/host/event-claims/events/${EVENT_ID}`]: target,
         }),
@@ -84,10 +80,23 @@ it("claims a tournament from its page's claim link", async () => {
     await settleAll();
 
     expect(main().getByRole('heading', { name: 'Claim submitted' })).toBeInTheDocument();
+    expect(main().getByText(/We'll email you once it's reviewed, whether it's approved or not/)).toBeInTheDocument();
     expect(main().getByRole('link', { name: 'Back to the event' })).toHaveAttribute('href', '/tournaments/friday-cup');
     const [path, sent] = post.mock.calls[0];
     if (!(sent instanceof FormData)) throw new Error('the claim was not sent as a form');
     expect([path, sent.get('event_id'), sent.get('role')]).toEqual(['/host/event-claims', EVENT_ID, 'organizer']);
+});
+
+it.each<[string, ApiSchema<'ClaimTargetOut'>['kind'], string]>([
+    ['League Parent', 'league_parent', 'league'],
+    ['Wager platform', 'wager', 'wager'],
+    ['Head-to-head platform', 'head-to-head', 'head-to-head'],
+])("doesn't call a %s an event", async (label, kind, eventType) => {
+    await open(CLAIM_PAGE, claimTarget({ kind, event_type: eventType }));
+
+    expect(main().getByText(label)).toBeInTheDocument();
+    expect(main().getByRole('heading', { level: 1, name: 'Claim this listing' })).toBeInTheDocument();
+    expect(main().getByLabelText(/^Your role at this listing/)).toBeInTheDocument();
 });
 
 it('says so when the tournament has an owner', async () => {

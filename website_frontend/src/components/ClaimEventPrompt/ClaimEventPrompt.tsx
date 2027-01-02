@@ -15,7 +15,7 @@ type ClaimableListing = {
     stage?: EventStage;
 };
 
-// Bottom of a listing's page: "Own this event? Claim here", on those that can be claimed. Everyone
+// Bottom of a listing's page: "Own this event? Claim here", or "Do you run this?" of a platform or League Parent, on those that can be claimed. Everyone
 // sees it; the claim page handles logging in (its route is behind RequireCompleteProfile, which
 // comes back afterwards) and tells accounts without a host profile to make one.
 export const ClaimEventPrompt = ({ event }: { event: ClaimableListing }) => {
@@ -28,7 +28,7 @@ export const ClaimEventPrompt = ({ event }: { event: ClaimableListing }) => {
 
     return (
         <p className={styles.prompt}>
-            Own this event? Claim{' '}
+            {stage === undefined ? 'Do you run this?' : 'Own this event?'} Claim{' '}
             <Link to={claimEventUrl(event_id)} state={{ eventPath: location.pathname }} className={styles.link}>
                 here
             </Link>

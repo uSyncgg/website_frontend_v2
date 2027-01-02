@@ -89,6 +89,10 @@ export const allMatches = (built: MaybeBuilt): BuiltMatch[] => [
 ];
 
 // Whether every group match of a group stage has a result (none of the other formats has groups).
+/** Whether any match has one, after which a listed LAN's bracket can't be reset. */
+export const hasResult = ({ matches }: { matches: Record<string, { state: string }> }): boolean =>
+    Object.values(matches).some(({ state }) => state === 'complete');
+
 export const groupStageDone = (built: MaybeBuilt): boolean =>
     (built?.groups ?? []).every((group) => group.rounds.flat().every((match) => match.status === 'complete'));
 

@@ -69,7 +69,7 @@ const open = async ({ address, request }: Listing, page: unknown) => {
     await settleAll();
 };
 const main = () => within(screen.getByRole('main'));
-const claimLink = () => main().queryByText(/Own this event/);
+const claimLink = () => main().queryByRole('link', { name: 'here' });
 
 const LAN = { address: '/lans/big-lan', request: '/events/lans/big-lan/information' };
 const LEAGUE = { address: '/games/halo/leagues/pro-league', request: '/events/leagues/Halo/pro-league/information' };
@@ -144,6 +144,8 @@ it("opens a League Parent's own claim page", async () => {
         leagueParent,
     );
 
+    // Not "this event", as it isn't one.
+    expect(main().getByText(/Do you run this/)).toHaveTextContent('Do you run this? Claim here');
     expect(main().getByRole('link', { name: 'here' })).toHaveAttribute(
         'href',
         '/claim-event/55555555-5555-4555-8555-555555555555',

@@ -14,8 +14,8 @@ export const LISTED_TYPE_LABELS: Record<EventWithDates['eventType'], string> = {
 
 type ProfileEvent = ApiSchema<'ProfileEventOut'>;
 
-/** Everything a host's profile lists, League Parents and platforms too. */
-export const PROFILE_TYPE_LABELS: Record<ProfileEvent['eventType'], string> = {
+/** Everything a host can own, League Parents and platforms too, as profiles and Event Claims name it. */
+export const LISTING_TYPE_LABELS: Record<ProfileEvent['eventType'], string> = {
     ...LISTED_TYPE_LABELS,
     league_parent: 'League Parent',
     wager: 'Wager platform',

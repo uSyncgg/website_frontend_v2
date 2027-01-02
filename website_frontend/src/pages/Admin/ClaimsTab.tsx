@@ -8,8 +8,9 @@ import { approveClaim } from 'services/claimReview';
 import type { ClaimsOnListing, ClaimToReview } from 'services/claimReview';
 import { CLAIM_ROLE_LABELS, CONTACT_METHOD_LABELS } from 'utils/eventClaims';
 import { formatDate } from 'utils/formatDate';
-import { LISTED_TYPE_LABELS } from 'utils/listedEvents';
+import { LISTING_TYPE_LABELS } from 'utils/listedEvents';
 import { DivisionsToGive, useDivisionsToGive } from './DivisionsToGive';
+import { LosesBadge } from './LosesBadge';
 import { ProfileName } from './ProfileName';
 import { ProofPicture } from './ProofPicture';
 import { RejectClaim } from './RejectClaim';
@@ -21,13 +22,6 @@ import claimStyles from './ClaimsTab.module.css';
 
 // uSync staff compare the Event Claims waiting on each listing, approve or reject each, and undo approvals. Whether
 // they can, and what the listing loses by it, come from the API.
-
-const KIND_LABELS: Record<ClaimsOnListing['listing']['kind'], string> = {
-    ...LISTED_TYPE_LABELS,
-    league_parent: 'League parent',
-    wager: 'Wager platform',
-    head_to_head: 'Head-to-head platform',
-};
 
 const STATUS_LABELS: Record<ClaimToReview['status'], string> = {
     pending: 'Waiting',
@@ -104,7 +98,9 @@ const ClaimSection = ({ title, list, none, children }: ClaimSectionProps) => {
                         {listing.path ? <Link to={listing.path}>{listing.name}</Link> : listing.name}
                     </h3>
                     <p className={styles.cardSubtitle}>
-                        {[KIND_LABELS[listing.kind], listing.verified && 'Verified'].filter(Boolean).join(' · ')}
+                        {[LISTING_TYPE_LABELS[listing.kind], listing.verified && 'Verified']
+                            .filter(Boolean)
+                            .join(' · ')}
                         {claims.length > 1 && ` · ${claims.length} claims to compare`}
                     </p>
                     <ul className={claimStyles.claims}>{claims.map((claim) => children(claim, listing))}</ul>
@@ -197,8 +193,8 @@ const WaitingClaim = ({ claim, listing, onReviewed }: ClaimProps) => {
             <ClaimFacts claim={claim} />
             {claim.losesBadge && (
                 <p className={claimStyles.warning}>
-                    <strong>Before you approve:</strong> this host isn't verified, so {listing.name} will lose its
-                    Verified badge{claim.losesHeaderImage && ' and its own Header Image'}.
+                    <strong>Before you approve:</strong> this{' '}
+                    <LosesBadge name={listing.name} losesHeaderImage={claim.losesHeaderImage} />
                 </p>
             )}
             <DivisionsToGive divisions={divisions} />

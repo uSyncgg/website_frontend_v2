@@ -1092,7 +1092,7 @@
           "Events"
         ],
         "summary": "Edit Listed Event",
-        "description": "Changes a listed LAN, convention, tournament or league, for its owner until it's over, and for\nuSync staff at any stage but cancelled. Everyone else gets a 404. A field that isn't sent stays as it is, and\nnull empties it. A 422 lists every problem in `errors`, each with the field it's on, and changes\nnothing.\n\nOnly staff can set `verified` (of an event with no host), `seoTitle`, `seoDescription` and\n`leagueParent`, and only they can move the start once the event has begun, or to a time that has passed. The game and\nteam size can't change once uSync staff have built a LAN's bracket. A league without an owner that\nmoves into a League Parent gets the parent's.\n\nA league has a `startDate` instead of `startsAt`. Between seasons, its owner can't change what\nwould bring last season's start back, such as a later `endDate`, without the next `startDate`.\n\nTo move a LAN, send `address` with the `reference` of the match picked for it, or with its\n`city`, `state` and `timezone`. The start stays the same local time: 7 PM stays 7 PM, unless\n`startsAt` is sent too, even if it's the same moment as before. A 409 if the LAN has started and\nanyone but staff moves it to another timezone.\n503 if the address search is down.\n\n::param event_id the event's own id, or its bracket's public id",
+        "description": "Changes a listed LAN, convention, tournament or league, for its owner until it's over, and for\nuSync staff at any stage but cancelled. Everyone else gets a 404. A field that isn't sent stays as it is, and\nnull empties it. A 422 lists every problem in `errors`, each with the field it's on, and changes\nnothing.\n\nOnly staff can set `verified` (of an event with no host), `seoTitle`, `seoDescription` and\n`leagueParent`, and only they can move the start once the event has begun, or to a time that has passed. The game and\nteam size can't change once a LAN has a bracket. A league without an owner that\nmoves into a League Parent gets the parent's.\n\nA league has a `startDate` instead of `startsAt`. Between seasons, its owner can't change what\nwould bring last season's start back, such as a later `endDate`, without the next `startDate`.\n\nTo move a LAN, send `address` with the `reference` of the match picked for it, or with its\n`city`, `state` and `timezone`. The start stays the same local time: 7 PM stays 7 PM, unless\n`startsAt` is sent too, even if it's the same moment as before. A 409 if the LAN has started and\nanyone but staff moves it to another timezone.\n503 if the address search is down.\n\n::param event_id the event's own id, or its bracket's public id",
         "operationId": "edit_listed_event_events__event_id__patch",
         "security": [
           {
@@ -1367,7 +1367,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StaffPassBracketCreate"
+                "$ref": "#/components/schemas/LanBracketCreate"
               }
             }
           }
@@ -2904,7 +2904,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StaffPassBracketCreate"
+                "$ref": "#/components/schemas/LanBracketCreate"
               }
             }
           }
@@ -3010,7 +3010,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StaffPassEntrantAdd"
+                "$ref": "#/components/schemas/LanEntrantAdd"
               }
             }
           }
@@ -3079,7 +3079,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StaffPassEntrantChange"
+                "$ref": "#/components/schemas/LanEntrantChange"
               }
             }
           }
@@ -3236,7 +3236,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StaffPlayoffPreviewOut"
+                  "$ref": "#/components/schemas/PlayoffPreviewOut"
                 }
               }
             }
@@ -3281,7 +3281,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StaffPlayoffBuild"
+                "$ref": "#/components/schemas/PlayoffBuild"
               }
             }
           }
@@ -3385,7 +3385,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StaffPlayoffBuild"
+                "$ref": "#/components/schemas/PlayoffBuild"
               }
             }
           }
@@ -3396,7 +3396,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StaffPlayoffCheckOut"
+                  "$ref": "#/components/schemas/PlayoffCheckOut"
                 }
               }
             }
@@ -4201,7 +4201,7 @@
           "Event claims"
         ],
         "summary": "Createeventclaim",
-        "description": "Files a claim that the signed in host runs an existing event, with a picture as proof.\nuSync reviews it by hand, and contact@usync.gg is emailed about it. The claimant comes from\nthe token, never the form.",
+        "description": "Files a claim that the signed in host runs an existing event, with a picture as proof.\nuSync staff review it on the Claims tab, and contact@usync.gg is emailed about it. The claimant comes from\nthe token, never the form.",
         "operationId": "createEventClaim_host_event_claims_post",
         "requestBody": {
           "content": {
@@ -7293,7 +7293,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StaffPassEntrantAdd"
+                "$ref": "#/components/schemas/LanEntrantAdd"
               }
             }
           }
@@ -7361,7 +7361,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StaffPassEntrantChange"
+                "$ref": "#/components/schemas/LanEntrantChange"
               }
             }
           }
@@ -7476,7 +7476,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StaffPlayoffPreviewOut"
+                  "$ref": "#/components/schemas/PlayoffPreviewOut"
                 }
               }
             }
@@ -7521,7 +7521,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StaffPlayoffBuild"
+                "$ref": "#/components/schemas/PlayoffBuild"
               }
             }
           }
@@ -7625,7 +7625,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StaffPlayoffBuild"
+                "$ref": "#/components/schemas/PlayoffBuild"
               }
             }
           }
@@ -7636,7 +7636,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StaffPlayoffCheckOut"
+                  "$ref": "#/components/schemas/PlayoffCheckOut"
                 }
               }
             }
@@ -10389,7 +10389,21 @@
           },
           "event_type": {
             "type": "string",
-            "title": "Event Type"
+            "title": "Event Type",
+            "description": "`kind`, but \"lan\" for a convention and \"league\" for a League Parent, as it was before there was a `kind`"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "league",
+              "lan",
+              "tournament",
+              "convention",
+              "league_parent",
+              "wager",
+              "head-to-head"
+            ],
+            "title": "Kind"
           },
           "owned": {
             "type": "boolean",
@@ -10420,6 +10434,7 @@
           "event_id",
           "name",
           "event_type",
+          "kind",
           "owned",
           "pending_claim",
           "cancelled",
@@ -10563,7 +10578,7 @@
               "convention",
               "league_parent",
               "wager",
-              "head_to_head"
+              "head-to-head"
             ],
             "title": "Kind"
           },
@@ -15174,6 +15189,77 @@
         ],
         "title": "IssueOut"
       },
+      "LanBracketCreate": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Format",
+            "description": "A format key from /admin/passes/bracket-formats or /brackets/lan-formats"
+          },
+          "best_of": {
+            "type": "integer",
+            "maximum": 9.0,
+            "minimum": 1.0,
+            "title": "Best Of"
+          },
+          "final_best_of": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Best Of",
+            "description": "Elimination formats only; ignored for the others."
+          },
+          "group_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 26.0,
+                "minimum": 2.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Count",
+            "description": "Groups + Double Elimination only, where it's required: how many groups (named A to Z)."
+          },
+          "group_best_of": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Best Of",
+            "description": "Groups + Double Elimination only, where it's required: the odd best of of group matches. best_of and final_best_of apply to the double elimination bracket."
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "format",
+          "best_of",
+          "starts_at"
+        ],
+        "title": "LanBracketCreate"
+      },
       "LanBracketFormatsOut": {
         "properties": {
           "formats": {
@@ -15214,6 +15300,79 @@
         ],
         "title": "LanBracketOut",
         "description": "A LAN's published bracket, which its page links to (\"View bracket\")."
+      },
+      "LanEntrantAdd": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "gamertags": {
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "type": "array",
+            "title": "Gamertags",
+            "description": "Optional, up to the bracket's team size."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "LanEntrantAdd",
+        "description": "A team added by hand, for one that paid the LAN outside uSync."
+      },
+      "LanEntrantChange": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "gamertags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gamertags",
+            "description": "Replaces the gamertags; up to the bracket's team size."
+          },
+          "excluded": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excluded",
+            "description": "Pass order entrants only: true keeps it out of the bracket, without a refund; false puts it back."
+          }
+        },
+        "type": "object",
+        "title": "LanEntrantChange",
+        "description": "An edit to an entrant. Only the fields sent change; the pass order is never written to."
       },
       "LanEntrantOut": {
         "properties": {
@@ -15300,7 +15459,7 @@
           },
           "possible_duplicates": {
             "items": {
-              "$ref": "#/components/schemas/StaffPassPossibleDuplicate"
+              "$ref": "#/components/schemas/PossibleDuplicate"
             },
             "type": "array",
             "title": "Possible Duplicates",
@@ -15352,7 +15511,7 @@
               }
             ],
             "title": "Bracket Public Id",
-            "description": "A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a staff-built bracket."
+            "description": "A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a bracket."
           },
           "stage": {
             "anyOf": [
@@ -16545,7 +16704,7 @@
               }
             ],
             "title": "Bracket Public Id",
-            "description": "A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a staff-built bracket."
+            "description": "A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a bracket."
           },
           "stage": {
             "anyOf": [
@@ -18445,7 +18604,7 @@
               }
             ],
             "title": "Cantconvertreason",
-            "description": "Set for a LAN that could convert but for its passes or staff-built bracket. Null for any other event that can't"
+            "description": "Set for a LAN that could convert but for its passes or bracket. Null for any other event that can't"
           },
           "canCancel": {
             "type": "boolean",
@@ -19614,6 +19773,205 @@
         ],
         "title": "PlayersUpdate"
       },
+      "PlayoffBuild": {
+        "properties": {
+          "winners": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Winners",
+            "description": "Winners bracket seeds, seed 1 first."
+          },
+          "losers": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Losers",
+            "description": "Losers bracket seeds, seed 1 first."
+          }
+        },
+        "type": "object",
+        "required": [
+          "winners",
+          "losers"
+        ],
+        "title": "PlayoffBuild",
+        "description": "The playoff seeding whoever runs the event confirms: the preview's lists, with tied entrants (see its `ties`)\nin the order they were settled. Nothing else may move."
+      },
+      "PlayoffCheckOut": {
+        "properties": {
+          "rematches": {
+            "items": {
+              "$ref": "#/components/schemas/PlayoffRematchOut"
+            },
+            "type": "array",
+            "title": "Rematches",
+            "description": "Its winners round 1 matches between entrants of the same group, in match order. A warning only: building with them is allowed."
+          }
+        },
+        "type": "object",
+        "required": [
+          "rematches"
+        ],
+        "title": "PlayoffCheckOut",
+        "description": "What a playoff seeding that's being settled would lead to, before they confirm it."
+      },
+      "PlayoffGroup": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "\"A\", \"B\", ..."
+          },
+          "standings": {
+            "items": {
+              "$ref": "#/components/schemas/PlayoffStandingsRow"
+            },
+            "type": "array",
+            "title": "Standings",
+            "description": "In ranked order; tied entrants in group order."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "standings"
+        ],
+        "title": "PlayoffGroup"
+      },
+      "PlayoffPreviewOut": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/PlayoffGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "winners": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Winners",
+            "description": "Winners bracket seeds, seed 1 first: every entrant but each group's bottom one, by group place, then record, then map diff, with same-group entrants kept apart in winners round 1 where the places allow."
+          },
+          "losers": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Losers",
+            "description": "Losers bracket seeds, seed 1 first: each group's bottom entrant, by record then map diff. Seed 1 meets the lowest seed dropping from winners round 1, or the bye."
+          },
+          "ties": {
+            "items": {
+              "$ref": "#/components/schemas/PlayoffTie"
+            },
+            "type": "array",
+            "title": "Ties",
+            "description": "Every tie the rules can't break: within a group first, then across groups."
+          },
+          "rematches": {
+            "items": {
+              "$ref": "#/components/schemas/PlayoffRematchOut"
+            },
+            "type": "array",
+            "title": "Rematches",
+            "description": "The proposal's winners round 1 matches between entrants of the same group, in match order (only when the places don't allow keeping them apart)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "groups",
+          "winners",
+          "losers",
+          "ties",
+          "rematches"
+        ],
+        "title": "PlayoffPreviewOut",
+        "description": "The proposed playoff seeding of a Groups + Double Elimination bracket, from its final group\nstandings."
+      },
+      "PlayoffRematchOut": {
+        "properties": {
+          "entrants": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Entrants",
+            "description": "The match's two entrants, the better seed first."
+          },
+          "group": {
+            "type": "string",
+            "title": "Group",
+            "description": "The group they met in, e.g. \"A\"."
+          }
+        },
+        "type": "object",
+        "required": [
+          "entrants",
+          "group"
+        ],
+        "title": "PlayoffRematchOut",
+        "description": "Two entrants of the same group who meet in winners round 1."
+      },
+      "PlayoffStandingsRow": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "The bracket entry's id."
+          },
+          "place": {
+            "type": "integer",
+            "title": "Place",
+            "description": "1-based, shared by tied entrants."
+          },
+          "played": {
+            "type": "integer",
+            "title": "Played"
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins"
+          },
+          "losses": {
+            "type": "integer",
+            "title": "Losses"
+          },
+          "diff": {
+            "type": "integer",
+            "title": "Diff",
+            "description": "Maps won minus maps lost."
+          },
+          "tied": {
+            "type": "boolean",
+            "title": "Tied",
+            "description": "The tiebreakers can't split it from the others in its place."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "place",
+          "played",
+          "wins",
+          "losses",
+          "diff",
+          "tied"
+        ],
+        "title": "PlayoffStandingsRow",
+        "description": "One entrant's line in its group's final standings."
+      },
       "PlayoffStateOut": {
         "properties": {
           "built": {
@@ -19631,6 +19989,66 @@
           "resettable"
         ],
         "title": "PlayoffStateOut"
+      },
+      "PlayoffTie": {
+        "properties": {
+          "entrants": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Entrants",
+            "description": "In the order the proposal seeds them."
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group",
+            "description": "The group they tie in, e.g. \"A\". Null for entrants of different groups with the same place, record and map diff."
+          },
+          "place": {
+            "type": "integer",
+            "title": "Place",
+            "description": "The group place they tie for (the first place of the tie)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "entrants",
+          "group",
+          "place"
+        ],
+        "title": "PlayoffTie",
+        "description": "Entrants the rules can't order. They may swap among the seeds they hold in the proposal\n(in winners, losers or both); nothing else may move."
+      },
+      "PossibleDuplicate": {
+        "properties": {
+          "entrant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entrant Id",
+            "description": "The pass order entrant, e.g. \"Alpha (2)\"."
+          },
+          "duplicate_of": {
+            "type": "string",
+            "title": "Duplicate Of",
+            "description": "The other entrant's current name, e.g. \"Alpha\"."
+          }
+        },
+        "type": "object",
+        "required": [
+          "entrant_id",
+          "duplicate_of"
+        ],
+        "title": "PossibleDuplicate",
+        "description": "A pass order entrant bought under a name another entrant already had (numbered on entry)."
       },
       "Profile": {
         "properties": {
@@ -22021,77 +22439,6 @@
         "title": "StaffPassBracket",
         "description": "The bracket of a listed LAN's main event, on the LAN's own event."
       },
-      "StaffPassBracketCreate": {
-        "properties": {
-          "format": {
-            "type": "string",
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Format",
-            "description": "A format key from /admin/passes/bracket-formats or /brackets/lan-formats"
-          },
-          "best_of": {
-            "type": "integer",
-            "maximum": 9.0,
-            "minimum": 1.0,
-            "title": "Best Of"
-          },
-          "final_best_of": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 9.0,
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Final Best Of",
-            "description": "Elimination formats only; ignored for the others."
-          },
-          "group_count": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 26.0,
-                "minimum": 2.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Group Count",
-            "description": "Groups + Double Elimination only, where it's required: how many groups (named A to Z)."
-          },
-          "group_best_of": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 9.0,
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Group Best Of",
-            "description": "Groups + Double Elimination only, where it's required: the odd best of of group matches. best_of and final_best_of apply to the double elimination bracket."
-          },
-          "starts_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Starts At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "format",
-          "best_of",
-          "starts_at"
-        ],
-        "title": "StaffPassBracketCreate"
-      },
       "StaffPassBracketFormat": {
         "properties": {
           "key": {
@@ -22215,79 +22562,6 @@
         "title": "StaffPassEntrant",
         "description": "One entrant of a listed LAN's bracket: from a paid competitor pass order, or hand-added."
       },
-      "StaffPassEntrantAdd": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 80,
-            "minLength": 1,
-            "title": "Name"
-          },
-          "gamertags": {
-            "items": {
-              "type": "string",
-              "maxLength": 80
-            },
-            "type": "array",
-            "title": "Gamertags",
-            "description": "Optional, up to the bracket's team size."
-          }
-        },
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "title": "StaffPassEntrantAdd",
-        "description": "A team staff add by hand, for one that paid the LAN outside uSync."
-      },
-      "StaffPassEntrantChange": {
-        "properties": {
-          "name": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 80,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          },
-          "gamertags": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string",
-                  "maxLength": 80
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gamertags",
-            "description": "Replaces the gamertags; up to the bracket's team size."
-          },
-          "excluded": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Excluded",
-            "description": "Pass order entrants only: true keeps it out of the bracket, without a refund; false puts it back."
-          }
-        },
-        "type": "object",
-        "title": "StaffPassEntrantChange",
-        "description": "An edit to an entrant. Only the fields sent change; the pass order is never written to."
-      },
       "StaffPassEntrantsOut": {
         "properties": {
           "bracket": {
@@ -22308,7 +22582,7 @@
           },
           "possible_duplicates": {
             "items": {
-              "$ref": "#/components/schemas/StaffPassPossibleDuplicate"
+              "$ref": "#/components/schemas/PossibleDuplicate"
             },
             "type": "array",
             "title": "Possible Duplicates",
@@ -22662,28 +22936,6 @@
         "title": "StaffPassOrder",
         "description": "One pass order, with everything the buyer entered and paid."
       },
-      "StaffPassPossibleDuplicate": {
-        "properties": {
-          "entrant_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Entrant Id",
-            "description": "The pass order entrant, e.g. \"Alpha (2)\"."
-          },
-          "duplicate_of": {
-            "type": "string",
-            "title": "Duplicate Of",
-            "description": "The other entrant's current name, e.g. \"Alpha\"."
-          }
-        },
-        "type": "object",
-        "required": [
-          "entrant_id",
-          "duplicate_of"
-        ],
-        "title": "StaffPassPossibleDuplicate",
-        "description": "A pass order entrant bought under a name another entrant already had (numbered on entry)."
-      },
       "StaffPassTier": {
         "properties": {
           "paid": {
@@ -22791,243 +23043,6 @@
           "player_field_labels"
         ],
         "title": "StaffPassTier"
-      },
-      "StaffPlayoffBuild": {
-        "properties": {
-          "winners": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "title": "Winners",
-            "description": "Winners bracket seeds, seed 1 first."
-          },
-          "losers": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "title": "Losers",
-            "description": "Losers bracket seeds, seed 1 first."
-          }
-        },
-        "type": "object",
-        "required": [
-          "winners",
-          "losers"
-        ],
-        "title": "StaffPlayoffBuild",
-        "description": "The playoff seeding staff confirm: the preview's lists, with tied entrants (see its `ties`)\nin the order staff settled them. Nothing else may move."
-      },
-      "StaffPlayoffCheckOut": {
-        "properties": {
-          "rematches": {
-            "items": {
-              "$ref": "#/components/schemas/StaffPlayoffRematch"
-            },
-            "type": "array",
-            "title": "Rematches",
-            "description": "Its winners round 1 matches between entrants of the same group, in match order. A warning only: building with them is allowed."
-          }
-        },
-        "type": "object",
-        "required": [
-          "rematches"
-        ],
-        "title": "StaffPlayoffCheckOut",
-        "description": "What a playoff seeding staff are settling would lead to, before they confirm it."
-      },
-      "StaffPlayoffGroup": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name",
-            "description": "\"A\", \"B\", ..."
-          },
-          "standings": {
-            "items": {
-              "$ref": "#/components/schemas/StaffPlayoffStandingsRow"
-            },
-            "type": "array",
-            "title": "Standings",
-            "description": "In ranked order; tied entrants in group order."
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "standings"
-        ],
-        "title": "StaffPlayoffGroup"
-      },
-      "StaffPlayoffPreviewOut": {
-        "properties": {
-          "groups": {
-            "items": {
-              "$ref": "#/components/schemas/StaffPlayoffGroup"
-            },
-            "type": "array",
-            "title": "Groups"
-          },
-          "winners": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "title": "Winners",
-            "description": "Winners bracket seeds, seed 1 first: every entrant but each group's bottom one, by group place, then record, then map diff, with same-group entrants kept apart in winners round 1 where the places allow."
-          },
-          "losers": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "title": "Losers",
-            "description": "Losers bracket seeds, seed 1 first: each group's bottom entrant, by record then map diff. Seed 1 meets the lowest seed dropping from winners round 1, or the bye."
-          },
-          "ties": {
-            "items": {
-              "$ref": "#/components/schemas/StaffPlayoffTie"
-            },
-            "type": "array",
-            "title": "Ties",
-            "description": "Every tie the rules can't break: within a group first, then across groups."
-          },
-          "rematches": {
-            "items": {
-              "$ref": "#/components/schemas/StaffPlayoffRematch"
-            },
-            "type": "array",
-            "title": "Rematches",
-            "description": "The proposal's winners round 1 matches between entrants of the same group, in match order (only when the places don't allow keeping them apart)."
-          }
-        },
-        "type": "object",
-        "required": [
-          "groups",
-          "winners",
-          "losers",
-          "ties",
-          "rematches"
-        ],
-        "title": "StaffPlayoffPreviewOut",
-        "description": "The proposed playoff seeding of a Groups + Double Elimination bracket, from its final group\nstandings."
-      },
-      "StaffPlayoffRematch": {
-        "properties": {
-          "entrants": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "title": "Entrants",
-            "description": "The match's two entrants, the better seed first."
-          },
-          "group": {
-            "type": "string",
-            "title": "Group",
-            "description": "The group they met in, e.g. \"A\"."
-          }
-        },
-        "type": "object",
-        "required": [
-          "entrants",
-          "group"
-        ],
-        "title": "StaffPlayoffRematch",
-        "description": "Two entrants of the same group who meet in winners round 1."
-      },
-      "StaffPlayoffStandingsRow": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id",
-            "description": "The bracket entry's id."
-          },
-          "place": {
-            "type": "integer",
-            "title": "Place",
-            "description": "1-based, shared by tied entrants."
-          },
-          "played": {
-            "type": "integer",
-            "title": "Played"
-          },
-          "wins": {
-            "type": "integer",
-            "title": "Wins"
-          },
-          "losses": {
-            "type": "integer",
-            "title": "Losses"
-          },
-          "diff": {
-            "type": "integer",
-            "title": "Diff",
-            "description": "Maps won minus maps lost."
-          },
-          "tied": {
-            "type": "boolean",
-            "title": "Tied",
-            "description": "The tiebreakers can't split it from the others in its place."
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "place",
-          "played",
-          "wins",
-          "losses",
-          "diff",
-          "tied"
-        ],
-        "title": "StaffPlayoffStandingsRow",
-        "description": "One entrant's line in its group's final standings."
-      },
-      "StaffPlayoffTie": {
-        "properties": {
-          "entrants": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "title": "Entrants",
-            "description": "In the order the proposal seeds them."
-          },
-          "group": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Group",
-            "description": "The group they tie in, e.g. \"A\". Null for entrants of different groups with the same place, record and map diff."
-          },
-          "place": {
-            "type": "integer",
-            "title": "Place",
-            "description": "The group place they tie for (the first place of the tie)."
-          }
-        },
-        "type": "object",
-        "required": [
-          "entrants",
-          "group",
-          "place"
-        ],
-        "title": "StaffPlayoffTie",
-        "description": "Entrants the rules can't order. Staff may swap them among the seeds they hold in the proposal\n(in winners, losers or both); nothing else may move."
       },
       "StaffSharedPassCapacity": {
         "properties": {
@@ -23432,7 +23447,7 @@
               }
             ],
             "title": "Bracket Public Id",
-            "description": "A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a staff-built bracket."
+            "description": "A hosted event's bracket, whose public page is /brackets/{bracket_public_id}. Null for a listed event, even one with a bracket."
           },
           "stage": {
             "anyOf": [

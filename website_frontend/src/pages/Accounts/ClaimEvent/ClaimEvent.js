@@ -5,7 +5,6 @@ import { FaCheckCircle, FaImage } from 'react-icons/fa';
 import { FormSelectInput } from 'components/FormSelectInput/FormSelectInput';
 import { FormTextArea } from 'components/FormTextArea/FormTextArea';
 import { FormTextInput } from 'components/FormTextInput/FormTextInput';
-import { SECTION_LABELS } from 'data/games';
 import { useCurrentUser, useObjectUrl } from 'hooks';
 import { useAsync } from 'hooks/useEvents';
 import { addProfileUrl } from 'routes/routePaths';
@@ -13,8 +12,8 @@ import { getClaimTarget, submitEventClaim } from 'services/eventClaims';
 import { isSameSitePath } from 'services/authServices';
 import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
 import { CLAIM_ROLE_LABELS, CONTACT_METHOD_LABELS } from 'utils/eventClaims';
-import { EVENT_TYPES } from 'utils/hostEvents';
 import { ACCEPTED_IMAGE_TYPES, IMAGE_TYPES_LABEL, imageFileRules } from 'utils/imageUpload';
+import { LISTED_TYPE_LABELS, LISTING_TYPE_LABELS } from 'utils/listedEvents';
 import { LastRefusal } from './LastRefusal';
 import styles from './ClaimEvent.module.css';
 
@@ -43,11 +42,6 @@ const CONTACT_METHODS = {
 };
 const CONTACT_OPTIONS = Object.entries(CONTACT_METHODS).map(([value, { label }]) => ({ value, label }));
 
-const TYPE_LABELS = {
-    ...EVENT_TYPES,
-    wager: 'Wager platform',
-    'head-to-head': `${SECTION_LABELS.headToHead} platform`,
-};
 const MIN_DESCRIPTION = 30;
 const MAX_DESCRIPTION = 2000;
 
@@ -72,6 +66,9 @@ export const ClaimEvent = () => {
 
     // Set by the "Claim here" link. Lost after a login round trip, so there's a fallback.
     const eventPath = isSameSitePath(location.state?.eventPath) ? location.state.eventPath : '/';
+
+    // A League Parent or platform isn't an event.
+    const noun = target.data && !(target.data.kind in LISTED_TYPE_LABELS) ? 'listing' : 'event';
 
     const [done, setDone] = useState(false);
     const methods = useForm({ defaultValues: { contact_method: 'email' } });
@@ -171,11 +168,11 @@ export const ClaimEvent = () => {
                 <FaCheckCircle className={styles.successIcon} aria-hidden="true" />
                 <h2 className={styles.cardTitle}>{done ? 'Claim submitted' : 'Claim under review'}</h2>
                 <p className={styles.text}>
-                    Our team is reviewing your proof for <strong>{target.data.name}</strong>. We'll be in touch once
-                    it's approved, and the event will then show up as yours.
+                    Our team is reviewing your proof for <strong>{target.data.name}</strong>. We'll email you once it's
+                    reviewed, whether it's approved or not. You'll see the outcome here too.
                 </p>
                 <Link to={eventPath} className={styles.primaryBtn}>
-                    Back to the event
+                    Back to the {noun}
                 </Link>
             </div>
         );
@@ -184,7 +181,7 @@ export const ClaimEvent = () => {
             <Notice
                 action={
                     <Link to={eventPath} className={styles.primaryBtn}>
-                        Back to the event
+                        Back to the {noun}
                     </Link>
                 }
             >
@@ -210,22 +207,22 @@ export const ClaimEvent = () => {
             <FormProvider {...methods}>
                 <form className={styles.card} onSubmit={handleSubmit(onSubmit)} noValidate>
                     <div className={styles.eventBox}>
-                        <span className={styles.eventLabel}>{TYPE_LABELS[target.data.event_type] ?? 'Event'}</span>
+                        <span className={styles.eventLabel}>{LISTING_TYPE_LABELS[target.data.kind]}</span>
                         <Link to={eventPath} className={styles.eventName}>
                             {target.data.name}
                         </Link>
                     </div>
 
                     <p className={styles.text}>
-                        To claim this event, show us that you run it. Upload a picture that proves it - for example a
+                        To claim this {noun}, show us that you run it. Upload a picture that proves it - for example a
                         screenshot of the event's admin dashboard, a booking confirmation, or a photo of you at the
-                        event with your staff badge - and explain how it connects you to the event.
+                        event with your staff badge - and explain how it connects you to the {noun}.
                     </p>
 
                     <FormSelectInput
                         id="claim-role"
                         name="role"
-                        label="Your role at this event"
+                        label={`Your role at this ${noun}`}
                         placeholder="Choose your role"
                         options={ROLES}
                         required
@@ -253,7 +250,7 @@ export const ClaimEvent = () => {
                             accept={ACCEPTED_IMAGE_TYPES.join(',')}
                             className={styles.fileInput}
                             {...register('proof', {
-                                required: 'Upload a picture that proves you run this event',
+                                required: `Upload a picture that proves you run this ${noun}`,
                                 validate: imageFileRules,
                             })}
                         />
@@ -271,7 +268,7 @@ export const ClaimEvent = () => {
                     <FormTextArea
                         id="claim-description"
                         name="description"
-                        label="How does this prove you own the event?"
+                        label={`How does this prove you own the ${noun}?`}
                         maxLength={MAX_DESCRIPTION}
                         required
                         placeholder="e.g. This is the organizer dashboard for our LAN - my name is shown as the event owner at the top."
@@ -304,9 +301,9 @@ export const ClaimEvent = () => {
                     <label className={styles.checkRow}>
                         <input
                             type="checkbox"
-                            {...register('confirmed', { required: 'Please confirm this is your event' })}
+                            {...register('confirmed', { required: 'Please confirm this is yours' })}
                         />
-                        I confirm I run this event and the information I've given is true.
+                        I confirm I run this {noun} and the information I've given is true.
                     </label>
                     {errors.confirmed && <p className={styles.error}>{errors.confirmed.message}</p>}
 
@@ -332,7 +329,7 @@ export const ClaimEvent = () => {
 
             <div className={styles.inner}>
                 <p className={styles.eyebrow}>Host tools</p>
-                <h1 className={styles.title}>Claim this event</h1>
+                <h1 className={styles.title}>Claim this {noun}</h1>
                 {target.data?.last_refusal && !done && <LastRefusal refusal={target.data.last_refusal} />}
                 {body}
             </div>

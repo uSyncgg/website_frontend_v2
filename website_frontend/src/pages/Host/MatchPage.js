@@ -235,7 +235,7 @@ export const MatchPage = () => {
                             {event.canManage && groupResultLocked(event, match) && (
                                 <span className={styles.fieldHint}>{LOCKED_GROUP_RESULT}</span>
                             )}
-                            {/* A listed LAN's bracket has no issue queue: uSync staff enter its results in person. */}
+                            {/* A listed LAN's bracket has no issue queue: whoever runs the LAN enters its results. */}
                             {event.canManage && !isListedLan(event) && (
                                 <Link to={eventIssueQueueUrl(event.id)} className={styles.ghostBtn}>
                                     <FaUserShield /> Queue

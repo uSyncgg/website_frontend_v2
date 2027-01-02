@@ -1,7 +1,7 @@
 import apiClient from './apiClient';
 import type { ApiResponse, ApiSchema } from 'types/api';
 
-// A listed LAN's bracket, sent only once uSync staff publish it (null before that).
+// A listed LAN's bracket, sent only once it's published (null before that).
 export type LanBracket = ApiSchema<'LanBracketOut'>;
 
 const isLanBracket = (value: unknown): value is LanBracket =>

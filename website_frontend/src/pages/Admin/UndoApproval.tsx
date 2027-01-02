@@ -133,7 +133,7 @@ const WhatUndoingDoes = ({ toUndo }: { toUndo: ClaimToUndo }) => {
     return (
         <>
             <p>
-                {name} will have no owner or host, and any host can claim it.
+                {name} will have no owner or host.
                 {canHaveBracket && ' If it has a bracket, its event admins and pending invites are removed.'}
             </p>
             <p className={claimStyles.warning}>
@@ -148,7 +148,7 @@ const ListingNow = ({ now }: { now: ListingToTakeBack }) => {
     const { listing, images, location, address } = now;
     return (
         <dl className={claimStyles.facts} aria-label={`${listing.name} now`}>
-            <ImageNow label="Banner" url={images.bannerImg} of={listing.name} />
+            <ImageNow label="Banner Image" url={images.bannerImg} of={listing.name} />
             <ImageNow label="Header Image" url={images.headerImg} of={listing.name} />
             {location !== null && (
                 <div>

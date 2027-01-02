@@ -1,17 +1,12 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { Route, Routes } from 'react-router';
-import { CurrentUserProvider } from 'hooks';
 import apiClient from 'services/apiClient';
 import type { HostedEvent } from 'services/brackets';
 import { apiGetFrom } from 'test/bracketFixtures';
 import { apiError } from 'test/fakeEventApi';
-import { eventAdmin, hostedEvent } from 'test/hostedEvent';
+import { eventAdmin } from 'test/hostedEvent';
+import { eventToManage, openManagePage } from 'test/managePage';
 import 'test/noResizeObserver';
-import { renderPages } from 'test/renderPages';
 import type { ApiResponse, ApiSchema } from 'types/api';
-import { EventBracket } from './EventBracket';
-import { EventEntrants } from './EventEntrants';
-import { EventOverview, ManageEvent } from './ManageEvent';
 
 // The owner of a listed LAN and its event admins run its bracket from the manage page, without uSync staff (#352).
 
@@ -104,12 +99,8 @@ const publishedBracket = (state: 'ready' | 'complete' = 'ready'): Bracket => ({
     playoff: null,
 });
 
-// The event store outlives each test, so each one has its own event id.
-let eventCount = 0;
-const lanBracket = (overrides: Partial<HostedEvent> = {}): HostedEvent => {
-    eventCount += 1;
-    return hostedEvent({
-        id: `evt-lan-${eventCount}`,
+const lanBracket = (overrides: Partial<HostedEvent> = {}): HostedEvent =>
+    eventToManage({
         name: 'Friday LAN',
         eventType: 'lan',
         format: 'single_elim',
@@ -119,7 +110,6 @@ const lanBracket = (overrides: Partial<HostedEvent> = {}): HostedEvent => {
         ...OWNER,
         ...overrides,
     });
-};
 
 const alpha: ApiSchema<'LanEntrantOut'> = {
     id: 'n1',
@@ -148,11 +138,7 @@ const entrantList = (
     ...overrides,
 });
 
-const openTab = async (
-    event: HostedEvent,
-    tab: '' | '/entrants' | '/bracket',
-    answers: Record<string, unknown> = {},
-) => {
+const openTab = async (event: HostedEvent, tab: '' | 'entrants' | 'bracket', answers: Record<string, unknown> = {}) => {
     get.mockImplementation(
         apiGetFrom({
             '/users/me': me,
@@ -162,24 +148,11 @@ const openTab = async (
             ...answers,
         }),
     );
-    renderPages(
-        <CurrentUserProvider>
-            <Routes>
-                <Route path="/host/events/:eventId" element={<ManageEvent />}>
-                    <Route index element={<EventOverview />} />
-                    <Route path="entrants" element={<EventEntrants />} />
-                    <Route path="bracket" element={<EventBracket />} />
-                </Route>
-                <Route path="/dashboard" element={<p>Left the bracket</p>} />
-            </Routes>
-        </CurrentUserProvider>,
-        [`/host/events/${event.id}${tab}`],
-    );
-    await screen.findByRole('heading', { level: 1, name: 'Friday LAN' });
+    await openManagePage(event, tab);
 };
 
 const openEntrants = async (event: HostedEvent, list: ApiSchema<'LanEntrantsOut'>) => {
-    await openTab(event, '/entrants', { [`/brackets/${event.id}/lan-entrants`]: list });
+    await openTab(event, 'entrants', { [`/brackets/${event.id}/lan-entrants`]: list });
     await screen.findByRole('table', { name: 'Entrants' });
 };
 
@@ -279,6 +252,21 @@ describe("A listed LAN's entrants", () => {
         await waitFor(() => expect(loads()).toBe(before + 1));
     });
 
+    it('have buttons that say which team they are for', async () => {
+        await openEntrants(lanBracket(), entrantList([alpha, bravo]));
+
+        expect(rowOf('Alpha').getByRole('button', { name: 'Exclude' })).toHaveAccessibleDescription('Alpha');
+        expect(rowOf('Bravo').getByRole('button', { name: 'Edit' })).toHaveAccessibleDescription('Bravo');
+        expect(rowOf('Bravo').getByRole('button', { name: 'Remove' })).toHaveAccessibleDescription('Bravo');
+    });
+
+    it("says so aloud when they can't be loaded", async () => {
+        const event = lanBracket();
+        await openTab(event, 'entrants', {});
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load the entrants right now.');
+    });
+
     it("can't change once the bracket is published", async () => {
         const event = lanBracket({ stage: 'live', bracket: publishedBracket() });
         await openEntrants(event, entrantList([alpha, bravo], { status: 'published' }));
@@ -291,7 +279,7 @@ describe("A listed LAN's entrants", () => {
 describe("A listed LAN's published bracket", () => {
     it.each(runners)('can be reset by %s until a match has a result', async (_who, role) => {
         const event = lanBracket({ ...role, stage: 'live', bracket: publishedBracket() });
-        await openTab(event, '/bracket');
+        await openTab(event, 'bracket');
         remove.mockResolvedValue({ data: { ...event, stage: 'seeding', bracket: null } });
 
         fireEvent.click(await screen.findByRole('button', { name: 'Reset bracket' }));
@@ -300,19 +288,20 @@ describe("A listed LAN's published bracket", () => {
         expect(remove).toHaveBeenCalledWith(`/brackets/${event.id}/bracket/published`);
     });
 
-    it("can't be reset with a result, and says what to do instead", async () => {
-        await openTab(lanBracket({ stage: 'live', bracket: publishedBracket('complete') }), '/bracket');
+    it.each<[string, Role & { canDelete: boolean }, string]>([
+        ['its owner', { ...OWNER, canDelete: true }, 'delete it instead.'],
+        ['an event admin', { ...EVENT_ADMIN, canDelete: false }, "the LAN's owner or uSync can delete it instead."],
+    ])("can't be reset with a result, and tells %s what to do instead", async (_who, role, instead) => {
+        await openTab(lanBracket({ ...role, stage: 'live', bracket: publishedBracket('complete') }), 'bracket');
 
         expect(await screen.findByRole('button', { name: 'Reset bracket' })).toBeDisabled();
-        expect(
-            screen.getByText(
-                "A match already has a result, so the bracket can't be reset. To start over, the LAN's owner or uSync can delete it instead.",
-            ),
-        ).toBeInTheDocument();
+        expect(screen.getByText(/^A match already has a result/)).toHaveTextContent(
+            `A match already has a result, so the bracket can't be reset. To start over, ${instead}`,
+        );
     });
 
     it("shows the API's reason when it refuses", async () => {
-        await openTab(lanBracket({ stage: 'live', bracket: publishedBracket() }), '/bracket');
+        await openTab(lanBracket({ stage: 'live', bracket: publishedBracket() }), 'bracket');
         remove.mockRejectedValue(apiError(409, 'A match in this bracket already has a result or a report.'));
 
         fireEvent.click(await screen.findByRole('button', { name: 'Reset bracket' }));
@@ -323,14 +312,14 @@ describe("A listed LAN's published bracket", () => {
     });
 
     it('asks for results to be entered here, as its teams report none', async () => {
-        await openTab(lanBracket({ stage: 'live', bracket: publishedBracket() }), '/bracket');
+        await openTab(lanBracket({ stage: 'live', bracket: publishedBracket() }), 'bracket');
 
         expect(await screen.findByText('Click any match to enter its result.')).toBeInTheDocument();
         expect(screen.queryByText(/Players report their own scores/)).toBeNull();
     });
 
     it("isn't reset from here when uSync hosts the event", async () => {
-        await openTab(lanBracket({ listedLan: false, stage: 'live', bracket: publishedBracket() }), '/bracket');
+        await openTab(lanBracket({ listedLan: false, stage: 'live', bracket: publishedBracket() }), 'bracket');
 
         expect(await screen.findByText(/Players report their own scores/)).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Reset bracket' })).toBeNull();
@@ -343,12 +332,12 @@ describe("Deleting a listed LAN's bracket", () => {
 
     it("asks first and says its results will be lost, then goes back to the owner's events", async () => {
         const event = lanBracket({ stage: 'live', bracket: publishedBracket('complete'), canDelete: true });
-        await openTab(event, '/bracket');
+        await openTab(event, 'bracket');
         remove.mockResolvedValue({ data: '' });
 
         fireEvent.click(await screen.findByRole('button', { name: 'Delete bracket' }));
 
-        expect(await screen.findByText('Left the bracket')).toBeInTheDocument();
+        expect(await screen.findByText('The dashboard')).toBeInTheDocument();
         expect(question()).toBe(
             "Delete this bracket? It has results, which will be lost. Its seeding, teams added by hand and event admins go too. The LAN, its passes and its pass orders stay. This can't be undone.",
         );
@@ -356,7 +345,7 @@ describe("Deleting a listed LAN's bracket", () => {
     });
 
     it('is offered before there is any seeding, with no results to lose', async () => {
-        await openTab(lanBracket({ canDelete: true }), '/bracket');
+        await openTab(lanBracket({ canDelete: true }), 'bracket');
         jest.mocked(window.confirm).mockReturnValue(false);
 
         fireEvent.click(await screen.findByRole('button', { name: 'Delete bracket' }));
@@ -366,7 +355,7 @@ describe("Deleting a listed LAN's bracket", () => {
     });
 
     it("shows the API's reason when it refuses", async () => {
-        await openTab(lanBracket({ canDelete: true }), '/bracket');
+        await openTab(lanBracket({ canDelete: true }), 'bracket');
         remove.mockRejectedValue(apiError(409, 'This event was cancelled.'));
 
         fireEvent.click(await screen.findByRole('button', { name: 'Delete bracket' }));
@@ -376,12 +365,12 @@ describe("Deleting a listed LAN's bracket", () => {
     });
 
     it("isn't offered to an event admin, or for a hosted event", async () => {
-        await openTab(lanBracket({ ...EVENT_ADMIN, canDelete: false }), '/bracket');
+        await openTab(lanBracket({ ...EVENT_ADMIN, canDelete: false }), 'bracket');
         expect(await screen.findByRole('heading', { name: 'No bracket yet' })).toBeInTheDocument();
         expect(deleteButton()).toBeNull();
         cleanup();
 
-        await openTab(lanBracket({ listedLan: false, canDelete: true }), '/bracket');
+        await openTab(lanBracket({ listedLan: false, canDelete: true }), 'bracket');
         expect(await screen.findByRole('heading', { name: 'No bracket yet' })).toBeInTheDocument();
         expect(deleteButton()).toBeNull();
     });
@@ -413,14 +402,14 @@ describe("A listed LAN's playoff", () => {
 
     it.each(runners)('is previewed and built by %s', async (_who, role) => {
         const event = groupsLan(role, { built: false, resettable: false });
-        const preview: ApiSchema<'StaffPlayoffPreviewOut'> = {
+        const preview: ApiSchema<'PlayoffPreviewOut'> = {
             groups: [],
             winners: ['n1'],
             losers: ['n2'],
             ties: [],
             rematches: [],
         };
-        await openTab(event, '/bracket', { [`/brackets/${event.id}/bracket/playoff`]: preview });
+        await openTab(event, 'bracket', { [`/brackets/${event.id}/bracket/playoff`]: preview });
         post.mockResolvedValue({ data: { ...event, bracket: groupsBracket({ built: true, resettable: true }) } });
 
         fireEvent.click(await screen.findByRole('button', { name: 'Build playoff bracket' }));
@@ -432,7 +421,7 @@ describe("A listed LAN's playoff", () => {
 
     it('can be reset', async () => {
         const event = groupsLan(EVENT_ADMIN, { built: true, resettable: true });
-        await openTab(event, '/bracket');
+        await openTab(event, 'bracket');
         remove.mockResolvedValue({ data: { ...event, bracket: groupsBracket({ built: false, resettable: false }) } });
 
         fireEvent.click(await screen.findByRole('button', { name: 'Reset playoff bracket' }));
