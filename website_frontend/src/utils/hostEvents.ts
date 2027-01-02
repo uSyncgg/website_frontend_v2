@@ -58,7 +58,7 @@ export const gameDisplayName = (event: { game: string; gameTitle: string | null 
         : `${event.game}: ${event.gameTitle}`;
 };
 
-// A listed LAN's bracket: uSync staff run it for a LAN held elsewhere, so nothing a hosted event's host
+// A listed LAN's bracket: it's run for a LAN held elsewhere, so nothing a hosted event's host
 // sets (entry, prize money, restrictions, team limits, no-show timer) applies to it.
 export const isListedLan = (event: Pick<EventOut, 'listedLan'>): boolean => !!event.listedLan;
 

@@ -117,11 +117,11 @@ describe('a LAN', () => {
 
         expect(screen.getByLabelText('Game')).toBeDisabled();
         expect(screen.getByLabelText('Game')).toHaveAccessibleDescription(
-            "uSync staff built a bracket for this LAN, so its game can't change.",
+            "This LAN has a bracket, so its game can't change.",
         );
         expect(screen.getByLabelText('Team size')).toBeDisabled();
         expect(screen.getByLabelText('Team size')).toHaveAccessibleDescription(
-            "uSync staff built a bracket for this LAN, so its team size can't change.",
+            "This LAN has a bracket, so its team size can't change.",
         );
     });
 

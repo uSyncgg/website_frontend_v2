@@ -9,7 +9,7 @@ import type { AxiosResponse } from 'axios';
 import { changeEventAddress } from './addresses';
 import type { EventAddress } from './addresses';
 import type { OwnImages } from './eventDrafts';
-import type { ApiResponse, ApiSchema } from 'types/api';
+import type { ApiQuery, ApiResponse, ApiSchema } from 'types/api';
 
 export type HostedEvent = ApiSchema<'EventOut'>;
 export type Entrant = ApiSchema<'EntrantOut'>;
@@ -129,7 +129,7 @@ const cacheEvent = (event: HostedEvent) => {
     return event;
 };
 
-// An event a write outside this module returned (e.g. a staff endpoint under /admin), so pages showing it refresh.
+// An event a write outside this module returned (e.g. a listed LAN's playoff), so pages showing it refresh.
 export const showEvent = (event: HostedEvent): HostedEvent => cacheEvent(event);
 
 /** Shows a hosted event's changed image, then loads the event again for the images its pages show. */
@@ -207,12 +207,17 @@ export const useHostEvent = (id: string | null | undefined): HostedEvent | null 
 
 const EMPTY_PAGE = { events: [], nextCursor: null, loading: true };
 
+// The dashboard and the profile have the account's own listed LANs, with their brackets, among its listed events.
+const WITHOUT_OWN_LISTED = { own_listed: false } satisfies ApiQuery<'/brackets/hosting', 'get'>;
+
 const loadPage = async <Key extends PageKey>(key: Key, path: string, more = false) => {
     const current = state.pages[key];
     const cursor = more ? current?.nextCursor : null;
     if (more && !cursor) return;
     try {
-        const res = await apiClient.get<PageResponses[Key]>(path, { params: cursor ? { cursor } : {} });
+        const res = await apiClient.get<PageResponses[Key]>(path, {
+            params: { ...(key === 'hosting' && WITHOUT_OWN_LISTED), ...(cursor && { cursor }) },
+        });
         set((s) => ({
             pages: {
                 ...s.pages,
@@ -248,7 +253,7 @@ const usePage = <Key extends PageKey>(key: Key, path: string | null): ListedPage
     return { ...(page ?? EMPTY_PAGE), loadMore };
 };
 
-// Events the signed in account runs or helps run (any view).
+// Events the signed in account runs or helps run (any view), but for the brackets of listed LANs it owns.
 export const useHostEvents = () => usePage('hosting', '/brackets/hosting');
 
 // Events the account is in (playing, or through a team it owns, captains or plays on).
@@ -491,6 +496,14 @@ export const publishBracket = async (id: string) => {
 
 export const resetBracket = (id: string) =>
     eventCall(apiClient.delete<ApiResponse<'/brackets/{event_id}/bracket', 'delete'>>(url(id, '/bracket')));
+
+/** Throws a listed LAN's published bracket away, to seed it again. The server refuses once a match has a result. */
+export const resetPublishedBracket = (id: string) =>
+    eventCall(
+        apiClient.delete<ApiResponse<'/brackets/{event_id}/bracket/published', 'delete'>>(
+            url(id, '/bracket/published'),
+        ),
+    );
 
 // The host calls the event off: every entry fee and the guaranteed prize are refunded. Final.
 export const cancelEvent = (id: string) =>

@@ -165,6 +165,30 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
         { text: 'uSync staff edited Cup.', to: '/host/events/evt-1', action: 'Go to event' },
     ],
     event_deleted: [cup, { text: 'Cup was deleted by uSync.', to: null, action: null }],
+    event_claim_approved: [
+        { ...fragFest, event_path: '/lans/frag-fest', contact_to_change: false },
+        {
+            text: 'uSync staff approved your claim. You now own Frag Fest.',
+            to: '/lans/frag-fest',
+            action: 'Go to listing',
+        },
+    ],
+    event_claim_rejected: [
+        { ...fragFest, event_path: '/lans/frag-fest', reason: "Another host's claim was approved." },
+        {
+            text: "uSync staff didn't approve your claim for Frag Fest: Another host's claim was approved.",
+            to: '/lans/frag-fest',
+            action: 'Go to listing',
+        },
+    ],
+    event_claim_undone: [
+        { ...fragFest, event_path: '/lans/frag-fest', reason: "You don't run this event." },
+        {
+            text: "uSync staff undid the approval of your claim, so you don't own Frag Fest any more: You don't run this event.",
+            to: '/lans/frag-fest',
+            action: 'Go to listing',
+        },
+    ],
     wallet_deposit: [
         { amount_cents: 500 },
         { text: '$5.00 was added to your wallet.', to: '/profile#wallet', action: 'View wallet' },
@@ -216,6 +240,22 @@ const everyType: Record<NotificationType, [NotificationData, Shown]> = {
 };
 
 const variants: [string, NotificationType, NotificationData, Shown][] = [
+    [
+        'divisions an earlier undo left with the host',
+        'event_claim_undone',
+        {
+            event_id: 'parent-1',
+            event_name: 'Scholars League',
+            event_path: '/games/halo/leagues/scholars-league',
+            divisions: 'Gold and Silver',
+            reason: "You don't run them.",
+        },
+        {
+            text: "uSync staff took back Gold and Silver, which you got with your claim for Scholars League: You don't run them.",
+            to: '/games/halo/leagues/scholars-league',
+            action: 'Go to listing',
+        },
+    ],
     [
         'registration closing on an entry still short of players',
         'sign_ups_closed',
@@ -329,6 +369,32 @@ const variants: [string, NotificationType, NotificationData, Shown][] = [
         'staff_changed_event',
         { ...fragFest, summary: 'uSync staff edited Frag Fest.' },
         { text: 'uSync staff edited Frag Fest.', to: null, action: null },
+    ],
+    [
+        'an approved claim on a platform, which only uSync changes',
+        'event_claim_approved',
+        { ...fragFest, event_path: '/games/halo/wagers/frag-fest', contact_to_change: true },
+        {
+            text: 'uSync staff approved your claim. You now own Frag Fest. Contact uSync to change its details.',
+            to: '/games/halo/wagers/frag-fest',
+            action: 'Go to listing',
+        },
+    ],
+    [
+        'a rejected claim on an event uSync hosts by now',
+        'event_claim_rejected',
+        { ...cup, reason: 'It has an owner.' },
+        { text: "uSync staff didn't approve your claim for Cup: It has an owner.", to: null, action: null },
+    ],
+    [
+        'a claim on an event that was deleted',
+        'event_claim_rejected',
+        { ...fragFest, reason: "This listing was deleted from uSync, so it can't be claimed." },
+        {
+            text: "uSync staff didn't approve your claim for Frag Fest: This listing was deleted from uSync, so it can't be claimed.",
+            to: null,
+            action: null,
+        },
     ],
     [
         'money added without a reason',

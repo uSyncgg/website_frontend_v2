@@ -271,8 +271,10 @@ describe('A league', () => {
 });
 
 it("says which of a League Parent's leagues are underway", async () => {
-    const parent: ApiSchema<'LeagueParentsOut'> = {
-        event_id: null,
+    const parent: ApiSchema<'LeagueParentInformationOut'> = {
+        event_id: '55555555-5555-4555-8555-555555555555',
+        host: null,
+        has_owner: false,
         name: 'Scholars League',
         banner_img: 'banner.webp',
         header_img: 'header.webp',

@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import apiClient from 'services/apiClient';
-import { profileEvent, profileEvents } from 'test/profileEvents';
+import { profileEvent, profileEvents, undatedListing } from 'test/profileEvents';
 import { renderPages } from 'test/renderPages';
 import { settleAll } from 'test/settle';
 import type { ApiSchema } from 'types/api';
@@ -130,6 +130,40 @@ describe("A host's public profile", () => {
         ]);
         expect(asked).toEqual(['/events/by-host/hostpub']);
         expect(page().queryByRole('button', { name: 'Load more' })).toBeNull();
+    });
+
+    it('lists League Parents and platforms without a date or stage, each linked to its page', async () => {
+        await openProfile(
+            answer([
+                undatedListing(),
+                undatedListing({
+                    id: 'wager',
+                    name: 'Checkmate Gaming',
+                    eventType: 'wager',
+                    game: 'Call of Duty',
+                    path: '/checkmate',
+                }),
+                undatedListing({
+                    id: 'head-to-head',
+                    name: 'Scrim Finder',
+                    eventType: 'head-to-head',
+                    game: 'Rocket League',
+                    path: '/scrim-finder',
+                }),
+            ]),
+        );
+
+        expect(rows().map(textOf)).toEqual([
+            'HLHalo · League ParentHalo LeaguesView page',
+            'CGCall of Duty · Wager platformCheckmate GamingView page',
+            'SFRocket League · Head-to-head platformScrim FinderView page',
+        ]);
+        expect(rows().map((row) => within(row).getByRole('link').getAttribute('href'))).toEqual([
+            '/games/halo/leagues/halo-leagues',
+            '/games/call-of-duty/wagers/checkmate',
+            '/games/RocketLeague/head-to-head/scrim-finder',
+        ]);
+        expect(page().queryByText(/doesn't have any events/)).toBeNull();
     });
 
     it('loads more, and shows an event that moved to a later page once', async () => {

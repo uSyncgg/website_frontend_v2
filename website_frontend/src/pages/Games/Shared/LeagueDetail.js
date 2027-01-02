@@ -6,6 +6,7 @@ import { NotFound } from 'pages/NotFound';
 import { EventMainButton } from './EventPage/EventMainButton';
 import { EventPageFrame } from './EventPage/EventPageFrame';
 import { EventStageNotice } from './EventPage/EventStageNotice';
+import { HostedBy } from './EventPage/HostedBy';
 import { leagueTimes } from './EventPage/leagueTimes';
 
 export const LeagueDetail = ({ game, sectionPath }) => {
@@ -35,11 +36,14 @@ export const LeagueDetail = ({ game, sectionPath }) => {
             {data && (
                 <>
                     {isParent ? (
-                        <LeagueChildren leagues={data.leagues} sectionPath={sectionPath} />
+                        <>
+                            <HostedBy host={data.host} />
+                            <LeagueChildren leagues={data.leagues} sectionPath={sectionPath} />
+                        </>
                     ) : (
                         <LeagueInformation league={data} />
                     )}
-                    <ClaimEventPrompt eventId={data.event_id} />
+                    <ClaimEventPrompt event={data} />
                 </>
             )}
         </EventPageFrame>
@@ -75,6 +79,7 @@ const LeagueChildren = ({ leagues, sectionPath }) => (
 const LeagueInformation = ({ league }) => (
     <>
         <EventStageNotice stage={league.stage} />
+        <HostedBy host={league.host} />
         <div className="eventInfoCardContainer">
             <div>
                 <EventInfoCard

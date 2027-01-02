@@ -6,6 +6,7 @@ import { DismissibleError } from 'components/DismissibleError/DismissibleError';
 import {
     publishBracket,
     resetBracket,
+    resetPublishedBracket,
     ruleOnMatch,
     getDecisions,
     revertDecision,
@@ -13,8 +14,11 @@ import {
     matchView,
 } from 'services/brackets';
 import { bracketUrl, eventIssueQueueUrl, eventSeedingUrl } from 'routes/routePaths';
-import { LOCKED_GROUP_RESULT, allMatches, groupResultLocked } from 'utils/bracket';
+import { LOCKED_GROUP_RESULT, allMatches, groupResultLocked, hasResult } from 'utils/bracket';
+import { isListedLan } from 'utils/hostEvents';
+import { DeleteLanBracket } from './DeleteLanBracket';
 import { useManagedEvent } from './ManageEvent';
+import { PlayoffControls } from './PlayoffPreview';
 import { entrantsById } from './hostShared';
 import styles from './Host.module.css';
 
@@ -52,14 +56,19 @@ export const EventBracket = () => {
             .catch(() => {});
     }, [event.id, live, progressKey, event.bracket?.matches]);
 
+    const isPlayed = !!live && hasResult(event.bracket);
+
     if (!event.bracket) {
         return (
             <div className={styles.emptyState}>
                 <h2 className={styles.sectionTitle}>No bracket yet</h2>
                 <p className={styles.muted}>Set the seeding order to generate the bracket.</p>
-                <Link to={eventSeedingUrl(event.id)} className={styles.primaryBtn}>
-                    Set seeding
-                </Link>
+                <div className={styles.btnRow} style={{ justifyContent: 'center' }}>
+                    <Link to={eventSeedingUrl(event.id)} className={styles.primaryBtn}>
+                        Set seeding
+                    </Link>
+                    <DeleteLanBracket event={event} hasResult={isPlayed} />
+                </div>
             </div>
         );
     }
@@ -73,9 +82,14 @@ export const EventBracket = () => {
     const selected = selectedId && allMatches(built).find((m) => m.id === selectedId);
     const view = matchView(event, selected);
 
-    // Hosts can only throw away a draft. Once published, only uSync support can reset it.
+    const listedLan = isListedLan(event);
+    // Hosts can throw any draft away. Once published, only uSync support can reset a hosted event's.
+    const canReset = !live || listedLan;
     const reset = () => {
-        if (window.confirm('Discard this bracket and go back to seeding?')) resetBracket(event.id);
+        if (live) {
+            if (window.confirm('Reset this bracket and go back to seeding? Its matches are thrown away.'))
+                resetPublishedBracket(event.id);
+        } else if (window.confirm('Discard this bracket and go back to seeding?')) resetBracket(event.id);
     };
 
     const close = () => {
@@ -148,11 +162,12 @@ export const EventBracket = () => {
                                 Edit seeding
                             </Link>
                         )}
-                        {!live && (
-                            <button type="button" className={styles.dangerBtn} onClick={reset}>
+                        {canReset && (
+                            <button type="button" className={styles.dangerBtn} disabled={isPlayed} onClick={reset}>
                                 Reset bracket
                             </button>
                         )}
+                        <DeleteLanBracket event={event} hasResult={isPlayed} />
                         {!live && (
                             <button
                                 type="button"
@@ -170,10 +185,17 @@ export const EventBracket = () => {
                     </div>
                 </div>
 
+                {canReset && isPlayed && (
+                    <p className={styles.fieldHint}>
+                        A match already has a result, so the bracket can&apos;t be reset. To start over,{' '}
+                        {event.canDelete ? 'delete it instead.' : "the LAN's owner or uSync can delete it instead."}
+                    </p>
+                )}
                 {live && (
                     <p className={styles.blurb}>
-                        Players report their own scores - when both name the same winner, that winner advances. Click
-                        any match to decide it yourself. Your decisions are final.
+                        {listedLan
+                            ? 'Click any match to enter its result.'
+                            : 'Players report their own scores - when both name the same winner, that winner advances. Click any match to decide it yourself. Your decisions are final.'}
                     </p>
                 )}
                 {live && event.bracket.playoff?.built && <p className={styles.fieldHint}>{LOCKED_GROUP_RESULT}</p>}
@@ -189,6 +211,8 @@ export const EventBracket = () => {
                     }
                 />
             </section>
+
+            <PlayoffControls event={event} entrants={byId} />
 
             {live && (
                 <section className={styles.card}>

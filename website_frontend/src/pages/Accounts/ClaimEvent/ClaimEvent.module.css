@@ -33,6 +33,22 @@
     background: var(--panel);
 }
 
+.refusal {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 1rem 1.4rem;
+    border-left: 3px solid var(--gold);
+    border-radius: 0.875rem;
+    background: rgba(224, 177, 94, 0.1);
+}
+
+.refusalReason {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .cardTitle {
     margin: 0;
     font-size: 1.2rem;

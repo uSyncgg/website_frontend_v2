@@ -39,7 +39,7 @@ const TextLocation = () => {
 
 const lockedByBracket = ({ hasStaffBuiltBracket }: ListingToEdit) => {
     if (!hasStaffBuiltBracket) return {};
-    const because = (words: string) => `uSync staff built a bracket for this LAN, so its ${words} can't change.`;
+    const because = (words: string) => `This LAN has a bracket, so its ${words} can't change.`;
     return { game: because('game'), teamSize: because('team size') };
 };
 

@@ -41,6 +41,8 @@ const viewTeam = (teamId: string): Button => ({ to: teamUrl(teamId), action: 'Vi
 const goToEvent = (eventId: string): Button => ({ to: bracketUrl(eventId), action: 'Go to event' });
 const pickPlayers = (eventId: string): Button => ({ to: bracketUrl(eventId), action: 'Pick players' });
 const goToEventPage = (path: string): Button => ({ to: path, action: 'Go to event' });
+// A platform or League Parent isn't an event.
+const goToListing = (path: string): Button => ({ to: path, action: 'Go to listing' });
 const manageEvent = (eventId: string): Button => ({ to: manageEventUrl(eventId), action: 'Go to event' });
 // A listed event without a bracket is named by its own id, and no page is under that id.
 const isBracketId = (eventId: string) => eventId.startsWith('evt-');
@@ -170,6 +172,22 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
     event_deleted: entry(['event_name'], (data) => ({
         text: `${data.event_name} was deleted by uSync.`,
         ...NO_BUTTON,
+    })),
+    event_claim_approved: entry(['event_name', 'event_path'], (data) => ({
+        text: `uSync staff approved your claim. You now own ${data.event_name}.${data.contact_to_change ? ' Contact uSync to change its details.' : ''}`,
+        ...goToListing(data.event_path),
+    })),
+    event_claim_rejected: entry(['event_name', 'reason'], (data) => ({
+        text: `uSync staff didn't approve your claim for ${data.event_name}: ${data.reason}`,
+        // Missing once uSync hosts the event, or it was deleted.
+        ...(data.event_path ? goToListing(data.event_path) : NO_BUTTON),
+    })),
+    event_claim_undone: entry(['event_name', 'event_path', 'reason'], (data) => ({
+        // Only for divisions an earlier undo left with the host.
+        text: data.divisions
+            ? `uSync staff took back ${data.divisions}, which you got with your claim for ${data.event_name}: ${data.reason}`
+            : `uSync staff undid the approval of your claim, so you don't own ${data.event_name} any more: ${data.reason}`,
+        ...goToListing(data.event_path),
     })),
     wallet_deposit: entry([], (data) => ({
         text: `${amountText(data)} was added to your wallet.`,

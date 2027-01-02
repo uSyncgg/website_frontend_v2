@@ -15,7 +15,7 @@ import {
 } from 'react-icons/fa';
 import { SeoData } from 'components';
 import { Bracket } from 'components/Bracket/Bracket';
-import { PlayoffPreview, ResetPlayoff } from './PlayoffPreview';
+import { PlayoffControls } from './PlayoffPreview';
 import {
     useHostEvent,
     isFull,
@@ -45,7 +45,6 @@ import { getMyTeams, getTeam } from 'services/teams';
 import { getApiErrorMessage } from 'utils/apiError';
 import { EVENT_TYPES, isListedLan, statedPrize } from 'utils/hostEvents';
 import { ordinal } from 'utils/placement';
-import { groupStageDone } from 'utils/bracket';
 import {
     BracketError,
     Modal,
@@ -626,15 +625,15 @@ const RegisterDialog = ({ event, onClose }) => {
     );
 };
 
-// A listed LAN's teams: no uSync team or players, just a name and the gamertags staff have. Until
-// staff publish the bracket only they see the teams (the server sends nobody else any).
+// A listed LAN's teams: no uSync team or players, just a name and the gamertags its organizers have.
+// Until the bracket is published only they see the teams (the server sends nobody else any).
 const ListedLanTeams = ({ entrants, shown }) => (
     <section className={styles.card}>
         <h2 className={styles.sectionTitle} id="listed-lan-teams">
             Teams
         </h2>
         {!shown ? (
-            <p className={styles.muted}>The teams are shown once uSync publishes the bracket.</p>
+            <p className={styles.muted}>The teams are shown once the bracket is published.</p>
         ) : entrants.length === 0 ? (
             <p className={styles.muted}>No teams yet.</p>
         ) : (
@@ -675,8 +674,6 @@ export const PublicBracket = () => {
     const mine = solo ? (event.viewerActsFor ?? []).map((id) => byId[id]).filter(Boolean) : [];
     const published = !!event.bracket && event.bracket.status !== 'draft';
     const built = published ? event.bracket.built : null;
-    // Groups + Double Elimination only: whether the playoff bracket is built and can still be reset.
-    const playoff = published ? event.bracket.playoff : null;
     const stateOf = (m) => matchState(event, m);
     const unit = unitLabel(event);
     const pay = event.payments?.enabled ? event.payments : null;
@@ -690,7 +687,7 @@ export const PublicBracket = () => {
     // Before the bracket is live a full event still shows its sign-up button, disabled. In a solo
     // event a captain can keep entering teammates, so the button stays for them.
     const full = isFull(event);
-    // A listed LAN's bracket: uSync staff enter its teams and results, so nobody signs up or plays here.
+    // A listed LAN's bracket: whoever runs the LAN enters its teams and results, so nobody signs up or plays here.
     const listedLan = isListedLan(event);
     const mayEnter = !listedLan && (!me || solo);
     const canRegister = mayEnter && event.registrationOpen && !published && !full;
@@ -1056,23 +1053,14 @@ export const PublicBracket = () => {
                                         canSelect={(m) => m.status === 'ready' || m.status === 'complete'}
                                     />
                                 </section>
-                                {listedLan && event.canManage && playoff && !playoff.built && (
-                                    <PlayoffPreview
-                                        eventId={event.id}
-                                        entrants={byId}
-                                        groupStageDone={groupStageDone(built)}
-                                    />
-                                )}
-                                {listedLan && event.canManage && playoff?.resettable && (
-                                    <ResetPlayoff eventId={event.id} />
-                                )}
+                                <PlayoffControls event={event} entrants={byId} />
                             </>
                         ) : (
                             <section className={styles.card}>
                                 <h2 className={styles.sectionTitle}>Who's playing</h2>
                                 <p className={styles.blurb}>
                                     {listedLan
-                                        ? 'The bracket is posted once uSync publishes it.'
+                                        ? "The bracket is posted once it's published."
                                         : 'The bracket is posted once sign-ups close.'}
                                 </p>
                                 <div className={styles.chipWrap}>
