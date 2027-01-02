@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Link } from 'react-router';
 import { FaCalendarAlt } from 'react-icons/fa';
 import type { OwnListedEvent, OwnListedEvents } from 'hooks/useOwnListedEvents';
-import { convertListedEventUrl, editListedEventUrl } from 'routes/routePaths';
+import { convertListedEventUrl, editListedEventUrl, manageEventUrl } from 'routes/routePaths';
 import { eventPageUrl } from 'utils/eventPageUrl';
 import { dateText, LISTED_TYPE_LABELS } from 'utils/listedEvents';
 import { StageChip } from './hostShared';
@@ -19,7 +19,15 @@ type ListedEventCardProps = {
 
 export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEventCardProps) => {
     const pageUrl = eventPageUrl(event);
-    const { canEdit } = event;
+    const { canEdit, bracketId } = event;
+    const hasActions =
+        pageUrl ||
+        canEdit ||
+        bracketId ||
+        event.canCreateBracket ||
+        event.canConvert ||
+        event.canCancel ||
+        event.canDelete;
     const Card = inArchive ? 'div' : 'li';
     const Name = inArchive ? 'h2' : 'h3';
     return (
@@ -42,7 +50,7 @@ export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEvent
                 </span>
             </div>
             {event.cantConvertReason && <p className={styles.muted}>{event.cantConvertReason}</p>}
-            {(pageUrl || canEdit || event.canConvert || event.canCancel || event.canDelete) && (
+            {hasActions && (
                 <div className={styles.eventCardActions}>
                     {pageUrl && (
                         <Link
@@ -61,6 +69,25 @@ export const ListedEventCard = ({ event, onAct, inArchive = false }: ListedEvent
                         >
                             Edit
                         </Link>
+                    )}
+                    {bracketId && (
+                        <Link
+                            to={manageEventUrl(bracketId)}
+                            className={`${styles.secondaryBtn} ${styles.smallBtn}`}
+                            aria-label={`Manage bracket of ${event.name}`}
+                        >
+                            Manage bracket
+                        </Link>
+                    )}
+                    {event.canCreateBracket && (
+                        <button
+                            type="button"
+                            className={`${styles.secondaryBtn} ${styles.smallBtn}`}
+                            aria-label={`Create bracket for ${event.name}`}
+                            onClick={() => onAct(event, 'createBracket')}
+                        >
+                            Create bracket
+                        </button>
                     )}
                     {event.canConvert && (
                         <Link

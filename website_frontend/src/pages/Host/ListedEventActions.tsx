@@ -3,11 +3,13 @@ import type { OwnListedEvent } from 'hooks/useOwnListedEvents';
 import { cancelListedEvent, deleteListedEvent } from 'services/events';
 import { getApiErrorMessage } from 'utils/apiError';
 import { passesSoldText } from 'utils/passesSold';
+import { CreateLanBracket } from './CreateLanBracket';
 import { DoneNotice } from './DoneNotice';
 import { Modal } from './hostShared';
 import styles from './Host.module.css';
 
-export type ListedEventAction = 'cancel' | 'delete';
+type ConfirmedAction = 'cancel' | 'delete';
+export type ListedEventAction = ConfirmedAction | 'createBracket';
 export type AskListedEventAction = (event: OwnListedEvent, action: ListedEventAction) => void;
 
 type ActionTexts = {
@@ -19,7 +21,7 @@ type ActionTexts = {
     run: (eventId: string) => Promise<unknown>;
 };
 
-const ACTIONS: Record<ListedEventAction, ActionTexts> = {
+const ACTIONS: Record<ConfirmedAction, ActionTexts> = {
     cancel: {
         title: 'Cancel this event?',
         consequence: "will show as cancelled. You can't undo this.",
@@ -42,7 +44,7 @@ const ACTIONS: Record<ListedEventAction, ActionTexts> = {
 const refundText = (paidPasses: number) =>
     `${passesSoldText(paidPasses)} uSync staff will refund ${paidPasses === 1 ? 'it' : 'them'}.`;
 
-/** Cancelling and deleting the events of a list, which `reload` brings up to date. Show both elements beside it. */
+/** Cancelling and deleting the events of a list, and creating a LAN's bracket, which `reload` brings up to date. Show both elements beside it. */
 export const useListedEventActions = (reload: () => Promise<void>) => {
     const [asking, setAsking] = useState<{ event: OwnListedEvent; action: ListedEventAction } | null>(null);
     const [done, setDone] = useState('');
@@ -57,27 +59,35 @@ export const useListedEventActions = (reload: () => Promise<void>) => {
         setDone(message);
     };
 
+    const closeOutdated = () => {
+        setAsking(null);
+        // What was refused shouldn't have been offered, so the list is out of date.
+        void reload();
+    };
+
     return {
         ask,
         doneNotice: done ? <DoneNotice>{done}</DoneNotice> : null,
-        dialog: asking && (
-            <ConfirmAction
-                {...asking}
-                onDone={finish}
-                onClose={() => setAsking(null)}
-                onCloseRefused={() => {
-                    setAsking(null);
-                    // What was refused shouldn't have been offered, so the list is out of date.
-                    void reload();
-                }}
-            />
-        ),
+        dialog:
+            asking &&
+            (asking.action === 'createBracket' ? (
+                // Any refusal stays in its form, so the list can be out of date here too.
+                <CreateLanBracket lan={asking.event} onClose={closeOutdated} />
+            ) : (
+                <ConfirmAction
+                    event={asking.event}
+                    action={asking.action}
+                    onDone={finish}
+                    onClose={() => setAsking(null)}
+                    onCloseRefused={closeOutdated}
+                />
+            )),
     };
 };
 
 type ConfirmActionProps = {
     event: OwnListedEvent;
-    action: ListedEventAction;
+    action: ConfirmedAction;
     onDone: (message: string) => Promise<void>;
     onClose: () => void;
     onCloseRefused: () => void;

@@ -1,24 +1,20 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { BEST_OF } from 'pages/Host/hostShared';
+import { LanBracketForm } from 'pages/Host/LanBracketForm';
 import { bracketUrl, eventSeedingUrl } from 'routes/routePaths';
 import {
     createStaffPassBracket,
     getBracketFormats,
     staffPassBracketHasResults,
     unpublishStaffPassBracket,
-    type BracketFormatOption,
     type StaffPassBracket,
 } from 'services/staffPasses';
-import { GROUPS_DOUBLE_ELIM } from 'utils/bracketFormats';
-import { getApiErrorMessage, getLoadErrorMessage } from 'utils/apiError';
+import { getApiErrorMessage } from 'utils/apiError';
+import { browserTimezone, startAt } from 'utils/zonedTime';
 import styles from './AdminAnalytics.module.css';
 
 // The bracket of a listed LAN's main event, on its staff pass page: a form to create it, then a
 // link to seed it or, once published, to its public page, with Unpublish until a match has a result.
-
-const MIN_GROUPS = 2;
-const MAX_GROUPS = 26;
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
@@ -41,188 +37,13 @@ export const listedLanStartDate = (text: string): string | null => {
     return month ? isoDate(Number(named[3]), month, Number(named[2])) : null;
 };
 
-const CreateBracketForm = ({
-    eventId,
-    lanDate,
-    onCreated,
-}: {
-    eventId: string;
-    lanDate: string;
-    onCreated: () => void;
-}) => {
-    const [formats, setFormats] = useState<BracketFormatOption[] | null>(null);
-    const [formatsError, setFormatsError] = useState<unknown>(null);
-    const [format, setFormat] = useState('');
-    const [bestOf, setBestOf] = useState(3);
-    const [differentFinals, setDifferentFinals] = useState(false);
-    const [finalBestOf, setFinalBestOf] = useState(5);
-    const [groupCount, setGroupCount] = useState(MIN_GROUPS);
-    const [groupBestOf, setGroupBestOf] = useState(3);
-    const [startDate, setStartDate] = useState(() => listedLanStartDate(lanDate) ?? '');
-    const [startTime, setStartTime] = useState('');
-    const [submitting, setSubmitting] = useState(false);
-    const [error, setError] = useState('');
-
-    useEffect(() => {
-        let cancelled = false;
-        getBracketFormats()
-            .then((options) => {
-                if (cancelled) return;
-                setFormats(options);
-                setFormat((current) => current || (options[0]?.key ?? ''));
-            })
-            .catch((loadError: unknown) => {
-                if (!cancelled) setFormatsError(loadError);
-            });
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
-    if (!formats) {
-        return formatsError ? (
-            <p className={styles.error}>
-                {getLoadErrorMessage(formatsError, 'Unable to load the bracket formats right now.')}
-            </p>
-        ) : (
-            <p>Loading bracket formats...</p>
-        );
-    }
-
-    const hasFinal = formats.find((option) => option.key === format)?.hasFinal ?? false;
-    const hasGroups = format === GROUPS_DOUBLE_ELIM;
-
-    const submit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (!startDate || !startTime) {
-            setError('Pick a start date and time.');
-            return;
-        }
-        if (hasFinal && differentFinals && finalBestOf === bestOf) {
-            setError('Pick a different best of for the finals, or untick the box');
-            return;
-        }
-        if (hasGroups && !(Number.isInteger(groupCount) && groupCount >= MIN_GROUPS && groupCount <= MAX_GROUPS)) {
-            setError(`Pick between ${MIN_GROUPS} and ${MAX_GROUPS} groups.`);
-            return;
-        }
-        setError('');
-        setSubmitting(true);
-        createStaffPassBracket(eventId, {
-            format,
-            best_of: bestOf,
-            final_best_of: hasFinal && differentFinals ? finalBestOf : null,
-            ...(hasGroups && { group_count: groupCount, group_best_of: groupBestOf }),
-            starts_at: new Date(`${startDate}T${startTime}`).toISOString(),
-        })
-            .then(onCreated)
-            .catch((requestError: unknown) => {
-                setError(getApiErrorMessage(requestError));
-                setSubmitting(false);
-            });
-    };
-
-    return (
-        <form aria-label="Create bracket" onSubmit={submit} className={styles.filterRow}>
-            <label className={styles.filterLabel}>
-                Format{' '}
-                <select className={styles.select} value={format} onChange={(e) => setFormat(e.target.value)}>
-                    {formats.map((option) => (
-                        <option key={option.key} value={option.key}>
-                            {option.label}
-                        </option>
-                    ))}
-                </select>
-            </label>
-            {hasGroups && (
-                <label className={styles.filterLabel}>
-                    Groups{' '}
-                    <input
-                        className={styles.select}
-                        type="number"
-                        min={MIN_GROUPS}
-                        max={MAX_GROUPS}
-                        value={groupCount}
-                        onChange={(changeEvent) => setGroupCount(Number(changeEvent.target.value))}
-                    />
-                </label>
-            )}
-            {hasGroups && (
-                <select
-                    className={styles.select}
-                    aria-label="Group best of"
-                    value={groupBestOf}
-                    onChange={(changeEvent) => setGroupBestOf(Number(changeEvent.target.value))}
-                >
-                    {BEST_OF.map((count) => (
-                        <option key={count} value={count}>
-                            Groups: best of {count}
-                        </option>
-                    ))}
-                </select>
-            )}
-            <label className={styles.filterLabel}>
-                Best of{' '}
-                <select className={styles.select} value={bestOf} onChange={(e) => setBestOf(Number(e.target.value))}>
-                    {BEST_OF.map((count) => (
-                        <option key={count} value={count}>
-                            Best of {count}
-                        </option>
-                    ))}
-                </select>
-            </label>
-            {hasFinal && (
-                <label className={styles.filterLabel}>
-                    <input
-                        type="checkbox"
-                        checked={differentFinals}
-                        onChange={(e) => setDifferentFinals(e.target.checked)}
-                    />{' '}
-                    Finals are a different best of
-                </label>
-            )}
-            {hasFinal && differentFinals && (
-                <select
-                    className={styles.select}
-                    aria-label="Finals best of"
-                    value={finalBestOf}
-                    onChange={(e) => setFinalBestOf(Number(e.target.value))}
-                >
-                    {BEST_OF.map((count) => (
-                        <option key={count} value={count}>
-                            Finals: best of {count}
-                        </option>
-                    ))}
-                </select>
-            )}
-            <label className={styles.filterLabel}>
-                Start date{' '}
-                <input
-                    className={styles.select}
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                />
-            </label>
-            <label className={styles.filterLabel}>
-                Start time{' '}
-                <input
-                    className={styles.select}
-                    type="time"
-                    value={startTime}
-                    onChange={(e) => setStartTime(e.target.value)}
-                />
-            </label>
-            <button type="submit" className={styles.ghostButton} disabled={submitting}>
-                Create bracket
-            </button>
-            {error && (
-                <p role="alert" className={styles.error}>
-                    {error}
-                </p>
-            )}
-        </form>
-    );
+const CREATE_FORM_CLASSES = {
+    form: styles.filterRow,
+    label: styles.filterLabel,
+    checkbox: styles.filterLabel,
+    control: styles.select,
+    button: styles.ghostButton,
+    error: styles.error,
 };
 
 type ResultCheck = 'checking' | 'none' | 'some' | 'unknown';
@@ -329,7 +150,15 @@ export const StaffPassBracketSection = ({
                     </button>
                 )}
             </div>
-            {!bracket && creating && <CreateBracketForm eventId={eventId} lanDate={lanDate} onCreated={onChanged} />}
+            {!bracket && creating && (
+                <LanBracketForm
+                    loadFormats={getBracketFormats}
+                    create={(settings) => createStaffPassBracket(eventId, settings).then(onChanged)}
+                    initialStart={{ date: listedLanStartDate(lanDate) ?? '', time: '' }}
+                    startsAt={(start) => startAt(start, browserTimezone())}
+                    classes={CREATE_FORM_CLASSES}
+                />
+            )}
         </section>
     );
 };

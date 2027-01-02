@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router';
 import { CurrentUserProvider } from 'hooks';
 import apiClient from 'services/apiClient';
@@ -170,6 +170,7 @@ const openTab = async (
                     <Route path="entrants" element={<EventEntrants />} />
                     <Route path="bracket" element={<EventBracket />} />
                 </Route>
+                <Route path="/dashboard" element={<p>Left the bracket</p>} />
             </Routes>
         </CurrentUserProvider>,
         [`/host/events/${event.id}${tab}`],
@@ -333,6 +334,56 @@ describe("A listed LAN's published bracket", () => {
 
         expect(await screen.findByText(/Players report their own scores/)).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Reset bracket' })).toBeNull();
+    });
+});
+
+describe("Deleting a listed LAN's bracket", () => {
+    const question = () => jest.mocked(window.confirm).mock.calls[0]?.[0];
+    const deleteButton = () => screen.queryByRole('button', { name: 'Delete bracket' });
+
+    it("asks first and says its results will be lost, then goes back to the owner's events", async () => {
+        const event = lanBracket({ stage: 'live', bracket: publishedBracket('complete'), canDelete: true });
+        await openTab(event, '/bracket');
+        remove.mockResolvedValue({ data: '' });
+
+        fireEvent.click(await screen.findByRole('button', { name: 'Delete bracket' }));
+
+        expect(await screen.findByText('Left the bracket')).toBeInTheDocument();
+        expect(question()).toBe(
+            "Delete this bracket? It has results, which will be lost. Its seeding, teams added by hand and event admins go too. The LAN, its passes and its pass orders stay. This can't be undone.",
+        );
+        expect(remove).toHaveBeenCalledWith(`/brackets/${event.id}`);
+    });
+
+    it('is offered before there is any seeding, with no results to lose', async () => {
+        await openTab(lanBracket({ canDelete: true }), '/bracket');
+        jest.mocked(window.confirm).mockReturnValue(false);
+
+        fireEvent.click(await screen.findByRole('button', { name: 'Delete bracket' }));
+
+        expect(question()).not.toMatch(/results/);
+        expect(remove).not.toHaveBeenCalled();
+    });
+
+    it("shows the API's reason when it refuses", async () => {
+        await openTab(lanBracket({ canDelete: true }), '/bracket');
+        remove.mockRejectedValue(apiError(409, 'This event was cancelled.'));
+
+        fireEvent.click(await screen.findByRole('button', { name: 'Delete bracket' }));
+
+        expect(await screen.findByText('This event was cancelled.')).toBeInTheDocument();
+        expect(deleteButton()).toBeEnabled();
+    });
+
+    it("isn't offered to an event admin, or for a hosted event", async () => {
+        await openTab(lanBracket({ ...EVENT_ADMIN, canDelete: false }), '/bracket');
+        expect(await screen.findByRole('heading', { name: 'No bracket yet' })).toBeInTheDocument();
+        expect(deleteButton()).toBeNull();
+        cleanup();
+
+        await openTab(lanBracket({ listedLan: false, canDelete: true }), '/bracket');
+        expect(await screen.findByRole('heading', { name: 'No bracket yet' })).toBeInTheDocument();
+        expect(deleteButton()).toBeNull();
     });
 });
 
