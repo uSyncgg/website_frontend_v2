@@ -44,7 +44,10 @@ const ACTIONS: Record<ConfirmedAction, ActionTexts> = {
 const refundText = (paidPasses: number) =>
     `${passesSoldText(paidPasses)} uSync staff will refund ${paidPasses === 1 ? 'it' : 'them'}.`;
 
-/** Cancelling and deleting the events of a list, and creating a LAN's bracket, which `reload` brings up to date. Show both elements beside it. */
+/**
+ * Cancelling and deleting the events of a list, and creating a LAN's bracket, which `reload` brings up to date. Show
+ * both elements beside it.
+ */
 export const useListedEventActions = (reload: () => Promise<void>) => {
     const [asking, setAsking] = useState<{ event: OwnListedEvent; action: ListedEventAction } | null>(null);
     const [done, setDone] = useState('');

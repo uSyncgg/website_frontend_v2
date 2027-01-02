@@ -456,7 +456,7 @@ const PoolPlay = ({ built, cardProps }) => (
 );
 
 // Groups + Double Elimination's group stage: each group's standings and rounds of matches. Its double elimination
-// bracket is drawn under it once staff build it.
+// bracket is drawn under it once it's built.
 const GroupStage = ({ groups, cardProps }) => (
     <div className={styles.groupStage}>
         {groups.map((group) => (

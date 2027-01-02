@@ -625,15 +625,15 @@ const RegisterDialog = ({ event, onClose }) => {
     );
 };
 
-// A listed LAN's teams: no uSync team or players, just a name and the gamertags staff have. Until
-// staff publish the bracket only they see the teams (the server sends nobody else any).
+// A listed LAN's teams: no uSync team or players, just a name and the gamertags its organizers have.
+// Until the bracket is published only they see the teams (the server sends nobody else any).
 const ListedLanTeams = ({ entrants, shown }) => (
     <section className={styles.card}>
         <h2 className={styles.sectionTitle} id="listed-lan-teams">
             Teams
         </h2>
         {!shown ? (
-            <p className={styles.muted}>The teams are shown once uSync publishes the bracket.</p>
+            <p className={styles.muted}>The teams are shown once the bracket is published.</p>
         ) : entrants.length === 0 ? (
             <p className={styles.muted}>No teams yet.</p>
         ) : (
@@ -687,7 +687,7 @@ export const PublicBracket = () => {
     // Before the bracket is live a full event still shows its sign-up button, disabled. In a solo
     // event a captain can keep entering teammates, so the button stays for them.
     const full = isFull(event);
-    // A listed LAN's bracket: uSync staff enter its teams and results, so nobody signs up or plays here.
+    // A listed LAN's bracket: whoever runs the LAN enters its teams and results, so nobody signs up or plays here.
     const listedLan = isListedLan(event);
     const mayEnter = !listedLan && (!me || solo);
     const canRegister = mayEnter && event.registrationOpen && !published && !full;
@@ -1060,7 +1060,7 @@ export const PublicBracket = () => {
                                 <h2 className={styles.sectionTitle}>Who's playing</h2>
                                 <p className={styles.blurb}>
                                     {listedLan
-                                        ? 'The bracket is posted once uSync publishes it.'
+                                        ? "The bracket is posted once it's published."
                                         : 'The bracket is posted once sign-ups close.'}
                                 </p>
                                 <div className={styles.chipWrap}>
