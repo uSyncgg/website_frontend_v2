@@ -28,6 +28,7 @@ const claimOf = (host: string, changes: Partial<ClaimToReview> = {}): ClaimToRev
     staffNote: null,
     reasonForHost: null,
     cantApproveReason: null,
+    cantRejectReason: null,
     losesBadge: false,
     losesHeaderImage: false,
     divisions: [],
@@ -208,6 +209,108 @@ test('an approval that got no answer keeps the claim and its note', async () => 
     expect(claimBy('ace').getByRole('alert')).toHaveTextContent('Reload the page to check whether it was approved.');
     expect(note).toHaveValue('Known host');
     expect(approveButton('ace')).toBeEnabled();
+});
+
+const REASON_LABEL = 'Reason for rejecting (the host will see it)';
+const rejectButton = (host: string) => claimBy(host).getByRole('button', { name: /^Reject/ });
+const giveReason = (host: string, reason: string) =>
+    fireEvent.change(claimBy(host).getByLabelText(REASON_LABEL), { target: { value: reason } });
+
+test('rejecting sends the reason for the host, then shows the claim under Reviewed', async () => {
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace'), claimOf('bo')] }]);
+    post.mockImplementation(async () => {
+        waiting = pageOf([{ listing: fragFest, claims: [claimOf('bo')] }]);
+        reviewed = pageOf([
+            {
+                listing: fragFest,
+                claims: [claimOf('ace', { status: 'rejected', reasonForHost: 'The picture is blurry.' })],
+            },
+        ]);
+    });
+    await openTab();
+
+    // A note only staff see is never sent with it.
+    fireEvent.change(claimBy('ace').getByLabelText(/^Note/), { target: { value: 'Seems shady' } });
+    giveReason('ace', ' The picture is blurry. ');
+    await click(rejectButton('ace'));
+
+    expect(post.mock.calls).toEqual([
+        ['/admin/event-claims/claim-ace/reject', { reasonForHost: 'The picture is blurry.' }],
+    ]);
+    expect(screen.getByRole('status')).toHaveTextContent("ace's claim for Frag Fest was rejected.");
+    expect(screen.getByRole('status')).toHaveFocus();
+    const done = section('Reviewed').getByRole('listitem', { name: 'Claim by ace' });
+    expect(done).toHaveTextContent('Reason the host was given: The picture is blurry.');
+    expect(within(done).queryByRole('button', { name: /^Reject/ })).not.toBeInTheDocument();
+    expect(rejectButton('bo')).toBeEnabled();
+});
+
+test('rejecting without a reason asks for one', async () => {
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]);
+    await openTab();
+
+    giveReason('ace', '   ');
+    await click(rejectButton('ace'));
+
+    expect(post).not.toHaveBeenCalled();
+    const reason = claimBy('ace').getByLabelText(REASON_LABEL);
+    expect(reason).toHaveFocus();
+    expect(reason).toBeInvalid();
+    expect(reason).toHaveAccessibleDescription('Tell the host why, so they know what to fix.');
+});
+
+test("a claim that can't be approved can still be rejected", async () => {
+    const reason = 'This listing already has an owner on uSync.';
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace', { cantApproveReason: reason })] }]);
+
+    await openTab();
+
+    expect(approveButton('ace')).toBeDisabled();
+    expect(rejectButton('ace')).toBeEnabled();
+});
+
+test("staff can't reject their own claim either, and are told why once", async () => {
+    const reason = 'This is your own claim. Ask another staff member to review it.';
+    waiting = pageOf([
+        { listing: fragFest, claims: [claimOf('ace', { cantApproveReason: reason, cantRejectReason: reason })] },
+    ]);
+
+    await openTab();
+
+    expect(rejectButton('ace')).toBeDisabled();
+    expect(rejectButton('ace')).toHaveAccessibleDescription(reason);
+    expect(claimBy('ace').queryByLabelText(REASON_LABEL)).not.toBeInTheDocument();
+    expect(claimBy('ace').getByText(reason)).toBeInTheDocument();
+});
+
+test('a claim someone else reviewed before it was rejected says so', async () => {
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]);
+    post.mockImplementation(() => {
+        waiting = pageOf([]);
+        return Promise.reject({ response: { status: 409, data: { detail: 'This claim has already been reviewed.' } } });
+    });
+    await openTab();
+
+    giveReason('ace', 'The picture is blurry.');
+    await click(rejectButton('ace'));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+        "ace's claim for Frag Fest wasn't rejected: This claim has already been reviewed.",
+    );
+    expect(screen.getByText('No claims are waiting.')).toBeInTheDocument();
+});
+
+test('a rejection that got no answer keeps the claim and its reason', async () => {
+    waiting = pageOf([{ listing: fragFest, claims: [claimOf('ace')] }]);
+    post.mockRejectedValue(new Error('Network Error'));
+    await openTab();
+
+    giveReason('ace', 'The picture is blurry.');
+    await click(rejectButton('ace'));
+
+    expect(claimBy('ace').getByRole('alert')).toHaveTextContent('Reload the page to check whether it was rejected.');
+    expect(claimBy('ace').getByLabelText(REASON_LABEL)).toHaveValue('The picture is blurry.');
+    expect(rejectButton('ace')).toBeEnabled();
 });
 
 test('the proof picture is only fetched when asked for', async () => {

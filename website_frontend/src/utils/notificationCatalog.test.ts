@@ -363,6 +363,16 @@ const variants: [string, NotificationType, NotificationData, Shown][] = [
         { text: "uSync staff didn't approve your claim for Cup: It has an owner.", to: null, action: null },
     ],
     [
+        'a claim on an event that was deleted',
+        'event_claim_rejected',
+        { ...fragFest, reason: "This listing was deleted from uSync, so it can't be claimed." },
+        {
+            text: "uSync staff didn't approve your claim for Frag Fest: This listing was deleted from uSync, so it can't be claimed.",
+            to: null,
+            action: null,
+        },
+    ],
+    [
         'money added without a reason',
         'wallet_adjusted',
         { amount_cents: 700 },

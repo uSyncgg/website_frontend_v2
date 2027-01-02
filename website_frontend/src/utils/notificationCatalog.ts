@@ -179,7 +179,7 @@ const CATALOG: Record<NotificationType, (data: unknown) => NotificationText> = {
     })),
     event_claim_rejected: entry(['event_name', 'reason'], (data) => ({
         text: `uSync staff didn't approve your claim for ${data.event_name}: ${data.reason}`,
-        // Missing once uSync hosts the event.
+        // Missing once uSync hosts the event, or it was deleted.
         ...(data.event_path ? goToListing(data.event_path) : NO_BUTTON),
     })),
     wallet_deposit: entry([], (data) => ({
